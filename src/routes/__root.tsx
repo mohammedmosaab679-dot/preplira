@@ -101,7 +101,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { property: "og:image", content: "/preplira-logo.png" },
-      { property: "og:url", content: "https://preplira-preview.gentleclover16.chatgpt.site" },
+      { property: "og:url", content: "https://preplira.fyi" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
@@ -109,7 +109,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/preplira-icon-64.png", type: "image/png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/preplira-icon-192.png" },
-      { rel: "canonical", href: "https://preplira-preview.gentleclover16.chatgpt.site" },
+      { rel: "canonical", href: "https://preplira.fyi" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
