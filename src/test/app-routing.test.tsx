@@ -1,0 +1,270 @@
+import { QueryClient } from "@tanstack/react-query";
+import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ALL_EXAM_QUESTIONS } from "@/lib/exam-bank";
+import { LESSON_CONTENT } from "@/lib/lesson-content";
+
+import { routeTree } from "@/routeTree.gen";
+vi.mock("@/components/DesmosGraph", () => ({ DesmosGraph: () => <div>Graphing workspace</div> }));
+
+Object.assign(routeTree.options, {
+  shellComponent: ({ children }: { children: import("react").ReactNode }) => <>{children}</>,
+});
+
+async function renderAt(path: string) {
+  const queryClient = new QueryClient();
+  const router = createRouter({
+    routeTree,
+    context: { queryClient },
+    history: createMemoryHistory({ initialEntries: [path] }),
+  });
+  await router.load();
+  return { ...render(<RouterProvider router={router} />), router };
+}
+beforeEach(() => localStorage.clear());
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+// The test harness renders client routes without the server document shell.
+describe("App routing", () => {
+  it("opens the updated classroom tools after the account check finishes", async () => {
+    await renderAt("/classroom");
+    fireEvent.click(await screen.findByText("Explore our school and teaching tools"));
+    await waitFor(() => expect(screen.getByText("School & cohort command center")).toBeVisible());
+    expect(screen.getByText("Tutor network & partnership profiles")).toBeVisible();
+    expect(
+      screen.getByRole("heading", { name: "Good homework starts with a clear goal." }),
+    ).toBeVisible();
+  });
+  it("opens progress and backup inside the same student sidebar", async () => {
+    await renderAt("/dashboard?view=progress");
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "New device. Same momentum." })).toBeVisible(),
+    );
+    expect(screen.getByRole("link", { name: /Progress & backup/ })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByRole("button", { name: /Download my backup/ })).toBeVisible();
+  });
+  it("renders the index route", async () => {
+    const { container } = await renderAt("/");
+
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1 })).toBeVisible());
+  });
+
+  it("renders nested practice with an actual start action", async () => {
+    await renderAt("/practice/standard-english");
+    expect(screen.getByRole("button", { name: "Start practice" })).toBeVisible();
+  });
+  it("renders guided lessons with a check question", async () => {
+    await renderAt("/lesson/agreement");
+    expect(screen.getByRole("heading", { name: "Check your understanding" })).toBeVisible();
+  });
+  it("teaches the solution, explains wrong choices, and requires both correct checks for completion", async () => {
+    const { container, router } = await renderAt("/lesson/agreement");
+    const complete = screen.getByRole("button", { name: "Mark lesson complete" });
+    expect(complete).toBeDisabled();
+    const worked = container.querySelector("#examples details")!;
+    fireEvent.click(within(worked as HTMLElement).getByText("Show the step-by-step solution"));
+    expect(worked).toHaveAttribute("open");
+    expect(within(worked as HTMLElement).getByText("Why each answer works or fails")).toBeVisible();
+    const checks = container.querySelectorAll("#practice section");
+    const first = within(checks[0] as HTMLElement);
+    fireEvent.click(first.getAllByRole("radio")[0]!);
+    fireEvent.click(first.getByRole("button", { name: "Check answer" }));
+    expect(first.getByText("Not quite. Here’s the deciding clue.")).toBeVisible();
+    expect(first.getByText("Each is singular even though proposals is plural.")).toBeVisible();
+    expect(complete).toBeDisabled();
+    fireEvent.click(first.getByRole("button", { name: "Try this question again" }));
+    fireEvent.click(first.getAllByRole("radio")[LESSON_CONTENT["agreement"]!.checks[0]!.answer]!);
+    fireEvent.click(first.getByRole("button", { name: "Check answer" }));
+    expect(screen.getByText("1 of 2 checks solved")).toBeVisible();
+    expect(complete).toBeDisabled();
+    const second = within(checks[1] as HTMLElement);
+    fireEvent.click(second.getAllByRole("radio")[LESSON_CONTENT["agreement"]!.checks[1]!.answer]!);
+    fireEvent.click(second.getByRole("button", { name: "Check answer" }));
+    expect(complete).toBeEnabled();
+    fireEvent.click(complete);
+    expect(JSON.parse(localStorage.getItem("sel:lessons")!)).toContain("agreement");
+    fireEvent.click(screen.getByRole("link", { name: "All lessons" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/learn"));
+    expect(screen.getByText("1 of 14 completed")).toBeVisible();
+  });
+  it("resumes solved checks and resets answers when moving to a different lesson", async () => {
+    localStorage.setItem("sel:lesson-checks:v2", JSON.stringify({ agreement: [0] }));
+    const { container, router } = await renderAt("/lesson/agreement");
+    expect(screen.getByText("1 of 2 checks solved")).toBeVisible();
+    fireEvent.click(container.querySelector<HTMLInputElement>('#practice input[type="radio"]')!);
+    fireEvent.click(screen.getByRole("link", { name: "Next: Verb tense & sentence structure" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/lesson/verb-forms"));
+    expect(screen.getByText("0 of 2 checks solved")).toBeVisible();
+    expect(container.querySelectorAll("#practice input:checked")).toHaveLength(0);
+  });
+  it("keeps the resource shelf and search free of videos and redirects old video links to lessons", async () => {
+    const { router } = await renderAt("/videos");
+    expect(router.state.location.pathname).toBe("/learn");
+    expect(screen.queryByText("Video library")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: "Resources" }));
+    await waitFor(() => expect(screen.getByText("Test-day strategies")).toBeVisible());
+    expect(screen.queryByText("Video library")).not.toBeInTheDocument();
+    expect(document.querySelector('iframe[src*="youtube"]')).toBeNull();
+  });
+  it("filters grammar lessons without creating additional navigation tabs", async () => {
+    await renderAt("/learn");
+    fireEvent.click(screen.getByRole("button", { name: "Grammar" }));
+    expect(screen.getByRole("heading", { name: "Modifiers & logical comparisons" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Pronouns & possession" })).toBeVisible();
+    expect(
+      screen.queryByRole("heading", { name: "Cross-text connections" }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole("navigation", { name: "Primary" })).getAllByRole("link"),
+    ).toHaveLength(6);
+  });
+  it("explains all four graphing strategies and resets independent practice between them", async () => {
+    await renderAt("/learn?view=math");
+    const strategies = [
+      ["Find an intersection", "The intersection is (2, 5). So x = 2 and y = 5.", 1],
+      ["Read the roots", "The roots are x = 2 and x = 3.", 2],
+      ["Build an exponential model", "P(4) ≈ 128.145. About 128 organisms in this model.", 0],
+      ["Evaluate a function", "f(−2) = 21.", 3],
+    ] as const;
+    for (const [title, result, correctIndex] of strategies) {
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(title) }));
+      expect(document.querySelectorAll('input[type="radio"]:checked')).toHaveLength(0);
+      fireEvent.click(screen.getByRole("button", { name: "Check the result" }));
+      expect(screen.getByText(result)).toBeVisible();
+      expect(screen.getByRole("heading", { name: "Verify it with algebra" })).toBeVisible();
+      fireEvent.click(screen.getAllByRole("radio")[correctIndex]!);
+      fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
+      expect(screen.getByText("Correct. Now check your reasoning.")).toBeVisible();
+    }
+  });
+  it("opens global keyboard search and finds a focused lesson without opening Explore", async () => {
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    const scroll = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = () => {};
+    await renderAt("/");
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    expect(screen.getByRole("dialog", { name: "Find your next step." })).toBeVisible();
+    fireEvent.change(screen.getByRole("combobox", { name: "Search pages and lessons" }), {
+      target: { value: "Subject–verb agreement" },
+    });
+    await waitFor(() =>
+      expect(screen.getByRole("option", { name: /Subject–verb agreement/ })).toBeVisible(),
+    );
+    fireEvent.click(screen.getByRole("option", { name: /Subject–verb agreement/ }));
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "Check your understanding" })).toBeVisible(),
+    );
+    HTMLElement.prototype.scrollIntoView = scroll;
+    vi.unstubAllGlobals();
+  });
+  it("renders all new study destinations through the actual route tree", async () => {
+    for (const [path, heading] of [
+      ["/training", "Your practice, in one place."],
+      ["/question-bank", "Your practice, in one place."],
+      ["/revision", "Turn mistakes into progress."],
+      ["/rule-lab", "See the rule in action."],
+      ["/review-plan", "A plan you can follow."],
+    ]) {
+      await renderAt(path!);
+      expect(screen.getByRole("heading", { level: 1, name: heading! })).toBeVisible();
+      cleanup();
+    }
+  });
+  it("provides separate subject hubs in the primary destinations", async () => {
+    await renderAt("/");
+    const links = within(screen.getByRole("navigation", { name: "Primary" })).getAllByRole("link");
+    expect(links.map((link) => link.textContent)).toEqual([
+      "Dashboard",
+      "English",
+      "Math",
+      "Practice",
+      "Exams",
+      "Student Hub",
+    ]);
+    expect(screen.queryByRole("button", { name: "Explore" })).toBeNull();
+  });
+  it("switches daily training and question bank inside a single practice page", async () => {
+    const { router } = await renderAt("/practice");
+    expect(screen.getByRole("button", { name: "Start today’s training" })).toBeVisible();
+    fireEvent.click(
+      within(screen.getByRole("navigation", { name: "Practice options" })).getByRole("link", {
+        name: "Question bank",
+      }),
+    );
+    await waitFor(() => expect(screen.getByLabelText("Search questions")).toBeVisible());
+    expect(router.state.location.pathname).toBe("/practice");
+    expect(router.state.location.search).toMatchObject({ view: "bank" });
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.getAllByRole("navigation", { name: "Primary" })).toHaveLength(1);
+  });
+  it("preserves selected questions in a legacy shared drill link", async () => {
+    const id = ALL_EXAM_QUESTIONS[0]!.id;
+    const { router } = await renderAt(`/question-bank?ids=${id},unknown,${id}`);
+    await waitFor(() => expect(screen.getByText("1 question selected")).toBeVisible());
+    expect(router.state.location.pathname).toBe("/practice");
+    expect(router.state.location.search).toMatchObject({
+      view: "bank",
+      ids: `${id},unknown,${id}`,
+    });
+    expect(screen.getByRole("button", { name: "Start my drill" })).toBeEnabled();
+  });
+  it("merges Mistake Lab into Dashboard revision and keeps its AI coach", async () => {
+    const { router } = await renderAt("/mistake-lab");
+    expect(router.state.location.pathname).toBe("/dashboard");
+    expect(router.state.location.search).toMatchObject({ view: "revision" });
+    expect(screen.getByText("Bring another question to the AI coach +")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("navigation", { name: "Primary" })).getByRole("link", {
+        name: "Dashboard",
+      }),
+    ).toHaveAttribute("aria-current", "page");
+  });
+  it("keeps Desmos strategies inside Learn and opens a separate guarded Teachers Hub", async () => {
+    const math = await renderAt("/math-lab");
+    expect(math.router.state.location.pathname).toBe("/learn");
+    expect(screen.getByRole("heading", { name: "Find an intersection" })).toBeVisible();
+    cleanup();
+    const teacher = await renderAt("/teacher");
+    expect(teacher.router.state.location.pathname).toBe("/teacher");
+    expect(await screen.findByRole("heading", { name: "The Teachers Hub." })).toBeVisible();
+    expect(screen.getAllByRole("navigation", { name: "Primary" })).toHaveLength(1);
+  });
+  it("closes the mobile navigation with Escape and restores focus", async () => {
+    await renderAt("/");
+    const toggle = screen.getByRole("button", { name: "Open navigation" });
+    fireEvent.click(toggle);
+    expect(screen.getByRole("navigation", { name: "Mobile navigation" })).toBeVisible();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("navigation", { name: "Mobile navigation" })).toBeNull();
+    expect(toggle).toHaveFocus();
+  });
+  it("opens an old official-resource link at the right expanded shelf", async () => {
+    const { router } = await renderAt("/exams");
+    expect(router.state.location.pathname).toBe("/learn");
+    expect(router.state.location.search).toMatchObject({ view: "resources", resource: "official" });
+    expect(screen.getByRole("heading", { name: "Official practice" })).toBeVisible();
+    expect(screen.queryByText("Video library")).not.toBeInTheDocument();
+  });
+  it("renders the not-found route", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+    const { container } = await renderAt("/this-route-does-not-exist");
+
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1 })).toBeVisible());
+  });
+});

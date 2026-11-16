@@ -1,0 +1,774 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import {
+  ArrowRight,
+  Check,
+  Clock3,
+  CloudRain,
+  Copy,
+  Flag,
+  GraduationCap,
+  Play,
+  Swords,
+  Trophy,
+  Users,
+  Calculator,
+  ShieldCheck,
+} from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+import { useAccountRole } from "@/hooks/use-account-role";
+import {
+  createArena,
+  joinArena,
+  getArenaState,
+  arenaAction,
+  submitArenaAnswer,
+} from "@/lib/competitive.functions";
+import {
+  CREDIT_RANKS,
+  creditRank,
+  nextCreditRank,
+  type ArenaMode,
+  type ArenaState,
+} from "@/lib/competitive";
+import { PageShell, LoginGate } from "./PageShell";
+import { Leaderboard } from "./Leaderboard";
+import { RewardsSection } from "./RewardsSection";
+import { FormulaReference } from "@/components/ExamCalculator";
+import { CalculatorDock } from "./CalculatorDock";
+export function CompetitivePractice({
+  roomId,
+  invite,
+  onOpenRoom,
+}: {
+  roomId?: string | undefined;
+  invite?: string | undefined;
+  onOpenRoom: (id: string) => void;
+}) {
+  const { user, loading } = useAuth();
+  const { role, roleLoading, roleError } = useAccountRole(user);
+  const [view, setView] = useState("arena"),
+    [mode, setMode] = useState<ArenaMode>("rain"),
+    [code, setCode] = useState(invite ?? ""),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  const create = useServerFn(createArena),
+    join = useServerFn(joinArena);
+  useEffect(() => {
+    if (invite) setCode(invite);
+  }, [invite]);
+  async function start(solo: boolean) {
+    setBusy(true);
+    setError("");
+    try {
+      const result = await create({ data: { mode, solo } });
+      onOpenRoom(result.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create the session.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function enter(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const result = await join({ data: { code } });
+      onOpenRoom(result.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not join this room.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (roomId && user && role === "student") return <ArenaRoom key={roomId} roomId={roomId} />;
+  return (
+    <PageShell
+      kicker="Competitive practice"
+      title="A little rivalry. A lot of progress."
+      intro="Face the same questions, keep your focus, and turn good practice into credits. Play solo or invite a friend into a shared sitting."
+    >
+      <section className="arena-hero">
+        <div>
+          <span className="lab-eyebrow text-butter">Your next personal best starts here</span>
+          <h2 className="mt-4 font-display text-4xl leading-tight">
+            Make practice
+            <br />
+            <em className="text-butter">a shared challenge.</em>
+          </h2>
+          <p className="mt-4 max-w-md text-sm leading-7 text-paper/65">
+            Same paper. Same starting line. Credits for correct answers—and a little extra for a
+            friendly win.
+          </p>
+        </div>
+        <div className="arena-hero-mark" aria-hidden="true">
+          <CloudRain size={70} />
+          <span>10:00</span>
+          <small>QUESTION RAIN</small>
+        </div>
+      </section>
+      <nav className="my-7 flex flex-wrap gap-2" aria-label="Competitive practice sections">
+        {[
+          ["arena", "Play"],
+          ["rankings", "Global rankings"],
+          ["ranks", "Rank ladder"],
+          ["rewards", "Rewards"],
+        ].map(([value, label]) => (
+          <button
+            key={value}
+            aria-pressed={view === value}
+            onClick={() => setView(value!)}
+            className={view === value ? "lab-button" : "lab-button-secondary"}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+      {view === "rankings" ? (
+        <Leaderboard />
+      ) : view === "ranks" ? (
+        <RankLadder />
+      ) : view === "rewards" ? (
+        <RewardsSection />
+      ) : (
+        <>
+          <div className="grid gap-5 md:grid-cols-2">
+            {(
+              [
+                {
+                  value: "rain",
+                  title: "Question Rain",
+                  time: "10 minutes",
+                  icon: CloudRain,
+                  body: "A fast, mixed-subject stream. Solve as many questions correctly as you can before the shared timer ends.",
+                  credits:
+                    "1 credit per correct answer · up to 20 per run · 2-credit friend win bonus",
+                },
+                {
+                  value: "full",
+                  title: "The full-length face-off",
+                  time: "98 questions · 134 min + break",
+                  icon: GraduationCap,
+                  body: "Four timed modules, a scheduled break, and the same fixed original paper for both players. This is a matched mock, not an official or adaptive SAT.",
+                  credits:
+                    "1 credit per correct answer · up to 75 per sitting · 5-credit friend win bonus",
+                },
+              ] as const
+            ).map((item) => (
+              <button
+                key={item.value}
+                aria-pressed={mode === item.value}
+                onClick={() => setMode(item.value)}
+                className={`arena-mode-card ${mode === item.value ? "is-active" : ""}`}
+              >
+                <div className="flex items-center justify-between">
+                  <item.icon size={28} className="text-moss" />
+                  <span className="rounded-full bg-ink/5 px-3 py-2 font-mono text-[10px]">
+                    {item.time}
+                  </span>
+                </div>
+                <h2 className="mt-5 font-display text-3xl">{item.title}</h2>
+                <p className="mt-3 text-sm leading-7 text-muted-foreground">{item.body}</p>
+                <p className="mt-4 border-t border-line pt-4 text-[11px] leading-6 text-moss">
+                  {item.credits}
+                </p>
+              </button>
+            ))}
+          </div>
+          <div className="teacher-panel mt-6">
+            <div className="flex flex-wrap items-center justify-between gap-5">
+              <div>
+                <span className="lab-eyebrow text-tomato">
+                  {mode === "rain" ? "A ten-minute burst" : "Settle in for the full sitting"}
+                </span>
+                <h2 className="mt-3 font-display text-2xl">Choose your starting line.</h2>
+              </div>
+              {loading || roleLoading ? (
+                <p className="text-xs">Checking your account…</p>
+              ) : role === "student" ? (
+                <div className="flex flex-wrap gap-3">
+                  <button
+                    disabled={busy}
+                    className="lab-button disabled:opacity-40"
+                    onClick={() => void start(true)}
+                  >
+                    <Play size={15} />
+                    Play solo
+                  </button>
+                  <button
+                    disabled={busy}
+                    className="lab-button-secondary disabled:opacity-40"
+                    onClick={() => void start(false)}
+                  >
+                    <Swords size={15} />
+                    Create a friend room
+                  </button>
+                </div>
+              ) : user ? (
+                <p role="alert" className="text-sm text-tomato">
+                  {roleError ||
+                    "Credit competitions are for student accounts. Your teacher tools are in the Teachers Hub."}
+                </p>
+              ) : (
+                <Link
+                  to="/auth"
+                  search={{
+                    returnTo: roomId
+                      ? `/competitive?room=${encodeURIComponent(roomId)}`
+                      : invite
+                        ? `/competitive?invite=${encodeURIComponent(invite)}`
+                        : "/competitive",
+                  }}
+                  className="lab-button"
+                >
+                  Sign in to play
+                  <ArrowRight size={15} />
+                </Link>
+              )}
+            </div>
+            {user && role === "student" && (
+              <form
+                onSubmit={enter}
+                className="mt-6 flex flex-wrap items-end gap-3 border-t border-line pt-5"
+              >
+                <label className="min-w-40 flex-1 text-xs font-semibold">
+                  Have a friend's room code?
+                  <input
+                    required
+                    minLength={6}
+                    maxLength={24}
+                    value={code}
+                    onChange={(event) => setCode(event.target.value.toUpperCase())}
+                    className="lab-input mt-2 font-mono uppercase"
+                    placeholder="ROOM CODE"
+                  />
+                </label>
+                <button disabled={busy} className="lab-button-secondary disabled:opacity-40">
+                  Join room
+                  <Users size={15} />
+                </button>
+              </form>
+            )}
+            {error && (
+              <p role="alert" className="mt-4 rounded-lg bg-tomato/10 p-3 text-sm text-tomato">
+                {error}
+              </p>
+            )}
+          </div>
+          <div className="mt-5 grid gap-4 sm:grid-cols-3">
+            {[
+              [
+                ShieldCheck,
+                "Server-verified scores",
+                "The server checks answers and timing. Browser-supplied scores are never accepted.",
+              ],
+              [
+                Trophy,
+                "Credits that keep their value",
+                "Practice and competition share a 100-credit rolling daily cap. Ties split the friend bonus.",
+              ],
+              [
+                Flag,
+                "A steady climb",
+                "Your rank uses lifetime earned credits, even when you spend your balance on rewards.",
+              ],
+            ].map(([Icon, title, body]) => {
+              const FeatureIcon = Icon as typeof Trophy;
+              return (
+                <div key={title as string} className="teacher-panel">
+                  <FeatureIcon size={21} className="text-moss" />
+                  <h3 className="mt-3 text-sm font-semibold">{title as string}</h3>
+                  <p className="mt-2 text-xs leading-6 text-muted-foreground">{body as string}</p>
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-4 text-[11px] text-muted-foreground">
+            Free for student accounts · up to 10 competitive sessions per rolling 24 hours. Your
+            private room uses a shared server clock; keep the page online for answer submission.
+          </p>
+        </>
+      )}
+    </PageShell>
+  );
+}
+export function RankLadder() {
+  return (
+    <section className="teacher-panel">
+      <span className="lab-eyebrow text-moss">Earn your place</span>
+      <h2 className="mt-3 font-display text-3xl">From first steps to Master.</h2>
+      <p className="mt-3 text-sm text-muted-foreground">
+        Rank names celebrate practice; they do not represent an official SAT score. A new account
+        with 0 credits starts Unranked.
+      </p>
+      <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {CREDIT_RANKS.map((rank, index) => (
+          <div key={rank.name} className="rounded-xl border border-line p-5">
+            <span className="arena-rank-dot" style={{ background: rank.color }} />
+            <strong className="ml-2 font-display text-xl">{rank.name}</strong>
+            <p className="mt-2 font-mono text-xs text-muted-foreground">
+              {rank.min === 0 ? "1" : rank.min.toLocaleString()}
+              {index === CREDIT_RANKS.length - 1
+                ? "+"
+                : `–${(CREDIT_RANKS[index + 1]!.min - 1).toLocaleString()}`}{" "}
+              earned credits
+            </p>
+          </div>
+        ))}
+      </div>
+      <div className="mt-5 rounded-xl bg-butter/15 p-5">
+        <strong className="text-sm">5,000-credit milestone: 20% off Pro.</strong>
+        <p className="mt-2 text-xs leading-6 text-muted-foreground">
+          The discount uses lifetime earned credits, so redeeming rewards never removes your
+          eligibility.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+export function ArenaRoom({ roomId }: { roomId: string }) {
+  const load = useServerFn(getArenaState),
+    act = useServerFn(arenaAction),
+    save = useServerFn(submitArenaAnswer);
+  const [state, setState] = useState<ArenaState | null>(null),
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(false),
+    [now, setNow] = useState(Date.now()),
+    [offset, setOffset] = useState(0),
+    [cursor, setCursor] = useState(0),
+    [drafts, setDrafts] = useState<Record<string, string>>({}),
+    [calculator, setCalculator] = useState(false),
+    [reference, setReference] = useState(false);
+  const request = useRef(0),
+    alive = useRef(true);
+  const refresh = useCallback(async () => {
+    const ticket = ++request.current;
+    try {
+      const result = await load({ data: { roomId } });
+      if (alive.current && ticket === request.current) {
+        setState(result);
+        setOffset(Date.now() - result.serverNow);
+      }
+    } catch (err) {
+      if (alive.current) setError(err instanceof Error ? err.message : "The room could not load.");
+    }
+  }, [load, roomId]);
+  useEffect(() => {
+    alive.current = true;
+    void refresh();
+    const timer = setInterval(() => void refresh(), 2000),
+      clock = setInterval(() => setNow(Date.now()), 250);
+    return () => {
+      alive.current = false;
+      clearInterval(timer);
+      clearInterval(clock);
+    };
+  }, [refresh]);
+  async function action(action: "ready" | "start" | "finish") {
+    setBusy(true);
+    setError("");
+    try {
+      await act({ data: { roomId, action } });
+      await refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "That action could not be completed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  const question = state?.questions.find((item) => item.index === cursor) ?? state?.questions[0],
+    mine = state?.players.find((player) => player.userId === state.myId);
+  const remaining = state
+    ? Math.max(0, Math.ceil((state.phase.endsAt - (now - offset)) / 1000))
+    : 0;
+  const value = question ? (drafts[question.index] ?? state?.answers[question.index] ?? "") : "";
+  async function submit(skip = false) {
+    if (!question || !state) return;
+    setBusy(true);
+    setError("");
+    try {
+      await save({ data: { roomId, index: question.index, answer: skip ? "" : value } });
+      setDrafts((old) => {
+        const next = { ...old };
+        delete next[question.index];
+        return next;
+      });
+      if (state.mode === "full")
+        setCursor(
+          state.questions.find((item) => item.index > question.index)?.index ?? question.index,
+        );
+      await refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Your answer was not saved. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (!state)
+    return (
+      <PageShell kicker="Competitive practice" title="Opening your shared room…">
+        <p role={error ? "alert" : undefined}>
+          {error || "Checking the server clock and your seat."}
+        </p>
+        {error && (
+          <Link to="/competitive" className="lab-button mt-5">
+            Back to the arena
+          </Link>
+        )}
+      </PageShell>
+    );
+  const results = state.status === "finished",
+    waiting = Boolean(mine?.finished && !results);
+  return (
+    <PageShell
+      kicker={state.mode === "rain" ? "Question Rain" : "Full-length face-off"}
+      title={
+        results
+          ? "Good practice. A new personal best?"
+          : state.phase.key === "lobby"
+            ? "Your starting line is ready."
+            : state.phase.label
+      }
+      intro={
+        state.solo
+          ? "Solo practice · your credits are still server-verified."
+          : "Two students. One shared paper and server-timed sitting."
+      }
+    >
+      <div className="arena-score-strip">
+        <div className="flex items-center gap-2 text-sm">
+          <Clock3 size={17} />
+          <span className="font-mono text-2xl">
+            {state.phase.key === "lobby"
+              ? "READY?"
+              : `${String(Math.floor(remaining / 60)).padStart(2, "0")}:${String(remaining % 60).padStart(2, "0")}`}
+          </span>
+          <small className="text-[10px] text-muted-foreground">
+            {state.phase.key === "countdown" ? "until start" : "server clock"}
+          </small>
+        </div>
+        <div className="flex flex-wrap gap-5">
+          {state.players.map((player) => (
+            <div key={player.userId} className="text-xs">
+              <strong>
+                {player.name}
+                {player.userId === state.myId ? " · you" : ""}
+              </strong>
+              <p className="mt-1 text-muted-foreground">
+                {state.phase.key === "lobby"
+                  ? player.ready
+                    ? "Ready"
+                    : "Not ready"
+                  : results || state.mode === "rain"
+                    ? `${player.correct} correct · ${player.answered} seen`
+                    : `${player.answered} answers saved`}
+                {player.finished ? " · finished" : ""}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+      {error && (
+        <p role="alert" className="mb-5 rounded-xl bg-tomato/10 p-4 text-sm text-tomato">
+          {error}
+        </p>
+      )}
+      {state.phase.key === "lobby" ? (
+        <div className="teacher-panel">
+          <h2 className="font-display text-2xl">Invite your friend, then get ready.</h2>
+          <p className="mt-3 text-sm leading-7 text-muted-foreground">
+            Both students must be in this room and ready. The host starts a shared five-second
+            countdown.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <span className="rounded-xl bg-butter/20 px-5 py-3 font-mono text-xl">
+              {state.joinCode}
+            </span>
+            <button
+              className="lab-button-secondary"
+              onClick={() =>
+                void navigator.clipboard
+                  .writeText(`${window.location.origin}/competitive?invite=${state.joinCode}`)
+                  .then(
+                    () => setError("Invite link copied. Send it to your friend."),
+                    () => setError(`Share room code ${state.joinCode}.`),
+                  )
+              }
+            >
+              <Copy size={14} />
+              Copy invite link
+            </button>
+          </div>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <button
+              disabled={busy || mine?.ready}
+              className="lab-button disabled:opacity-40"
+              onClick={() => void action("ready")}
+            >
+              <Check size={15} />
+              {mine?.ready ? "You're ready" : "I'm ready"}
+            </button>
+            {state.hostId === state.myId && (
+              <button
+                disabled={
+                  busy ||
+                  state.players.length !== 2 ||
+                  state.players.some((player) => !player.ready)
+                }
+                className="lab-button-secondary disabled:opacity-40"
+                onClick={() => void action("start")}
+              >
+                <Play size={15} />
+                Start together
+              </button>
+            )}
+          </div>
+        </div>
+      ) : state.phase.key === "countdown" ? (
+        <div className="teacher-panel py-14 text-center">
+          <CloudRain size={40} className="mx-auto text-moss" />
+          <h2 className="mt-5 font-display text-5xl">{remaining}</h2>
+          <p className="mt-3 text-sm">Settle in. Your shared session is about to begin.</p>
+        </div>
+      ) : results ? (
+        <div className="space-y-5">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {state.players.map((player) => (
+              <div key={player.userId} className="teacher-panel">
+                <Trophy size={24} className="text-moss" />
+                <h2 className="mt-4 font-display text-2xl">{player.name}</h2>
+                <p className="mt-3 font-display text-4xl">{player.correct} correct</p>
+                <p className="mt-2 text-sm text-moss">+{player.creditsAwarded} credits awarded</p>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {state.solo
+                    ? "Your solo result"
+                    : state.players.every((item) => item.correct === player.correct)
+                      ? "A shared finish · tie bonus split"
+                      : player.correct === Math.max(...state.players.map((item) => item.correct))
+                        ? "Winner · well played"
+                        : "A useful next step"}
+                </p>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs leading-6 text-muted-foreground">
+            Credits respect the shared 100-credit rolling daily cap. Rank titles and practice
+            results are not official SAT scores.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/competitive" className="lab-button">
+              Back to the arena
+              <ArrowRight size={15} />
+            </Link>
+            <Link to="/rewards" className="lab-button-secondary">
+              Explore rewards
+            </Link>
+          </div>
+          <details className="teacher-panel">
+            <summary className="cursor-pointer font-display text-2xl">
+              Review your submitted questions
+            </summary>
+            <div className="mt-5 space-y-4">
+              {state.review.map((item, index) => (
+                <article
+                  key={`${item.id}-${index}`}
+                  className="rounded-xl border border-line p-4 text-sm leading-7"
+                >
+                  <strong>
+                    {index + 1}. {item.skill}
+                  </strong>
+                  <p>{item.passage}</p>
+                  <p>{item.prompt}</p>
+                  <p className="mt-2 text-muted-foreground">
+                    Your answer:{" "}
+                    {item.picked === ""
+                      ? "Skipped"
+                      : item.input === "choice"
+                        ? item.choices[Number(item.picked)]
+                        : item.picked}
+                  </p>
+                  <p className="text-moss">
+                    Correct answer:{" "}
+                    {item.input === "choice" ? item.choices[Number(item.answer)] : item.answer}
+                  </p>
+                  <p className="mt-2">{item.explanation}</p>
+                </article>
+              ))}
+            </div>
+          </details>
+        </div>
+      ) : waiting ? (
+        <div className="teacher-panel py-12 text-center">
+          <Check size={35} className="mx-auto text-moss" />
+          <h2 className="mt-4 font-display text-3xl">Your result is locked.</h2>
+          <p className="mt-3 text-sm leading-7 text-muted-foreground">
+            Your friend is still working. The final result and answer review appear when both
+            players finish or the session ends.
+          </p>
+          <p className="mt-3 text-sm text-moss">+{mine?.creditsAwarded ?? 0} credits so far</p>
+        </div>
+      ) : state.phase.key === "break" ? (
+        <div className="teacher-panel py-14 text-center">
+          <Clock3 size={35} className="mx-auto text-moss" />
+          <h2 className="mt-4 font-display text-3xl">Take a breath.</h2>
+          <p className="mt-3 text-sm">Math starts automatically when the shared break ends.</p>
+        </div>
+      ) : question ? (
+        <div
+          className={
+            question.section === "math" && calculator ? "lab-math-workspace is-docked" : ""
+          }
+        >
+          <section className="teacher-panel">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="lab-eyebrow text-moss">
+                {question.section === "math" ? "Math" : "Reading & Writing"} · Question{" "}
+                {question.index + 1}
+              </span>
+              {question.section === "math" && (
+                <button className="lab-button-secondary" onClick={() => setReference(true)}>
+                  Formula reference
+                </button>
+              )}
+              {question.section === "math" && (
+                <button
+                  className="lab-button-secondary"
+                  aria-expanded={calculator}
+                  onClick={() => setCalculator((old) => !old)}
+                >
+                  <Calculator size={15} />
+                  Desmos
+                </button>
+              )}
+            </div>
+            {question.passage && (
+              <p className="mt-6 whitespace-pre-wrap text-sm leading-8">{question.passage}</p>
+            )}
+            <h2 className="mt-5 text-lg font-semibold leading-8">{question.prompt}</h2>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                void submit();
+              }}
+              className="mt-5"
+            >
+              <fieldset disabled={busy || remaining === 0} className="space-y-3">
+                <legend className="sr-only">Your answer</legend>
+                {question.input === "choice" ? (
+                  question.choices.map((choice, index) => (
+                    <label
+                      key={index}
+                      className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 text-sm leading-7 ${value === String(index) ? "border-moss bg-moss/8" : "border-line"}`}
+                    >
+                      <input
+                        type="radio"
+                        name={`arena-answer-${question.index}`}
+                        value={index}
+                        checked={value === String(index)}
+                        onChange={() =>
+                          setDrafts((old) => ({ ...old, [question.index]: String(index) }))
+                        }
+                        className="mt-2 accent-moss"
+                      />
+                      <span>
+                        <strong className="mr-2 font-mono">{"ABCD"[index]}</strong>
+                        {choice}
+                      </span>
+                    </label>
+                  ))
+                ) : (
+                  <label className="block text-sm">
+                    Numeric response
+                    <input
+                      aria-label="Numeric response"
+                      className="lab-input mt-2 max-w-sm"
+                      maxLength={100}
+                      value={value}
+                      onChange={(event) =>
+                        setDrafts((old) => ({ ...old, [question.index]: event.target.value }))
+                      }
+                      placeholder="A number or fraction"
+                    />
+                  </label>
+                )}
+              </fieldset>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <button
+                  disabled={busy || !value.trim() || remaining === 0}
+                  className="lab-button disabled:opacity-40"
+                >
+                  {busy ? "Saving…" : state.mode === "rain" ? "Submit & next" : "Save answer"}
+                  <ArrowRight size={15} />
+                </button>
+                {state.mode === "rain" && (
+                  <button
+                    type="button"
+                    disabled={busy || remaining === 0}
+                    onClick={() => void submit(true)}
+                    className="lab-button-secondary disabled:opacity-40"
+                  >
+                    Skip question
+                  </button>
+                )}
+              </div>
+            </form>
+            {state.mode === "full" && (
+              <nav
+                aria-label="This module's questions"
+                className="mt-6 flex flex-wrap gap-2 border-t border-line pt-5"
+              >
+                {state.questions.map((item) => (
+                  <button
+                    key={item.index}
+                    onClick={() => setCursor(item.index)}
+                    aria-label={`Question ${item.index + 1}${state.answers[item.index] !== undefined ? ", answered" : ""}`}
+                    aria-pressed={question.index === item.index}
+                    className={`grid size-9 place-items-center rounded-lg border text-xs ${question.index === item.index ? "border-moss bg-moss/15" : "border-line"}`}
+                  >
+                    {state.answers[item.index] !== undefined ? <Check size={12} /> : item.index + 1}
+                  </button>
+                ))}
+              </nav>
+            )}
+          </section>
+          {reference && <FormulaReference onClose={() => setReference(false)} />}
+          {question.section === "math" && (
+            <CalculatorDock
+              open={calculator}
+              onClose={() => setCalculator(false)}
+              id="arena-calculator"
+              storageKey={`sel:arena-desmos:${roomId}`}
+              exam
+            />
+          )}
+        </div>
+      ) : (
+        <div className="teacher-panel">
+          <p>
+            {state.mode === "rain"
+              ? "You reached the end of this question pool. Finish to lock your result."
+              : "Refreshing the next module…"}
+          </p>
+        </div>
+      )}
+      {!results && state.phase.key !== "lobby" && state.phase.key !== "countdown" && !waiting && (
+        <details className="mt-6 text-xs text-muted-foreground">
+          <summary className="cursor-pointer">Finish this session early</summary>
+          <p className="mt-3">
+            This locks your current answers and score. You cannot resume this sitting.
+          </p>
+          <button
+            disabled={busy}
+            onClick={() => void action("finish")}
+            className="lab-button-secondary mt-3"
+          >
+            Lock my result
+          </button>
+        </details>
+      )}
+    </PageShell>
+  );
+}

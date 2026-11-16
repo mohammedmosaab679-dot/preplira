@@ -1,0 +1,9 @@
+// Example only: verify the Nitro build output paths before renaming to wrangler.jsonc.
+// @lovable.dev/vite-tanstack-config determines the production Nitro preset.
+{
+  "name": "the-sat-english-lab",
+  "main": ".output/server/index.mjs",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": ".output/public", "binding": "ASSETS" }
+}

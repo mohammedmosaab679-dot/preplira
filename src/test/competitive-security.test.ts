@@ -1,0 +1,180 @@
+import { PGlite } from "@electric-sql/pglite";
+import { readFile } from "node:fs/promises";
+import { beforeAll, afterAll, describe, it, expect } from "vitest";
+let db: PGlite;
+const a = "00000000-0000-4000-8000-000000000001",
+  b = "00000000-0000-4000-8000-000000000002",
+  t = "00000000-0000-4000-8000-000000000003";
+async function user(id: string) {
+  await db.exec(
+    `RESET ROLE;SET ROLE authenticated;SELECT set_config('request.jwt.claim.sub','${id}',false);`,
+  );
+}
+async function admin() {
+  await db.exec("RESET ROLE");
+}
+async function scalar(sql: string) {
+  return Object.values((await db.query<Record<string, unknown>>(sql)).rows[0]!)[0];
+}
+async function room(mode = "rain", solo = false) {
+  return (await scalar(
+    `SELECT public.create_competition_room('${a}','${mode}',${solo},'CODE${++code}','${JSON.stringify(Array.from({ length: mode === "full" ? 98 : 5 }, (_, i) => ({ id: "q" + i, answer: "0" })))}')`,
+  )) as string;
+}
+let code = 0;
+beforeAll(async () => {
+  db = new PGlite();
+  await db.exec(`CREATE ROLE anon;CREATE ROLE authenticated;CREATE ROLE service_role BYPASSRLS;CREATE SCHEMA auth;CREATE SCHEMA storage;
+ CREATE TABLE auth.users(id uuid PRIMARY KEY,email text,raw_user_meta_data jsonb DEFAULT '{}');
+ CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+ CREATE TABLE storage.buckets(id text PRIMARY KEY,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+ CREATE TABLE storage.objects(id uuid DEFAULT gen_random_uuid(),bucket_id text,name text);ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
+ GRANT USAGE ON SCHEMA auth,storage,public TO authenticated,service_role;GRANT SELECT,INSERT,DELETE ON storage.objects TO authenticated;`);
+  const journal = JSON.parse(await readFile("drizzle/migrations/meta/_journal.json", "utf8"));
+  for (const entry of journal.entries)
+    await db.exec(await readFile(`drizzle/migrations/${entry.tag}.sql`, "utf8"));
+  await db.exec(
+    `INSERT INTO auth.users VALUES('${a}','a@example.test','{"account_type":"student"}'),('${b}','b@example.test','{"account_type":"student"}'),('${t}','teacher@example.test','{"account_type":"teacher"}');`,
+  );
+}, 60000);
+afterAll(async () => {
+  await db?.close();
+});
+describe("Competitive credit security", () => {
+  it("blocks browser grading, secret papers and credit changes", async () => {
+    await user(a);
+    await expect(
+      db.exec(`SELECT public.save_competition_answer('${a}',gen_random_uuid(),0,'0',true)`),
+    ).rejects.toThrow();
+    await expect(db.exec("SELECT * FROM competition_papers")).rejects.toThrow();
+    await expect(db.exec(`UPDATE profiles SET credits=9999 WHERE id='${a}'`)).rejects.toThrow();
+    await expect(
+      db.exec(`UPDATE profiles SET lifetime_credits=9999 WHERE id='${a}'`),
+    ).rejects.toThrow();
+    await expect(db.exec(`INSERT INTO profiles(id) VALUES('${a}')`)).rejects.toThrow();
+  });
+  it("requires student membership, both ready and the host to start", async () => {
+    await admin();
+    await expect(
+      db.exec(`SELECT create_competition_room('${t}','rain',true,'TEACHER','[{}]')`),
+    ).rejects.toThrow();
+    const id = await room();
+    await db.exec(`SELECT join_competition_room('${b}','CODE${code}')`);
+    await expect(db.exec(`SELECT start_competition('${a}','${id}')`)).rejects.toThrow();
+    await db.exec(
+      `SELECT ready_competition('${a}','${id}');SELECT ready_competition('${b}','${id}')`,
+    );
+    await expect(db.exec(`SELECT start_competition('${b}','${id}')`)).rejects.toThrow();
+    await db.exec(`SELECT start_competition('${a}','${id}')`);
+    await expect(
+      db.exec(`SELECT save_competition_answer('${a}','${id}',0,'0',true)`),
+    ).rejects.toThrow();
+    await db.exec(
+      `UPDATE competition_rooms SET starts_at=now()-interval '1 second',ends_at=now()+interval '599 seconds' WHERE id='${id}'`,
+    );
+    await db.exec(`SELECT save_competition_answer('${a}','${id}',0,'0',true)`);
+    await expect(
+      db.exec(`SELECT save_competition_answer('${a}','${id}',0,'0',true)`),
+    ).rejects.toThrow();
+    await expect(
+      db.exec(`SELECT save_competition_answer('${b}','${id}',3,'0',true)`),
+    ).rejects.toThrow();
+    await db.exec(
+      `SELECT save_competition_answer('${b}','${id}',0,'1',false);SELECT finish_competition('${a}','${id}');SELECT finish_competition('${b}','${id}')`,
+    );
+    expect(await scalar(`SELECT credits FROM profiles WHERE id='${a}'`)).toBe(3);
+    expect(await scalar(`SELECT credits FROM profiles WHERE id='${b}'`)).toBe(0);
+    await db.exec(`SELECT finish_competition('${a}','${id}')`);
+    expect(await scalar(`SELECT credits FROM profiles WHERE id='${a}'`)).toBe(3);
+  });
+  it("enforces module boundaries, shared breaks and expiry", async () => {
+    await admin();
+    const id = await room("full", true);
+    await db.exec(
+      `UPDATE competition_rooms SET starts_at=now()-interval '1921 seconds',ends_at=now()+interval '6719 seconds' WHERE id='${id}'`,
+    );
+    await expect(
+      db.exec(`SELECT save_competition_answer('${a}','${id}',0,'0',true)`),
+    ).rejects.toThrow();
+    await db.exec(`SELECT save_competition_answer('${a}','${id}',27,'0',true)`);
+    await db.exec(
+      `UPDATE competition_rooms SET starts_at=now()-interval '3841 seconds' WHERE id='${id}'`,
+    );
+    await expect(
+      db.exec(`SELECT save_competition_answer('${a}','${id}',54,'0',true)`),
+    ).rejects.toThrow();
+    await db.exec(
+      `UPDATE competition_rooms SET ends_at=now()-interval '1 second' WHERE id='${id}'`,
+    );
+    await expect(
+      db.exec(`SELECT save_competition_answer('${a}','${id}',27,'0',true)`),
+    ).rejects.toThrow();
+    await db.exec(`SELECT finish_competition('${a}','${id}')`);
+  });
+  it("splits ties once and settles an offline friend without empty-run bonuses", async () => {
+    await admin();
+    const beforeA = Number(await scalar(`SELECT credits FROM profiles WHERE id='${a}'`));
+    const beforeB = Number(await scalar(`SELECT credits FROM profiles WHERE id='${b}'`));
+    const id = await room();
+    await db.exec(
+      `SELECT join_competition_room('${b}','CODE${code}');SELECT ready_competition('${a}','${id}');SELECT ready_competition('${b}','${id}');SELECT start_competition('${a}','${id}');UPDATE competition_rooms SET starts_at=now()-interval '1 second',ends_at=now()+interval '599 seconds' WHERE id='${id}';SELECT save_competition_answer('${a}','${id}',0,'0',true);SELECT save_competition_answer('${b}','${id}',0,'0',true);SELECT finish_competition('${a}','${id}');UPDATE competition_rooms SET ends_at=now()-interval '1 second' WHERE id='${id}';SELECT finish_competition('${a}','${id}');`,
+    );
+    expect(await scalar(`SELECT status FROM competition_rooms WHERE id='${id}'`)).toBe("finished");
+    expect(await scalar(`SELECT credits FROM profiles WHERE id='${a}'`)).toBe(beforeA + 2);
+    expect(await scalar(`SELECT credits FROM profiles WHERE id='${b}'`)).toBe(beforeB + 2);
+    const empty = await room();
+    await db.exec(
+      `SELECT join_competition_room('${b}','CODE${code}');UPDATE competition_rooms SET status='active',starts_at=now()-interval '601 seconds',ends_at=now()-interval '1 second' WHERE id='${empty}';SELECT finish_competition('${a}','${empty}')`,
+    );
+    expect(
+      await scalar(
+        `SELECT sum(credits_awarded)::integer FROM competition_players WHERE room_id='${empty}'`,
+      ),
+    ).toBe(0);
+  });
+  it("caps daily awards and prevents repeated claims", async () => {
+    await admin();
+    await db.exec(
+      `SELECT award_practice_credits('${b}','test-award-0001',300);SELECT award_practice_credits('${b}','test-award-0002',300);SELECT award_practice_credits('${b}','test-award-0002',300)`,
+    );
+    expect(await scalar(`SELECT credits FROM profiles WHERE id='${b}'`)).toBe(100);
+  });
+  it("keeps rank after spending, protects reward contents, and redeems once", async () => {
+    await admin();
+    await db.exec(`UPDATE profiles SET credits=6000 WHERE id='${a}'`);
+    const lifetime = await scalar(`SELECT lifetime_credits FROM profiles WHERE id='${a}'`);
+    await user(a);
+    await expect(db.exec("SELECT content FROM credit_rewards")).rejects.toThrow();
+    await expect(db.exec(`SELECT open_credit_reward('grammar-rescue')`)).rejects.toThrow();
+    expect(await scalar(`SELECT redeem_credit_reward('grammar-rescue')`)).toBe(5000);
+    expect(await scalar(`SELECT redeem_credit_reward('grammar-rescue')`)).toBe(5000);
+    expect(await scalar(`SELECT lifetime_credits FROM profiles WHERE id='${a}'`)).toBe(lifetime);
+    expect(await scalar(`SELECT open_credit_reward('grammar-rescue')`)).toContain("Grammar");
+    await expect(db.exec(`SELECT equip_credit_frame('champion-frame')`)).rejects.toThrow();
+    await scalar(`SELECT redeem_credit_reward('champion-frame')`);
+    await db.exec(`SELECT equip_credit_frame('champion-frame')`);
+    expect(await scalar(`SELECT profile_frame FROM profiles WHERE id='${a}'`)).toBe(
+      "champion-frame",
+    );
+    await user(b);
+    await expect(db.exec(`SELECT open_credit_reward('grammar-rescue')`)).rejects.toThrow();
+    await expect(db.exec(`SELECT redeem_credit_reward('grammar-rescue')`)).rejects.toThrow();
+    const board = await db.query<{ id: string }>("SELECT * FROM student_credit_leaderboard()");
+    expect(board.rows[0]?.id).toBe(a);
+    expect(board.rows.some((row) => row.id === t)).toBe(false);
+  });
+  it('caps old friend-duel rewards and includes them in the shared daily budget', async () => {
+    await admin();
+    const c='00000000-0000-4000-8000-000000000004';
+    const d='00000000-0000-4000-8000-000000000005';
+    await db.exec(`INSERT INTO auth.users VALUES('${c}','c@example.test','{"account_type":"student"}'),('${d}','d@example.test','{"account_type":"student"}');SELECT award_practice_credits('${c}','initial-budget',98);`);
+    const id=await scalar(`INSERT INTO challenges(test_id,creator_id,creator_score,creator_seconds,reward) VALUES(1,'${c}',5,60,50) RETURNING id`);
+    await db.exec(`SELECT complete_challenge('${id}','${d}','Friend',1,60)`);
+    expect(await scalar(`SELECT credits FROM profiles WHERE id='${c}'`)).toBe(100);
+    expect(await scalar(`SELECT points FROM practice_awards WHERE attempt_id='duel:${id}'`)).toBe(2);
+    await expect(db.exec(`SELECT complete_challenge('${id}','${d}','Friend',1,60)`)).rejects.toThrow('already finished');
+    const zero=await scalar(`INSERT INTO challenges(test_id,creator_id,creator_score,creator_seconds) VALUES(1,'${c}',0,60) RETURNING id`);
+    await db.exec(`SELECT complete_challenge('${zero}','${d}','Friend',0,60)`);
+    expect(await scalar(`SELECT credits FROM profiles WHERE id='${d}'`)).toBe(0);
+  });
+});

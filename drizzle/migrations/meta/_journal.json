@@ -1,0 +1,111 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1790945799378,
+      "tag": "0000_create_profiles_table",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1790946046079,
+      "tag": "0001_add_credits_and_rewards",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1790946059227,
+      "tag": "0002_add_country_and_leaderboard_policy",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1790946399307,
+      "tag": "0003_create_challenges",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1791230400000,
+      "tag": "0004_hardening_progress_and_ai",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1791456000000,
+      "tag": "0005_classrooms_and_pro",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1791456600000,
+      "tag": "0006_pro_library",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1792108800000,
+      "tag": "0007_tutor_network",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1794844800000,
+      "tag": "0008_teachers_hub",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794844860000,
+      "tag": "0009_teacher_social_planner",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794844920000,
+      "tag": "0010_student_hub",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1794844980000,
+      "tag": "0011_competitive_practice",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1794845040000,
+      "tag": "0012_credit_rewards",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1794845100000,
+      "tag": "0013_existing_account_profiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1794845160000,
+      "tag": "0014_grind_credit_economy",
+      "breakpoints": true
+    }
+  ]
+}

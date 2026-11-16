@@ -1,0 +1,141 @@
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ReactNode } from "react";
+import { Route } from "@/routes/mock-exam";
+import { advanceExam, createExam, type ExamState } from "@/lib/exam-engine";
+
+vi.mock("@tanstack/react-router", () => ({
+  createFileRoute: () => (options: unknown) => ({ options, useSearch: () => ({}) }),
+  Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
+}));
+vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@/hooks/use-pro-access", () => ({
+  useProAccess: () => ({ allowed: true, checking: false }),
+}));
+vi.mock("@/lib/pro-exams.functions", () => ({
+  startProExam: async ({ data }: { data: { mode: "full" | "rw" | "math" } }) =>
+    createExam(data.mode),
+  getProPapers: async () => [],
+}));
+vi.mock("@/lib/exam-credits.functions", () => ({ claimExamCredits: vi.fn() }));
+vi.mock("@/components/PageShell", () => ({
+  PageShell: ({ children, title }: { children: ReactNode; title: string }) => (
+    <div>
+      <h1>{title}</h1>
+      {children}
+    </div>
+  ),
+}));
+vi.mock("@/hooks/use-auth", () => ({ useAuth: () => ({ user: null }) }));
+vi.mock("@/components/DesmosGraph", () => ({ DesmosGraph: () => <div>Graphing workspace</div> }));
+const Session = Route.options.component as () => ReactNode;
+const saved = () => JSON.parse(localStorage.getItem("sel:mock-exam:v1")!) as ExamState;
+const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
+
+beforeEach(() => {
+  localStorage.clear();
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-10-09T14:00:00Z"));
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+describe("Exam sitting lifecycle", () => {
+  it("enters the dedicated exam, saves answers, and resumes the exact question", async () => {
+    render(<Session />);
+    await act(async () => {
+      click("Start full SAT mock");
+    });
+    expect(screen.getByTestId("exam-workspace")).toBeVisible();
+    expect(screen.queryByText("A clear head. A complete test.")).toBeNull();
+    click(/^Answer A:/);
+    click("Next");
+    click("Next");
+    expect(saved().questionIndex).toBe(2);
+    click("Save and exit exam");
+    click("Save & exit");
+    expect(screen.getByRole("button", { name: "Resume exam" })).toBeVisible();
+    click("Resume exam");
+    expect(screen.getByRole("region", { name: "Question 3" })).toBeVisible();
+    click("Question 3 of 27");
+    expect(screen.getByRole("button", { name: "Question 1, answered" })).toBeVisible();
+  });
+  it("automatically submits a timed-out module once and closes its open tool dialog", () => {
+    const exam = { ...createExam("rw"), deadline: Date.now() + 1000 };
+    localStorage.setItem("sel:mock-exam:v1", JSON.stringify(exam));
+    render(<Session />);
+    click("Resume exam");
+    click("Directions");
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+    expect(saved().stage).toBe(1);
+    expect(saved().modules[1]).toHaveLength(27);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Module 2");
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+    expect(saved().stage).toBe(1);
+    click("Question 1 of 27");
+    expect(
+      within(screen.getByRole("dialog")).getAllByRole("button", { name: /^Question \d+,/ }),
+    ).toHaveLength(27);
+    expect(screen.getByRole("dialog")).toHaveTextContent("Only this module is available.");
+  });
+  it("keeps the deadline running after save-and-exit", async () => {
+    render(<Session />);
+    await act(async () => {
+      click("Start full SAT mock");
+    });
+    const deadline = saved().deadline;
+    click("Save and exit exam");
+    click("Save & exit");
+    act(() => {
+      vi.advanceTimersByTime(60000);
+    });
+    click("Resume exam");
+    expect(saved().deadline).toBe(deadline);
+    expect(screen.getByText("31:00")).toBeVisible();
+  });
+  it("starts Math automatically when the scheduled break ends", () => {
+    const exam = advanceExam(advanceExam(createExam("full")));
+    localStorage.setItem(
+      "sel:mock-exam:v1",
+      JSON.stringify({ ...exam, deadline: Date.now() + 1000 }),
+    );
+    render(<Session />);
+    click("Resume exam");
+    expect(screen.getByRole("heading", { name: "Take a breath." })).toBeVisible();
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(saved().stage).toBe(3);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Math: Module 1");
+    expect(screen.getByRole("button", { name: "Calculator" })).toBeVisible();
+    expect(screen.getByText("35:00")).toBeVisible();
+  });
+  it("archives the completed sitting once and restores page scrolling", () => {
+    const exam = advanceExam(createExam("rw"));
+    localStorage.setItem(
+      "sel:mock-exam:v1",
+      JSON.stringify({ ...exam, deadline: Date.now() + 1000 }),
+    );
+    render(<Session />);
+    click("Resume exam");
+    expect(document.body.style.overflow).toBe("hidden");
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(screen.getByRole("heading", { name: "Exam complete. Time to improve." })).toBeVisible();
+    expect(JSON.parse(localStorage.getItem("sel:exam-archive")!)).toHaveLength(1);
+    expect(document.body.style.overflow).not.toBe("hidden");
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(JSON.parse(localStorage.getItem("sel:exam-archive")!)).toHaveLength(1);
+  });
+});

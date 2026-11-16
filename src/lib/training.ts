@@ -1,0 +1,289 @@
+import { ALL_EXAM_QUESTIONS, cleanNumericAnswer, isCorrect, type ExamQuestion } from "./exam-bank";
+import { recordAttempt, type StudyAttempt, type StudyItem } from "./study-history";
+import { questionKey } from "./question-bank";
+import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
+
+export function answerIsValid(q: ExamQuestion, value: string) {
+  return q.input === "number"
+    ? cleanNumericAnswer(value) !== ""
+    : q.choices[Number(value)] !== undefined && value !== "";
+}
+
+export type Confidence = "sure" | "unsure";
+export type DrillAnswer = { value: string; confidence: Confidence; seconds: number; stake?: number; pointChange?: number };
+export type ReviewRecord = {
+  reviewedAt: string;
+  dueAt: string;
+  level: number;
+  correct: boolean;
+  note?: string;
+};
+export type ReviewProgress = Record<string, ReviewRecord>;
+export const REVIEW_KEY = "sel:revision:v1";
+export const BOOKMARK_KEY = "sel:bookmarks:v1";
+export const LAB_EVENT = "sel:lab-state-updated";
+
+export function localDay(date = new Date()) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+export function readLabValue<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+export function writeLabValue(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    window.dispatchEvent(new Event(LAB_EVENT));
+    return true;
+  } catch {
+    return false;
+  }
+}
+export function readBookmarks() {
+  const raw = readLabValue<unknown>(BOOKMARK_KEY, []);
+  return Array.isArray(raw) ? raw.filter((id): id is string => typeof id === "string") : [];
+}
+export function readReviewProgress(): ReviewProgress {
+  const raw = readLabValue<unknown>(REVIEW_KEY, {});
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  return Object.fromEntries(
+    Object.entries(raw).filter(
+      ([, x]) =>
+        x &&
+        typeof x === "object" &&
+        Number.isFinite(Date.parse(x.reviewedAt)) &&
+        Number.isFinite(Date.parse(x.dueAt)) &&
+        Number.isInteger(x.level) &&
+        x.level >= 0 &&
+        x.level <= 5 &&
+        typeof x.correct === "boolean" &&
+        (x.note === undefined || typeof x.note === "string"),
+    ),
+  );
+}
+export function questionFromItem(item: StudyItem): ExamQuestion | undefined {
+  if (item.examDetail) {
+    const q = ALL_EXAM_QUESTIONS.find((q) => q.id === item.examDetail?.id);
+    if (q) return q;
+  }
+  if (item.questionId) {
+    const q = ALL_EXAM_QUESTIONS.find((q) => q.id === item.questionId);
+    if (q) return q;
+  }
+  if (item.detail) {
+    const key = `rw-${questionKey(item.detail)}`;
+    return ALL_EXAM_QUESTIONS.find((q) => q.id === key);
+  }
+  return ALL_EXAM_QUESTIONS.find(
+    (q) => q.prompt === item.question || item.question.includes(q.prompt),
+  );
+}
+export function questionObservations(history: StudyAttempt[]) {
+  const map = new Map<
+    string,
+    { count: number; latestCorrect: boolean; at: string; seconds: number; confidence?: Confidence }
+  >();
+  for (const attempt of [...history].sort((a, b) => a.at.localeCompare(b.at)))
+    for (const item of attempt.items) {
+      const q = questionFromItem(item);
+      if (!q) continue;
+      map.set(q.id, {
+        count: (map.get(q.id)?.count ?? 0) + 1,
+        latestCorrect: item.ok,
+        at: attempt.at,
+        seconds: item.seconds ?? 0,
+        ...(item.confidence ? { confidence: item.confidence } : {}),
+      });
+    }
+  return map;
+}
+export function revisionQueue(history: StudyAttempt[], progress: ReviewProgress, now = Date.now()) {
+  const missed = new Map<
+    string,
+    { question: ExamQuestion; lastMiss: string; misses: number; reason: "missed" | "uncertain" }
+  >();
+  for (const attempt of [...history].sort((a, b) => a.at.localeCompare(b.at)))
+    for (const item of attempt.items) {
+      if (item.ok && item.confidence !== "unsure") continue;
+      const q = questionFromItem(item);
+      if (!q) continue;
+      const previous = missed.get(q.id);
+      missed.set(q.id, {
+        question: q,
+        lastMiss: attempt.at,
+        misses: (previous?.misses ?? 0) + 1,
+        reason: item.ok ? "uncertain" : "missed",
+      });
+    }
+  return [...missed.values()]
+    .map((item) => {
+      const saved = progress[item.question.id];
+      const record = saved && saved.reviewedAt >= item.lastMiss ? saved : undefined;
+      return { ...item, record, due: !record || Date.parse(record.dueAt) <= now };
+    })
+    .sort(
+      (a, b) =>
+        Number(b.due) - Number(a.due) ||
+        b.misses - a.misses ||
+        a.lastMiss.localeCompare(b.lastMiss),
+    );
+}
+export function nextReview(
+  previous: ReviewRecord | undefined,
+  correct: boolean,
+  confidence: Confidence,
+  now = Date.now(),
+  note = "",
+): ReviewRecord {
+  const level = correct && confidence === "sure" ? Math.min(5, (previous?.level ?? 0) + 1) : 0;
+  const days = [1, 1, 3, 7, 14, 30][level]!;
+  return {
+    level,
+    correct,
+    reviewedAt: new Date(now).toISOString(),
+    dueAt: new Date(now + (correct ? days * 86400000 : 10 * 60000)).toISOString(),
+    ...(note.trim() ? { note: note.slice(0, 1000) } : {}),
+  };
+}
+export function getSkillPriorities(history: StudyAttempt[]) {
+  const stats = new Map<
+    string,
+    { skill: string; total: number; correct: number; unsure: number; seconds: number }
+  >();
+  for (const attempt of history.slice(0, 12))
+    for (const item of attempt.items) {
+      const s = stats.get(item.skill) ?? {
+        skill: item.skill,
+        total: 0,
+        correct: 0,
+        unsure: 0,
+        seconds: 0,
+      };
+      s.total++;
+      s.correct += Number(item.ok);
+      s.unsure += Number(item.confidence === "unsure");
+      s.seconds += item.seconds ?? 0;
+      stats.set(item.skill, s);
+    }
+  return [...stats.values()]
+    .map((s) => ({
+      ...s,
+      accuracy: Math.round((s.correct / s.total) * 100),
+      priority: (s.total - s.correct + s.unsure * 0.5 + 1) / (s.total + 3),
+    }))
+    .sort((a, b) => b.priority - a.priority);
+}
+function hash(text: string) {
+  let h = 2166136261;
+  for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
+export function buildDailyDrill(history: StudyAttempt[], day: string, focus = "Auto", count = 8) {
+  const priorities = getSkillPriorities(history),
+    skill = focus === "Auto" ? (priorities[0]?.skill ?? "Standard English") : focus;
+  const observed = priorities.find((s) => s.skill === skill),
+    preferred =
+      observed && observed.total >= 8
+        ? observed.accuracy >= 85
+          ? "advanced"
+          : observed.accuracy < 60
+            ? "foundation"
+            : "standard"
+        : "standard";
+  const seen = questionObservations(history),
+    ranked = [...ALL_EXAM_QUESTIONS].sort((a, b) => {
+      const score = (q: ExamQuestion) =>
+        Number(q.skill === skill) * 100 +
+        Number(!seen.has(q.id)) * 30 +
+        Number(q.difficulty === preferred) * 10;
+      return score(b) - score(a) || hash(`${day}:${a.id}`) - hash(`${day}:${b.id}`);
+    });
+  const target = Math.min(count, ranked.length),
+    focusedCount = Math.ceil(target * 0.75);
+  const pool = ranked.filter((q) => q.skill === skill),
+    families = new Set<string>(),
+    focused: ExamQuestion[] = [];
+  for (const q of pool) {
+    const family = q.id.replace(/-\d+$/, "");
+    if (!families.has(family) && focused.length < focusedCount) {
+      focused.push(q);
+      families.add(family);
+    }
+  }
+  for (const q of pool)
+    if (focused.length < focusedCount && !focused.some((item) => item.id === q.id)) focused.push(q);
+  const mixed = ranked
+    .filter((q) => q.section === focused[0]?.section && q.skill !== skill)
+    .slice(0, target - focused.length);
+  const selected = [...focused, ...mixed];
+  for (const q of ranked)
+    if (selected.length < target && !selected.some((item) => item.id === q.id)) selected.push(q);
+  return { skill, preferred, questions: selected, observed };
+}
+export function saveDrill(
+  source: string,
+  questions: ExamQuestion[],
+  answers: DrillAnswer[],
+  id = `${source}:${new Date().toISOString()}`,
+) {
+  const items: StudyItem[] = questions.map((q, i) => {
+    const a = answers[i];
+    const value = a?.value ?? "";
+    return {
+      skill: q.skill,
+      question: q.prompt,
+      picked: value
+        ? q.input === "choice"
+          ? (q.choices[Number(value)] ?? "(skipped)")
+          : value
+        : "(skipped)",
+      correct: q.input === "choice" ? q.choices[Number(q.answer)]! : q.answer,
+      ok: isCorrect(q, value),
+      seconds: a?.seconds ?? 0,
+      confidence: a?.confidence ?? "unsure",
+      ...(a?.stake !== undefined ? { stake: a.stake, pointChange: a.pointChange ?? 0 } : {}),
+      questionId: q.id,
+      examDetail: q,
+    };
+  });
+  const attempt = recordAttempt({ id, source, at: new Date().toISOString(), items });
+  if (isSupabaseConfigured())
+    void supabase.auth
+      .getUser()
+      .then(async ({ data }) => {
+        if (!data.user) return;
+        const { error } = await supabase.from("study_results").insert({
+          user_id: data.user.id,
+          source,
+          items: JSON.parse(JSON.stringify(items)),
+          created_at: attempt.at,
+        });
+        if (error) console.warn("Training is saved locally; account sync failed:", error.message);
+      })
+      .catch(() => {});
+  return attempt;
+}
+export const LESSON_FOR_SKILL: Record<string, string> = {
+  "Standard English": "agreement",
+  Transitions: "transitions",
+  "Words in Context": "words-in-context",
+  "Craft & Structure": "cross-text",
+  "Information & Ideas": "main-idea-inference",
+  "Rhetorical Synthesis": "rhetorical-synthesis",
+};
+
+export function studyStreak(history: StudyAttempt[], now = new Date()) {
+  const days = new Set(history.map((a) => localDay(new Date(a.at))));
+  let length = 0;
+  const cursor = new Date(now);
+  if (!days.has(localDay(cursor))) cursor.setDate(cursor.getDate() - 1);
+  while (days.has(localDay(cursor))) {
+    length++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return length;
+}

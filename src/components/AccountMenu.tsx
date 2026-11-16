@@ -1,0 +1,100 @@
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { useAuth } from "@/hooks/use-auth";
+import { useAccountRole } from "@/hooks/use-account-role";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+export function AccountMenu({ returnTo }: { returnTo: string }) {
+  const { user, loading } = useAuth();
+  const { role } = useAccountRole(user);
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  if (!user)
+    return (
+      <Link
+        to="/auth"
+        search={{ returnTo }}
+        className="lab-account-link"
+        aria-disabled={loading || undefined}
+      >
+        Account
+      </Link>
+    );
+  const name =
+    typeof user.user_metadata?.["full_name"] === "string"
+      ? user.user_metadata["full_name"]
+      : (user.email ?? "Your account");
+  const signOut = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const result = await supabase.auth.signOut();
+      if (result.error) {
+        setError("Could not sign out. Try again.");
+        return;
+      }
+      void navigate({ to: "/" });
+    } catch {
+      setError("Could not sign out. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="relative">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button className="lab-account-link" aria-label="My account" disabled={busy}>
+            {busy ? "Signing out…" : "Account"}
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-56 border-line bg-paper p-2">
+          <DropdownMenuLabel className="truncate text-xs">{name}</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          {role === "teacher" && (
+            <DropdownMenuItem asChild>
+              <Link to="/teacher">Teachers Hub</Link>
+            </DropdownMenuItem>
+          )}
+          {role === "student" && (
+            <DropdownMenuItem asChild>
+              <Link to="/student">Student Hub</Link>
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuItem asChild>
+            <Link to="/dashboard">My dashboard</Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link to="/pro">Membership & billing</Link>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            disabled={busy}
+            onSelect={() => {
+              void signOut();
+            }}
+          >
+            Sign out
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {error && (
+        <p
+          role="alert"
+          className="absolute right-0 top-full mt-2 w-56 rounded-xl border border-line bg-paper p-3 text-xs shadow-sm"
+        >
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
