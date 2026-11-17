@@ -38,18 +38,34 @@ describe("Numbered exams and competitive rules", () => {
     }
     expect(signatures.size).toBe(300);
   });
-  it("builds 150 complete subject papers with matching full-paper question selections", () => {
+  it("builds 150 complete subject papers and gives English-only papers their own vocabulary", () => {
     for (let n = 1; n <= 150; n++) {
       const full = finish(n, "full", false);
       for (const mode of ["rw", "math"] as const) {
         const e = finish(n, mode, false);
         expect(examQuestions(e)).toHaveLength(mode === "rw" ? 54 : 44);
-        expect(examQuestions(e).map((q) => q.id)).toEqual(
-          examQuestions(full)
-            .filter((q) => q.section === mode)
-            .map((q) => q.id),
-        );
+        const subject = examQuestions(e);
+        const fullSection = examQuestions(full).filter((q) => q.section === mode);
+        if (mode === "math") expect(subject).toEqual(fullSection);
+        else expect(subject.slice(0, 4)).not.toEqual(fullSection.slice(0, 4));
       }
+    }
+  });
+  it("cycles through at least 140 vocabulary targets with no repeated word on adjacent papers", () => {
+    for (const mode of ["full", "rw"] as const) {
+      let previous = new Set<string>();
+      const all = new Set<string>();
+      for (let paper = 1; paper <= (mode === "full" ? 300 : 150); paper++) {
+        const exam = finish(paper, mode, false);
+        const words = examQuestions(exam)
+          .filter((q) => q.section === "rw" && englishQuestionOrder(q) === 0)
+          .map((q) => q.choices[Number(q.answer)]!);
+        expect(new Set(words).size).toBe(8);
+        expect(words.some((word) => previous.has(word))).toBe(false);
+        for (const word of words) all.add(word);
+        previous = new Set(words);
+      }
+      expect(all.size).toBe(144);
     }
   });
   it("uses a fixed hard second module in both sections and still adapts Pro exams", () => {

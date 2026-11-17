@@ -117,7 +117,7 @@ describe("Dedicated exam workspace", () => {
       "Check the subject, not the nearest noun.",
     );
   });
-  it("highlights only selected passage text and can clear it", () => {
+  it("saves multiple highlights with separate notes and lets students remove one", () => {
     const { container } = render(<Harness />);
     const passage = container.querySelector(".exam-passage-text")!;
     const selection = window.getSelection()!,
@@ -128,10 +128,31 @@ describe("Dedicated exam workspace", () => {
     selection.addRange(range);
     click("Highlight");
     expect(passage.querySelector("mark")).toHaveTextContent(passage.textContent!.slice(0, 5));
-    click("Clear highlight");
+    const prompt = container.querySelector(".exam-prompt")!;
+    range.setStart(prompt.firstChild!, 0);
+    range.setEnd(prompt.firstChild!, 5);
+    selection.addRange(range);
+    click("Highlight question text");
+    expect(prompt.querySelector("mark")).toHaveTextContent(prompt.textContent!.slice(0, 5));
+    click("Annotate");
+    fireEvent.change(screen.getByLabelText("Note for highlight 2"), {
+      target: { value: "Track the author’s claim." },
+    });
+    click("Done");
+    click("Next");
+    click("Back");
+    click("Annotate");
+    expect(screen.getByLabelText("Note for highlight 2")).toHaveValue("Track the author’s claim.");
+    click("Remove highlight 2");
+    click("Done");
+    expect(prompt.querySelector("mark")).toBeNull();
+    expect(passage.querySelector("mark")).not.toBeNull();
+    click("Clear passage highlights");
     expect(passage.querySelector("mark")).toBeNull();
     click("Highlight");
-    expect(screen.getByText("Select text in the passage, then choose Highlight.")).toBeVisible();
+    expect(
+      screen.getByText("Select passage or question text, then choose Highlight."),
+    ).toBeVisible();
   });
   it("requires module review and confirmation before submitting", () => {
     const submit = vi.fn();

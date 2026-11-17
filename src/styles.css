@@ -1096,6 +1096,7 @@ i.lab-activity-cell {
   line-height: 1.8;
 }
 .exam-passage-text mark,
+.exam-prompt mark,
 .exam-note-highlight mark {
   background: var(--butter);
   color: var(--ink);

@@ -1,4 +1,6 @@
 import { LAB_EVENT, readLabValue, writeLabValue } from "./training";
+import { AUTHORED_WORDS } from "./vocab-questions";
+import glossary from "./vocab-glossary.json";
 
 export const VOCABULARY_KEY = "sel:vocabulary:v1";
 export const WORD_GROUPS = [
@@ -6,6 +8,7 @@ export const WORD_GROUPS = [
   "Certainty & nuance",
   "Change & influence",
   "Character & style",
+  "Dictionary review",
 ] as const;
 export type WordGroup = (typeof WORD_GROUPS)[number];
 type Distractor = [meaning: string, why: string];
@@ -17,6 +20,7 @@ export type ContextWord = {
   clue: string;
   choices: { text: string; why: string }[];
   answer: number;
+  dictionary?: boolean;
 };
 const entries: [string, WordGroup, string, string, string, Distractor[]][] = [
   [
@@ -388,6 +392,57 @@ export const CONTEXT_WORDS: ContextWord[] = entries.map(
     return { id, group, meaning, sentence, clue, choices, answer };
   },
 );
+
+for (const word of AUTHORED_WORDS) {
+  const clue = `${word.term} means “${word.meaning}.”`;
+  const choices = word.distractors.map((other) => ({
+    text: other.meaning,
+    why: `This describes “${other.term}.”`,
+  }));
+  choices.splice(word.answer, 0, { text: word.meaning, why: clue });
+  CONTEXT_WORDS.push({
+    id: word.term,
+    group: WORD_GROUPS[word.theme],
+    meaning: word.meaning,
+    sentence: word.context.replace("___", word.term),
+    clue,
+    choices,
+    answer: word.answer,
+  });
+}
+
+const glossaryByPart = new Map<string, string[][]>();
+for (const entry of glossary) {
+  const part = entry[1]!;
+  const peers = glossaryByPart.get(part);
+  if (peers) peers.push(entry);
+  else glossaryByPart.set(part, [entry]);
+}
+for (const [index, [id, part, meaning, sentence]] of glossary.entries()) {
+  if (!id || !part || !meaning) continue;
+  const peers = glossaryByPart.get(part)!;
+  const used = new Set([meaning]);
+  const choices = [];
+  for (let offset = 0; choices.length < 3 && offset < peers.length; offset++) {
+    const [other, , definition] = peers[(index * 37 + offset * 17) % peers.length]!;
+    if (!other || !definition || used.has(definition)) continue;
+    used.add(definition);
+    choices.push({ text: definition, why: `This describes “${other}.”` });
+  }
+  const correct = { text: meaning, why: `One meaning of “${id}” is “${meaning}.”` };
+  const answer = index % 4;
+  choices.splice(answer, 0, correct);
+  CONTEXT_WORDS.push({
+    id,
+    group: "Dictionary review",
+    meaning,
+    sentence: sentence ?? "",
+    clue: correct.why,
+    choices,
+    answer,
+    dictionary: true,
+  });
+}
 export type WordReview = {
   level: number;
   attempts: number;

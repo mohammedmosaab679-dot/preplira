@@ -2,9 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { checkProExamAccess } from "@/lib/pro-exams.functions";
-import { BANK, type Question } from "@/lib/question-bank";
+import type { Question } from "@/lib/question-bank";
 import { practiceSectionScore } from "@/lib/practice-score";
-import { selectModule } from "@/lib/exam-bank";
+import { englishQuestionOrder, selectModule, type ExamQuestion } from "@/lib/exam-bank";
 import { QuizRunner, fmt, type QuizResult } from "@/components/QuizRunner";
 import { useGameProgress } from "@/hooks/use-game-progress";
 import { saveResults } from "@/lib/last-results";
@@ -70,22 +70,21 @@ function VerifiedSimulation() {
 }
 
 // The official R&W section uses 27 questions in 32 minutes per module (~71s/question).
-// This site intentionally uses a shorter 12-question-per-module simulation until the
-// question bank is large enough to offer a genuinely full-length, non-repeating test.
+// The short practice format uses 12 questions per module.
 const PACE = Math.round((32 * 60) / 27);
-const MODULE_SIZE = 12;
-const M1 = BANK.slice(0, MODULE_SIZE);
-const STANDARD = BANK.slice(MODULE_SIZE, MODULE_SIZE * 2);
-const HARD: Question[] = [
-  ...selectModule("rw", 2, 71, [], "hard").slice(0, 8),
-  ...selectModule("rw", 2, 71, [], "hard").slice(-4),
-].map((q) => ({
-  skill: q.skill,
-  passage: q.passage,
-  question: q.prompt,
-  answer: Number(q.answer),
-  options: q.choices.map((text) => ({ text, why: q.explanation })),
-}));
+function shortModule(questions: ExamQuestion[]): Question[] {
+  return [4, 4, 2, 1, 1]
+    .flatMap((count, category) =>
+      questions.filter((q) => englishQuestionOrder(q) === category).slice(0, count),
+    )
+    .map((q) => ({
+      skill: q.skill,
+      passage: q.passage,
+      question: q.prompt,
+      answer: Number(q.answer),
+      options: q.choices.map((text) => ({ text, why: q.explanation })),
+    }));
+}
 
 type RouteLevel = "hard" | "standard";
 
@@ -96,8 +95,19 @@ function FullTestPage() {
   const [completed, setCompleted] = useState<CompletedModule[]>([]);
   const { awardQuestions } = useGameProgress();
   const [route, setRoute] = useState<RouteLevel>("hard");
+  const [seed, setSeed] = useState(71);
+  const [M1, module2] = useMemo(() => {
+    const first = selectModule("rw", 1, seed, []);
+    const second = selectModule(
+      "rw",
+      2,
+      seed + 21,
+      first.map((q) => q.id),
+      route === "hard" ? "hard" : 0,
+    );
+    return [shortModule(first), shortModule(second)];
+  }, [seed, route]);
 
-  const module2 = route === "hard" ? HARD : STANDARD;
   const activeQuestions = stage === 1 ? module2 : M1;
 
   function finishModule(result: QuizResult) {
@@ -154,7 +164,10 @@ function FullTestPage() {
           </ul>
           <div className="flex flex-wrap gap-3">
             <button
-              onClick={() => setStage(0)}
+              onClick={() => {
+                setSeed(Date.now() % 1_000_000_000);
+                setStage(0);
+              }}
               className="rounded-full bg-tomato px-6 py-2.5 font-semibold text-paper"
             >
               Start module 1

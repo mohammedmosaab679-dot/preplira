@@ -39,6 +39,7 @@ import { Route as TeacherRouteImport } from './routes/teacher'
 import { Route as TipsRouteImport } from './routes/tips'
 import { Route as TrainingRouteImport } from './routes/training'
 import { Route as VideosRouteImport } from './routes/videos'
+import { Route as VocabRouteImport } from './routes/vocab'
 import { Route as ChallengeIdRouteImport } from './routes/challenge.$id'
 import { Route as CompeteTestIdRouteImport } from './routes/compete.$testId'
 import { Route as LessonSlugRouteImport } from './routes/lesson.$slug'
@@ -194,6 +195,11 @@ const VideosRoute = VideosRouteImport.update({
   path: '/videos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VocabRoute = VocabRouteImport.update({
+  id: '/vocab',
+  path: '/vocab',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ChallengeIdRoute = ChallengeIdRouteImport.update({
   id: '/challenge/$id',
   path: '/challenge/$id',
@@ -246,6 +252,7 @@ export interface FileRoutesByFullPath {
   '/tips': typeof TipsRoute
   '/training': typeof TrainingRoute
   '/videos': typeof VideosRoute
+  '/vocab': typeof VocabRoute
   '/challenge/$id': typeof ChallengeIdRoute
   '/compete/$testId': typeof CompeteTestIdRoute
   '/lesson/$slug': typeof LessonSlugRoute
@@ -282,6 +289,7 @@ export interface FileRoutesByTo {
   '/tips': typeof TipsRoute
   '/training': typeof TrainingRoute
   '/videos': typeof VideosRoute
+  '/vocab': typeof VocabRoute
   '/challenge/$id': typeof ChallengeIdRoute
   '/compete/$testId': typeof CompeteTestIdRoute
   '/lesson/$slug': typeof LessonSlugRoute
@@ -319,6 +327,7 @@ export interface FileRoutesById {
   '/tips': typeof TipsRoute
   '/training': typeof TrainingRoute
   '/videos': typeof VideosRoute
+  '/vocab': typeof VocabRoute
   '/challenge/$id': typeof ChallengeIdRoute
   '/compete/$testId': typeof CompeteTestIdRoute
   '/lesson/$slug': typeof LessonSlugRoute
@@ -357,6 +366,7 @@ export interface FileRouteTypes {
     | '/tips'
     | '/training'
     | '/videos'
+    | '/vocab'
     | '/challenge/$id'
     | '/compete/$testId'
     | '/lesson/$slug'
@@ -393,6 +403,7 @@ export interface FileRouteTypes {
     | '/tips'
     | '/training'
     | '/videos'
+    | '/vocab'
     | '/challenge/$id'
     | '/compete/$testId'
     | '/lesson/$slug'
@@ -429,6 +440,7 @@ export interface FileRouteTypes {
     | '/tips'
     | '/training'
     | '/videos'
+    | '/vocab'
     | '/challenge/$id'
     | '/compete/$testId'
     | '/lesson/$slug'
@@ -466,6 +478,7 @@ export interface RootRouteChildren {
   TipsRoute: typeof TipsRoute
   TrainingRoute: typeof TrainingRoute
   VideosRoute: typeof VideosRoute
+  VocabRoute: typeof VocabRoute
   ChallengeIdRoute: typeof ChallengeIdRoute
   CompeteTestIdRoute: typeof CompeteTestIdRoute
   LessonSlugRoute: typeof LessonSlugRoute
@@ -683,6 +696,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VideosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/vocab': {
+      id: '/vocab'
+      path: '/vocab'
+      fullPath: '/vocab'
+      preLoaderRoute: typeof VocabRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/challenge/$id': {
       id: '/challenge/$id'
       path: '/challenge/$id'
@@ -757,6 +777,7 @@ const rootRouteChildren: RootRouteChildren = {
   TipsRoute: TipsRoute,
   TrainingRoute: TrainingRoute,
   VideosRoute: VideosRoute,
+  VocabRoute: VocabRoute,
   ChallengeIdRoute: ChallengeIdRoute,
   CompeteTestIdRoute: CompeteTestIdRoute,
   LessonSlugRoute: LessonSlugRoute,

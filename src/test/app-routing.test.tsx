@@ -124,7 +124,7 @@ describe("App routing", () => {
     ).not.toBeInTheDocument();
     expect(
       within(screen.getByRole("navigation", { name: "Primary" })).getAllByRole("link"),
-    ).toHaveLength(6);
+    ).toHaveLength(7);
   });
   it("explains all four graphing strategies and resets independent practice between them", async () => {
     await renderAt("/learn?view=math");
@@ -179,6 +179,7 @@ describe("App routing", () => {
       ["/revision", "Turn mistakes into progress."],
       ["/rule-lab", "See the rule in action."],
       ["/review-plan", "A plan you can follow."],
+      ["/vocab", "Vocab"],
     ]) {
       await renderAt(path!);
       expect(screen.getByRole("heading", { level: 1, name: heading! })).toBeVisible();
@@ -191,6 +192,7 @@ describe("App routing", () => {
     expect(links.map((link) => link.textContent)).toEqual([
       "Dashboard",
       "English",
+      "Vocab",
       "Math",
       "Practice",
       "Exams",

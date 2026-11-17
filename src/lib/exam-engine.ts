@@ -6,6 +6,12 @@ import {
   type ExamQuestion,
 } from "./exam-bank";
 export type ExamMode = "full" | "rw" | "math";
+export type ExamHighlight = {
+  area: "passage" | "prompt";
+  start: number;
+  end: number;
+  note?: string;
+};
 export type ExamState = {
   seed: number;
   contentVersion?: ExamContentVersion;
@@ -17,7 +23,7 @@ export type ExamState = {
   flags: string[];
   excluded: Record<string, number[]>;
   notes: Record<string, string>;
-  highlights: Record<string, string>;
+  highlights: Record<string, string | ExamHighlight[]>;
   deadline: number;
   startedAt: string;
   submittedAt?: string;
@@ -33,6 +39,10 @@ export const STAGES = [
 ];
 export function examQuestions(exam: ExamState) {
   return [0, 1, 3, 4].flatMap((k) => exam.modules[k] ?? []);
+}
+function readingSeed(seed: number, mode: ExamMode | undefined, version: ExamContentVersion) {
+  // Full-length and subject-only numbered papers have separate vocabulary sequences.
+  return mode === "rw" && version >= 4 ? seed + 300 * 104729 : seed;
 }
 export function scoreQuestions(exam: ExamState, questions: ExamQuestion[]) {
   return questions.filter((q) => isCorrect(q, exam.answers[q.id])).length;
@@ -56,7 +66,7 @@ export function createExam(
       [stage]: selectModule(
         mode === "math" ? "math" : "rw",
         1,
-        mode === "math" ? seed + 321 : seed,
+        mode === "math" ? seed + 321 : readingSeed(seed, mode, contentVersion),
         [],
         0,
         contentVersion,
@@ -81,7 +91,7 @@ export function advanceExam(current: ExamState, now = Date.now()): ExamState {
     modules[1] = selectModule(
       "rw",
       2,
-      current.seed + 21,
+      readingSeed(current.seed, current.mode, current.contentVersion ?? 1) + 21,
       first.map((q) => q.id),
       current.adaptive === false
         ? "hard"

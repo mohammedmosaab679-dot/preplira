@@ -1,5 +1,6 @@
 import { LONG_READING_QUESTIONS } from "./long-reading";
 import { HARD_READING_QUESTIONS } from "./extended-reading";
+import { VOCAB_QUESTIONS } from "./vocab-questions";
 import { buildMathVariants, mathVariantFamily } from "./math-practice-variants";
 import { ALL_QUESTIONS, questionKey, type Question } from "./question-bank";
 
@@ -694,12 +695,13 @@ export const READING_BANK = [
   ...originalReading,
   ...HARD_READING_QUESTIONS,
   ...LONG_READING_QUESTIONS,
+  ...VOCAB_QUESTIONS,
 ];
 export const MATH_BANK = [...mathBank, ...mathVariants];
 export const ALL_EXAM_QUESTIONS = [...READING_BANK, ...MATH_BANK];
 export const MATH_VARIANT_COUNT = mathVariants.length;
-export const CURRENT_EXAM_CONTENT = 3;
-export type ExamContentVersion = 1 | 2 | typeof CURRENT_EXAM_CONTENT;
+export const CURRENT_EXAM_CONTENT = 4;
+export type ExamContentVersion = 1 | 2 | 3 | typeof CURRENT_EXAM_CONTENT;
 
 export function cleanNumericAnswer(input: string): string {
   const value = input.trim();
@@ -725,6 +727,33 @@ function shuffle<T>(items: T[], seed: number): T[] {
   }
   return arr;
 }
+const vocabularyTracks = [false, true].map((advanced) => {
+  const pool = shuffle(
+    VOCAB_QUESTIONS.filter((q) => (q.difficulty === "advanced") === advanced),
+    advanced ? 211 : 107,
+  );
+  const lengths = advanced ? [13, 15, 17, 19] : [17, 19, 21, 23];
+  let start = 0;
+  return lengths.map((length) => {
+    const track = pool.slice(start, start + length);
+    start += length;
+    return track;
+  });
+});
+
+function selectVocabulary(moduleNumber: 1 | 2, seed: number, high: boolean, taken: Set<string>) {
+  const tracks = vocabularyTracks[Number(high)]!;
+  const paperSeed = moduleNumber === 2 ? seed - 21 : seed;
+  const paper = paperSeed / 104729;
+  if (Number.isInteger(paper) && paper > 0) {
+    // Walk four tracks of different lengths so adjacent numbered papers never repeat a word.
+    return tracks.map((track) => track[(paper * 4 + (moduleNumber - 1)) % track.length]!);
+  }
+  return shuffle(
+    tracks.flat().filter((question) => !taken.has(question.id)),
+    seed,
+  ).slice(0, 4);
+}
 // Within each English module: vocabulary, comprehension, conventions, transitions, notes.
 export function englishQuestionOrder(question: Pick<ExamQuestion, "skill">): number {
   const skill = question.skill.toLowerCase();
@@ -745,11 +774,13 @@ export function selectModule(
   const count = section === "rw" ? 27 : 22;
   const taken = new Set(takenIds);
   const high = moduleNumber === 2 && (route === "hard" || route >= 0.65);
-  if (section === "rw" && contentVersion === CURRENT_EXAM_CONTENT) {
+  if (section === "rw" && contentVersion >= 3) {
     // 15 or 16 questions before conventions, followed by transitions and synthesis.
     const comprehensionCount = 11 + ((seed >>> 0) % 2);
     const counts = [4, comprehensionCount, 17 - comprehensionCount, 3, 3];
     return counts.flatMap((size, category) => {
+      if (category === 0 && contentVersion >= 4)
+        return selectVocabulary(moduleNumber, seed, high, taken);
       const pool = high
         ? category === 1
           ? LONG_READING_QUESTIONS

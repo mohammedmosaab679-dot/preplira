@@ -20,6 +20,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { FormulaReference } from "@/components/ExamCalculator";
 import { CalculatorDock } from "@/components/CalculatorDock";
 import { STAGES, type ExamState } from "@/lib/exam-engine";
+import type { ExamHighlight } from "@/lib/exam-engine";
 import type { ExamQuestion } from "@/lib/exam-bank";
 
 export const examTime = (seconds: number) =>
@@ -53,6 +54,20 @@ type Props<T extends WorkspaceState> = {
   error?: string;
 };
 type Panel = "directions" | "questions" | "notes" | "exit" | "submit" | null;
+
+function markedText(text: string, area: ExamHighlight["area"], highlights: ExamHighlight[]) {
+  let offset = 0;
+  const parts: ReactNode[] = [];
+  for (const { start, end } of highlights
+    .filter((h) => h.area === area)
+    .sort((a, b) => a.start - b.start)) {
+    if (start < offset || end <= start || end > text.length) continue;
+    parts.push(text.slice(offset, start), <mark key={start}>{text.slice(start, end)}</mark>);
+    offset = end;
+  }
+  parts.push(text.slice(offset));
+  return parts;
+}
 
 function QuestionGrid({
   exam,
@@ -177,8 +192,28 @@ export function ExamWorkspace<T extends WorkspaceState>({
   const response = exam.answers[q.id] ?? "";
   const flagged = exam.flags.includes(q.id);
   const excluded = exam.excluded[q.id] ?? [];
-  const mark = exam.highlights[q.id] ?? "";
-  const markAt = mark ? q.passage.indexOf(mark) : -1;
+  const savedHighlights = exam.highlights[q.id];
+  const oldOffset =
+    typeof savedHighlights === "string" && savedHighlights
+      ? q.passage.indexOf(savedHighlights)
+      : -1;
+  const highlights: ExamHighlight[] = Array.isArray(savedHighlights)
+    ? savedHighlights
+    : oldOffset >= 0 && typeof savedHighlights === "string"
+      ? [{ area: "passage", start: oldOffset, end: oldOffset + savedHighlights.length }]
+      : [];
+  const promptText = q.section === "math" && q.passage ? `${q.passage}\n\n${q.prompt}` : q.prompt;
+  const saveHighlights = (update: (items: ExamHighlight[]) => ExamHighlight[]) =>
+    onChange((old) => {
+      const current = old.highlights[q.id];
+      return {
+        ...old,
+        highlights: {
+          ...old.highlights,
+          [q.id]: update(Array.isArray(current) ? current : highlights),
+        },
+      };
+    });
   const answered = questions.filter((item) => hasExamAnswer(exam, item.id)).length;
   const marked = questions.filter((item) => exam.flags.includes(item.id)).length;
 
@@ -254,18 +289,30 @@ export function ExamWorkspace<T extends WorkspaceState>({
     });
   const highlight = () => {
     const selection = window.getSelection();
-    const text = selection?.toString().trim() ?? "";
+    const range = selection?.rangeCount ? selection.getRangeAt(0) : undefined;
+    const area =
+      range && passageRef.current?.contains(range.commonAncestorContainer) ? "passage" : "prompt";
+    const target = area === "passage" ? passageRef.current : headingRef.current;
     if (
-      !text ||
-      !selection?.anchorNode ||
-      !selection.focusNode ||
-      !passageRef.current?.contains(selection.anchorNode) ||
-      !passageRef.current.contains(selection.focusNode)
+      review ||
+      !selection ||
+      !range ||
+      !range.toString().trim() ||
+      !target?.contains(range.commonAncestorContainer)
     ) {
-      setHint("Select text in the passage, then choose Highlight.");
+      setHint("Select passage or question text, then choose Highlight.");
       return;
     }
-    onChange((old) => ({ ...old, highlights: { ...old.highlights, [q.id]: text } }));
+    const prefix = document.createRange();
+    prefix.selectNodeContents(target);
+    prefix.setEnd(range.startContainer, range.startOffset);
+    const start = prefix.toString().length;
+    const end = start + range.toString().length;
+    if (highlights.some((mark) => mark.area === area && start < mark.end && end > mark.start)) {
+      setHint("That selection overlaps a saved highlight.");
+      return;
+    }
+    saveHighlights((items) => [...items, { area, start, end }]);
     selection.removeAllRanges();
     setHint("Highlight saved.");
   };
@@ -356,12 +403,11 @@ export function ExamWorkspace<T extends WorkspaceState>({
                 <span>{showCalc ? "Hide calculator" : "Calculator"}</span>
               </button>
             </>
-          ) : (
-            <button className="exam-tool-button" onClick={() => setPanel("notes")}>
-              <Highlighter size={18} />
-              <span>Highlights & Notes</span>
-            </button>
-          )}
+          ) : null}
+          <button className="exam-tool-button" onClick={() => setPanel("notes")}>
+            <NotebookPen size={18} />
+            <span>Annotate</span>
+          </button>
           <button
             className="exam-tool-button"
             aria-label="Toggle larger exam text"
@@ -460,12 +506,12 @@ export function ExamWorkspace<T extends WorkspaceState>({
                   </button>
                   <button
                     className="exam-text-button"
-                    disabled={!mark}
+                    disabled={!highlights.some((mark) => mark.area === "passage")}
                     onClick={() =>
-                      onChange((old) => ({ ...old, highlights: { ...old.highlights, [q.id]: "" } }))
+                      saveHighlights((items) => items.filter((mark) => mark.area !== "passage"))
                     }
                   >
-                    Clear highlight
+                    Clear passage highlights
                   </button>
                   <button
                     className="exam-text-button"
@@ -516,15 +562,7 @@ export function ExamWorkspace<T extends WorkspaceState>({
                     <div className="exam-line-reader" aria-hidden="true" style={{ top: readerY }} />
                   )}
                   <p ref={passageRef} className="exam-passage-text">
-                    {markAt >= 0 ? (
-                      <>
-                        {q.passage.slice(0, markAt)}
-                        <mark>{mark}</mark>
-                        {q.passage.slice(markAt + mark.length)}
-                      </>
-                    ) : (
-                      q.passage
-                    )}
+                    {markedText(q.passage, "passage", highlights)}
                   </p>
                 </div>
               </section>
@@ -584,9 +622,16 @@ export function ExamWorkspace<T extends WorkspaceState>({
               </div>
               <div className="exam-question-body">
                 <h2 className="exam-prompt" ref={headingRef} tabIndex={-1}>
-                  {q.section === "math" && q.passage ? `${q.passage}\n\n` : ""}
-                  {q.prompt}
+                  {markedText(promptText, "prompt", highlights)}
                 </h2>
+                <button
+                  className="exam-text-button mb-4"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={highlight}
+                >
+                  <Highlighter size={15} />
+                  Highlight question text
+                </button>
                 {q.input === "number" ? (
                   <div className="exam-numeric">
                     <label htmlFor={`response-${q.id}`}>Your answer</label>
@@ -809,8 +854,8 @@ export function ExamWorkspace<T extends WorkspaceState>({
         <ExamModal
           panel={panel}
           setPanel={setPanel}
-          title={`Notes · Question ${index + 1}`}
-          description="Notes stay with this question and are saved as you type."
+          title={`Annotations · Question ${index + 1}`}
+          description="Select passage or question text and choose Highlight. You can add a note to each highlight or to the whole question."
         >
           <label className="exam-note-label" htmlFor="exam-note">
             Your working and reminders
@@ -828,10 +873,39 @@ export function ExamWorkspace<T extends WorkspaceState>({
             }
             placeholder="Write a note for yourself…"
           />
-          {mark && (
-            <div className="exam-note-highlight">
-              <span>Saved passage highlight</span>
-              <mark>{mark}</mark>
+          {highlights.length > 0 && (
+            <div className="grid max-h-[32vh] gap-3 overflow-auto pr-2">
+              {highlights.map((highlight, i) => (
+                <div key={`${highlight.area}-${highlight.start}`} className="exam-note-highlight">
+                  <mark>
+                    {(highlight.area === "passage" ? q.passage : promptText).slice(
+                      highlight.start,
+                      highlight.end,
+                    )}
+                  </mark>
+                  <textarea
+                    aria-label={`Note for highlight ${i + 1}`}
+                    className="exam-note-input mt-2"
+                    rows={2}
+                    maxLength={1000}
+                    placeholder="Add a note to this highlight…"
+                    value={highlight.note ?? ""}
+                    onChange={(event) => {
+                      const note = event.currentTarget.value;
+                      saveHighlights((items) =>
+                        items.map((item, j) => (j === i ? { ...item, note } : item)),
+                      );
+                    }}
+                  />
+                  <button
+                    className="exam-text-button mt-1"
+                    aria-label={`Remove highlight ${i + 1}`}
+                    onClick={() => saveHighlights((items) => items.filter((_, j) => j !== i))}
+                  >
+                    Remove highlight
+                  </button>
+                </div>
+              ))}
             </div>
           )}
           <button className="exam-next-button justify-center" onClick={() => setPanel(null)}>

@@ -55,11 +55,27 @@ describe("Exam sitting lifecycle", () => {
     click("Next");
     click("Next");
     expect(saved().questionIndex).toBe(2);
+    const passage = screen.getByRole("region", { name: "Reading passage" });
+    const text = passage.querySelector(".exam-passage-text")!.firstChild!;
+    const range = document.createRange();
+    range.setStart(text, 0);
+    range.setEnd(text, 5);
+    window.getSelection()!.removeAllRanges();
+    window.getSelection()!.addRange(range);
+    click("Highlight");
+    click("Annotate");
+    fireEvent.change(screen.getByLabelText("Note for highlight 1"), {
+      target: { value: "Evidence for the main claim" },
+    });
+    click("Done");
     click("Save and exit exam");
     click("Save & exit");
     expect(screen.getByRole("button", { name: "Resume exam" })).toBeVisible();
     click("Resume exam");
     expect(screen.getByRole("region", { name: "Question 3" })).toBeVisible();
+    click("Annotate");
+    expect(screen.getByLabelText("Note for highlight 1")).toHaveValue("Evidence for the main claim");
+    click("Done");
     click("Question 3 of 27");
     expect(screen.getByRole("button", { name: "Question 1, answered" })).toBeVisible();
   });

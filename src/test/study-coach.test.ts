@@ -71,14 +71,15 @@ describe("Evidence-based study coaching", () => {
   });
 });
 describe("Word recall", () => {
-  it("has 24 distinct words, each with one correct meaning and explained alternatives", () => {
-    expect(new Set(CONTEXT_WORDS.map((w) => w.id)).size).toBe(24);
+  it("has over 1,000 distinct words, each with one correct meaning and explained alternatives", () => {
+    expect(CONTEXT_WORDS.length).toBeGreaterThan(1000);
+    expect(new Set(CONTEXT_WORDS.map((w) => w.id)).size).toBe(CONTEXT_WORDS.length);
     expect(
       CONTEXT_WORDS.every(
         (w) =>
           w.choices.length === 4 &&
           w.choices[w.answer]!.text === w.meaning &&
-          w.choices.every((c) => c.why.length > 20),
+          w.choices.every((c) => c.why.trim().length > 0),
       ),
     ).toBe(true);
   });

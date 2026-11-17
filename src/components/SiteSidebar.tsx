@@ -33,6 +33,7 @@ export function SiteSidebar() {
     { to: "/dashboard", label: "My dashboard", icon: LayoutDashboard },
     { to: "/learn", label: "Learning library", icon: BookOpen },
     { to: "/english", label: "English Hub", icon: BookOpen },
+    { to: "/vocab", label: "Vocab", icon: BookOpen },
     { to: "/math", label: "Math Hub", icon: PencilRuler },
     { to: "/practice", label: "Daily practice", icon: PencilRuler },
     { to: "/question-bank", label: "Question bank", icon: ListFilter },

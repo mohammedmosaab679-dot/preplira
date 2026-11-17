@@ -55,6 +55,11 @@ export function SubjectHub({ subject }: { subject: "rw" | "math" }) {
           <Link to={english ? "/learn" : "/math-lab"} className="lab-button-secondary">
             {english ? "Explore lessons" : "Open Math & Desmos"}
           </Link>
+          {english && (
+            <Link to="/vocab" className="lab-button-secondary">
+              Study vocab
+            </Link>
+          )}
         </div>
       </section>
       <section className="mt-8">

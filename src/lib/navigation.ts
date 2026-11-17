@@ -5,6 +5,11 @@ export const PRIMARY_NAV_ITEMS = [
     to: "/english",
     description: "Reading & Writing lessons, practice, and resources",
   },
+  {
+    label: "Vocab",
+    to: "/vocab",
+    description: "Look up words, quiz yourself, and review on a schedule",
+  },
   { label: "Math", to: "/math", description: "Math practice, Desmos, and resources" },
   { label: "Practice", to: "/practice", description: "Daily training and custom question sets" },
   {
@@ -55,11 +60,6 @@ export const NAV_ITEMS = [
     label: "Teachers Hub",
     to: "/teacher",
     description: "Teacher accounts: courses, community, and your free assistant",
-  },
-  {
-    label: "Word workshop",
-    to: "/learn",
-    description: "Vocabulary in context, explained choices and spaced word recall",
   },
   {
     label: "Practice exam library",
@@ -145,7 +145,7 @@ export function navigationSection(path: string) {
     ].includes(path)
   )
     return "/real-exams";
-  if (path === "/english" || path === "/math") return path;
+  if (path === "/english" || path === "/math" || path === "/vocab") return path;
   if (["/teacher", "/classroom", "/student"].includes(path)) return "/student";
   return "";
 }

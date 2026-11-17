@@ -81,16 +81,18 @@ export function VocabularyWorkshop() {
     >
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="lab-eyebrow text-tomato">Words in context · 24 original examples</span>
+          <span className="lab-eyebrow text-tomato">
+            {CONTEXT_WORDS.length.toLocaleString("en-US")} words to study
+          </span>
           <h2 id="word-workshop-title" className="mt-2 font-display text-3xl">
-            Read the clue. Keep the word.
+            Study and review
           </h2>
         </div>
         <BookOpen size={25} className="text-tomato" aria-hidden="true" />
       </div>
       <p className="mb-6 max-w-2xl text-sm leading-7 text-muted-foreground">
-        A short context, a precise meaning, and a reason every other answer fails. Return to words
-        over time, rather than memorizing a list once.
+        Browse definitions, answer five questions at a time, and come back when words are due for
+        review.
       </p>
       {!session.length ? (
         <>
@@ -173,6 +175,10 @@ export function VocabularyWorkshop() {
               <div key={w.id} className="lab-card p-5">
                 <span className="lab-eyebrow text-muted-foreground">{w.group}</span>
                 <h3 className="mt-3 font-display text-2xl">{w.id}</h3>
+                <details className="mt-2 text-sm">
+                  <summary className="cursor-pointer font-medium">Meaning</summary>
+                  <p className="mt-2 leading-relaxed">{w.meaning}</p>
+                </details>
                 <p className="mt-2 text-xs text-muted-foreground">
                   {!progress[w.id]
                     ? "Not explored yet"
@@ -184,7 +190,7 @@ export function VocabularyWorkshop() {
                   className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-tomato"
                   onClick={() => start([w])}
                 >
-                  Try in context <ArrowRight size={12} />
+                  {w.dictionary ? "Quiz this word" : "Try in context"} <ArrowRight size={12} />
                 </button>
               </div>
             ))}
@@ -237,19 +243,23 @@ export function VocabularyWorkshop() {
             <div className="p-6 md:p-8">
               <span className="lab-eyebrow text-tomato">{word.group}</span>
               <h3 className="mt-3 font-display text-4xl">{word.id}</h3>
-              <blockquote className="my-6 border-l-2 border-tomato pl-5 font-display text-xl leading-9">
-                {word.sentence.split(new RegExp(`(${word.id})`, "i")).map((part, i) =>
-                  part.toLowerCase() === word.id ? (
-                    <mark key={i} className="bg-butter/35 text-ink">
-                      {part}
-                    </mark>
-                  ) : (
-                    part
-                  ),
-                )}
-              </blockquote>
-              <p className="mb-4 text-sm font-semibold">
-                Which meaning fits this context most precisely?
+              {word.sentence && (
+                <blockquote className="my-6 border-l-2 border-tomato pl-5 font-display text-xl leading-9">
+                  {word.sentence.split(new RegExp(`(${word.id})`, "i")).map((part, i) =>
+                    part.toLowerCase() === word.id ? (
+                      <mark key={i} className="bg-butter/35 text-ink">
+                        {part}
+                      </mark>
+                    ) : (
+                      part
+                    ),
+                  )}
+                </blockquote>
+              )}
+              <p className="mb-4 mt-4 text-sm font-semibold">
+                {word.sentence
+                  ? "Which meaning fits this context most precisely?"
+                  : "Which choice gives a meaning of this word?"}
               </p>
               <div className="grid gap-3 md:grid-cols-2" role="group" aria-label="Word meanings">
                 {word.choices.map((c, i) => (
@@ -271,7 +281,9 @@ export function VocabularyWorkshop() {
               {picked !== null && (
                 <div className="mt-6" role="status">
                   <div className="rounded-xl bg-butter/15 p-5">
-                    <span className="lab-eyebrow text-moss">The clue that matters</span>
+                    <span className="lab-eyebrow text-moss">
+                      {word.dictionary ? "Definition" : "The clue that matters"}
+                    </span>
                     <p className="mt-2 text-sm leading-7">{word.clue}</p>
                     {picked !== word.answer && (
                       <p className="mt-3 text-sm leading-7">
@@ -297,7 +309,8 @@ export function VocabularyWorkshop() {
                     {picked === word.answer ? (
                       <>
                         <button className="lab-button" onClick={() => next(true)}>
-                          I understood the clue <ArrowRight size={14} />
+                          {word.dictionary ? "I knew the meaning" : "I understood the clue"}{" "}
+                          <ArrowRight size={14} />
                         </button>
                         <button className="lab-button-secondary" onClick={() => next(false)}>
                           I guessed — keep it in review

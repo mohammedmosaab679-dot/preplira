@@ -83,7 +83,7 @@ function LessonsLibrary() {
         <summary>
           <span>
             <strong>Word workshop</strong>
-            <span>24 words in context, explained choices and spaced recall.</span>
+            <span>Practice words in context and review them on a schedule.</span>
           </span>
           <span aria-hidden="true">+</span>
         </summary>

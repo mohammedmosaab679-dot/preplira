@@ -124,6 +124,15 @@ describe("Connected study workspace", () => {
     fireEvent.click(screen.getByRole("button", { name: /I guessed/ }));
     expect(readVocabulary()[word.id]!.level).toBe(0);
   });
+  it("can quiz a searched dictionary word", () => {
+    render(<VocabularyWorkshop />);
+    fireEvent.change(screen.getByRole("textbox", { name: "Find a vocabulary word" }), {
+      target: { value: "vitriolic" },
+    });
+    expect(screen.getByRole("heading", { name: "vitriolic" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Quiz this word" }));
+    expect(screen.getByRole("group", { name: "Word meanings" })).toBeVisible();
+  });
   it("automatically checks a time-bank timeout once and preserves a selected answer", () => {
     vi.useFakeTimers();
     const finish = vi.fn();
