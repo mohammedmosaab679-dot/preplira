@@ -51,10 +51,12 @@ describe("App routing", () => {
     );
     expect(screen.getByRole("button", { name: /Download my backup/ })).toBeVisible();
   });
-  it("renders the index route", async () => {
-    const { container } = await renderAt("/");
-
-    await waitFor(() => expect(screen.getByRole("heading", { level: 1 })).toBeVisible());
+  it("sends the share link to login with a create-account option", async () => {
+    const { router } = await renderAt("/");
+    expect(router.state.location.pathname).toBe("/auth");
+    expect(screen.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Create an account" }));
+    expect(screen.getByRole("heading", { name: "Create your account" })).toBeVisible();
   });
 
   it("renders nested practice with an actual start action", async () => {
@@ -156,7 +158,7 @@ describe("App routing", () => {
     );
     const scroll = HTMLElement.prototype.scrollIntoView;
     HTMLElement.prototype.scrollIntoView = () => {};
-    await renderAt("/");
+    await renderAt("/home");
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     expect(screen.getByRole("dialog", { name: "Find your next step." })).toBeVisible();
     fireEvent.change(screen.getByRole("combobox", { name: "Search pages and lessons" }), {
@@ -187,7 +189,7 @@ describe("App routing", () => {
     }
   });
   it("provides separate subject hubs in the primary destinations", async () => {
-    await renderAt("/");
+    await renderAt("/home");
     const links = within(screen.getByRole("navigation", { name: "Primary" })).getAllByRole("link");
     expect(links.map((link) => link.textContent)).toEqual([
       "Dashboard",
@@ -247,7 +249,7 @@ describe("App routing", () => {
     expect(screen.getAllByRole("navigation", { name: "Primary" })).toHaveLength(1);
   });
   it("closes the mobile navigation with Escape and restores focus", async () => {
-    await renderAt("/");
+    await renderAt("/home");
     const toggle = screen.getByRole("button", { name: "Open navigation" });
     fireEvent.click(toggle);
     expect(screen.getByRole("navigation", { name: "Mobile navigation" })).toBeVisible();

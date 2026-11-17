@@ -198,9 +198,12 @@ describe("Dedicated exam workspace", () => {
   it("opens the math reference with an accessible dialog and restores focus", () => {
     render(<Harness initial={createExam("math", 100000000)} />);
     click("Reference");
-    expect(screen.getByRole("dialog", { name: "Mathematics reference sheet" })).toHaveTextContent(
-      "Pythagorean theorem",
-    );
+    const reference = screen.getByRole("dialog", { name: "Mathematics reference sheet" });
+    expect(within(reference).getAllByRole("img")).toHaveLength(11);
+    expect(reference).toHaveTextContent("c² = a² + b²");
+    expect(reference).toHaveTextContent("s, s, s√2");
+    expect(reference).toHaveTextContent("V = ⅓ℓwh");
+    expect(reference).toHaveTextContent("180°");
     click("Close");
     expect(screen.queryByRole("dialog")).toBeNull();
   });

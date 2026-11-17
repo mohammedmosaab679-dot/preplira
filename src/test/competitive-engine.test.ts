@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { createExam, advanceExam, examQuestions } from "@/lib/exam-engine";
 import { englishQuestionOrder } from "@/lib/exam-bank";
+import { MATH_MODULE_TWO_BANK, mathModuleTwoTraits } from "@/lib/math-module-two";
+import { NEW_LONG_READING_QUESTIONS } from "@/lib/long-reading";
 import { arenaPhase, arenaAward, creditRank, publicArenaQuestion } from "@/lib/competitive";
 import {
   arenaQuestionAt,
@@ -100,6 +102,61 @@ describe("Numbered exams and competitive rules", () => {
       expect(exam.modules[4]).toHaveLength(22);
       expect(new Set(exam.modules[4]!.map((q) => q.id.replace(/-\d+$/, ""))).size).toBe(22);
     }
+  });
+  it("ends Math Module 1 with three stretch questions and mixes harder problems across Module 2", () => {
+    const mathFamilies = new Set<string>();
+    for (let paper = 1; paper <= 300; paper++) {
+      const exam = finish(paper, "full", false);
+      const first = exam.modules[3]!;
+      const second = exam.modules[4]!;
+      expect(
+        first
+          .slice(-3)
+          .every((q) => q.difficulty === "advanced" && q.id.startsWith("variant-math-")),
+      ).toBe(true);
+      expect(first.slice(0, 19).every((q) => !q.id.startsWith("variant-math-"))).toBe(true);
+      const traits = second.map((q) => mathModuleTwoTraits(q.id)!);
+      expect(traits.filter((q) => q.level === "medium")).toHaveLength(15);
+      expect(traits.filter((q) => q.level === "hard")).toHaveLength(4);
+      expect(traits.filter((q) => q.level === "very-hard")).toHaveLength(3);
+      expect(
+        traits.filter((q) => q.level !== "medium" && q.skill === "Geometry and Trigonometry"),
+      ).toHaveLength(3);
+      expect(traits.filter((q) => q.graphing)).toHaveLength(2);
+      for (const [start, end] of [
+        [0, 7],
+        [7, 14],
+        [14, 22],
+      ] as const) {
+        expect(traits.slice(start, end).some((q) => q.level === "very-hard")).toBe(true);
+      }
+      for (const q of traits) mathFamilies.add(q.id);
+    }
+    for (const family of ["loop-pursuit", "triangle-integer-perimeters", "quadratic-regression"]) {
+      expect(mathFamilies.has(family)).toBe(true);
+    }
+    expect(mathFamilies.size).toBeGreaterThan(30);
+  });
+  it("spreads the new paired text and evidence questions across numbered papers", () => {
+    const seen = new Set<string>();
+    for (let paper = 1; paper <= 12; paper++) {
+      const questions = finish(paper, "rw", false).modules[1]!;
+      for (const question of questions) seen.add(question.id);
+    }
+    for (const question of NEW_LONG_READING_QUESTIONS) {
+      expect(seen.has(question.id)).toBe(true);
+    }
+  });
+  it.each([
+    ["loop-pursuit", 30.875],
+    ["triangle-integer-perimeters", 6],
+    ["quadratic-regression", 76],
+  ] as const)("checks the first %s answer against an independent calculation", (family, value) => {
+    const question = MATH_MODULE_TWO_BANK.find((q) => q.id === `module-two-${family}-1`)!;
+    const answer = Number(
+      question.input === "number" ? question.answer : question.choices[Number(question.answer)],
+    );
+    expect(answer).toBe(Math.round(value * 10) / 10);
   });
   it("raises Rain difficulty at each streak threshold and resets after a miss", () => {
     const slots = createArenaPaper("rain", 37);

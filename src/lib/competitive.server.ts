@@ -73,7 +73,11 @@ function rainPaper(seed: number): RainSlot[] {
       seed + 4,
     ),
     advanced: shuffled(
-      math.filter((q) => q.difficulty === "advanced" && q.id.startsWith("variant-math-")),
+      math.filter(
+        (q) =>
+          q.difficulty === "advanced" &&
+          (q.id.startsWith("variant-math-") || q.id.startsWith("module-two-")),
+      ),
       seed + 5,
     ),
   };

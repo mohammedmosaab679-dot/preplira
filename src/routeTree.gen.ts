@@ -20,6 +20,7 @@ import { Route as DiagnosticRouteImport } from './routes/diagnostic'
 import { Route as EnglishRouteImport } from './routes/english'
 import { Route as ExamsRouteImport } from './routes/exams'
 import { Route as FullTestRouteImport } from './routes/full-test'
+import { Route as HomeRouteImport } from './routes/home'
 import { Route as LearnRouteImport } from './routes/learn'
 import { Route as MathRouteImport } from './routes/math'
 import { Route as MathLabRouteImport } from './routes/math-lab'
@@ -98,6 +99,11 @@ const ExamsRoute = ExamsRouteImport.update({
 const FullTestRoute = FullTestRouteImport.update({
   id: '/full-test',
   path: '/full-test',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HomeRoute = HomeRouteImport.update({
+  id: '/home',
+  path: '/home',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LearnRoute = LearnRouteImport.update({
@@ -233,6 +239,7 @@ export interface FileRoutesByFullPath {
   '/english': typeof EnglishRoute
   '/exams': typeof ExamsRoute
   '/full-test': typeof FullTestRoute
+  '/home': typeof HomeRoute
   '/learn': typeof LearnRoute
   '/math': typeof MathRoute
   '/math-lab': typeof MathLabRoute
@@ -270,6 +277,7 @@ export interface FileRoutesByTo {
   '/english': typeof EnglishRoute
   '/exams': typeof ExamsRoute
   '/full-test': typeof FullTestRoute
+  '/home': typeof HomeRoute
   '/learn': typeof LearnRoute
   '/math': typeof MathRoute
   '/math-lab': typeof MathLabRoute
@@ -308,6 +316,7 @@ export interface FileRoutesById {
   '/english': typeof EnglishRoute
   '/exams': typeof ExamsRoute
   '/full-test': typeof FullTestRoute
+  '/home': typeof HomeRoute
   '/learn': typeof LearnRoute
   '/math': typeof MathRoute
   '/math-lab': typeof MathLabRoute
@@ -347,6 +356,7 @@ export interface FileRouteTypes {
     | '/english'
     | '/exams'
     | '/full-test'
+    | '/home'
     | '/learn'
     | '/math'
     | '/math-lab'
@@ -384,6 +394,7 @@ export interface FileRouteTypes {
     | '/english'
     | '/exams'
     | '/full-test'
+    | '/home'
     | '/learn'
     | '/math'
     | '/math-lab'
@@ -421,6 +432,7 @@ export interface FileRouteTypes {
     | '/english'
     | '/exams'
     | '/full-test'
+    | '/home'
     | '/learn'
     | '/math'
     | '/math-lab'
@@ -459,6 +471,7 @@ export interface RootRouteChildren {
   EnglishRoute: typeof EnglishRoute
   ExamsRoute: typeof ExamsRoute
   FullTestRoute: typeof FullTestRoute
+  HomeRoute: typeof HomeRoute
   LearnRoute: typeof LearnRoute
   MathRoute: typeof MathRoute
   MathLabRoute: typeof MathLabRoute
@@ -561,6 +574,13 @@ declare module '@tanstack/react-router' {
       path: '/full-test'
       fullPath: '/full-test'
       preLoaderRoute: typeof FullTestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/home': {
+      id: '/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof HomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/learn': {
@@ -758,6 +778,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnglishRoute: EnglishRoute,
   ExamsRoute: ExamsRoute,
   FullTestRoute: FullTestRoute,
+  HomeRoute: HomeRoute,
   LearnRoute: LearnRoute,
   MathRoute: MathRoute,
   MathLabRoute: MathLabRoute,

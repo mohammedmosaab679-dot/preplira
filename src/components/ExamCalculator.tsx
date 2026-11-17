@@ -1,3 +1,4 @@
+import { MathReferenceSheet } from "@/components/MathReferenceSheet";
 import { DesmosGraph } from '@/components/DesmosGraph';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
@@ -35,14 +36,20 @@ export function ExamCalculator({ onClose, storageKey }: { onClose: () => void; s
 }
 
 export function FormulaReference({ onClose }: { onClose: () => void }) {
-  return <Dialog open onOpenChange={open=>{if(!open)onClose()}}><DialogContent className="exam-dialog sm:max-w-2xl">
-    <DialogTitle className="pr-6 text-xl font-bold">Mathematics reference sheet</DialogTitle>
-    <DialogDescription>The following common geometric formulas are provided for practice.</DialogDescription>
-    <div className="mt-6 grid gap-3 sm:grid-cols-2">{[
-      ['Area of rectangle','A = lw'],['Area of triangle','A = ½bh'],['Area of circle','A = πr²'],['Circumference of circle','C = 2πr'],
-      ['Pythagorean theorem','a² + b² = c²'],['Volume of rectangular prism','V = lwh'],['Volume of cylinder','V = πr²h'],['Volume of sphere','V = ⁴⁄₃πr³'],
-      ['Volume of cone','V = ⅓πr²h'],['Volume of pyramid','V = ⅓Bh'],['Degrees in a circle','360°'],['Radians in a circle','2π'],
-      ['Special right triangle 30-60-90','x, x√3, 2x'],['Special right triangle 45-45-90','x, x, x√2'],
-    ].map(([name,formula])=><div key={name} className="rounded-xl bg-butter/15 p-4"><div className="text-xs text-muted-foreground">{name}</div><div className="mt-1 font-display text-xl font-semibold">{formula}</div></div>)}</div>
-  </DialogContent></Dialog>;
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogContent className="exam-dialog sm:max-w-3xl">
+        <DialogTitle className="pr-6 text-xl font-bold">Mathematics reference sheet</DialogTitle>
+        <DialogDescription>
+          Geometry formulas and labeled figures for both Math modules.
+        </DialogDescription>
+        <MathReferenceSheet />
+      </DialogContent>
+    </Dialog>
+  );
 }

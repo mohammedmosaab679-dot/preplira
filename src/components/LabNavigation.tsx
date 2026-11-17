@@ -34,7 +34,7 @@ export function LabNavigation({ onNavigate }: { onNavigate?: () => void }) {
         </Link>
       ))}
       <div className="mt-3 flex items-center justify-between gap-4 border-t border-line pt-4 text-xs">
-        <Link to="/" onClick={onNavigate} className="font-semibold">
+        <Link to="/home" onClick={onNavigate} className="font-semibold">
           Home
         </Link>
         <Link to="/pro" onClick={onNavigate} className="font-semibold text-tomato">
@@ -70,7 +70,7 @@ export function SiteHeader() {
         Skip to content
       </a>
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 md:gap-5 md:px-6">
-        <Link to="/" className="flex min-w-0 shrink-0 items-center gap-2.5">
+        <Link to="/home" className="flex min-w-0 shrink-0 items-center gap-2.5">
           <img
             src="/preplira-logo.png"
             alt="Preplira"
@@ -114,7 +114,7 @@ export function SiteHeader() {
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <ThemeToggle />
           <LabSearch />
-          <AccountMenu returnTo={pathname === "/" ? "/dashboard" : pathname} />
+          <AccountMenu returnTo={pathname === "/home" ? "/dashboard" : pathname} />
           <button
             ref={toggleRef}
             onClick={() => setMobile((value) => !value)}

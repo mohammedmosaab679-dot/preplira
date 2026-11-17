@@ -253,6 +253,24 @@ export function AuthPage() {
               : "Sign up to keep your study progress across devices."}
           </p>
 
+          {!codeEmail && (
+            <p className="mt-3 text-sm text-muted-foreground">
+              {mode === "login" ? "New here? " : "Already have an account? "}
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  setMode(mode === "login" ? "signup" : "login");
+                  setError(null);
+                  setNotice(null);
+                }}
+                className="font-semibold text-tomato hover:underline"
+              >
+                {mode === "login" ? "Create an account" : "Log in"}
+              </button>
+            </p>
+          )}
+
           <fieldset disabled={busy || Boolean(codeEmail)} className="mt-6">
             <legend className="text-sm font-medium">Account type</legend>
             <div className="mt-2 grid grid-cols-2 gap-3">
@@ -464,24 +482,6 @@ export function AuthPage() {
                 Change email
               </button>
             </div>
-          )}
-
-          {!codeEmail && (
-            <p className="mt-6 text-center text-sm text-muted-foreground">
-              {mode === "login" ? "New here? " : "Already have an account? "}
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  setMode(mode === "login" ? "signup" : "login");
-                  setError(null);
-                  setNotice(null);
-                }}
-                className="font-semibold text-tomato hover:underline"
-              >
-                {mode === "login" ? "Create an account" : "Log in"}
-              </button>
-            </p>
           )}
         </div>
       </div>

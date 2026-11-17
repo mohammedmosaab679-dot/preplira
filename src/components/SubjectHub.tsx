@@ -115,6 +115,34 @@ export function SubjectHub({ subject }: { subject: "rw" | "math" }) {
           </p>
         </Link>
       </section>
+      {!english && (
+        <section className="lab-card mt-9 p-6" aria-labelledby="hard-quiz-pdf">
+          <FileText className="text-tomato" size={22} />
+          <h2 id="hard-quiz-pdf" className="mt-3 font-display text-2xl">
+            Hard Math practice quiz
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+            Erik Jacobsen’s 42-question worksheet includes worked solutions and was written for the
+            older paper SAT. Use it for extra practice between digital mocks.
+          </p>
+          <a
+            className="lab-button-secondary mt-4"
+            href="/resources/erik-jacobsen-hard-math-quiz.pdf"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Open the PDF
+          </a>
+          <p className="mt-4 text-xs text-muted-foreground">
+            PDF by Erik Jacobsen, erikthered.com. The PDF and its credited question adaptations are
+            available under{" "}
+            <a className="underline" href="https://creativecommons.org/licenses/by-sa/3.0/">
+              CC BY-SA 3.0
+            </a>
+            .
+          </p>
+        </section>
+      )}
       <section id="subject-bank" className="mt-10 scroll-mt-28">
         <h2 className="mb-5 font-display text-3xl">{english ? "English" : "Math"} question bank</h2>
         <QuestionBank key={subject} embedded initialSection={subject} />

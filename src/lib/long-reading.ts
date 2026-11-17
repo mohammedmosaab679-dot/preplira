@@ -222,8 +222,10 @@ const passages: Passage[] = [
   ],
 ];
 
-export const LONG_READING_QUESTIONS: ExamQuestion[] = passages.map(
-  ([id, skill, passage, prompt, correct, distractors, explanation], index) => {
+export const LONG_READING_QUESTIONS = buildPassages(passages);
+
+function buildPassages(items: Passage[]): ExamQuestion[] {
+  return items.map(([id, skill, passage, prompt, correct, distractors, explanation], index) => {
     const correctIndex = (index * 3 + Math.floor(index / 4)) % 4;
     const choices = [...distractors];
     choices.splice(correctIndex, 0, correct);
@@ -239,5 +241,88 @@ export const LONG_READING_QUESTIONS: ExamQuestion[] = passages.map(
       difficulty: "advanced",
       input: "choice",
     };
-  },
-);
+  });
+}
+
+const newPassages: Passage[] = [
+  [
+    "paired-sand-dunes",
+    structure,
+    "Text 1\nA coastal survey found that paths across a dune became narrower after volunteers installed rope barriers. The researchers attributed the change to visitors staying on the designated trails. They argued that ropes could be a cheaper way to protect dune plants than moving existing paths.\n\nText 2\nAn ecologist examined several of the photographs used in the survey and noticed that the first set showed the paths shortly after a series of unusually strong winds. Loose sand had drifted over the vegetation, concealing the edges of some trails. In later pictures, the vegetation had recovered and the boundaries were easier to distinguish. She recommends comparing paths with and without ropes under the same weather conditions, even though barriers may still discourage visitors from wandering.",
+    "How would the ecologist in Text 2 most likely respond to the explanation in Text 1?",
+    "The ropes could influence behavior, but the photographs leave open the possibility that weather and subsequent plant recovery affected the apparent change in trail width.",
+    [
+      "The effects of wind prove that the paths never became narrower and that the survey failed to provide any information about visitor behavior.",
+      "The barrier explanation is convincing because wind changes the visibility of path boundaries only when visitors have already left the designated trails.",
+      "Since the vegetation recovered in later photographs, the survey establishes that plants and visitors responded in precisely the same way to the ropes.",
+    ],
+    "Text 2 identifies a plausible alternative cause and asks for a comparison under equivalent conditions.",
+  ],
+  [
+    "paired-ornament",
+    structure,
+    "Text 1\nA designer argues that the plain fronts of early neighborhood libraries were an attempt to make public buildings feel accessible. Compared with the elaborate entrances to nearby private clubs, the libraries appeared less likely to make visitors feel that they needed money or special standing to enter.\n\nText 2\nA historian agrees that library users might have read the plain entrances in this way. But invoices show that several libraries had commissioned carved doors before a sharp increase in timber prices forced them to simplify their plans. In neighborhoods where the price increase came later, the doors were often finished as originally intended. She argues that an architectural feature can acquire a social meaning even if the people who commissioned it did not originally intend that meaning.",
+    "Which point would the authors of both texts most likely accept?",
+    "A plain public entrance could communicate openness to library visitors, whether or not the people who designed the building meant to send that message.",
+    [
+      "The increasing price of timber can fully explain why nearby private clubs chose to place elaborate carvings around their entrances.",
+      "Library organizers in all neighborhoods deliberately chose to spend less on their entrances because they wanted to distinguish the libraries from private clubs.",
+      "Library visitors understood the meaning of each doorway only if they knew how much timber had cost when that particular building was completed.",
+    ],
+    "Text 1 proposes the effect on visitors as a motive. Text 2 accepts it as a possible effect while questioning the motive.",
+  ],
+  [
+    "paired-river-sensors",
+    structure,
+    "Text 1\nA team measured the water downstream of a bridge while engineers replaced timbers in its supports. The instruments detected a brief increase in suspended sediment each morning. Because work on the bridge also began in the morning, the researchers concluded that the replacement work produced the increase.\n\nText 2\nA second team recorded a similar increase on mornings when no work was scheduled. It found that water released daily from an upstream gate could reach the bridge around the time work usually began. The team cautions that measurements immediately below the bridge could still register additional sediment from the replacement work. It suggests comparing readings directly above and below the worksite during gate releases, rather than relying on the shared timing of the two activities.",
+    "Which finding would best address the concern raised in Text 2 while supporting the conclusion in Text 1?",
+    "During gate releases, the downstream readings exceed the upstream readings on workdays, while readings above and below the bridge are comparable on days without work.",
+    [
+      "On mornings when the gate remains closed and no work is scheduled, readings taken immediately below the bridge remain lower than they are during most afternoons.",
+      "The daily releases consistently reach the bridge after work begins, and the exact time when water reaches the bridge varies slightly over the course of the study.",
+      "The sediment increases when the gate opens every morning, and this pattern occurs whether instruments are stationed upstream or immediately below the bridge.",
+    ],
+    "A simultaneous upstream control distinguishes the bridge’s contribution from sediment the gate release already carries.",
+  ],
+  [
+    "paired-market-ledgers",
+    structure,
+    "Text 1\nAn economic historian argues that the growing number of dealers listed in a town’s market ledgers reflects an increase in long-distance trade. During the same period, an improved road linked the town to several ports. That road would have made shipments cheaper than they had been.\n\nText 2\nAfter the road opened, the market’s clerk split a ledger column formerly labeled “agents” into separate columns for brokers, carriers, and dealers. An archivist found several traders appearing more than once under the revised system because they performed several roles. She agrees that cheaper shipping could attract outside merchants but suggests counting distinct traders and comparing their origins across years. The number of entries alone cannot reveal whether the people taking part in the market changed.",
+    "What is the main difference between the two authors’ treatment of the ledger entries?",
+    "The first author treats the additional records as evidence of a change in trade, while the second questions whether a change in recordkeeping inflated the count.",
+    [
+      "The first author attributes the new recording system to the road improvements, while the second traces the earlier system to the cost of shipping goods.",
+      "The first author argues that the entries identify foreign traders, while the second maintains that no merchant ever traveled to the town from a distant port.",
+      "The first author suggests comparing individual merchants across multiple years, while the second favors using the total number of entries as the most reliable measure.",
+    ],
+    "The archivist distinguishes a plausible economic change from an administrative change that can create additional records for the same people.",
+  ],
+  [
+    "statistical-museum",
+    evidence,
+    "An art museum introduced an audio tour using short recordings from people who had helped restore the objects on display. Visitors who selected the audio tour reported being more interested in restoration than the museum's other visitors. The museum wanted to know whether playing the recordings increased interest or whether people who were already interested were more likely to select them. During the next month, it offered the tour to visitors chosen by lottery as they entered and gave the other visitors a written guide with the same factual information. Both groups then completed the same brief questionnaire. The museum compared people according to which resource they were offered, including those who did not finish the resource, to preserve the groups created by the lottery.",
+    "Which result from the second month would most directly support the idea that offering the audio tour increased interest in restoration?",
+    "Visitors assigned the audio tour reported greater interest on average than visitors assigned the written guide, even when visitors who did not finish were included.",
+    [
+      "Visitors who listened to every recording reported greater interest than the people from the same group who stopped listening before the tour ended.",
+      "Many visitors assigned the written guide said that the factual information in it was as accurate as the information provided by the audio tour.",
+      "The visitors who chose the original tour reported similar levels of interest to those who later received and finished listening to the assigned tour.",
+    ],
+    "The randomized comparison addresses self-selection. Comparing visitors by assigned group retains that benefit.",
+  ],
+  [
+    "weathering-ceramics",
+    evidence,
+    "Ceramic fragments recovered from a hillside settlement are sometimes dated by the amount of glaze remaining on their surfaces. Researchers had found that darker glaze was usually better preserved in the local collection, and they suspected that the minerals responsible for the darker color also made the glaze more durable. When they tested new glazes in repeated wet and dry cycles, however, the dark and light samples lost material at similar rates. A separate analysis of the hillside showed that the darker fragments were concentrated in shaded deposits where soil moisture changed gradually. The researchers speculated that abrupt changes in moisture damaged the collected fragments more than total time underground did. They proposed a new test that would vary how suddenly moisture changed while keeping the total time wet the same.",
+    "Which result from the proposed test would best support the researchers' new explanation?",
+    "Glazes exposed to sudden moisture changes lose more material than glazes exposed to gradual changes, even when each set spends the same time wet.",
+    [
+      "Dark glazes last longer underground than light glazes of the same age when fragments of both colors are left under identical conditions.",
+      "After repeated wet and dry cycles, the differences in glaze loss correspond to the color of the sample rather than to the changing moisture schedule.",
+      "The color of a ceramic fragment can be predicted by observing the composition of its minerals, even if the exact age of the fragment is unknown.",
+    ],
+    "The comparison isolates the rate of moisture change while holding total wet time fixed.",
+  ],
+];
+
+export const NEW_LONG_READING_QUESTIONS = buildPassages(newPassages);

@@ -101,7 +101,8 @@ export function advanceExam(current: ExamState, now = Date.now()): ExamState {
       current.contentVersion ?? 1,
     );
   }
-  if (next === 3) modules[3] = selectModule("math", 1, current.seed + 321, []);
+  if (next === 3)
+    modules[3] = selectModule("math", 1, current.seed + 321, [], 0, current.contentVersion ?? 1);
   if (next === 4) {
     const first = modules[3] ?? [];
     modules[4] = selectModule(

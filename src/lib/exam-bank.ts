@@ -1,6 +1,7 @@
-import { LONG_READING_QUESTIONS } from "./long-reading";
+import { LONG_READING_QUESTIONS, NEW_LONG_READING_QUESTIONS } from "./long-reading";
 import { HARD_READING_QUESTIONS } from "./extended-reading";
 import { VOCAB_QUESTIONS } from "./vocab-questions";
+import { MATH_MODULE_TWO_BANK, selectHardMathModule } from "./math-module-two";
 import { buildMathVariants, mathVariantFamily } from "./math-practice-variants";
 import { ALL_QUESTIONS, questionKey, type Question } from "./question-bank";
 
@@ -689,19 +690,25 @@ noteComparisons.forEach(([topic, a, b, answer], index) => {
   );
 });
 const originalReading = [...legacy, ...extraReading];
+const expandedLongReading = [...LONG_READING_QUESTIONS, ...NEW_LONG_READING_QUESTIONS];
 const mathVariants = buildMathVariants();
 const advancedMath = mathVariants.filter((q) => q.difficulty === "advanced");
+const mathModuleOneFinish = [
+  ["variant-math-parameter-system", "variant-math-inverse-shift"],
+  ["variant-math-root-product", "variant-math-tangent-parameter", "variant-math-rational-root"],
+  ["variant-math-circle-tangent", "variant-math-slope-area", "variant-math-weighted-percent"],
+].map((families) => advancedMath.filter((q) => families.includes(mathVariantFamily(q.id))));
 export const READING_BANK = [
   ...originalReading,
   ...HARD_READING_QUESTIONS,
-  ...LONG_READING_QUESTIONS,
+  ...expandedLongReading,
   ...VOCAB_QUESTIONS,
 ];
-export const MATH_BANK = [...mathBank, ...mathVariants];
+export const MATH_BANK = [...mathBank, ...mathVariants, ...MATH_MODULE_TWO_BANK];
 export const ALL_EXAM_QUESTIONS = [...READING_BANK, ...MATH_BANK];
-export const MATH_VARIANT_COUNT = mathVariants.length;
-export const CURRENT_EXAM_CONTENT = 4;
-export type ExamContentVersion = 1 | 2 | 3 | typeof CURRENT_EXAM_CONTENT;
+export const MATH_VARIANT_COUNT = mathVariants.length + MATH_MODULE_TWO_BANK.length;
+export const CURRENT_EXAM_CONTENT = 5;
+export type ExamContentVersion = 1 | 2 | 3 | 4 | typeof CURRENT_EXAM_CONTENT;
 
 export function cleanNumericAnswer(input: string): string {
   const value = input.trim();
@@ -771,9 +778,13 @@ export function selectModule(
   route: number | "hard" = 0,
   contentVersion: ExamContentVersion = CURRENT_EXAM_CONTENT,
 ): ExamQuestion[] {
-  const count = section === "rw" ? 27 : 22;
+  const finish = section === "math" && moduleNumber === 1 && contentVersion >= 5;
+  const count = section === "rw" ? 27 : finish ? 19 : 22;
   const taken = new Set(takenIds);
   const high = moduleNumber === 2 && (route === "hard" || route >= 0.65);
+  if (section === "math" && high && contentVersion >= 5) {
+    return selectHardMathModule(seed, shuffle);
+  }
   if (section === "rw" && contentVersion >= 3) {
     // 15 or 16 questions before conventions, followed by transitions and synthesis.
     const comprehensionCount = 11 + ((seed >>> 0) % 2);
@@ -783,7 +794,9 @@ export function selectModule(
         return selectVocabulary(moduleNumber, seed, high, taken);
       const pool = high
         ? category === 1
-          ? LONG_READING_QUESTIONS
+          ? contentVersion >= 5
+            ? expandedLongReading
+            : LONG_READING_QUESTIONS
           : HARD_READING_QUESTIONS
         : originalReading;
       return shuffle(
@@ -834,6 +847,15 @@ export function selectModule(
     ).slice(0, count - selected.length),
   );
   const result = shuffle(selected.slice(0, count), seed + 17);
+  if (finish) {
+    return [
+      ...result,
+      ...mathModuleOneFinish.map((bank, index) => {
+        const order = Math.imul(seed + 311 * (index + 1), 2654435761) >>> 0;
+        return bank[order % bank.length]!;
+      }),
+    ];
+  }
   if (section === "rw") {
     // Retain every available English category, even after difficulty-based selection.
     for (const category of [0, 1, 2, 3, 4]) {
