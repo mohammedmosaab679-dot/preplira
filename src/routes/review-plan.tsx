@@ -11,7 +11,7 @@ import { SKILLS } from "@/lib/question-bank";
 
 export const Route = createFileRoute("/review-plan")({
   beforeLoad: () => {
-    throw redirect({ to: "/dashboard", search: { view: "plan" } });
+    throw redirect({ to: "/dashboard", search: { view: "plan", ai: true }, hash: "ai-study-plan" });
   },
   head: () => ({
     meta: [
@@ -33,7 +33,10 @@ export const Route = createFileRoute("/review-plan")({
   component: ReviewPlanPage,
 });
 
-export function ReviewPlanPage({ embedded = false }: { embedded?: boolean } = {}) {
+export function ReviewPlanPage({
+  embedded = false,
+  showAi = false,
+}: { embedded?: boolean; showAi?: boolean } = {}) {
   const { user, loading } = useAuth();
   const gen = useServerFn(generateReviewPlan);
   const [saved, setSaved] = useState<SavedResult | null>(null);
@@ -95,7 +98,7 @@ export function ReviewPlanPage({ embedded = false }: { embedded?: boolean } = {}
       intro="Build a manageable week from your actual answers and daily time budget. Open each task, do the work, and keep your learning moving."
     >
       <StudyPlanner />
-      <details className="lab-card p-6">
+      <details id="ai-study-plan" key={String(showAi)} open={showAi} className="lab-card p-6">
         <summary className="cursor-pointer font-display text-2xl">Add an AI coaching plan</summary>
         <div className="mt-5">
           {loading ? null : !user ? (

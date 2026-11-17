@@ -12,6 +12,7 @@ import {
   Trophy,
   Gift,
 } from "lucide-react";
+import { AI_NAV_ITEMS } from "@/lib/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { useAccountRole } from "@/hooks/use-account-role";
 import { useEffect, useState } from "react";
@@ -46,7 +47,8 @@ export function SiteSidebar() {
       label: role === "teacher" ? "Teachers Hub" : "Student Hub",
       icon: role === "teacher" ? GraduationCap : Users,
     },
-    { to: "/pro", label: "Pro & AI tools", icon: Sparkles },
+    ...AI_NAV_ITEMS.map((item) => ({ ...item, icon: Sparkles })),
+    { to: "/pro", label: "Pro membership", icon: Sparkles },
   ] as const;
   return (
     <aside className="lab-global-sidebar">

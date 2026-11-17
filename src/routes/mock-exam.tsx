@@ -276,7 +276,7 @@ function MockExam() {
           </div>
           <p className="mt-3 text-sm text-muted-foreground">
             {style === "standard"
-              ? "Take a complete practice test for free. Every student gets the same fixed modules for each test number."
+              ? "Take a complete practice test for free. Module 2 is always hard, regardless of your Module 1 score. Everyone sees the same questions for each test number."
               : "Module 2 adjusts to your performance in Module 1. An active Pro membership is required."}
           </p>
           {
@@ -336,7 +336,7 @@ function MockExam() {
               </div>
               <div className="mt-7 grid grid-cols-2 gap-4 text-xs text-muted-foreground">
                 {[
-                  style === "adaptive" ? "Timed, adaptive modules" : "Timed, fixed modules",
+                  style === "adaptive" ? "Timed, adaptive modules" : "Timed modules · hard Module 2",
                   "Flag and eliminate answers",
                   "Desmos + formula reference",
                   "Autosaved answers and notes",

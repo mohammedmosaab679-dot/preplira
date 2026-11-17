@@ -70,7 +70,7 @@ function CompetePage() {
           <button onClick={() => setStarted(true)} className="rounded-full bg-tomato px-6 py-2.5 font-semibold text-paper">Start test</button>
         </div>
       ) : !result ? (
-        <QuizRunner questions={test.questions} onFinish={onFinish} />
+        <QuizRunner questions={test.questions} onFinish={onFinish} feedback="none" title={test.name} onExit={() => setStarted(false)} />
       ) : (
         <div className="rounded-2xl bg-card p-6 outline-1 -outline-offset-1 outline-ink/10">
           <p className="font-display text-3xl font-bold">{result.correct} / {test.questions.length} in {fmt(result.totalSeconds)}</p>

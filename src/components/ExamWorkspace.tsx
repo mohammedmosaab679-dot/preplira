@@ -24,16 +24,33 @@ import type { ExamQuestion } from "@/lib/exam-bank";
 
 export const examTime = (seconds: number) =>
   `${Math.floor(Math.max(0, seconds) / 60)}:${String(Math.max(0, seconds) % 60).padStart(2, "0")}`;
-export const hasExamAnswer = (exam: ExamState, id: string) => Boolean(exam.answers[id]?.trim());
+export const hasExamAnswer = (exam: Pick<ExamState, "answers">, id: string) =>
+  Boolean(exam.answers[id]?.trim());
 
-type Props = {
-  exam: ExamState;
+type WorkspaceQuestion = Omit<ExamQuestion, "answer" | "explanation">;
+export type WorkspaceState = Pick<
+  ExamState,
+  "stage" | "answers" | "flags" | "excluded" | "notes" | "highlights" | "startedAt"
+> & {
+  modules: Record<string, WorkspaceQuestion[]>;
+};
+
+type Props<T extends WorkspaceState> = {
+  exam: T;
   index: number;
-  remaining: number;
-  onChange: (edit: (old: ExamState) => ExamState) => void;
+  remaining: number | null;
+  onChange: (edit: (old: T) => T) => void;
   onNavigate: (index: number) => void;
   onSubmit: () => void;
   onExit: () => void;
+  session?: {
+    name: string;
+    module: string;
+    single?: boolean;
+    shared?: boolean;
+  };
+  onCheckpoint?: () => Promise<void>;
+  error?: string;
 };
 type Panel = "directions" | "questions" | "notes" | "exit" | "submit" | null;
 
@@ -43,8 +60,8 @@ function QuestionGrid({
   current,
   onSelect,
 }: {
-  exam: ExamState;
-  questions: ExamQuestion[];
+  exam: WorkspaceState;
+  questions: WorkspaceQuestion[];
   current: number;
   onSelect: (index: number) => void;
 }) {
@@ -118,7 +135,7 @@ function ExamModal({
   );
 }
 
-export function ExamWorkspace({
+export function ExamWorkspace<T extends WorkspaceState>({
   exam,
   index,
   remaining,
@@ -126,8 +143,14 @@ export function ExamWorkspace({
   onNavigate,
   onSubmit,
   onExit,
-}: Props) {
-  const info = STAGES[exam.stage]!;
+  session,
+  onCheckpoint,
+  error,
+}: Props<T>) {
+  const info = session ?? STAGES[exam.stage]!;
+  const submitLabel = session?.single ? "Submit test" : "Submit module";
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   const questions = exam.modules[exam.stage] ?? [];
   const q = questions[index]!;
   const [panel, setPanel] = useState<Panel>(null);
@@ -143,12 +166,14 @@ export function ExamWorkspace({
   const [readerY, setReaderY] = useState(0);
   const [passageWidth, setPassageWidth] = useState(50);
   const passageRef = useRef<HTMLParagraphElement>(null);
+  const canvasRef = useRef<HTMLElement>(null);
   const passageScrollRef = useRef<HTMLElement>(null);
   const questionScrollRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const ownsFullscreen = useRef(false);
-  const hasFiveMinuteWarning = remaining <= 300;
+  const hasFiveMinuteWarning = remaining !== null && remaining <= 300;
   const timerVisible = !hiddenTimer || hasFiveMinuteWarning;
+  const timed = remaining !== null;
   const response = exam.answers[q.id] ?? "";
   const flagged = exam.flags.includes(q.id);
   const excluded = exam.excluded[q.id] ?? [];
@@ -160,15 +185,16 @@ export function ExamWorkspace({
   useEffect(() => {
     setPanel(null);
     setReview(false);
+    setHint("");
     setShowCalc(
-      exam.stage >= 3 &&
+      q.section === "math" &&
         (typeof window.matchMedia !== "function" ||
           window.matchMedia("(min-width: 901px)").matches),
     );
     setShowReference(false);
     setHiddenTimer(false);
     setEliminating(false);
-  }, [exam.stage]);
+  }, [exam.stage, q.section]);
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -184,6 +210,7 @@ export function ExamWorkspace({
   useEffect(() => {
     setHint("");
     setReaderY(0);
+    if (canvasRef.current) canvasRef.current.scrollTop = 0;
     if (passageScrollRef.current) passageScrollRef.current.scrollTop = 0;
     if (questionScrollRef.current) questionScrollRef.current.scrollTop = 0;
     headingRef.current?.focus({ preventScroll: true });
@@ -196,11 +223,35 @@ export function ExamWorkspace({
       else delete answers[q.id];
       return { ...old, answers };
     });
-  const navigate = (next: number) => {
-    setReview(false);
-    setPanel(null);
-    onNavigate(next);
+  const checkpoint = (next: () => void) => {
+    if (!onCheckpoint) {
+      next();
+      return;
+    }
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
+    setHint("");
+    void onCheckpoint()
+      .then(next, (error: unknown) => {
+        setHint(error instanceof Error ? error.message : "Your answer could not be saved.");
+      })
+      .finally(() => {
+        savingRef.current = false;
+        setSaving(false);
+      });
   };
+  const navigate = (next: number) =>
+    checkpoint(() => {
+      setReview(false);
+      setPanel(null);
+      onNavigate(next);
+    });
+  const openReview = () =>
+    checkpoint(() => {
+      setPanel(null);
+      setReview(true);
+    });
   const highlight = () => {
     const selection = window.getSelection();
     const text = selection?.toString().trim() ?? "";
@@ -252,34 +303,39 @@ export function ExamWorkspace({
       <header className="exam-header">
         <div className="exam-section-heading">
           <h1>
-            {info.name}: {info.module}
+            {info.name}
+            {info.module ? `: ${info.module}` : ""}
           </h1>
           <button className="exam-text-button" onClick={() => setPanel("directions")}>
             Directions
             <ChevronDown size={14} />
           </button>
         </div>
-        <div
-          className={`exam-timer ${hasFiveMinuteWarning ? "exam-timer-warning" : ""} ${!timerVisible ? "is-hidden" : ""}`}
-        >
-          <span
-            className="exam-time"
-            aria-label={
-              timerVisible
-                ? `${Math.floor(remaining / 60)} minutes ${remaining % 60} seconds remaining`
-                : "Timer hidden"
-            }
+        {timed ? (
+          <div
+            className={`exam-timer ${hasFiveMinuteWarning ? "exam-timer-warning" : ""} ${!timerVisible ? "is-hidden" : ""}`}
           >
-            {timerVisible ? examTime(remaining) : "Time remaining"}
-          </span>
-          <button
-            className="exam-text-button"
-            disabled={hasFiveMinuteWarning}
-            onClick={() => setHiddenTimer((value) => !value)}
-          >
-            {hasFiveMinuteWarning ? "Time remaining" : hiddenTimer ? "Show" : "Hide"}
-          </button>
-        </div>
+            <span
+              className="exam-time"
+              aria-label={
+                timerVisible
+                  ? `${Math.floor(remaining / 60)} minutes ${remaining % 60} seconds remaining`
+                  : "Timer hidden"
+              }
+            >
+              {timerVisible ? examTime(remaining) : "Time remaining"}
+            </span>
+            <button
+              className="exam-text-button"
+              disabled={hasFiveMinuteWarning}
+              onClick={() => setHiddenTimer((value) => !value)}
+            >
+              {hasFiveMinuteWarning ? "Time remaining" : hiddenTimer ? "Show" : "Hide"}
+            </button>
+          </div>
+        ) : (
+          <div className="exam-timer" />
+        )}
         <div className="exam-tools">
           {q.section === "math" ? (
             <>
@@ -325,7 +381,7 @@ export function ExamWorkspace({
           </button>
           <button
             className="exam-tool-button"
-            aria-label="Save and exit exam"
+            aria-label={session ? "Exit exam" : "Save and exit exam"}
             onClick={() => setPanel("exit")}
           >
             <LogOut size={18} />
@@ -349,8 +405,11 @@ export function ExamWorkspace({
               Check your work
             </h2>
             <p>
-              You can review any question in this module. When you submit, this module closes and
-              you cannot return.
+              {session?.shared
+                ? "Check your answers before submitting. The next module opens on the shared timer."
+                : session?.single
+                  ? "Review any question before you submit your answers."
+                  : "You can review any question in this module. When you submit, this module closes and you cannot return."}
             </p>
             <div className="exam-review-stats">
               <span>
@@ -366,12 +425,20 @@ export function ExamWorkspace({
             <QuestionGrid exam={exam} questions={questions} current={index} onSelect={navigate} />
             <div className="exam-review-callout">
               <Check size={18} />
-              <span>Your answers are saved on this device. The timer is still running.</span>
+              <span>
+                {session?.shared
+                  ? "Your answers have been saved to the room."
+                  : session
+                    ? "Your answers are ready to submit."
+                    : "Your answers are saved on this device."}
+                {timed ? " The timer is still running." : ""}
+              </span>
             </div>
           </div>
         </main>
       ) : (
         <main
+          ref={canvasRef}
           className={`exam-canvas ${q.section === "math" ? "exam-math-canvas" : ""} ${showCalc && q.section === "math" ? "has-docked-calculator" : ""}`}
           style={{ "--exam-passage-width": `${passageWidth}%` } as CSSProperties}
         >
@@ -515,84 +582,98 @@ export function ExamWorkspace({
                   </button>
                 )}
               </div>
-              <h2 className="exam-prompt" ref={headingRef} tabIndex={-1}>
-                {q.prompt}
-              </h2>
-              {q.input === "number" ? (
-                <div className="exam-numeric">
-                  <label htmlFor={`response-${q.id}`}>Your answer</label>
-                  <input
-                    id={`response-${q.id}`}
-                    aria-label="Numeric response"
-                    inputMode="decimal"
-                    type="text"
-                    maxLength={28}
-                    value={response}
-                    onChange={(event) => answer(event.target.value)}
-                    autoComplete="off"
-                    spellCheck={false}
-                  />
-                  <p>Enter a number, decimal, or fraction. Do not include units.</p>
+              <div className="exam-question-body">
+                <h2 className="exam-prompt" ref={headingRef} tabIndex={-1}>
+                  {q.section === "math" && q.passage ? `${q.passage}\n\n` : ""}
+                  {q.prompt}
+                </h2>
+                {q.input === "number" ? (
+                  <div className="exam-numeric">
+                    <label htmlFor={`response-${q.id}`}>Your answer</label>
+                    <input
+                      id={`response-${q.id}`}
+                      aria-label="Numeric response"
+                      inputMode="decimal"
+                      type="text"
+                      maxLength={28}
+                      value={response}
+                      disabled={saving}
+                      onChange={(event) => answer(event.target.value)}
+                      autoComplete="off"
+                      spellCheck={false}
+                    />
+                    <p>Enter a number, decimal, or fraction. Do not include units.</p>
+                    <button
+                      className="exam-text-button"
+                      disabled={saving || !response}
+                      onClick={() => answer("")}
+                    >
+                      Clear answer
+                    </button>
+                    <button className="exam-text-button" onClick={() => setPanel("directions")}>
+                      How to enter your answer
+                      <ChevronDown size={13} />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="exam-options" role="group" aria-label="Answer choices">
+                    {q.choices.map((option, k) => {
+                      const eliminated = excluded.includes(k),
+                        selected = response === String(k),
+                        letter = String.fromCharCode(65 + k);
+                      return (
+                        <div key={k} className="exam-option-row">
+                          <button
+                            disabled={saving}
+                            aria-pressed={selected}
+                            aria-label={`Answer ${letter}: ${option}${eliminated ? ", eliminated" : ""}`}
+                            className={`exam-option ${selected ? "is-selected" : ""} ${eliminated ? "is-eliminated" : ""}`}
+                            onClick={() => {
+                              answer(String(k));
+                              if (eliminated) toggleExcluded(k);
+                            }}
+                          >
+                            <span className="exam-option-letter">{letter}</span>
+                            <span className="exam-option-text">{option}</span>
+                          </button>
+                          {(eliminating || eliminated) && (
+                            <button
+                              className="exam-option-eliminator"
+                              aria-label={`${eliminated ? "Restore" : "Eliminate"} answer ${letter}`}
+                              onClick={() => toggleExcluded(k)}
+                            >
+                              {eliminated ? <RotateCcw size={17} /> : <X size={19} />}
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                    <button
+                      className="exam-clear-answer exam-text-button"
+                      disabled={saving || !response}
+                      onClick={() => answer("")}
+                    >
+                      Clear answer
+                    </button>
+                  </div>
+                )}
+                {onCheckpoint && (
                   <button
                     className="exam-text-button"
-                    disabled={!response}
-                    onClick={() => answer("")}
+                    disabled={saving}
+                    onClick={() => checkpoint(() => setHint("Answer saved."))}
                   >
-                    Clear answer
+                    {saving ? "Saving…" : "Save answer"}
                   </button>
-                  <button className="exam-text-button" onClick={() => setPanel("directions")}>
-                    How to enter your answer
-                    <ChevronDown size={13} />
-                  </button>
-                </div>
-              ) : (
-                <div className="exam-options" role="group" aria-label="Answer choices">
-                  {q.choices.map((option, k) => {
-                    const eliminated = excluded.includes(k),
-                      selected = response === String(k),
-                      letter = String.fromCharCode(65 + k);
-                    return (
-                      <div key={k} className="exam-option-row">
-                        <button
-                          aria-pressed={selected}
-                          aria-label={`Answer ${letter}: ${option}${eliminated ? ", eliminated" : ""}`}
-                          className={`exam-option ${selected ? "is-selected" : ""} ${eliminated ? "is-eliminated" : ""}`}
-                          onClick={() => {
-                            answer(String(k));
-                            if (eliminated) toggleExcluded(k);
-                          }}
-                        >
-                          <span className="exam-option-letter">{letter}</span>
-                          <span className="exam-option-text">{option}</span>
-                        </button>
-                        {(eliminating || eliminated) && (
-                          <button
-                            className="exam-option-eliminator"
-                            aria-label={`${eliminated ? "Restore" : "Eliminate"} answer ${letter}`}
-                            onClick={() => toggleExcluded(k)}
-                          >
-                            {eliminated ? <RotateCcw size={17} /> : <X size={19} />}
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
-                  <button
-                    className="exam-clear-answer exam-text-button"
-                    disabled={!response}
-                    onClick={() => answer("")}
-                  >
-                    Clear answer
-                  </button>
-                </div>
-              )}
-              <button
-                className="exam-question-notes exam-text-button"
-                onClick={() => setPanel("notes")}
-              >
-                <NotebookPen size={15} />
-                {exam.notes[q.id]?.trim() ? "View your note" : "Add a note"}
-              </button>
+                )}
+                <button
+                  className="exam-question-notes exam-text-button"
+                  onClick={() => setPanel("notes")}
+                >
+                  <NotebookPen size={15} />
+                  {exam.notes[q.id]?.trim() ? "View your note" : "Add a note"}
+                </button>
+              </div>
             </div>
           </section>
           {q.section === "math" && (
@@ -607,7 +688,7 @@ export function ExamWorkspace({
         </main>
       )}
       <p className="exam-feedback" role="status" aria-live="polite">
-        {hint}
+        {panel ? "" : hint || error}
       </p>
       <footer className="exam-footer">
         <div className="exam-footer-brand">
@@ -625,7 +706,7 @@ export function ExamWorkspace({
         <div className="exam-navigation">
           <button
             className="exam-back-button"
-            disabled={!review && index === 0}
+            disabled={saving || (!review && index === 0)}
             onClick={() => (review ? setReview(false) : navigate(index - 1))}
           >
             <ArrowLeft size={15} />
@@ -633,17 +714,20 @@ export function ExamWorkspace({
           </button>
           {review ? (
             <button className="exam-next-button" onClick={() => setPanel("submit")}>
-              Submit module
+              {submitLabel}
               <ArrowRight size={15} />
             </button>
           ) : (
             <button
               className="exam-next-button"
-              onClick={() =>
-                index === questions.length - 1 ? setReview(true) : navigate(index + 1)
-              }
+              disabled={saving}
+              onClick={() => (index === questions.length - 1 ? openReview() : navigate(index + 1))}
             >
-              {index === questions.length - 1 ? "Review module" : "Next"}
+              {index === questions.length - 1
+                ? session?.single
+                  ? "Review answers"
+                  : "Review module"
+                : "Next"}
               <ArrowRight size={15} />
             </button>
           )}
@@ -654,17 +738,15 @@ export function ExamWorkspace({
         <ExamModal
           panel={panel}
           setPanel={setPanel}
-          title={`${info.name}: ${info.module}`}
+          title={[info.name, info.module].filter(Boolean).join(": ")}
           description="Choose a question to return to it. Only this module is available."
           wide
         >
           <QuestionGrid exam={exam} questions={questions} current={index} onSelect={navigate} />
           <button
             className="exam-next-button justify-center"
-            onClick={() => {
-              setPanel(null);
-              setReview(true);
-            }}
+            disabled={saving}
+            onClick={openReview}
           >
             Go to module review
             <ArrowRight size={15} />
@@ -676,7 +758,11 @@ export function ExamWorkspace({
           panel={panel}
           setPanel={setPanel}
           title={`${info.name} directions`}
-          description="Your module timer continues while you view directions."
+          description={
+            timed
+              ? "Your timer continues while you view directions."
+              : "Review these directions at any time during the test."
+          }
           wide
         >
           <div className="exam-directions">
@@ -710,8 +796,8 @@ export function ExamWorkspace({
               </>
             )}
             <p>
-              Use the question menu to move anywhere within this module. Submitted modules cannot be
-              reopened. When time runs out, the module submits automatically.
+              Use the question menu to move between questions.
+              {timed ? " When time runs out, this section closes automatically." : ""}
             </p>
           </div>
           <button className="exam-next-button justify-center" onClick={() => setPanel(null)}>
@@ -757,15 +843,36 @@ export function ExamWorkspace({
         <ExamModal
           panel={panel}
           setPanel={setPanel}
-          title="Save and leave this sitting?"
-          description="Your answers, notes, marks, and current question will be kept on this device. The current module's timer continues while you are away."
+          title={
+            session?.shared
+              ? "Finish this session early?"
+              : session
+                ? "Leave this test?"
+                : "Save and leave this sitting?"
+          }
+          description={
+            session?.shared
+              ? "This locks your current answers and score. You cannot resume this sitting."
+              : session
+                ? "Your work in this test will be lost."
+                : "Your answers, notes, marks, and current question will be kept on this device. The current module's timer continues while you are away."
+          }
         >
+          {hint && (
+            <p role="alert" className="text-sm">
+              {hint}
+            </p>
+          )}
           <div className="exam-dialog-actions">
             <button className="exam-back-button" onClick={() => setPanel(null)}>
               Keep testing
             </button>
-            <button className="exam-next-button" onClick={onExit}>
-              Save & exit
+            <button
+              className="exam-next-button"
+              disabled={saving}
+              onClick={() => checkpoint(onExit)}
+            >
+              {session?.shared ? "Lock my result" : session ? "Leave test" : "Save & exit"}
               <LogOut size={15} />
             </button>
           </div>
@@ -775,8 +882,8 @@ export function ExamWorkspace({
         <ExamModal
           panel={panel}
           setPanel={setPanel}
-          title={`Submit ${info.module}?`}
-          description="Once submitted, you cannot return to this module."
+          title={`${submitLabel}?`}
+          description="Once submitted, you cannot change these answers."
         >
           <p className="exam-submit-summary">
             {questions.length - answered
@@ -784,12 +891,26 @@ export function ExamWorkspace({
               : "You have answered every question."}{" "}
             {marked ? `${marked} marked for review.` : ""}
           </p>
+          {hint && (
+            <p role="alert" className="text-sm">
+              {hint}
+            </p>
+          )}
           <div className="exam-dialog-actions">
             <button className="exam-back-button" onClick={() => setPanel(null)}>
               Keep reviewing
             </button>
-            <button className="exam-next-button" onClick={onSubmit}>
-              Submit module
+            <button
+              className="exam-next-button"
+              disabled={saving}
+              onClick={() =>
+                checkpoint(() => {
+                  setPanel(null);
+                  onSubmit();
+                })
+              }
+            >
+              {submitLabel}
               <ArrowRight size={15} />
             </button>
           </div>
@@ -805,7 +926,7 @@ export function ExamBreak({
   onContinue,
 }: {
   remaining: number;
-  onContinue: () => void;
+  onContinue?: () => void;
 }) {
   return (
     <div className="exam-break">
@@ -833,10 +954,12 @@ export function ExamBreak({
           <strong>Math · Module 1</strong>
           <span>22 questions · 35 minutes</span>
         </div>
-        <button className="exam-next-button" onClick={onContinue}>
-          Start Math now
-          <ArrowRight size={16} />
-        </button>
+        {onContinue && (
+          <button className="exam-next-button" onClick={onContinue}>
+            Start Math now
+            <ArrowRight size={16} />
+          </button>
+        )}
       </main>
       <footer>Your Reading & Writing answers are saved. Submitted modules are closed.</footer>
     </div>

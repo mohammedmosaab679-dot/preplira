@@ -72,7 +72,7 @@ function SkillPracticePage() {
           </button>
         </div>
       ) : !result ? (
-        <QuizRunner key={run} questions={questions} onFinish={finish} feedback={timed ? "none" : "instant"} timeLimit={timed ? questions.length * 71 : undefined} title={group.title} />
+        <QuizRunner key={run} questions={questions} onFinish={finish} feedback={timed ? "none" : "instant"} timeLimit={timed ? questions.length * 71 : undefined} title={group.title} onExit={() => setStarted(false)} />
       ) : (
         <div className="grid gap-5">
           <div className="rounded-2xl bg-moss p-6 text-paper">

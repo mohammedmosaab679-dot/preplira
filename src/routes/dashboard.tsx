@@ -16,9 +16,9 @@ const db = supabase as unknown as SupabaseClient;
 
 export const Route = createFileRoute("/dashboard")({
   component: Dashboard,
-  validateSearch: (search: Record<string, unknown>): { view?: string } =>
+  validateSearch: (search: Record<string, unknown>): { view?: string; ai?: true } =>
     ["plan", "revision", "progress"].includes(String(search["view"]))
-      ? { view: String(search["view"]) }
+      ? { view: String(search["view"]), ...(search["ai"] === true ? { ai: true as const } : {}) }
       : {},
   head: () => ({ meta: [{ title: "Dashboard & Revision | Preplira" }] }),
 });
@@ -112,7 +112,7 @@ function ClassroomSummary() {
   );
 }
 function Dashboard() {
-  const { view = "overview" } = Route.useSearch();
+  const { view = "overview", ai = false } = Route.useSearch();
   const heading =
     view === "revision"
       ? "Turn mistakes into progress."
@@ -135,14 +135,14 @@ function Dashboard() {
         <StudentSidebar active={view} />
         <div className="min-w-0">
           {view === "revision" ? (
-            <MistakeLab embedded />
+            <MistakeLab embedded showAi={ai} />
           ) : view === "progress" ? (
             <>
               <LearningInsights />
               <ProgressBackup />
             </>
           ) : view === "plan" ? (
-            <ReviewPlanPage embedded />
+            <ReviewPlanPage embedded showAi={ai} />
           ) : (
             <>
               <StudyOverview />

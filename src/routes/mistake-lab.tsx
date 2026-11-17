@@ -11,7 +11,11 @@ import { ProFeatureGate } from "@/components/ProFeatureGate";
 
 export const Route = createFileRoute("/mistake-lab")({
   beforeLoad: () => {
-    throw redirect({ to: "/dashboard", search: { view: "revision" } });
+    throw redirect({
+      to: "/dashboard",
+      search: { view: "revision", ai: true },
+      hash: "ai-mistake-lab",
+    });
   },
   head: () => ({
     meta: [
@@ -36,7 +40,10 @@ export const Route = createFileRoute("/mistake-lab")({
 const input =
   "w-full rounded-xl border-2 border-line bg-paper p-3 text-sm focus:border-ink focus:outline-none";
 
-export function MistakeLab({ embedded = false }: { embedded?: boolean } = {}) {
+export function MistakeLab({
+  embedded = false,
+  showAi = false,
+}: { embedded?: boolean; showAi?: boolean } = {}) {
   const { user, loading } = useAuth();
   const gen = useServerFn(generateDrill);
   const [passage, setPassage] = useState("");
@@ -90,7 +97,7 @@ export function MistakeLab({ embedded = false }: { embedded?: boolean } = {}) {
       intro="Your missed questions, the reasoning behind them, and a second chance to recognize the pattern. Review first, then practice with purpose."
     >
       <MistakeReview />
-      <details className="mt-9 lab-card p-6">
+      <details id="ai-mistake-lab" key={String(showAi)} open={showAi} className="mt-9 lab-card p-6">
         <summary className="cursor-pointer font-display text-2xl">
           Bring another question to the AI coach +
         </summary>

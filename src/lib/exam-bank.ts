@@ -713,7 +713,7 @@ function shuffle<T>(items: T[], seed: number): T[] {
   return arr;
 }
 // Within each English module: vocabulary, comprehension, conventions, transitions, notes.
-export function englishQuestionOrder(question: ExamQuestion): number {
+export function englishQuestionOrder(question: Pick<ExamQuestion, "skill">): number {
   const skill = question.skill.toLowerCase();
   if (/word|vocab/.test(skill)) return 0;
   if (/standard|convention|boundar|punctuation|grammar/.test(skill)) return 2;
@@ -726,13 +726,13 @@ export function selectModule(
   moduleNumber: 1 | 2,
   seed: number,
   takenIds: string[],
-  firstModuleAccuracy = 0,
+  route: number | "hard" = 0,
 ): ExamQuestion[] {
   const count = section === "rw" ? 27 : 22;
   const pool = (section === "rw" ? READING_BANK : MATH_BANK).filter(
     (q) => !takenIds.includes(q.id),
   );
-  const high = moduleNumber === 2 && firstModuleAccuracy >= 0.65;
+  const high = moduleNumber === 2 && (route === "hard" || route >= 0.65);
   const target =
     moduleNumber === 1
       ? { foundation: 0.2, standard: 0.6, advanced: 0.2 }

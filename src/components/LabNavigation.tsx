@@ -1,16 +1,22 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
-import { PRIMARY_NAV_ITEMS, navigationSection } from "@/lib/navigation";
+import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
+import { AI_NAV_ITEMS, PRIMARY_NAV_ITEMS, navigationSection } from "@/lib/navigation";
 import { LabSearch } from "@/components/LabSearch";
 import { AccountMenu } from "@/components/AccountMenu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { ThemeToggle } from "./ThemeToggle";
 
 export function LabNavigation({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
     <nav aria-label="Mobile navigation" className="grid gap-1">
-      {PRIMARY_NAV_ITEMS.map((item) => (
+      {[...PRIMARY_NAV_ITEMS, ...AI_NAV_ITEMS].map((item) => (
         <Link
           key={item.to}
           to={item.to}
@@ -90,6 +96,20 @@ export function SiteHeader() {
               {item.label}
             </Link>
           ))}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button className="lab-primary-link inline-flex items-center gap-1">
+                AI tools <ChevronDown size={13} aria-hidden="true" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-44 border-line bg-paper p-1.5">
+              {AI_NAV_ITEMS.map((item) => (
+                <DropdownMenuItem key={item.to} asChild>
+                  <Link to={item.to}>{item.label}</Link>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </nav>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <ThemeToggle />

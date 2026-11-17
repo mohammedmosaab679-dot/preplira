@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { ExamWorkspace, type WorkspaceState } from "./ExamWorkspace";
+import { englishQuestionOrder } from "@/lib/exam-bank";
 import type { Question } from "@/lib/question-bank";
 
 export type QuizResult = {
@@ -15,6 +17,8 @@ type Props = {
   feedback?: "instant" | "none";
   timeLimit?: number | undefined;
   title?: string;
+  module?: string;
+  onExit?: () => void;
 };
 
 export function fmt(sec: number) {
@@ -23,7 +27,109 @@ export function fmt(sec: number) {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-export function QuizRunner({ questions, onFinish, feedback = "instant", timeLimit, title }: Props) {
+export function QuizRunner(props: Props) {
+  return props.feedback === "none" ? <ExamQuiz {...props} /> : <LearningQuiz {...props} />;
+}
+
+function ExamQuiz({ questions, onFinish, timeLimit, title, module, onExit }: Props) {
+  // Keep original indices for grading, even when the display groups skills.
+  const [exam, setExam] = useState<WorkspaceState>(() => {
+    const ordered = questions
+      .map((q, index) => ({
+        id: String(index),
+        section: "rw" as const,
+        skill: q.skill,
+        passage: q.passage,
+        prompt: q.question,
+        choices: q.options.map((option) => option.text),
+        difficulty: "standard" as const,
+        input: "choice" as const,
+      }))
+      .sort((a, b) => englishQuestionOrder(a) - englishQuestionOrder(b));
+    return {
+      stage: 0,
+      modules: { 0: ordered },
+      answers: {},
+      flags: [],
+      excluded: {},
+      notes: {},
+      highlights: {},
+      startedAt: new Date().toISOString(),
+    };
+  });
+  const [index, setIndex] = useState(0);
+  const [remaining, setRemaining] = useState(timeLimit ?? null);
+  const finished = useRef(false);
+  const deadline = useRef(timeLimit === undefined ? null : Date.now() + timeLimit * 1000);
+  const entered = useRef(Date.now());
+  const times = useRef(questions.map(() => 0));
+  const question = exam.modules[0]?.[index];
+  const active = useRef({ exam, question, onFinish });
+  active.current = { exam, question, onFinish };
+
+  function recordTime() {
+    const now = Math.min(Date.now(), deadline.current ?? Infinity);
+    const q = active.current.question;
+    if (q) {
+      const original = Number(q.id);
+      times.current[original] = (times.current[original] ?? 0) + Math.max(0, now - entered.current);
+    }
+    entered.current = now;
+  }
+
+  function finish() {
+    if (finished.current) return;
+    finished.current = true;
+    recordTime();
+    const answers = questions.map((_, i) => {
+      const answer = active.current.exam.answers[i];
+      return answer === undefined ? null : Number(answer);
+    });
+    const seconds = times.current.map((ms) => Math.floor(ms / 1000));
+    active.current.onFinish({
+      answers,
+      seconds,
+      correct: questions.filter((q, i) => q.answer === answers[i]).length,
+      totalSeconds: Math.floor(times.current.reduce((total, ms) => total + ms, 0) / 1000),
+    });
+  }
+
+  useEffect(() => {
+    const end = deadline.current;
+    if (end === null) return;
+    const timer = setInterval(() => {
+      const seconds = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      setRemaining(seconds);
+      if (seconds === 0) finish();
+    }, 250);
+    return () => clearInterval(timer);
+    // The finish handler uses the latest answers through the active ref.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (!question) return null;
+  return (
+    <ExamWorkspace
+      exam={exam}
+      index={index}
+      remaining={remaining}
+      session={{
+        name: title ?? "Reading & Writing",
+        module: module ?? "",
+        single: module === undefined,
+      }}
+      onChange={setExam}
+      onNavigate={(next) => {
+        if (next !== index) recordTime();
+        setIndex(next);
+      }}
+      onSubmit={finish}
+      onExit={() => (onExit ? onExit() : window.history.back())}
+    />
+  );
+}
+
+function LearningQuiz({ questions, onFinish, timeLimit, title }: Props) {
   const [i, setI] = useState(0);
   const [answers, setAnswers] = useState<(number | null)[]>(() => questions.map(() => null));
   const [seconds, setSeconds] = useState<number[]>(() => questions.map(() => 0));
@@ -58,9 +164,9 @@ export function QuizRunner({ questions, onFinish, feedback = "instant", timeLimi
   }, [elapsed, timeLimit]);
 
   function choose(k: number) {
-    if (feedback === "instant" && picked !== null) return;
+    if (picked !== null) return;
     setAnswers((a) => a.map((v, idx) => (idx === i ? k : v)));
-    if (feedback === "instant") setRevealed(true);
+    setRevealed(true);
   }
 
   function go(to: number) {
@@ -80,15 +186,22 @@ export function QuizRunner({ questions, onFinish, feedback = "instant", timeLimi
           {title ? `${title} · ` : ""}Q{i + 1} / {questions.length} · {q.skill}
         </span>
         <span className="flex items-center gap-3">
-          <span className={seconds[i]! > target ? "text-tomato" : ""}>this q {fmt(seconds[i]!)}</span>
-          <span className={`rounded-full px-3 py-1 ${lowTime ? "bg-tomato text-paper" : "bg-ink text-paper"}`}>
+          <span className={seconds[i]! > target ? "text-tomato" : ""}>
+            this q {fmt(seconds[i]!)}
+          </span>
+          <span
+            className={`rounded-full px-3 py-1 ${lowTime ? "bg-tomato text-paper" : "bg-ink text-paper"}`}
+          >
             {remaining !== null ? `${fmt(remaining)} left` : fmt(elapsed)}
           </span>
         </span>
       </div>
 
       <div className="mb-5 h-1.5 overflow-hidden rounded-full bg-ink/10">
-        <div className="h-full bg-moss transition-all" style={{ width: `${((i + 1) / questions.length) * 100}%` }} />
+        <div
+          className="h-full bg-moss transition-all"
+          style={{ width: `${((i + 1) / questions.length) * 100}%` }}
+        />
       </div>
 
       <p className="mb-4 rounded-xl bg-paper p-4 text-pretty leading-relaxed">{q.passage}</p>
@@ -103,41 +216,30 @@ export function QuizRunner({ questions, onFinish, feedback = "instant", timeLimi
           else if (revealed && isPick) cls = "border-tomato bg-tomato/10";
           else if (isPick) cls = "border-ink bg-butter/20";
           return (
-            <button key={k} onClick={() => choose(k)} aria-pressed={isPick} disabled={feedback === "instant" && picked !== null} className={`rounded-xl border-2 p-4 text-left transition-all ${cls}`}>
-              <span className="mr-2 font-mono text-xs font-bold">{String.fromCharCode(65 + k)}</span>
+            <button
+              key={k}
+              onClick={() => choose(k)}
+              aria-pressed={isPick}
+              disabled={picked !== null}
+              className={`rounded-xl border-2 p-4 text-left transition-all ${cls}`}
+            >
+              <span className="mr-2 font-mono text-xs font-bold">
+                {String.fromCharCode(65 + k)}
+              </span>
               {o.text}
-              {revealed && <span className="mt-2 block text-sm leading-6 text-muted-foreground">{o.why}</span>}
+              {revealed && (
+                <span className="mt-2 block text-sm leading-6 text-muted-foreground">{o.why}</span>
+              )}
             </button>
           );
         })}
       </div>
 
-      {feedback === "none" && (
-        <div className="mt-5 flex flex-wrap gap-1.5">
-          {questions.map((_, k) => (
-            <button
-              key={k}
-              onClick={() => go(k)}
-              aria-label={`Go to question ${k + 1}`}
-              className={`size-8 rounded-md font-mono text-xs ${k === i ? "bg-ink text-paper" : answers[k] !== null ? "bg-moss/20" : "bg-ink/5"}`}
-            >
-              {k + 1}
-            </button>
-          ))}
-        </div>
-      )}
-
       <div className="mt-6 flex justify-between gap-3">
-        {feedback === "none" ? (
-          <button onClick={() => go(i - 1)} disabled={i === 0} className="rounded-full border-2 border-ink px-5 py-2 font-semibold disabled:opacity-30">
-            ← Back
-          </button>
-        ) : (
-          <span />
-        )}
+        <span />
         <button
           onClick={() => go(i + 1)}
-          disabled={feedback === "instant" && picked === null}
+          disabled={picked === null}
           className="rounded-full bg-ink px-6 py-2 font-semibold text-paper disabled:opacity-30"
         >
           {i + 1 >= questions.length ? "Finish" : "Next →"}

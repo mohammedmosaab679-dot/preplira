@@ -18,7 +18,7 @@ export function createArenaPaper(mode: ArenaMode, seed: number): ExamQuestion[] 
       2,
       seed + 21,
       r1.map((question) => question.id),
-      0.65,
+      "hard",
     );
   const m1 = selectModule("math", 1, seed + 321, []),
     m2 = selectModule(
@@ -26,7 +26,7 @@ export function createArenaPaper(mode: ArenaMode, seed: number): ExamQuestion[] 
       2,
       seed + 543,
       m1.map((question) => question.id),
-      0.65,
+      "hard",
     );
   return [...r1, ...r2, ...m1, ...m2];
 }

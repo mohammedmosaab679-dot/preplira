@@ -19,9 +19,23 @@ export const PRIMARY_NAV_ITEMS = [
   },
 ] as const;
 
-// Detailed tools stay searchable; they no longer compete in the main navigation.
+export const AI_NAV_ITEMS = [
+  {
+    label: "AI Study Plan",
+    to: "/review-plan",
+    description: "Build a personalized SAT study schedule",
+  },
+  {
+    label: "AI Mistake Lab",
+    to: "/mistake-lab",
+    description: "Generate practice from a question you missed",
+  },
+] as const;
+
+// Detailed tools are also available in search.
 export const NAV_ITEMS = [
   ...PRIMARY_NAV_ITEMS,
+  ...AI_NAV_ITEMS,
   {
     label: "Competitive practice",
     to: "/competitive",
@@ -71,11 +85,6 @@ export const NAV_ITEMS = [
     label: "Revision",
     to: "/revision",
     description: "Mistake Lab: recall missed and uncertain questions",
-  },
-  {
-    label: "Study plan",
-    to: "/review-plan",
-    description: "Your weekly rhythm and optional AI coaching",
   },
   {
     label: "Rule Lab",

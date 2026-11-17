@@ -37,6 +37,7 @@ import { Leaderboard } from "./Leaderboard";
 import { RewardsSection } from "./RewardsSection";
 import { FormulaReference } from "@/components/ExamCalculator";
 import { CalculatorDock } from "./CalculatorDock";
+import { ExamBreak, ExamWorkspace, examTime, type WorkspaceState } from "./ExamWorkspace";
 export function CompetitivePractice({
   roomId,
   invite,
@@ -338,7 +339,6 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
     [busy, setBusy] = useState(false),
     [now, setNow] = useState(Date.now()),
     [offset, setOffset] = useState(0),
-    [cursor, setCursor] = useState(0),
     [drafts, setDrafts] = useState<Record<string, string>>({}),
     [calculator, setCalculator] = useState(false),
     [reference, setReference] = useState(false);
@@ -379,7 +379,7 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
       setBusy(false);
     }
   }
-  const question = state?.questions.find((item) => item.index === cursor) ?? state?.questions[0],
+  const question = state?.questions[0],
     mine = state?.players.find((player) => player.userId === state.myId);
   const remaining = state
     ? Math.max(0, Math.ceil((state.phase.endsAt - (now - offset)) / 1000))
@@ -396,10 +396,6 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
         delete next[question.index];
         return next;
       });
-      if (state.mode === "full")
-        setCursor(
-          state.questions.find((item) => item.index > question.index)?.index ?? question.index,
-        );
       await refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Your answer was not saved. Try again.");
@@ -422,6 +418,24 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
     );
   const results = state.status === "finished",
     waiting = Boolean(mine?.finished && !results);
+  if (state.phase.key === "break" && !waiting && !results) {
+    return <ExamBreak remaining={remaining} />;
+  }
+  if (state.mode === "full" && question && !waiting && !results) {
+    return (
+      <ArenaExam
+        key={roomId + ":" + state.phase.key}
+        state={state}
+        remaining={remaining}
+        busy={busy}
+        error={error}
+        onSave={async (index, answer) => {
+          await save({ data: { roomId, index, answer } });
+        }}
+        onFinish={() => void action("finish")}
+      />
+    );
+  }
   return (
     <PageShell
       kicker={state.mode === "rain" ? "Question Rain" : "Full-length face-off"}
@@ -610,12 +624,6 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
           </p>
           <p className="mt-3 text-sm text-moss">+{mine?.creditsAwarded ?? 0} credits so far</p>
         </div>
-      ) : state.phase.key === "break" ? (
-        <div className="teacher-panel py-14 text-center">
-          <Clock3 size={35} className="mx-auto text-moss" />
-          <h2 className="mt-4 font-display text-3xl">Take a breath.</h2>
-          <p className="mt-3 text-sm">Math starts automatically when the shared break ends.</p>
-        </div>
       ) : question ? (
         <div
           className={
@@ -700,7 +708,7 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
                   disabled={busy || !value.trim() || remaining === 0}
                   className="lab-button disabled:opacity-40"
                 >
-                  {busy ? "Saving…" : state.mode === "rain" ? "Submit & next" : "Save answer"}
+                  {busy ? "Saving…" : "Submit & next"}
                   <ArrowRight size={15} />
                 </button>
                 {state.mode === "rain" && (
@@ -715,24 +723,6 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
                 )}
               </div>
             </form>
-            {state.mode === "full" && (
-              <nav
-                aria-label="This module's questions"
-                className="mt-6 flex flex-wrap gap-2 border-t border-line pt-5"
-              >
-                {state.questions.map((item) => (
-                  <button
-                    key={item.index}
-                    onClick={() => setCursor(item.index)}
-                    aria-label={`Question ${item.index + 1}${state.answers[item.index] !== undefined ? ", answered" : ""}`}
-                    aria-pressed={question.index === item.index}
-                    className={`grid size-9 place-items-center rounded-lg border text-xs ${question.index === item.index ? "border-moss bg-moss/15" : "border-line"}`}
-                  >
-                    {state.answers[item.index] !== undefined ? <Check size={12} /> : item.index + 1}
-                  </button>
-                ))}
-              </nav>
-            )}
           </section>
           {reference && <FormulaReference onClose={() => setReference(false)} />}
           {question.section === "math" && (
@@ -770,5 +760,94 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
         </details>
       )}
     </PageShell>
+  );
+}
+
+function ArenaExam({
+  state,
+  remaining,
+  busy,
+  error,
+  onSave,
+  onFinish,
+}: {
+  state: ArenaState;
+  remaining: number;
+  busy: boolean;
+  error: string;
+  onSave: (index: number, answer: string) => Promise<void>;
+  onFinish: () => void;
+}) {
+  const [index, setIndex] = useState(0);
+  const [submitted, setSubmitted] = useState(false);
+  const [local, setLocal] = useState<WorkspaceState>({
+    stage: 0,
+    modules: {},
+    answers: {},
+    flags: [],
+    excluded: {},
+    notes: {},
+    highlights: {},
+    startedAt: state.startsAt ?? state.id,
+  });
+  const saved = useRef<Record<string, string>>({});
+  const question = state.questions[index]!;
+  const [name = state.phase.label, module = ""] = state.phase.label.split(" · ");
+  const exam: WorkspaceState = {
+    ...local,
+    modules: { 0: state.questions },
+    answers: {
+      ...Object.fromEntries(state.questions.map((q) => [q.id, state.answers[q.index] ?? ""])),
+      ...saved.current,
+      ...local.answers,
+    },
+  };
+  async function checkpoint() {
+    if (busy) throw new Error("Your result is being submitted.");
+    const value = exam.answers[question.id] ?? "";
+    if (value === (saved.current[question.id] ?? state.answers[question.index] ?? "")) return;
+    await onSave(question.index, value);
+    saved.current[question.id] = value;
+  }
+
+  if (submitted) {
+    return (
+      <div className="exam-break">
+        <div className="exam-accent-rule" />
+        <main>
+          <h1>
+            {name}: {module} submitted
+          </h1>
+          <p>The next module opens on the shared timer.</p>
+          <p className="exam-time">{examTime(remaining)}</p>
+        </main>
+      </div>
+    );
+  }
+  return (
+    <ExamWorkspace
+      exam={exam}
+      index={index}
+      remaining={remaining}
+      session={{ name, module, shared: true }}
+      error={error}
+      onChange={(edit) =>
+        setLocal((old) => {
+          const next = edit({
+            ...old,
+            modules: exam.modules,
+            answers: { ...exam.answers, ...old.answers },
+          });
+          return {
+            ...next,
+            answers: { ...old.answers, [question.id]: next.answers[question.id] ?? "" },
+          };
+        })
+      }
+      onNavigate={setIndex}
+      onCheckpoint={checkpoint}
+      onSubmit={() => (state.phase.key === "math2" ? onFinish() : setSubmitted(true))}
+      onExit={onFinish}
+    />
   );
 }

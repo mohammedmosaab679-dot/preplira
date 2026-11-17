@@ -46,12 +46,20 @@ describe("Numbered exams and competitive rules", () => {
       }
     }
   });
-  it("keeps free module 2 fixed but adapts each of the 100 Pro options to performance", () => {
+  it("uses a fixed hard second module in both sections and still adapts Pro exams", () => {
     for (let n = 1; n <= 100; n++) {
-      expect(finish(n, "rw", true).modules[1]).toEqual(finish(n, "rw", false).modules[1]);
-      expect(finish(n, "rw", true, true).modules[1]).not.toEqual(
-        finish(n, "rw", false, true).modules[1],
-      );
+      const fixed = finish(n, "full", false);
+      const fixedHigh = finish(n, "full", true);
+      const adaptiveLow = finish(n, "full", false, true);
+      const adaptiveHigh = finish(n, "full", true, true);
+      for (const stage of [1, 4]) {
+        expect(fixed.modules[stage]).toEqual(fixedHigh.modules[stage]);
+        expect(fixed.modules[stage]).toEqual(adaptiveHigh.modules[stage]);
+        const advanced = (exam: typeof fixed) =>
+          exam.modules[stage]!.filter((q) => q.difficulty === "advanced").length;
+        expect(advanced(fixed)).toBeGreaterThan(advanced(adaptiveLow));
+      }
+      expect(createArenaPaper("full", fixed.seed)).toEqual(examQuestions(fixed));
     }
   });
   it("uses ten-minute Rain and shared full-exam breaks", () => {

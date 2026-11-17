@@ -75,7 +75,7 @@ export function ExamLibrary() {
         </span>
       </div>
       <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">
-        Each numbered test has fixed modules drawn from Preplira’s original question bank. Questions
+        Each free test has a fixed hard Module 2. Tests use Preplira’s original question bank, and questions
         may repeat across tests. Choose from 300 full-length, 150 English, and 150 Math non-adaptive
         tests, plus 100 Pro adaptive starting papers. Adaptive second modules respond to your
         answers. These are unofficial practice combinations, with answer explanations after

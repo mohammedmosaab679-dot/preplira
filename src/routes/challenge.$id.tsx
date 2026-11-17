@@ -86,7 +86,7 @@ function ChallengePage() {
       </div>
     );
   } else if (playing) {
-    body = <QuizRunner questions={test.questions} onFinish={onFinish} title="Duel" />;
+    body = <QuizRunner questions={test.questions} onFinish={onFinish} title="Duel" feedback="none" onExit={() => setPlaying(false)} />;
   } else {
     body = (
       <div className="rounded-2xl bg-card p-6 outline-1 -outline-offset-1 outline-ink/10">

@@ -1722,7 +1722,24 @@ i.lab-activity-cell {
     overflow: visible;
     padding: 20px;
   }
+  .exam-canvas:not(.exam-math-canvas) {
+    display: flex;
+    flex-direction: column;
+  }
+  .exam-canvas:not(.exam-math-canvas) .exam-question-panel,
+  .exam-canvas:not(.exam-math-canvas) .exam-question-content {
+    display: contents;
+  }
+  .exam-canvas:not(.exam-math-canvas) .exam-question-bar {
+    order: -1;
+    flex-shrink: 0;
+    margin: 20px 20px 0;
+  }
+  .exam-canvas:not(.exam-math-canvas) .exam-question-body {
+    padding: 0 20px 24px;
+  }
   .exam-passage-panel {
+    flex: none;
     border-bottom: 1px solid var(--line);
   }
   .exam-passage-tools {

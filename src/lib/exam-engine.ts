@@ -73,7 +73,7 @@ export function advanceExam(current: ExamState, now = Date.now()): ExamState {
       current.seed + 21,
       first.map((q) => q.id),
       current.adaptive === false
-        ? 0.65
+        ? "hard"
         : first.length
           ? scoreQuestions(current, first) / first.length
           : 0,
@@ -88,7 +88,7 @@ export function advanceExam(current: ExamState, now = Date.now()): ExamState {
       current.seed + 543,
       first.map((q) => q.id),
       current.adaptive === false
-        ? 0.65
+        ? "hard"
         : first.length
           ? scoreQuestions(current, first) / first.length
           : 0,

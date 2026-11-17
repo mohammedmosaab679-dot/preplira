@@ -165,7 +165,9 @@ function FullTestPage() {
           onFinish={finishModule}
           feedback="none"
           timeLimit={activeQuestions.length * PACE}
-          title={`Module ${stage + 1}`}
+          title="Reading & Writing"
+          module={`Module ${stage + 1}`}
+          onExit={() => setStage("intro")}
         />
       )}
 
