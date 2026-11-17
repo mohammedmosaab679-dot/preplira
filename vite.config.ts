@@ -6,9 +6,55 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { loadEnv } from "vite";
+import { createReadStream, existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const privatePackId = "virtual:preplira-private-pack";
+const privatePackDir = resolve(".preview/pdf-import");
+let servePrivatePack = false;
 
 export default defineConfig({
   plugins: [
+    {
+      name: "preplira-private-question-pack",
+      config(_config, { command, mode }) {
+        servePrivatePack =
+          command === "serve" &&
+          mode !== "test" &&
+          process.env["PREPLIRA_PRIVATE_QUESTION_PACK"] === "1";
+        return servePrivatePack ? { server: { host: "127.0.0.1", cors: false } } : undefined;
+      },
+      resolveId(id) {
+        return id === privatePackId ? "\0" + id : null;
+      },
+      load(id) {
+        if (id !== "\0" + privatePackId) return null;
+        const file = resolve(privatePackDir, "local-data.json");
+        if (servePrivatePack && existsSync(file)) {
+          this.addWatchFile(file);
+          return "export default " + readFileSync(file, "utf8");
+        }
+        return 'export default {"questions":[],"papers":[]}';
+      },
+      configureServer(server) {
+        if (!servePrivatePack) return;
+        server.middlewares.use("/__local-question-art", (req, res) => {
+          const name = /^\/([a-z0-9-]+\.webp)$/.exec(req.url ?? "")?.[1];
+          const loopback = ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(
+            req.socket.remoteAddress ?? "",
+          );
+          const path = name && loopback ? resolve(privatePackDir, "assets", name) : "";
+          if (!path || !existsSync(path)) {
+            res.statusCode = 404;
+            res.end();
+            return;
+          }
+          res.setHeader("Content-Type", "image/webp");
+          res.setHeader("Cache-Control", "private, no-store");
+          createReadStream(path).pipe(res);
+        });
+      },
+    },
     {
       name: "local-server-secrets",
       config(_config, { command, mode }) {

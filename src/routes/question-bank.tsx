@@ -19,6 +19,7 @@ import { answerIsValid, questionObservations, saveDrill, type DrillAnswer } from
 import { useStudyHistory } from "@/hooks/use-study-history";
 import { useBookmarks } from "@/hooks/use-lab-state";
 import { parseQuestionImport, IMPORT_EXAMPLE, type ImportedQuestion } from "@/lib/question-import";
+import { PRIVATE_QUESTIONS } from "@/lib/private-question-pack";
 
 export const Route = createFileRoute("/question-bank")({
   component: () => <QuestionBank initialIds={Route.useSearch().ids} />,
@@ -59,11 +60,13 @@ function QuestionPreview({
       <DialogContent className="max-h-[90dvh] overflow-y-auto border-line bg-paper sm:max-w-4xl">
         <DialogTitle className="pr-8 font-display text-2xl">{q.skill}</DialogTitle>
         <DialogDescription>
-          {q.id.startsWith("import:")
-            ? "Your imported practice"
-            : q.source
-              ? "Public-domain passage"
-              : "Preplira original practice"}{" "}
+          {q.artwork
+            ? q.source
+            : q.id.startsWith("import:")
+              ? "Your imported practice"
+              : q.source
+                ? "Public-domain passage"
+                : "Preplira original practice"}{" "}
           · {q.section === "rw" ? "Reading & Writing" : "Math"} · {q.difficulty}
         </DialogDescription>
         <QuestionAttempt question={q} value={value} onAnswer={setValue} revealed={revealed} />
@@ -82,11 +85,15 @@ function QuestionPreview({
                 {guess ? "I’m guessing" : "I know why"}
               </button>
             )}
-            <button className="lab-button-secondary" onClick={onAdd}>
-              <Plus size={14} />
-              Add to drill
-            </button>
-            {!revealed && (
+            {q.answer ? (
+              <button className="lab-button-secondary" onClick={onAdd}>
+                <Plus size={14} />
+                Add to drill
+              </button>
+            ) : (
+              <p className="text-sm text-muted-foreground">Answer key unavailable</p>
+            )}
+            {!revealed && q.answer && (
               <button
                 className="lab-button disabled:opacity-40"
                 disabled={!answerIsValid(q, value)}
@@ -125,7 +132,10 @@ export function QuestionBank({
     [layout, setLayout] = useState<"list" | "grid">("list"),
     [source, setSource] = useState("all"),
     [order, setOrder] = useState("default");
-  const allQuestions = useMemo(() => [...ALL_EXAM_QUESTIONS, ...imported], [imported]);
+  const allQuestions = useMemo(
+    () => [...ALL_EXAM_QUESTIONS, ...PRIVATE_QUESTIONS, ...imported],
+    [imported],
+  );
   useEffect(() => {
     try {
       const stored = localStorage.getItem("sel:imported-bank:v1");
@@ -188,7 +198,9 @@ export function QuestionBank({
             ? q.id.startsWith("variant-math-")
             : source === "imported"
               ? q.id.startsWith("import:")
-              : !q.id.startsWith("import:"))) &&
+              : source === "private-pdf"
+                ? q.id.startsWith("local-pdf-")
+                : !q.id.startsWith("import:") && !q.id.startsWith("local-pdf-"))) &&
         (status === "All questions" || status === "Saved"
           ? status === "All questions" || bookmarks.includes(q.id)
           : status === "Unseen"
@@ -208,15 +220,17 @@ export function QuestionBank({
             ["foundation", "standard", "advanced"].indexOf(b.difficulty)
           : 0,
     );
-  const questions = selected.map((id) => allQuestions.find((q) => q.id === id)!).filter(Boolean);
+  const questions = selected
+    .map((id) => allQuestions.find((q) => q.id === id)!)
+    .filter((q) => q?.answer);
   useEffect(() => {
     if (ids)
       setSelected(
         [...new Set(ids.split(","))]
-          .filter((id) => ALL_EXAM_QUESTIONS.some((q) => q.id === id))
+          .filter((id) => allQuestions.some((q) => q.id === id && q.answer))
           .slice(0, 20),
       );
-  }, [ids]);
+  }, [ids, allQuestions]);
   useEffect(() => {
     setLimit(18);
   }, [section, skill, difficulty, status, query, source, order]);
@@ -224,7 +238,7 @@ export function QuestionBank({
     setSelected((current) =>
       current.includes(id)
         ? current.filter((key) => key !== id)
-        : current.length < 20
+        : current.length < 20 && allQuestions.some((q) => q.id === id && q.answer)
           ? [...current, id]
           : current,
     );
@@ -495,6 +509,9 @@ export function QuestionBank({
                 <option value="original">Preplira questions</option>
                 <option value="variants">Math practice variants</option>
                 <option value="imported">My imported pack</option>
+                {PRIVATE_QUESTIONS.length > 0 && (
+                  <option value="private-pdf">Local PDF questions</option>
+                )}
               </select>
               <select
                 aria-label="Question order"

@@ -37,6 +37,8 @@ import { Leaderboard } from "./Leaderboard";
 import { RewardsSection } from "./RewardsSection";
 import { FormulaReference } from "@/components/ExamCalculator";
 import { CalculatorDock } from "./CalculatorDock";
+import { GeometryDiagram } from "./GeometryDiagram";
+import { formatMathNotation } from "./MathNotation";
 import { ExamBreak, ExamWorkspace, examTime, type WorkspaceState } from "./ExamWorkspace";
 export function CompetitivePractice({
   roomId,
@@ -674,7 +676,10 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
             {question.passage && (
               <p className="mt-6 whitespace-pre-wrap text-sm leading-8">{question.passage}</p>
             )}
-            <h2 className="mt-5 text-lg font-semibold leading-8">{question.prompt}</h2>
+            <h2 className="mt-5 text-lg font-semibold leading-8">
+              {question.section === "math" ? formatMathNotation(question.prompt) : question.prompt}
+            </h2>
+            <GeometryDiagram question={question} />
             <form
               onSubmit={(event) => {
                 event.preventDefault();
@@ -702,7 +707,7 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
                       />
                       <span>
                         <strong className="mr-2 font-mono">{"ABCD"[index]}</strong>
-                        {choice}
+                        {question.section === "math" ? formatMathNotation(choice) : choice}
                       </span>
                     </label>
                   ))

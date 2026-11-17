@@ -2,7 +2,11 @@ import { LONG_READING_QUESTIONS, NEW_LONG_READING_QUESTIONS } from "./long-readi
 import { PUBLIC_DOMAIN_READING } from "./public-domain-reading";
 import { HARD_READING_QUESTIONS } from "./extended-reading";
 import { VOCAB_QUESTIONS } from "./vocab-questions";
-import { MATH_MODULE_TWO_BANK, selectHardMathModule } from "./math-module-two";
+import {
+  MATH_MODULE_TWO_BANK,
+  selectDiagrammedGeometry,
+  selectHardMathModule,
+} from "./math-module-two";
 import { buildMathVariants, mathVariantFamily } from "./math-practice-variants";
 import { ALL_QUESTIONS, questionKey, type Question } from "./question-bank";
 
@@ -11,6 +15,8 @@ export type Difficulty = "foundation" | "standard" | "advanced";
 export type ExamQuestion = {
   id: string;
   source?: string;
+  artwork?: string;
+  acceptedAnswers?: string[];
   section: ExamSection;
   skill: string;
   passage: string;
@@ -710,8 +716,8 @@ export const READING_BANK = [
 export const MATH_BANK = [...mathBank, ...mathVariants, ...MATH_MODULE_TWO_BANK];
 export const ALL_EXAM_QUESTIONS = [...READING_BANK, ...MATH_BANK];
 export const MATH_VARIANT_COUNT = mathVariants.length + MATH_MODULE_TWO_BANK.length;
-export const CURRENT_EXAM_CONTENT = 7;
-export type ExamContentVersion = 1 | 2 | 3 | 4 | 5 | 6 | typeof CURRENT_EXAM_CONTENT;
+export const CURRENT_EXAM_CONTENT = 8;
+export type ExamContentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | typeof CURRENT_EXAM_CONTENT;
 export const ADAPTIVE_HARD_CUTOFFS = {
   rw: { correct: 22, total: 27 },
   math: { correct: 18, total: 22 },
@@ -728,8 +734,15 @@ export function cleanNumericAnswer(input: string): string {
   return Number.isFinite(n) ? String(Number(n.toFixed(5))) : "";
 }
 export function isCorrect(q: ExamQuestion, answer?: string): boolean {
-  if (answer === undefined || answer === "") return false;
-  return q.input === "number" ? cleanNumericAnswer(answer) === q.answer : answer === q.answer;
+  if (answer === undefined || answer === "" || !q.answer) return false;
+  if (q.input === "choice") return answer === q.answer;
+  const cleaned = cleanNumericAnswer(answer);
+  return (
+    cleaned !== "" &&
+    [q.answer, ...(q.acceptedAnswers ?? [])].some(
+      (accepted) => cleanNumericAnswer(accepted) === cleaned,
+    )
+  );
 }
 function shuffle<T>(items: T[], seed: number): T[] {
   const arr = [...items];
@@ -792,7 +805,7 @@ export function selectModule(
   const hardThreshold = contentVersion >= 6 ? cutoff.correct / cutoff.total : 0.65;
   const high = moduleNumber === 2 && (route === "hard" || route >= hardThreshold);
   if (section === "math" && high && contentVersion >= 5) {
-    return selectHardMathModule(seed, shuffle);
+    return selectHardMathModule(seed, shuffle, contentVersion >= 8, takenIds);
   }
   if (section === "rw" && contentVersion >= 3) {
     // 15 or 16 questions before conventions, followed by transitions and synthesis.
@@ -868,6 +881,11 @@ export function selectModule(
     ).slice(0, count - selected.length),
   );
   const result = shuffle(selected.slice(0, count), seed + 17);
+  if (section === "math" && contentVersion >= 8) {
+    selectDiagrammedGeometry(seed, taken, shuffle).forEach((question, index) => {
+      result[7 + 8 * index] = question;
+    });
+  }
   if (finish) {
     return [
       ...result,

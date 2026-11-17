@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { Route } from "@/routes/mock-exam";
 import { advanceExam, createExam, examQuestions, type ExamState } from "@/lib/exam-engine";
+import { MATH_BANK, selectModule } from "@/lib/exam-bank";
 
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: unknown) => ({ options, useSearch: () => ({}) }),
@@ -74,7 +75,9 @@ describe("Exam sitting lifecycle", () => {
     click("Resume exam");
     expect(screen.getByRole("region", { name: "Question 3" })).toBeVisible();
     click("Annotate");
-    expect(screen.getByLabelText("Note for highlight 1")).toHaveValue("Evidence for the main claim");
+    expect(screen.getByLabelText("Note for highlight 1")).toHaveValue(
+      "Evidence for the main claim",
+    );
     click("Done");
     click("Question 3 of 27");
     expect(screen.getByRole("button", { name: "Question 1, answered" })).toBeVisible();
@@ -165,7 +168,10 @@ describe("Exam sitting lifecycle", () => {
     exam.answers = Object.fromEntries(
       questions.filter((q) => mode !== "full" || q.section === "math").map((q) => [q.id, q.answer]),
     );
-    localStorage.setItem("sel:mock-exam:v1", JSON.stringify({ ...exam, deadline: Date.now() + 1000 }));
+    localStorage.setItem(
+      "sel:mock-exam:v1",
+      JSON.stringify({ ...exam, deadline: Date.now() + 1000 }),
+    );
     render(<Session />);
     click("Resume exam");
     act(() => {
@@ -176,6 +182,77 @@ describe("Exam sitting lifecycle", () => {
     if (maximum === 1600) {
       expect(score).toHaveTextContent("Reading & Writing 200 / 800");
       expect(score).toHaveTextContent("Math 800 / 800");
+    }
+  });
+  it("preserves a local paper's question order and scores its supplied answers", () => {
+    const first = createExam("math", Date.now(), false, 104729);
+    const second = advanceExam(first);
+    const question = {
+      ...second.modules[4]![0]!,
+      id: "test-imported-question",
+      input: "number" as const,
+      answer: "72/7",
+      acceptedAnswers: ["10.29"],
+      artwork: "/__local-question-art/test-imported-question.webp",
+    };
+    const local = {
+      ...first,
+      privatePaper: "Local Math paper",
+      modules: { ...second.modules, 4: [question, ...second.modules[4]!.slice(1)] },
+    };
+    local.answers = Object.fromEntries(
+      examQuestions(local).map((item) => [
+        item.id,
+        item.id === question.id ? "10.29" : item.answer,
+      ]),
+    );
+    const started = advanceExam(local);
+    expect(started.modules[4]![0]!.id).toBe(question.id);
+    localStorage.setItem(
+      "sel:mock-exam:v1",
+      JSON.stringify({ ...started, deadline: Date.now() + 1000 }),
+    );
+    render(<Session />);
+    click("Resume exam");
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(screen.getByRole("region", { name: "Estimated practice score" })).toHaveTextContent(
+      "800 / 800",
+    );
+  });
+
+  it("displays an inscribed circle and formats exponents in a Math sitting", () => {
+    const question = MATH_BANK.find((item) => item.id === "module-two-inscribed-circle-1")!;
+    const exponent = MATH_BANK.find((item) => item.prompt.includes("^(h/6)"))!;
+    const exam = createExam("math");
+    exam.modules[3]!.splice(0, 2, question, exponent);
+    localStorage.setItem("sel:mock-exam:v1", JSON.stringify(exam));
+    const { container } = render(<Session />);
+    click("Resume exam");
+    const figure = screen.getByRole("img", { name: /right triangle with an inscribed circle/i });
+    expect(figure.querySelector("circle")).toBeInTheDocument();
+    expect(figure.querySelector("path")).toBeInTheDocument();
+    click("Next");
+    expect(Array.from(container.querySelectorAll("sup"), (item) => item.textContent)).toEqual(
+      expect.arrayContaining(["(h/6)", "t"]),
+    );
+  });
+
+  it("includes varied diagrammed geometry on both paths through a Math exam", () => {
+    for (let seed = 0; seed < 12; seed++) {
+      const first = selectModule("math", 1, seed, []);
+      expect(first).toHaveLength(22);
+      expect(first.filter(({ skill }) => /geometry/i.test(skill)).length).toBeGreaterThanOrEqual(2);
+      for (const route of [0, "hard"] as const) {
+        const firstIds = first.map(({ id }) => id);
+        const second = selectModule("math", 2, seed, firstIds, route);
+        expect(second).toHaveLength(22);
+        expect(second.filter(({ skill }) => /geometry/i.test(skill)).length).toBeGreaterThanOrEqual(
+          2,
+        );
+        expect(second.some(({ id }) => firstIds.includes(id))).toBe(false);
+      }
     }
   });
 });

@@ -1,8 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ExamWorkspace, ExamBreak, examTime as time } from "@/components/ExamWorkspace";
+import { GeometryDiagram } from "@/components/GeometryDiagram";
+import { formatMathNotation } from "@/components/MathNotation";
 import { practiceSectionScore } from "@/lib/practice-score";
 import { ADAPTIVE_HARD_CUTOFFS, isCorrect } from "@/lib/exam-bank";
+import { PRIVATE_PAPERS, createPrivateExam } from "@/lib/private-question-pack";
 import { ExamCreditReceipt } from "@/components/ExamCreditReceipt";
 import { CreditRules } from "@/components/CreditRules";
 import { PageShell } from "@/components/PageShell";
@@ -166,6 +169,7 @@ function MockExam() {
     if (!exam || exam.stage !== 5 || scoreSaved) return;
     setScoreSaved(true);
     archiveExam(exam);
+    if (exam.privatePaper) return;
     let synced = false;
     try {
       synced = localStorage.getItem("sel:last-synced-exam") === exam.startedAt;
@@ -259,6 +263,34 @@ function MockExam() {
               Resume exam
             </button>
           </div>
+        )}
+        {PRIVATE_PAPERS.length > 0 && (
+          <section className="lab-card mb-6 p-5" aria-labelledby="local-practice-papers">
+            <h2 id="local-practice-papers" className="font-display text-2xl">
+              Local practice papers
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Timed practice from your local question pack. Scores stay on this device.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {PRIVATE_PAPERS.map((paper) => (
+                <button
+                  key={paper.id}
+                  className="lab-button-secondary"
+                  onClick={() => {
+                    const time = Date.now();
+                    setExam(createPrivateExam(paper, time));
+                    setIndex(0);
+                    setResume(null);
+                    setScoreSaved(false);
+                    setNow(time);
+                  }}
+                >
+                  <Play size={14} /> {paper.title}
+                </button>
+              ))}
+            </div>
+          </section>
         )}
         <section className="mb-6 rounded-2xl border border-line p-5">
           <div className="flex flex-wrap gap-3" aria-label="Exam type">
@@ -513,7 +545,13 @@ function MockExam() {
             The practice estimate converts raw accuracy to a 200–800 score for each subject. College
             Board uses its own scoring method.
           </p>
-          <ExamCreditReceipt exam={exam} />
+          {exam.privatePaper ? (
+            <p className="mt-3 text-sm text-muted-foreground">
+              {exam.privatePaper} · Saved on this device
+            </p>
+          ) : (
+            <ExamCreditReceipt exam={exam} />
+          )}
           <section
             className="mt-6 rounded-2xl border border-line bg-card p-6"
             aria-label="Estimated practice score"
@@ -577,7 +615,18 @@ function MockExam() {
                     </summary>
                     {q.source && <p className="mt-2 text-xs text-muted-foreground">{q.source}</p>}
                     <p className="mt-2 whitespace-pre-wrap text-sm">{q.passage}</p>
-                    <p className="mt-2 text-sm">{q.prompt}</p>
+                    {q.artwork ? (
+                      <img
+                        className="mt-2 max-w-full rounded-md bg-white"
+                        src={q.artwork}
+                        alt={q.prompt}
+                      />
+                    ) : (
+                      <p className="mt-2 text-sm">
+                        {q.section === "math" ? formatMathNotation(q.prompt) : q.prompt}
+                      </p>
+                    )}
+                    <GeometryDiagram question={q} />
                     <p className="mt-2 text-sm">
                       Your answer:{" "}
                       {q.input === "number"
@@ -587,7 +636,9 @@ function MockExam() {
                     <p className="text-sm font-semibold">
                       Correct: {q.input === "number" ? q.answer : q.choices[Number(q.answer)]}
                     </p>
-                    <p className="mt-1 text-sm leading-7 text-muted-foreground">{q.explanation}</p>
+                    <p className="mt-1 text-sm leading-7 text-muted-foreground">
+                      {q.section === "math" ? formatMathNotation(q.explanation) : q.explanation}
+                    </p>
                     <p className="mt-2 font-mono text-[10px] text-muted-foreground">
                       Time spent: {time(exam.times?.[q.id] ?? 0)}
                     </p>
@@ -614,7 +665,7 @@ function MockExam() {
             <Link to="/dashboard" className="rounded-full border border-ink px-6 py-3 font-bold">
               Dashboard →
             </Link>
-            {missedCount > 0 && (
+            {missedCount > 0 && !exam.privatePaper && (
               <Link
                 to="/dashboard"
                 search={{ view: "revision", ai: true, exam: exam.startedAt }}

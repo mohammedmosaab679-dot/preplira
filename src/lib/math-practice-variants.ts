@@ -368,11 +368,14 @@ const families: Family[] = [
   },
 ];
 
+export function mathVariantParameters(index: number) {
+  return [5 + (index % 16), 3 + Math.floor(index / 16)] as const;
+}
+
 export function buildMathVariants(): ExamQuestion[] {
   return families.flatMap(({ name, skill, difficulty, problem }, familyIndex) =>
     Array.from({ length: 160 }, (_, index) => {
-      const a = 5 + (index % 16);
-      const b = 3 + Math.floor(index / 16);
+      const [a, b] = mathVariantParameters(index);
       const [prompt, answer, distractors, explanation] = problem(a, b);
       const correctIndex = (index + familyIndex) % 4;
       const options = distractors.filter((n, i) => n !== answer && distractors.indexOf(n) === i);

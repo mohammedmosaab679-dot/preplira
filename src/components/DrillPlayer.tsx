@@ -4,6 +4,8 @@ import { ArrowLeft, ArrowRight, Calculator, Check, Clock3, RotateCcw } from "luc
 import { isCorrect, type ExamQuestion } from "@/lib/exam-bank";
 import { examTime } from "./ExamWorkspace";
 import { CalculatorDock } from "./CalculatorDock";
+import { GeometryDiagram } from "./GeometryDiagram";
+import { formatMathNotation } from "./MathNotation";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
 import { answerIsValid, type Confidence, type DrillAnswer } from "@/lib/training";
 
@@ -59,7 +61,14 @@ export function QuestionAttempt({
             </div>
           )}
           <div className="lab-answer-panel">
-            <h3 className="text-base font-semibold leading-8">{q.prompt}</h3>
+            {q.artwork ? (
+              <img className="max-w-full rounded-md bg-white" src={q.artwork} alt={q.prompt} />
+            ) : (
+              <h3 className="text-base font-semibold leading-8">
+                {q.section === "math" ? formatMathNotation(q.prompt) : q.prompt}
+              </h3>
+            )}
+            <GeometryDiagram question={q} />
             {q.input === "number" ? (
               <label className="mt-6 block text-xs font-semibold">
                 Your response
@@ -132,7 +141,7 @@ export function QuestionAttempt({
                           !revealed && eliminated.includes(i) ? "line-through opacity-40" : ""
                         }
                       >
-                        {choice}
+                        {q.section === "math" ? formatMathNotation(choice) : choice}
                       </span>
                       {revealed && String(i) === q.answer && (
                         <Check size={17} className="ml-auto mt-1 shrink-0 text-moss" />
@@ -152,7 +161,9 @@ export function QuestionAttempt({
                     ? "You found it."
                     : "Take this method into the next question."}
                 </strong>
-                <p className="mt-2 text-sm leading-7">{q.explanation}</p>
+                <p className="mt-2 text-sm leading-7">
+                  {q.section === "math" ? formatMathNotation(q.explanation) : q.explanation}
+                </p>
                 {q.input === "number" && (
                   <p className="mt-2 font-mono text-sm">Answer: {q.answer}</p>
                 )}

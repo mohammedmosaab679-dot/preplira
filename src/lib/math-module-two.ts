@@ -12,6 +12,7 @@ type Family = {
   level: Level;
   skill: string;
   graphing?: true;
+  recent?: true;
   create: (a: number, b: number) => Problem;
 };
 
@@ -554,12 +555,98 @@ const families: Family[] = [
       `The first triangle’s perimeter is ${3 * (a + b) + 8}, which makes the scale factor 2. Multiply the shortest side by 2.`,
     ],
   },
+  {
+    id: "square-circle-equation",
+    level: "medium",
+    skill: geo,
+    recent: true,
+    create: (a, b) => {
+      const r = a + b + 4;
+      const constant = r ** 2 - a ** 2 - b ** 2;
+      return [
+        `The graph of x² + y² − ${2 * a}x + ${2 * b}y = ${constant} is a circle. A square is drawn so that each side touches the circle. What is the perimeter of the square?`,
+        8 * r,
+        [4 * r, 16 * r, 8 * (r - a)],
+        `Completing the square gives (x − ${a})² + (y + ${b})² = ${r ** 2}. Each side of the square is a diameter of length ${2 * r}, so the perimeter is ${8 * r}.`,
+      ];
+    },
+  },
+  {
+    id: "dilated-circle",
+    level: "medium",
+    skill: geo,
+    recent: true,
+    create: (a, b) => {
+      const factor = 2 + (b % 3);
+      const r = a + 4;
+      return [
+        `Circle A is centered at (${a}, −${b}) and has equation (x − ${a})² + (y + ${b})² = ${r ** 2}. Circle B has the same center and its radius is ${factor} times as long. In an equation for circle B, (x − ${a})² + (y + ${b})² = k. What is k?`,
+        (factor * r) ** 2,
+        [factor * r ** 2, factor * r, r ** 2],
+        `The first radius is ${r}, and the second is ${factor * r}. The constant k is the square of the second radius.`,
+      ];
+    },
+  },
+  {
+    id: "similar-angle-labels",
+    level: "medium",
+    skill: geo,
+    recent: true,
+    create: (a, b) => {
+      const first = 20 + 3 * a;
+      const offset = 4 + b;
+      const x = (180 - first - offset) / 3;
+      const exterior = 180 - (2 * x + offset);
+      return [
+        `Triangles ABC and DEF are similar, with A corresponding to D and B corresponding to E. In triangle ABC, angle A measures ${first}°, angle B measures x°, and angle C measures (2x + ${offset})°. Side EF is extended past F to point G. What is the measure, in degrees, of angle DFG, to the nearest tenth?`,
+        tenth(exterior),
+        [tenth(180 - exterior), tenth(x), tenth(180 - x)],
+        `The angles of ABC sum to 180°, so x = (180 − ${first} − ${offset})/3. Angle DFE matches angle C, and angle DFG is supplementary to it.`,
+      ];
+    },
+  },
+  {
+    id: "triangle-altitude-ratio",
+    level: "hard",
+    skill: geo,
+    recent: true,
+    create: (a, b) => {
+      const leg = 2 * b;
+      const hyp = b * (a + 3);
+      return [
+        `Triangle ABC has a right angle at B. The altitude from B meets side AC at D. The length of AB is ${leg}, and AC exceeds AB by ${hyp - leg}. What is the ratio BC/BD?`,
+        hyp / leg,
+        [leg / hyp, (hyp - leg) / leg, hyp / (hyp - leg)],
+        `Compute AC = ${hyp}. The two formulas for the area give AB × BC = AC × BD. Therefore BC/BD = AC/AB = ${hyp}/${leg}.`,
+      ];
+    },
+  },
+  {
+    id: "tangent-spheres",
+    level: "very-hard",
+    skill: geo,
+    recent: true,
+    create: (a, b) => {
+      const radius = 3 * b;
+      const factor = a + 1;
+      const coefficient = (4 * radius ** 3) / 3;
+      return [
+        `Two spheres touch externally at P. A and B are the endpoints of the two diameters that go through P, with P between A and B. The smaller sphere has volume ${coefficient}π cubic units, and the larger radius is ${factor} times the smaller radius. What is the length of AB?`,
+        2 * radius * (factor + 1),
+        [radius * (factor + 1), 2 * radius * factor, 2 * radius * (factor - 1)],
+        `Use 4πr³/3 = ${coefficient}π to get the smaller radius ${radius}. AB is the sum of both diameters: 2 × ${radius} × (1 + ${factor}).`,
+      ];
+    },
+  },
 ];
+
+export function mathModuleTwoParameters(index: number) {
+  return [2 + (index % 8), 3 + Math.floor(index / 8)] as const;
+}
 
 function buildQuestions(family: Family, order: number) {
   return Array.from({ length: 48 }, (_, index): ExamQuestion => {
-    const a = 2 + (index % 8);
-    const b = 3 + Math.floor(index / 8);
+    const [a, b] = mathModuleTwoParameters(index);
     const [prompt, answer, wrong, explanation] = family.create(a, b);
     const values = [...new Set(wrong.map((n) => Number(n.toFixed(5))))].filter(
       (n) => n !== Number(answer.toFixed(5)),
@@ -597,23 +684,62 @@ export function mathModuleTwoTraits(id: string) {
 }
 
 type SeededShuffle = <T>(items: T[], seed: number) => T[];
+const diagrammedGeometry = questionGroups.filter(
+  ({ family }) => family.recent && family.level === "medium",
+);
 
-export function selectHardMathModule(seed: number, shuffle: SeededShuffle): ExamQuestion[] {
+export function selectDiagrammedGeometry(
+  seed: number,
+  taken: Set<string>,
+  shuffle: SeededShuffle,
+): ExamQuestion[] {
+  return shuffle(diagrammedGeometry, seed)
+    .slice(0, 2)
+    .map(({ questions }, index) =>
+      shuffle(questions, seed + 87 * index).find((q) => !taken.has(q.id)),
+    )
+    .filter((q): q is ExamQuestion => q !== undefined);
+}
+
+export function selectHardMathModule(
+  seed: number,
+  shuffle: SeededShuffle,
+  moreGeometry = false,
+  takenIds: string[] = [],
+): ExamQuestion[] {
   const rng = (n: number) => Math.imul((seed ^ n) >>> 0, 2654435761) >>> 0;
   const select = (level: Level, skill?: string, graphing = false) =>
     shuffle(
       questionGroups.filter(
         ({ family }) =>
           family.level === level &&
+          (moreGeometry || !family.recent) &&
           Boolean(family.graphing) === graphing &&
           (skill ? family.skill === skill : family.skill !== geo),
       ),
       rng(level.length + (skill ? 83 : 0) + (graphing ? 109 : 0)),
     );
-  const choose = ({ questions }: (typeof questionGroups)[number], salt: number) =>
-    questions[rng(salt) % questions.length]!;
+  const taken = new Set(takenIds);
+  const choose = ({ questions }: (typeof questionGroups)[number], salt: number) => {
+    const index = rng(salt) % questions.length;
+    if (!moreGeometry || !taken.has(questions[index]!.id)) return questions[index]!;
+    return questions
+      .slice(index)
+      .concat(questions.slice(0, index))
+      .find((q) => !taken.has(q.id))!;
+  };
+  const hardGeometry = select("hard", geo);
+  const firstHardGeometry = moreGeometry
+    ? hardGeometry.find(({ family }) => family.recent)!
+    : hardGeometry[0]!;
+  const secondHardGeometry = hardGeometry.find((group) => group !== firstHardGeometry)!;
   const hard = shuffle(
-    [...select("hard", geo).slice(0, 2), select("hard", undefined, true)[0]!, select("hard")[0]!],
+    [
+      firstHardGeometry,
+      secondHardGeometry,
+      select("hard", undefined, true)[0]!,
+      select("hard")[0]!,
+    ],
     rng(31),
   );
   const veryHard = shuffle(

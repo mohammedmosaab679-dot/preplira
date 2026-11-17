@@ -14,6 +14,7 @@ export type ExamHighlight = {
 };
 export type ExamState = {
   seed: number;
+  privatePaper?: string;
   contentVersion?: ExamContentVersion;
   adaptive?: boolean;
   stage: number;
@@ -86,7 +87,7 @@ export function advanceExam(current: ExamState, now = Date.now()): ExamState {
   if (current.stage >= 5) return current;
   const next = current.mode === "rw" && current.stage === 1 ? 5 : current.stage + 1,
     modules = { ...current.modules };
-  if (next === 1) {
+  if (next === 1 && !current.privatePaper) {
     const first = modules[0] ?? [];
     modules[1] = selectModule(
       "rw",
@@ -101,9 +102,9 @@ export function advanceExam(current: ExamState, now = Date.now()): ExamState {
       current.contentVersion ?? 1,
     );
   }
-  if (next === 3)
+  if (next === 3 && !current.privatePaper)
     modules[3] = selectModule("math", 1, current.seed + 321, [], 0, current.contentVersion ?? 1);
-  if (next === 4) {
+  if (next === 4 && !current.privatePaper) {
     const first = modules[3] ?? [];
     modules[4] = selectModule(
       "math",

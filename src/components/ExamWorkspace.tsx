@@ -19,6 +19,8 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { FormulaReference } from "@/components/ExamCalculator";
 import { CalculatorDock } from "@/components/CalculatorDock";
+import { GeometryDiagram } from "@/components/GeometryDiagram";
+import { formatMathNotation } from "@/components/MathNotation";
 import { STAGES, type ExamState } from "@/lib/exam-engine";
 import type { ExamHighlight } from "@/lib/exam-engine";
 import type { ExamQuestion } from "@/lib/exam-bank";
@@ -55,17 +57,26 @@ type Props<T extends WorkspaceState> = {
 };
 type Panel = "directions" | "questions" | "notes" | "exit" | "submit" | null;
 
-function markedText(text: string, area: ExamHighlight["area"], highlights: ExamHighlight[]) {
+function markedText(
+  text: string,
+  area: ExamHighlight["area"],
+  highlights: ExamHighlight[],
+  math = false,
+) {
+  const format = math ? formatMathNotation : (value: string) => value;
   let offset = 0;
   const parts: ReactNode[] = [];
   for (const { start, end } of highlights
     .filter((h) => h.area === area)
     .sort((a, b) => a.start - b.start)) {
     if (start < offset || end <= start || end > text.length) continue;
-    parts.push(text.slice(offset, start), <mark key={start}>{text.slice(start, end)}</mark>);
+    parts.push(
+      format(text.slice(offset, start)),
+      <mark key={start}>{format(text.slice(start, end))}</mark>,
+    );
     offset = end;
   }
-  parts.push(text.slice(offset));
+  parts.push(format(text.slice(offset)));
   return parts;
 }
 
@@ -485,10 +496,10 @@ export function ExamWorkspace<T extends WorkspaceState>({
       ) : (
         <main
           ref={canvasRef}
-          className={`exam-canvas ${q.section === "math" ? "exam-math-canvas" : ""} ${showCalc && q.section === "math" ? "has-docked-calculator" : ""}`}
+          className={`exam-canvas ${q.section === "math" || q.artwork ? "exam-math-canvas" : ""} ${showCalc && q.section === "math" ? "has-docked-calculator" : ""}`}
           style={{ "--exam-passage-width": `${passageWidth}%` } as CSSProperties}
         >
-          {q.section === "rw" && (
+          {q.section === "rw" && !q.artwork && (
             <>
               <section
                 className="exam-passage-panel"
@@ -623,16 +634,27 @@ export function ExamWorkspace<T extends WorkspaceState>({
               </div>
               <div className="exam-question-body">
                 <h2 className="exam-prompt" ref={headingRef} tabIndex={-1}>
-                  {markedText(promptText, "prompt", highlights)}
+                  {q.artwork
+                    ? q.source
+                    : markedText(promptText, "prompt", highlights, q.section === "math")}
                 </h2>
-                <button
-                  className="exam-text-button mb-4"
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={highlight}
-                >
-                  <Highlighter size={15} />
-                  Highlight question text
-                </button>
+                {q.artwork ? (
+                  <img
+                    className="mb-5 max-w-full rounded-md bg-white"
+                    src={q.artwork}
+                    alt={q.prompt}
+                  />
+                ) : (
+                  <button
+                    className="exam-text-button mb-4"
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={highlight}
+                  >
+                    <Highlighter size={15} />
+                    Highlight question text
+                  </button>
+                )}
+                <GeometryDiagram question={q} />
                 {q.input === "number" ? (
                   <div className="exam-numeric">
                     <label htmlFor={`response-${q.id}`}>Your answer</label>
@@ -680,7 +702,9 @@ export function ExamWorkspace<T extends WorkspaceState>({
                             }}
                           >
                             <span className="exam-option-letter">{letter}</span>
-                            <span className="exam-option-text">{option}</span>
+                            <span className="exam-option-text">
+                              {q.section === "math" ? formatMathNotation(option) : option}
+                            </span>
                           </button>
                           {(eliminating || eliminated) && (
                             <button
