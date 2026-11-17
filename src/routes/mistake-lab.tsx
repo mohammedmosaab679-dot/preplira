@@ -7,7 +7,7 @@ import { PageShell, LoginGate } from "@/components/PageShell";
 import { QuizRunner, type QuizResult } from "@/components/QuizRunner";
 import { useAuth } from "@/hooks/use-auth";
 import type { Question } from "@/lib/question-bank";
-import { ProFeatureGate } from "@/components/ProFeatureGate";
+import { StudentAiGate } from "@/components/StudentAiGate";
 
 export const Route = createFileRoute("/mistake-lab")({
   beforeLoad: () => {
@@ -107,7 +107,7 @@ export function MistakeLab({
         {loading ? null : !user ? (
           <LoginGate what="use the AI Mistake Lab" returnTo="/mistake-lab" />
         ) : (
-          <ProFeatureGate title="Targeted AI drills are included in Pro.">
+          <StudentAiGate title="Targeted AI drills are included in Pro.">
             <div className="grid gap-6">
               <form
                 onSubmit={submit}
@@ -221,7 +221,7 @@ export function MistakeLab({
                 </>
               )}
             </div>
-          </ProFeatureGate>
+          </StudentAiGate>
         )}
       </details>
     </PageShell>

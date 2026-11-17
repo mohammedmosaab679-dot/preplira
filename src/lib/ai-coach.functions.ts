@@ -7,21 +7,18 @@ type Fail = { error: string };
 
 async function consumeAiQuota(userId: string, feature: string): Promise<string | null> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const subscription = await (
-    supabaseAdmin as unknown as import("@supabase/supabase-js").SupabaseClient
-  )
-    .from("pro_subscriptions")
-    .select("status,current_period_end")
-    .eq("user_id", userId)
-    .maybeSingle();
-  if (
-    subscription.error ||
-    !subscription.data ||
-    !["active", "trialing"].includes(subscription.data.status) ||
-    !subscription.data.current_period_end ||
-    new Date(subscription.data.current_period_end).getTime() <= Date.now()
-  )
-    return "AI coaching is a Pro feature. Upgrade to use the AI tools.";
+  const { isAiPreviewFree } = await import("./ai-preview.server");
+  if (!isAiPreviewFree()) {
+    const { requirePro } = await import("./pro-access.server");
+    try {
+      await requirePro(
+        supabaseAdmin as unknown as import("@supabase/supabase-js").SupabaseClient,
+        userId,
+      );
+    } catch {
+      return "AI coaching is a Pro feature. Upgrade to use the AI tools.";
+    }
+  }
   const { data: allowed, error } = await supabaseAdmin.rpc("consume_ai_quota", {
     _user_id: userId,
     _feature: feature,
@@ -33,6 +30,11 @@ async function consumeAiQuota(userId: string, feature: string): Promise<string |
     ? null
     : "You've reached the AI coach limit (3 requests per 24 hours). Try again later.";
 }
+
+export const getStudentAiPreview = createServerFn({ method: "GET" }).handler(async () => {
+  const { isAiPreviewFree } = await import("./ai-preview.server");
+  return isAiPreviewFree();
+});
 
 const missedSchema = z.object({
   passage: z.string().trim().min(5).max(3000),

@@ -19,6 +19,7 @@ export default defineConfig({
         for (const key of [
           "OPENAI_API_KEY",
           "OPENAI_MODEL",
+          "AI_PREVIEW_FREE",
           "SUPABASE_SERVICE_ROLE_KEY",
           "SUPABASE_URL",
           "SUPABASE_PUBLISHABLE_KEY",
