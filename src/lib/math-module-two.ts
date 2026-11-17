@@ -380,12 +380,9 @@ const families: Family[] = [
     create: (a, b) => {
       const price = 20 * (a + b),
         discount = 5 * b,
-        tag = price * (1 - discount / 100);
+        tag = (a + b) * (20 - b);
       return [
-        `A retailer marks down a price by ${discount}%. During checkout, an additional $ ${a} in fees is added to the discounted price, making the total $ ${tag + a}. What was the original price in dollars?`.replaceAll(
-          "$ ",
-          "$",
-        ),
+        `A retailer marks down a price by ${discount}%. During checkout, a fee of ${a} dollars is added to the discounted price, making the total ${tag + a} dollars. What was the original price in dollars?`,
         price,
         [price + a, price - a, tag],
         `Subtract the fee, leaving ${tag}. This is ${100 - discount}% of the original price.`,
