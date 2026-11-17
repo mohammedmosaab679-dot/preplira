@@ -4,7 +4,12 @@ import { useServerFn } from "@tanstack/react-start";
 import { checkProExamAccess } from "@/lib/pro-exams.functions";
 import type { Question } from "@/lib/question-bank";
 import { practiceSectionScore } from "@/lib/practice-score";
-import { englishQuestionOrder, selectModule, type ExamQuestion } from "@/lib/exam-bank";
+import {
+  ADAPTIVE_HARD_CUTOFFS,
+  englishQuestionOrder,
+  selectModule,
+  type ExamQuestion,
+} from "@/lib/exam-bank";
 import { QuizRunner, fmt, type QuizResult } from "@/components/QuizRunner";
 import { useGameProgress } from "@/hooks/use-game-progress";
 import { saveResults } from "@/lib/last-results";
@@ -109,10 +114,12 @@ function FullTestPage() {
   }, [seed, route]);
 
   const activeQuestions = stage === 1 ? module2 : M1;
+  const { correct, total } = ADAPTIVE_HARD_CUTOFFS.rw;
+  const cutoff = Math.ceil((M1.length * correct) / total);
 
   function finishModule(result: QuizResult) {
     if (stage === 0) {
-      const nextRoute: RouteLevel = result.correct / M1.length >= 0.65 ? "hard" : "standard";
+      const nextRoute: RouteLevel = result.correct >= cutoff ? "hard" : "standard";
       setRoute(nextRoute);
       setCompleted([{ questions: M1, result }]);
       setStage(1);
@@ -158,7 +165,9 @@ function FullTestPage() {
             <li>
               • Official-style pacing: ~{PACE}s per question · {fmt(M1.length * PACE)} per module
             </li>
-            <li>• Module 2 adapts after Module 1: 65%+ sends you to the harder bank</li>
+            <li>
+              • Get {cutoff} of {M1.length} correct in Module 1 to reach the harder Module 2.
+            </li>
             <li>• Jump between questions inside a module; answers are revealed only at the end</li>
             <li>• Per-question timing is tracked for a pacing report</li>
           </ul>

@@ -707,8 +707,12 @@ export const READING_BANK = [
 export const MATH_BANK = [...mathBank, ...mathVariants, ...MATH_MODULE_TWO_BANK];
 export const ALL_EXAM_QUESTIONS = [...READING_BANK, ...MATH_BANK];
 export const MATH_VARIANT_COUNT = mathVariants.length + MATH_MODULE_TWO_BANK.length;
-export const CURRENT_EXAM_CONTENT = 5;
-export type ExamContentVersion = 1 | 2 | 3 | 4 | typeof CURRENT_EXAM_CONTENT;
+export const CURRENT_EXAM_CONTENT = 6;
+export type ExamContentVersion = 1 | 2 | 3 | 4 | 5 | typeof CURRENT_EXAM_CONTENT;
+export const ADAPTIVE_HARD_CUTOFFS = {
+  rw: { correct: 22, total: 27 },
+  math: { correct: 18, total: 22 },
+} as const;
 
 export function cleanNumericAnswer(input: string): string {
   const value = input.trim();
@@ -781,7 +785,9 @@ export function selectModule(
   const finish = section === "math" && moduleNumber === 1 && contentVersion >= 5;
   const count = section === "rw" ? 27 : finish ? 19 : 22;
   const taken = new Set(takenIds);
-  const high = moduleNumber === 2 && (route === "hard" || route >= 0.65);
+  const cutoff = ADAPTIVE_HARD_CUTOFFS[section];
+  const hardThreshold = contentVersion >= 6 ? cutoff.correct / cutoff.total : 0.65;
+  const high = moduleNumber === 2 && (route === "hard" || route >= hardThreshold);
   if (section === "math" && high && contentVersion >= 5) {
     return selectHardMathModule(seed, shuffle);
   }

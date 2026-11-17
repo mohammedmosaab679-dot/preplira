@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { createExam, advanceExam, examQuestions } from "@/lib/exam-engine";
-import { englishQuestionOrder } from "@/lib/exam-bank";
+import { CURRENT_EXAM_CONTENT, englishQuestionOrder, type ExamContentVersion } from "@/lib/exam-bank";
 import { MATH_MODULE_TWO_BANK, mathModuleTwoTraits } from "@/lib/math-module-two";
 import { NEW_LONG_READING_QUESTIONS } from "@/lib/long-reading";
 import { arenaPhase, arenaAward, creditRank, publicArenaQuestion } from "@/lib/competitive";
@@ -85,6 +85,29 @@ describe("Numbered exams and competitive rules", () => {
       }
       expect(createArenaPaper("full", fixed.seed)).toEqual(examQuestions(fixed));
     }
+  });
+  it.each([
+    ["rw", 0, 22],
+    ["math", 3, 18],
+  ] as const)("switches %s to the harder route at its Module 1 cutoff", (mode, stage, cutoff) => {
+    const first = createExam(mode, 0, true, 104729);
+    const withCorrect = (correct: number, contentVersion: ExamContentVersion = CURRENT_EXAM_CONTENT) =>
+      advanceExam(
+        {
+          ...first,
+          contentVersion,
+          answers: Object.fromEntries(
+            first.modules[stage]!.slice(0, correct).map((q) => [q.id, q.answer]),
+          ),
+        },
+        0,
+      ).modules[stage + 1]!.map((q) => q.id);
+    const fixed = advanceExam(createExam(mode, 0, false, 104729), 0).modules[stage + 1]!.map(
+      (q) => q.id,
+    );
+    expect(withCorrect(cutoff - 1)).not.toEqual(fixed);
+    expect(withCorrect(cutoff)).toEqual(fixed);
+    expect(withCorrect(cutoff - 1, 5)).toEqual(fixed);
   });
   it("selects extended passages and distinct Math problem families in hard modules", () => {
     for (const seed of [1, 26, 77, 150, 300]) {

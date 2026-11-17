@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ExamWorkspace, ExamBreak, examTime as time } from "@/components/ExamWorkspace";
 import { practiceSectionScore } from "@/lib/practice-score";
-import { isCorrect } from "@/lib/exam-bank";
+import { ADAPTIVE_HARD_CUTOFFS, isCorrect } from "@/lib/exam-bank";
 import { ExamCreditReceipt } from "@/components/ExamCreditReceipt";
 import { CreditRules } from "@/components/CreditRules";
 import { PageShell } from "@/components/PageShell";
@@ -280,6 +280,17 @@ function MockExam() {
               ? "Take a complete practice test for free. Module 2 is always hard, regardless of your Module 1 score. Everyone sees the same questions for each test number."
               : "Module 2 adjusts to your performance in Module 1. An active Pro membership is required."}
           </p>
+          {style === "adaptive" && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              The harder Module 2 opens after at least{" "}
+              {mode !== "math" &&
+                `${ADAPTIVE_HARD_CUTOFFS.rw.correct}/${ADAPTIVE_HARD_CUTOFFS.rw.total} in Reading & Writing`}
+              {mode === "full" && " and "}
+              {mode !== "rw" &&
+                `${ADAPTIVE_HARD_CUTOFFS.math.correct}/${ADAPTIVE_HARD_CUTOFFS.math.total} in Math`}
+              . Each subject routes independently.
+            </p>
+          )}
           {
             <label className="mt-4 block text-sm">
               Practice test number
