@@ -264,6 +264,14 @@ describe("App routing", () => {
     expect(screen.getByRole("heading", { name: "Official practice" })).toBeVisible();
     expect(screen.queryByText("Video library")).not.toBeInTheDocument();
   });
+  it("opens the English reading set with all eight credited passages selected", async () => {
+    const { router } = await renderAt("/english");
+    fireEvent.click(screen.getByRole("link", { name: "Open the reading set" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/practice"));
+    await waitFor(() => expect(screen.getByText("8 questions selected")).toBeVisible());
+    fireEvent.click(screen.getByRole("button", { name: "Start my drill" }));
+    expect(await screen.findByText("Jane Austen, Pride and Prejudice (1813)")).toBeVisible();
+  });
   it("renders the not-found route", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
 

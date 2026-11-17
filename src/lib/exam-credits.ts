@@ -18,7 +18,7 @@ export function gradeCreditExam(input: {
   questionIds: string[];
 }) {
   const ids = new Set(input.questionIds);
-  const exams = ([CURRENT_EXAM_CONTENT, 5, 4, 3, 2, 1] as const).map((version) => {
+  const exams = ([CURRENT_EXAM_CONTENT, 6, 5, 4, 3, 2, 1] as const).map((version) => {
     let exam = createExam(input.mode, 0, input.adaptive, input.seed, version);
     exam.answers = input.answers;
     while (exam.stage < 5) exam = advanceExam(exam, 0);

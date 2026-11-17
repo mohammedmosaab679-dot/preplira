@@ -54,6 +54,7 @@ export function QuestionAttempt({
           {q.passage && (
             <div className="lab-reading-panel">
               <span className="lab-eyebrow text-muted-foreground">Read the text</span>
+              {q.source && <p className="mt-2 text-sm text-muted-foreground">{q.source}</p>}
               <p className="mt-5 whitespace-pre-wrap font-serif text-lg leading-9">{q.passage}</p>
             </div>
           )}

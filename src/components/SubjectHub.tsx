@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, BookOpen, Calculator, FileText, ExternalLink } from "lucide-react";
 import { PageShell } from "./PageShell";
 import { LESSONS } from "@/lib/lessons";
+import { PUBLIC_DOMAIN_READING } from "@/lib/public-domain-reading";
 import { QuestionBank } from "@/routes/question-bank";
 export function SubjectHub({ subject }: { subject: "rw" | "math" }) {
   const english = subject === "rw";
@@ -115,7 +116,26 @@ export function SubjectHub({ subject }: { subject: "rw" | "math" }) {
           </p>
         </Link>
       </section>
-      {!english && (
+      {english ? (
+        <section className="lab-card mt-9 p-6" aria-labelledby="public-domain-reading">
+          <BookOpen className="text-tomato" size={22} />
+          <h2 id="public-domain-reading" className="mt-3 font-display text-2xl">
+            Public-domain reading practice
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+            Practice with {PUBLIC_DOMAIN_READING.length} published excerpts, including fiction and
+            nonfiction by Jane Austen, Frederick Douglass, and Henry David Thoreau. Each comes with
+            an original SAT-style question and an explanation.
+          </p>
+          <Link
+            to="/practice"
+            search={{ view: "bank", ids: PUBLIC_DOMAIN_READING.map((q) => q.id).join(",") }}
+            className="lab-button-secondary mt-4"
+          >
+            Open the reading set <ArrowUpRight size={15} />
+          </Link>
+        </section>
+      ) : (
         <section className="lab-card mt-9 p-6" aria-labelledby="hard-quiz-pdf">
           <FileText className="text-tomato" size={22} />
           <h2 id="hard-quiz-pdf" className="mt-3 font-display text-2xl">

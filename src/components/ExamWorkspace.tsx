@@ -547,6 +547,7 @@ export function ExamWorkspace<T extends WorkspaceState>({
                     </button>
                   </div>
                 )}
+                {q.source && <p className="mb-3 text-sm text-muted-foreground">{q.source}</p>}
                 <div
                   className="exam-passage-text-wrap"
                   onPointerMove={(event) => {

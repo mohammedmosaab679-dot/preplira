@@ -1,4 +1,5 @@
 import { LONG_READING_QUESTIONS, NEW_LONG_READING_QUESTIONS } from "./long-reading";
+import { PUBLIC_DOMAIN_READING } from "./public-domain-reading";
 import { HARD_READING_QUESTIONS } from "./extended-reading";
 import { VOCAB_QUESTIONS } from "./vocab-questions";
 import { MATH_MODULE_TWO_BANK, selectHardMathModule } from "./math-module-two";
@@ -9,6 +10,7 @@ export type ExamSection = "rw" | "math";
 export type Difficulty = "foundation" | "standard" | "advanced";
 export type ExamQuestion = {
   id: string;
+  source?: string;
   section: ExamSection;
   skill: string;
   passage: string;
@@ -702,13 +704,14 @@ export const READING_BANK = [
   ...originalReading,
   ...HARD_READING_QUESTIONS,
   ...expandedLongReading,
+  ...PUBLIC_DOMAIN_READING,
   ...VOCAB_QUESTIONS,
 ];
 export const MATH_BANK = [...mathBank, ...mathVariants, ...MATH_MODULE_TWO_BANK];
 export const ALL_EXAM_QUESTIONS = [...READING_BANK, ...MATH_BANK];
 export const MATH_VARIANT_COUNT = mathVariants.length + MATH_MODULE_TWO_BANK.length;
-export const CURRENT_EXAM_CONTENT = 6;
-export type ExamContentVersion = 1 | 2 | 3 | 4 | 5 | typeof CURRENT_EXAM_CONTENT;
+export const CURRENT_EXAM_CONTENT = 7;
+export type ExamContentVersion = 1 | 2 | 3 | 4 | 5 | 6 | typeof CURRENT_EXAM_CONTENT;
 export const ADAPTIVE_HARD_CUTOFFS = {
   rw: { correct: 22, total: 27 },
   math: { correct: 18, total: 22 },
@@ -805,10 +808,22 @@ export function selectModule(
             : LONG_READING_QUESTIONS
           : HARD_READING_QUESTIONS
         : originalReading;
-      return shuffle(
-        pool.filter((q) => !taken.has(q.id) && englishQuestionOrder(q) === category),
-        seed + category * 83,
-      ).slice(0, size);
+      const candidates = pool.filter(
+        (q) => !taken.has(q.id) && englishQuestionOrder(q) === category,
+      );
+      const categorySeed = seed + category * 83;
+      const original = shuffle(candidates, categorySeed);
+      if (category === 1 && contentVersion >= 7) {
+        const sourced = shuffle(
+          PUBLIC_DOMAIN_READING.filter((q) => !taken.has(q.id)),
+          categorySeed + 191,
+        ).slice(0, high ? 2 : 1);
+        return shuffle(
+          [...original.slice(0, size - sourced.length), ...sourced],
+          categorySeed + 23,
+        );
+      }
+      return original.slice(0, size);
     });
   }
   if (high && contentVersion >= 2) {

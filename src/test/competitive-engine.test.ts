@@ -1,8 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { createExam, advanceExam, examQuestions } from "@/lib/exam-engine";
-import { CURRENT_EXAM_CONTENT, englishQuestionOrder, type ExamContentVersion } from "@/lib/exam-bank";
+import {
+  CURRENT_EXAM_CONTENT,
+  englishQuestionOrder,
+  type ExamContentVersion,
+} from "@/lib/exam-bank";
 import { MATH_MODULE_TWO_BANK, mathModuleTwoTraits } from "@/lib/math-module-two";
 import { NEW_LONG_READING_QUESTIONS } from "@/lib/long-reading";
+import { PUBLIC_DOMAIN_READING } from "@/lib/public-domain-reading";
 import { arenaPhase, arenaAward, creditRank, publicArenaQuestion } from "@/lib/competitive";
 import {
   arenaQuestionAt,
@@ -91,7 +96,10 @@ describe("Numbered exams and competitive rules", () => {
     ["math", 3, 18],
   ] as const)("switches %s to the harder route at its Module 1 cutoff", (mode, stage, cutoff) => {
     const first = createExam(mode, 0, true, 104729);
-    const withCorrect = (correct: number, contentVersion: ExamContentVersion = CURRENT_EXAM_CONTENT) =>
+    const withCorrect = (
+      correct: number,
+      contentVersion: ExamContentVersion = CURRENT_EXAM_CONTENT,
+    ) =>
       advanceExam(
         {
           ...first,
@@ -107,7 +115,7 @@ describe("Numbered exams and competitive rules", () => {
     );
     expect(withCorrect(cutoff - 1)).not.toEqual(fixed);
     expect(withCorrect(cutoff)).toEqual(fixed);
-    expect(withCorrect(cutoff - 1, 5)).toEqual(fixed);
+    expect(withCorrect(cutoff - 1, 5)).toEqual(withCorrect(cutoff, 5));
   });
   it("selects extended passages and distinct Math problem families in hard modules", () => {
     for (const seed of [1, 26, 77, 150, 300]) {
@@ -169,6 +177,22 @@ describe("Numbered exams and competitive rules", () => {
     for (const question of NEW_LONG_READING_QUESTIONS) {
       expect(seen.has(question.id)).toBe(true);
     }
+  });
+  it("rotates credited literature and nonfiction across hard and standard Reading & Writing routes", () => {
+    const seen = new Set<string>();
+    for (let paper = 1; paper <= 100; paper++) {
+      const fixed = finish(paper, "rw", false);
+      const adaptiveLow = finish(paper, "rw", false, true);
+      const first = fixed.modules[0]!.filter((q) => q.source);
+      const hard = fixed.modules[1]!.filter((q) => q.source);
+      const standard = adaptiveLow.modules[1]!.filter((q) => q.source);
+      expect(first).toHaveLength(1);
+      expect(hard).toHaveLength(2);
+      expect(standard).toHaveLength(1);
+      expect([...hard, ...standard].every((q) => q.id !== first[0]!.id)).toBe(true);
+      for (const q of hard) seen.add(q.id);
+    }
+    expect(seen).toEqual(new Set(PUBLIC_DOMAIN_READING.map((q) => q.id)));
   });
   it.each([
     ["loop-pursuit", 30.875],

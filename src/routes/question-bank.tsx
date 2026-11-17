@@ -59,8 +59,12 @@ function QuestionPreview({
       <DialogContent className="max-h-[90dvh] overflow-y-auto border-line bg-paper sm:max-w-4xl">
         <DialogTitle className="pr-8 font-display text-2xl">{q.skill}</DialogTitle>
         <DialogDescription>
-          {q.id.startsWith("import:") ? "Your imported practice" : "Preplira original practice"} ·{" "}
-          {q.section === "rw" ? "Reading & Writing" : "Math"} · {q.difficulty}
+          {q.id.startsWith("import:")
+            ? "Your imported practice"
+            : q.source
+              ? "Public-domain passage"
+              : "Preplira original practice"}{" "}
+          · {q.section === "rw" ? "Reading & Writing" : "Math"} · {q.difficulty}
         </DialogDescription>
         <QuestionAttempt question={q} value={value} onAnswer={setValue} revealed={revealed} />
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
@@ -192,7 +196,9 @@ export function QuestionBank({
             : status === "Missed"
               ? !observations.get(q.id)?.latestCorrect && observations.has(q.id)
               : observations.has(q.id)) &&
-        `${q.skill} ${q.passage} ${q.prompt}`.toLowerCase().includes(query.toLowerCase()),
+        `${q.skill} ${q.source ?? ""} ${q.passage} ${q.prompt}`
+          .toLowerCase()
+          .includes(query.toLowerCase()),
     )
     .sort((a, b) =>
       order === "skill"

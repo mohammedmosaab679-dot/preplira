@@ -575,9 +575,9 @@ function MockExam() {
                     <summary className="cursor-pointer text-sm font-semibold">
                       {isCorrect(q, exam.answers[q.id]) ? "✓" : "✗"} Question {i + 1} · {q.skill}
                     </summary>
-                    <p className="mt-2 text-sm">
-                      {q.passage} {q.prompt}
-                    </p>
+                    {q.source && <p className="mt-2 text-xs text-muted-foreground">{q.source}</p>}
+                    <p className="mt-2 whitespace-pre-wrap text-sm">{q.passage}</p>
+                    <p className="mt-2 text-sm">{q.prompt}</p>
                     <p className="mt-2 text-sm">
                       Your answer:{" "}
                       {q.input === "number"
