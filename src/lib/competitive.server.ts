@@ -46,13 +46,22 @@ function rainPaper(seed: number): RainSlot[] {
       seed + 1,
     ),
   ];
+  const hardReading = [
+    ...shuffled(
+      reading.filter((q) => q.id.startsWith("extended-rw-long-")),
+      seed + 2,
+    ),
+    ...shuffled(
+      reading.filter(
+        (q) => q.id.startsWith("extended-rw-") && !q.id.startsWith("extended-rw-long-"),
+      ),
+      seed + 3,
+    ),
+  ];
   const readingTracks = {
     foundation: mixedReading.slice(0, 30),
     standard: mixedReading.slice(30, 60),
-    advanced: shuffled(
-      reading.filter((q) => q.id.startsWith("extended-rw-")),
-      seed + 2,
-    ),
+    advanced: hardReading,
   };
   const mathTracks = {
     foundation: shuffled(

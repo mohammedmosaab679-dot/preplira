@@ -1,3 +1,4 @@
+import { practiceSectionScore } from "./practice-score";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   arenaQuestionAt,
@@ -86,15 +87,34 @@ export async function readArenaState(
     ...(r.mode === "rain" ? { streak: rainCorrectStreak(answers, mine.next_index) } : {}),
     myId: userId,
     ranked: true,
-    players: entries.map((player) => ({
-      userId: player.user_id,
-      name: player.display_name,
-      ready: player.ready,
-      correct: r.mode === "rain" || r.status === "finished" ? player.correct : 0,
-      answered: player.answered,
-      finished: Boolean(player.finished_at),
-      creditsAwarded: player.credits_awarded,
-    })),
+    players: entries.map((player) => {
+      const finishedAnswers = player.answers as Record<string, ArenaAnswer>;
+      const fullScore = r.mode === "full" && r.status === "finished";
+      let rwCorrect = 0;
+      let mathCorrect = 0;
+      if (fullScore) {
+        for (const [index, answer] of Object.entries(finishedAnswers)) {
+          if (!answer.correct) continue;
+          if (Number(index) < 54) rwCorrect++;
+          else mathCorrect++;
+        }
+      }
+      return {
+        userId: player.user_id,
+        name: player.display_name,
+        ready: player.ready,
+        correct: r.mode === "rain" || r.status === "finished" ? player.correct : 0,
+        answered: player.answered,
+        finished: Boolean(player.finished_at),
+        creditsAwarded: player.credits_awarded,
+        ...(fullScore
+          ? {
+              practiceScore:
+                practiceSectionScore(rwCorrect, 54) + practiceSectionScore(mathCorrect, 44),
+            }
+          : {}),
+      };
+    }),
     review:
       r.status === "finished"
         ? questions.flatMap((_, index) => {

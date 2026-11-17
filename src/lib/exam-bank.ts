@@ -1,3 +1,4 @@
+import { LONG_READING_QUESTIONS } from "./long-reading";
 import { HARD_READING_QUESTIONS } from "./extended-reading";
 import { buildMathVariants, mathVariantFamily } from "./math-practice-variants";
 import { ALL_QUESTIONS, questionKey, type Question } from "./question-bank";
@@ -689,12 +690,16 @@ noteComparisons.forEach(([topic, a, b, answer], index) => {
 const originalReading = [...legacy, ...extraReading];
 const mathVariants = buildMathVariants();
 const advancedMath = mathVariants.filter((q) => q.difficulty === "advanced");
-export const READING_BANK = [...originalReading, ...HARD_READING_QUESTIONS];
+export const READING_BANK = [
+  ...originalReading,
+  ...HARD_READING_QUESTIONS,
+  ...LONG_READING_QUESTIONS,
+];
 export const MATH_BANK = [...mathBank, ...mathVariants];
 export const ALL_EXAM_QUESTIONS = [...READING_BANK, ...MATH_BANK];
 export const MATH_VARIANT_COUNT = mathVariants.length;
-export const CURRENT_EXAM_CONTENT = 2;
-export type ExamContentVersion = 1 | typeof CURRENT_EXAM_CONTENT;
+export const CURRENT_EXAM_CONTENT = 3;
+export type ExamContentVersion = 1 | 2 | typeof CURRENT_EXAM_CONTENT;
 
 export function cleanNumericAnswer(input: string): string {
   const value = input.trim();
@@ -740,7 +745,23 @@ export function selectModule(
   const count = section === "rw" ? 27 : 22;
   const taken = new Set(takenIds);
   const high = moduleNumber === 2 && (route === "hard" || route >= 0.65);
-  if (high && contentVersion === CURRENT_EXAM_CONTENT) {
+  if (section === "rw" && contentVersion === CURRENT_EXAM_CONTENT) {
+    // 15 or 16 questions before conventions, followed by transitions and synthesis.
+    const comprehensionCount = 11 + ((seed >>> 0) % 2);
+    const counts = [4, comprehensionCount, 17 - comprehensionCount, 3, 3];
+    return counts.flatMap((size, category) => {
+      const pool = high
+        ? category === 1
+          ? LONG_READING_QUESTIONS
+          : HARD_READING_QUESTIONS
+        : originalReading;
+      return shuffle(
+        pool.filter((q) => !taken.has(q.id) && englishQuestionOrder(q) === category),
+        seed + category * 83,
+      ).slice(0, size);
+    });
+  }
+  if (high && contentVersion >= 2) {
     if (section === "rw") {
       // Match the exam's skill order and give inference and evidence most of the reading seats.
       return [4, 12, 4, 3, 4].flatMap((size, category) =>

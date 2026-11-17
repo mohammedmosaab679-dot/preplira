@@ -62,6 +62,7 @@ export type ArenaPlayer = {
   answered: number;
   finished: boolean;
   creditsAwarded: number;
+  practiceScore?: number;
 };
 export type ArenaState = {
   id: string;

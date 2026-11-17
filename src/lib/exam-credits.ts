@@ -5,6 +5,7 @@ import {
   scoreQuestions,
   type ExamMode,
 } from "./exam-engine";
+import { CURRENT_EXAM_CONTENT } from "./exam-bank";
 export const EXAM_CREDITS_PER_CORRECT = 1;
 export function examCreditLimit(mode: ExamMode) {
   return mode === "full" ? 75 : 40;
@@ -17,8 +18,8 @@ export function gradeCreditExam(input: {
   questionIds: string[];
 }) {
   const ids = new Set(input.questionIds);
-  const exams = [2, 1].map((version) => {
-    let exam = createExam(input.mode, 0, input.adaptive, input.seed, version === 2 ? 2 : 1);
+  const exams = ([CURRENT_EXAM_CONTENT, 2, 1] as const).map((version) => {
+    let exam = createExam(input.mode, 0, input.adaptive, input.seed, version);
     exam.answers = input.answers;
     while (exam.stage < 5) exam = advanceExam(exam, 0);
     return { exam, questions: examQuestions(exam) };

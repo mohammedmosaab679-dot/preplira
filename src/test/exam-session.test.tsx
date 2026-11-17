@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { Route } from "@/routes/mock-exam";
-import { advanceExam, createExam, type ExamState } from "@/lib/exam-engine";
+import { advanceExam, createExam, examQuestions, type ExamState } from "@/lib/exam-engine";
 
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: unknown) => ({ options, useSearch: () => ({}) }),
@@ -137,5 +137,29 @@ describe("Exam sitting lifecycle", () => {
       vi.advanceTimersByTime(2000);
     });
     expect(JSON.parse(localStorage.getItem("sel:exam-archive")!)).toHaveLength(1);
+  });
+  it.each([
+    ["full", 1600, "1000 / 1600"],
+    ["rw", 800, "800 / 800"],
+    ["math", 800, "800 / 800"],
+  ] as const)("shows estimated %s scores out of %d", (mode, maximum, expected) => {
+    let exam = createExam(mode, Date.now(), false, 104729);
+    while (exam.stage < (mode === "rw" ? 1 : 4)) exam = advanceExam(exam);
+    const questions = examQuestions(exam);
+    exam.answers = Object.fromEntries(
+      questions.filter((q) => mode !== "full" || q.section === "math").map((q) => [q.id, q.answer]),
+    );
+    localStorage.setItem("sel:mock-exam:v1", JSON.stringify({ ...exam, deadline: Date.now() + 1000 }));
+    render(<Session />);
+    click("Resume exam");
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    const score = screen.getByRole("region", { name: "Estimated practice score" });
+    expect(score).toHaveTextContent(expected);
+    if (maximum === 1600) {
+      expect(score).toHaveTextContent("Reading & Writing 200 / 800");
+      expect(score).toHaveTextContent("Math 800 / 800");
+    }
   });
 });

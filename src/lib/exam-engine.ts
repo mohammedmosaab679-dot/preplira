@@ -58,6 +58,8 @@ export function createExam(
         1,
         mode === "math" ? seed + 321 : seed,
         [],
+        0,
+        contentVersion,
       ),
     },
     answers: {},

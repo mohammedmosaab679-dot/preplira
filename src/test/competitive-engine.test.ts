@@ -2,7 +2,12 @@ import { describe, it, expect } from "vitest";
 import { createExam, advanceExam, examQuestions } from "@/lib/exam-engine";
 import { englishQuestionOrder } from "@/lib/exam-bank";
 import { arenaPhase, arenaAward, creditRank, publicArenaQuestion } from "@/lib/competitive";
-import { arenaQuestionAt, createArenaPaper, rainCorrectStreak, type ArenaAnswer } from "@/lib/competitive.server";
+import {
+  arenaQuestionAt,
+  createArenaPaper,
+  rainCorrectStreak,
+  type ArenaAnswer,
+} from "@/lib/competitive.server";
 import {
   earnedCreditDiscount,
   validCreditCoupon,
@@ -28,6 +33,7 @@ describe("Numbered exams and competitive rules", () => {
         const ranks = e.modules[stage]!.map(englishQuestionOrder);
         expect(new Set(ranks)).toEqual(new Set([0, 1, 2, 3, 4]));
         expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
+        expect([15, 16]).toContain(ranks.indexOf(2));
       }
     }
     expect(signatures.size).toBe(300);
@@ -67,6 +73,14 @@ describe("Numbered exams and competitive rules", () => {
       const exam = finish(seed, "full", false);
       expect(exam.modules[1]).toHaveLength(27);
       expect(exam.modules[1]!.every((q) => q.passage.trim().split(/\s+/).length >= 70)).toBe(true);
+      const comprehension = exam.modules[1]!.filter((q) => englishQuestionOrder(q) === 1);
+      expect(comprehension.length).toBeGreaterThanOrEqual(11);
+      for (const q of comprehension) {
+        const passageWords = q.passage.trim().split(/\s+/).length;
+        expect(passageWords).toBeGreaterThanOrEqual(120);
+        expect(passageWords).toBeLessThanOrEqual(150);
+        expect(q.choices.every((choice) => choice.trim().split(/\s+/).length >= 18)).toBe(true);
+      }
       expect(exam.modules[4]).toHaveLength(22);
       expect(new Set(exam.modules[4]!.map((q) => q.id.replace(/-\d+$/, ""))).size).toBe(22);
     }
@@ -75,7 +89,9 @@ describe("Numbered exams and competitive rules", () => {
     const slots = createArenaPaper("rain", 37);
     const answers: Record<string, ArenaAnswer> = {};
     expect(slots).toHaveLength(120);
-    expect(slots.every(({ variants }) => variants.foundation && variants.standard && variants.advanced)).toBe(true);
+    expect(
+      slots.every(({ variants }) => variants.foundation && variants.standard && variants.advanced),
+    ).toBe(true);
     expect(arenaQuestionAt(slots, 0, answers)).toEqual(slots[0]!.variants.foundation);
     for (let i = 0; i < 3; i++) answers[i] = { picked: "1", correct: true };
     expect(arenaQuestionAt(slots, 3, answers)).toEqual(slots[3]!.variants.standard);

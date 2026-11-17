@@ -554,7 +554,16 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
               <div key={player.userId} className="teacher-panel">
                 <Trophy size={24} className="text-moss" />
                 <h2 className="mt-4 font-display text-2xl">{player.name}</h2>
-                <p className="mt-3 font-display text-4xl">{player.correct} correct</p>
+                <p className="mt-3 font-display text-4xl">
+                  {player.practiceScore === undefined
+                    ? player.correct + " correct"
+                    : player.practiceScore + " / 1600"}
+                </p>
+                {player.practiceScore !== undefined && (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Estimated practice score · {player.correct} correct
+                  </p>
+                )}
                 <p className="mt-2 text-sm text-moss">+{player.creditsAwarded} credits awarded</p>
                 <p className="mt-2 text-xs text-muted-foreground">
                   {state.solo
@@ -638,7 +647,12 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
               </span>
               {state.mode === "rain" && (
                 <span className="text-xs text-muted-foreground" aria-live="polite">
-                  {state.streak ?? 0} in a row · {(state.streak ?? 0) >= 6 ? "Hard" : (state.streak ?? 0) >= 3 ? "Medium" : "Starting level"}
+                  {state.streak ?? 0} in a row ·{" "}
+                  {(state.streak ?? 0) >= 6
+                    ? "Hard"
+                    : (state.streak ?? 0) >= 3
+                      ? "Medium"
+                      : "Starting level"}
                 </span>
               )}
               {question.section === "math" && (

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ExamWorkspace, ExamBreak, examTime as time } from "@/components/ExamWorkspace";
+import { practiceSectionScore } from "@/lib/practice-score";
 import { isCorrect } from "@/lib/exam-bank";
 import { ExamCreditReceipt } from "@/components/ExamCreditReceipt";
 import { CreditRules } from "@/components/CreditRules";
@@ -477,7 +478,17 @@ function MockExam() {
         ["Reading & Writing", questions.filter((q) => q.section === "rw")],
         ["Math", questions.filter((q) => q.section === "math")],
       ] as const
-    ).filter(([, qs]) => qs.length > 0);
+    )
+      .filter(([, qs]) => qs.length > 0)
+      .map(([name, qs]) => ({
+        name,
+        correct: scoreOf(exam, qs),
+        total: qs.length,
+      }));
+    const practiceScore = segments.reduce(
+      (sum, section) => sum + practiceSectionScore(section.correct, section.total),
+      0,
+    );
     const skills = [...new Set(questions.map((q) => q.skill))];
     const missedCount = questions.length - correct;
     return (
@@ -488,17 +499,38 @@ function MockExam() {
           </Link>
           <h1 className="mt-5 font-display text-5xl font-bold">Exam complete. Time to improve.</h1>
           <p className="mt-4 max-w-2xl text-muted-foreground">
-            Your sitting is complete. This practice accuracy is not an official SAT scaled score and
-            cannot be used to predict a particular 400–1600 score.
+            The practice estimate converts raw accuracy to a 200–800 score for each subject. College
+            Board uses its own scoring method.
           </p>
           <ExamCreditReceipt exam={exam} />
+          <section
+            className="mt-6 rounded-2xl border border-line bg-card p-6"
+            aria-label="Estimated practice score"
+          >
+            <h2 className="text-sm font-semibold text-muted-foreground">
+              Estimated practice score
+            </h2>
+            <p className="mt-2 font-display text-5xl font-bold">
+              {practiceScore}{" "}
+              <span className="text-xl text-muted-foreground">/ {800 * segments.length}</span>
+            </p>
+            {segments.length === 2 && (
+              <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+                {segments.map(({ name, correct, total }) => (
+                  <li key={name}>
+                    {name} <strong>{practiceSectionScore(correct, total)} / 800</strong>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
             <Metric
               name="Total accuracy"
               value={`${Math.round((correct / questions.length) * 100)}%`}
             />
-            {segments.map(([name, qs]) => (
-              <Metric key={name} name={name} value={`${scoreOf(exam, qs)} / ${qs.length}`} />
+            {segments.map(({ name, correct, total }) => (
+              <Metric key={name} name={name} value={correct + " / " + total} />
             ))}
           </div>
           <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_1.5fr]">

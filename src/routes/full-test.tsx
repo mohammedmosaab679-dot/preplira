@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { checkProExamAccess } from "@/lib/pro-exams.functions";
 import { BANK, type Question } from "@/lib/question-bank";
+import { practiceSectionScore } from "@/lib/practice-score";
 import { selectModule } from "@/lib/exam-bank";
 import { QuizRunner, fmt, type QuizResult } from "@/components/QuizRunner";
 import { useGameProgress } from "@/hooks/use-game-progress";
@@ -219,11 +220,16 @@ function Breakdown({ completed, route }: { completed: CompletedModule[]; route: 
   return (
     <div className="grid gap-6">
       <div className="rounded-xl bg-butter/20 p-4 text-sm text-muted-foreground">
-        This result is a <strong>practice accuracy report</strong>, not a College Board scaled SAT
-        score. Digital SAT scaled scoring is not a simple percentage conversion.
+        The practice estimate converts raw accuracy to a score from 200 to 800. College Board uses
+        its own scoring method.
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
-        <Stat label="Practice accuracy" value={`${accuracy}%`} big />
+        <Stat
+          label="Estimated practice score"
+          value={practiceSectionScore(correct, total) + " / 800"}
+          sub={accuracy + "% accuracy"}
+          big
+        />
         <Stat
           label={route === "hard" ? "Module 2 route: Hard" : "Module 2 route: Standard"}
           value={`${correct} / ${total}`}
