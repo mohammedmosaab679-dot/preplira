@@ -449,7 +449,7 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
       intro={
         state.solo
           ? "Solo practice · your credits are still server-verified."
-          : "Two students. One shared paper and server-timed sitting."
+          : "Two students share the same timer and rules. Question Rain adjusts to each player’s streak."
       }
     >
       <div className="arena-score-strip">
@@ -636,6 +636,11 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
                 {question.section === "math" ? "Math" : "Reading & Writing"} · Question{" "}
                 {question.index + 1}
               </span>
+              {state.mode === "rain" && (
+                <span className="text-xs text-muted-foreground" aria-live="polite">
+                  {state.streak ?? 0} in a row · {(state.streak ?? 0) >= 6 ? "Hard" : (state.streak ?? 0) >= 3 ? "Medium" : "Starting level"}
+                </span>
+              )}
               {question.section === "math" && (
                 <button className="lab-button-secondary" onClick={() => setReference(true)}>
                   Formula reference

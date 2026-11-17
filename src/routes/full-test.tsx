@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { checkProExamAccess } from "@/lib/pro-exams.functions";
-import { BANK, HARD_BANK, type Question } from "@/lib/question-bank";
+import { BANK, type Question } from "@/lib/question-bank";
+import { selectModule } from "@/lib/exam-bank";
 import { QuizRunner, fmt, type QuizResult } from "@/components/QuizRunner";
 import { useGameProgress } from "@/hooks/use-game-progress";
 import { saveResults } from "@/lib/last-results";
@@ -74,7 +75,16 @@ const PACE = Math.round((32 * 60) / 27);
 const MODULE_SIZE = 12;
 const M1 = BANK.slice(0, MODULE_SIZE);
 const STANDARD = BANK.slice(MODULE_SIZE, MODULE_SIZE * 2);
-const HARD = HARD_BANK.slice(0, MODULE_SIZE);
+const HARD: Question[] = [
+  ...selectModule("rw", 2, 71, [], "hard").slice(0, 8),
+  ...selectModule("rw", 2, 71, [], "hard").slice(-4),
+].map((q) => ({
+  skill: q.skill,
+  passage: q.passage,
+  question: q.prompt,
+  answer: Number(q.answer),
+  options: q.choices.map((text) => ({ text, why: q.explanation })),
+}));
 
 type RouteLevel = "hard" | "standard";
 

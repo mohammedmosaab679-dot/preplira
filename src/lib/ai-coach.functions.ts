@@ -36,14 +36,27 @@ export const getStudentAiPreview = createServerFn({ method: "GET" }).handler(asy
   return isAiPreviewFree();
 });
 
-const missedSchema = z.object({
-  passage: z.string().trim().min(5).max(3000),
-  question: z.string().trim().min(5).max(600),
-  choices: z.array(z.string().trim().max(400)).min(2).max(4),
-  yourAnswer: z.number().int().min(0).max(3),
-  correctAnswer: z.number().int().min(0).max(3),
-  count: z.number().int().min(2).max(5),
-});
+const missedSchema = z
+  .object({
+    passage: z.string().trim().max(3000),
+    section: z.enum(["rw", "math"]).default("rw"),
+    numeric: z
+      .object({ picked: z.string().max(100), correct: z.string().min(1).max(100) })
+      .optional(),
+    question: z.string().trim().min(5).max(600),
+    choices: z.array(z.string().trim().max(400)).max(4),
+    yourAnswer: z.number().int().min(-1).max(3),
+    correctAnswer: z.number().int().min(0).max(3),
+    count: z.number().int().min(2).max(5),
+  })
+  .refine((d) =>
+    d.numeric
+      ? d.section === "math"
+      : d.choices.length >= 2 &&
+        d.choices.every(Boolean) &&
+        d.correctAnswer < d.choices.length &&
+        d.yourAnswer < d.choices.length,
+  );
 
 export const generateDrill = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -62,12 +75,17 @@ Passage: ${data.passage}
 Question: ${data.question}
 Choices:
 ${data.choices.map((c, i) => `${L(i)}. ${c}`).join("\n")}
-Student picked: ${L(data.yourAnswer)}
-Correct answer: ${L(data.correctAnswer)}
+Student picked: ${data.numeric ? data.numeric.picked || "(skipped)" : data.yourAnswer === -1 ? "(skipped)" : L(data.yourAnswer)}
+Correct answer: ${data.numeric?.correct ?? L(data.correctAnswer)}
 
 Write ${data.count} NEW original practice questions targeting the same skill and the same trap.`;
-      const instructions = `You are an expert Digital SAT Reading & Writing tutor. Diagnose why the student fell for their wrong choice, then write new original SAT-style questions (short passage, 4 choices, one correct) that train exactly that skill and include a tempting trap like theirs. Every choice gets a one-sentence "why" starting with "Correct —" or "Wrong —". Keep passages under 90 words.
-Return ONLY JSON: {"skill": string (one of: Standard English, Transitions, Words in Context, Information & Ideas, Craft & Structure, Rhetorical Synthesis), "diagnosis": string (2-3 sentences), "questions": [{"passage": string, "question": string, "options": [{"text": string, "why": string}] (exactly 4), "answer": number (0-3)}]}`;
+      const subject = data.section === "math" ? "Math" : "Reading & Writing";
+      const skills =
+        data.section === "math"
+          ? "Algebra, Advanced Math, Problem-Solving and Data Analysis, Geometry and Trigonometry"
+          : "Standard English, Transitions, Words in Context, Information & Ideas, Craft & Structure, Rhetorical Synthesis";
+      const instructions = `You are an expert Digital SAT ${subject} tutor. Explain the error, or give a starting approach if the student skipped the question. Then write new original SAT-style questions (short passage, 4 choices, one correct) that train the same skill and include plausible distractors. Solve and check each question before returning its answer. Every choice gets a one-sentence "why" starting with "Correct —" or "Wrong —". Keep passages under 90 words.
+Return ONLY JSON: {"skill": string (one of: ${skills}), "diagnosis": string (2-3 sentences), "questions": [{"passage": string, "question": string, "options": [{"text": string, "why": string}] (exactly 4), "answer": number (0-3)}]}`;
       try {
         const raw = extractJson<{ skill: string; diagnosis: string; questions: Question[] }>(
           await generateText(instructions, input),

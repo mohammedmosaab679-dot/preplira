@@ -80,7 +80,7 @@ export const submitArenaAnswer = createServerFn({ method: "POST" })
     const admin = await adminClient();
     const member = await admin
       .from("competition_players")
-      .select("user_id")
+      .select("user_id,answers")
       .eq("room_id", data.roomId)
       .eq("user_id", context.userId)
       .single();
@@ -92,8 +92,8 @@ export const submitArenaAnswer = createServerFn({ method: "POST" })
       .single();
     check(paper.error);
     if (!paper.data) throw new Error("Paper not found");
-    const questions = paper.data.questions as import("./exam-bank").ExamQuestion[];
-    const question = questions[data.index];
+    const { arenaQuestionAt } = await import("./competitive.server");
+    const question = arenaQuestionAt(paper.data.questions, data.index, member.data?.answers ?? {});
     if (!question) throw new Error("Question not found");
     const { isCorrect } = await import("./exam-bank");
     const result = await admin.rpc("save_competition_answer", {

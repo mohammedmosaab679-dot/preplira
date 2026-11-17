@@ -336,7 +336,9 @@ function MockExam() {
               </div>
               <div className="mt-7 grid grid-cols-2 gap-4 text-xs text-muted-foreground">
                 {[
-                  style === "adaptive" ? "Timed, adaptive modules" : "Timed modules · hard Module 2",
+                  style === "adaptive"
+                    ? "Timed, adaptive modules"
+                    : "Timed modules · hard Module 2",
                   "Flag and eliminate answers",
                   "Desmos + formula reference",
                   "Autosaved answers and notes",
@@ -477,6 +479,7 @@ function MockExam() {
       ] as const
     ).filter(([, qs]) => qs.length > 0);
     const skills = [...new Set(questions.map((q) => q.skill))];
+    const missedCount = questions.length - correct;
     return (
       <div className="min-h-screen bg-paper px-5 py-10 text-ink">
         <div className="mx-auto max-w-5xl">
@@ -568,9 +571,17 @@ function MockExam() {
             <Link to="/dashboard" className="rounded-full border border-ink px-6 py-3 font-bold">
               Dashboard →
             </Link>
-            <Link to="/mistake-lab" className="rounded-full border border-ink px-6 py-3 font-bold">
-              Mistake lab →
-            </Link>
+            {missedCount > 0 && (
+              <Link
+                to="/dashboard"
+                search={{ view: "revision", ai: true, exam: exam.startedAt }}
+                hash="ai-mistake-lab"
+                onClick={() => archiveExam(exam)}
+                className="rounded-full border border-ink px-6 py-3 font-bold"
+              >
+                Send {missedCount} {missedCount === 1 ? "mistake" : "mistakes"} to AI Mistake Lab →
+              </Link>
+            )}
           </div>
         </div>
       </div>

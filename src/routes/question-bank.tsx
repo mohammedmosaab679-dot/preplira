@@ -14,7 +14,7 @@ import {
 import { PageShell } from "@/components/PageShell";
 import { DrillPlayer, DrillReport, QuestionAttempt } from "@/components/DrillPlayer";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { ALL_EXAM_QUESTIONS, type ExamQuestion } from "@/lib/exam-bank";
+import { ALL_EXAM_QUESTIONS, MATH_VARIANT_COUNT, type ExamQuestion } from "@/lib/exam-bank";
 import { answerIsValid, questionObservations, saveDrill, type DrillAnswer } from "@/lib/training";
 import { useStudyHistory } from "@/hooks/use-study-history";
 import { useBookmarks } from "@/hooks/use-lab-state";
@@ -180,7 +180,11 @@ export function QuestionBank({
         (skill === "All skills" || q.skill === skill) &&
         (difficulty === "All levels" || q.difficulty === difficulty) &&
         (source === "all" ||
-          (source === "imported" ? q.id.startsWith("import:") : !q.id.startsWith("import:"))) &&
+          (source === "variants"
+            ? q.id.startsWith("variant-math-")
+            : source === "imported"
+              ? q.id.startsWith("import:")
+              : !q.id.startsWith("import:"))) &&
         (status === "All questions" || status === "Saved"
           ? status === "All questions" || bookmarks.includes(q.id)
           : status === "Unseen"
@@ -467,7 +471,13 @@ export function QuestionBank({
             </div>
           </div>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-muted-foreground">{shown.length} matching questions</p>
+            <p className="text-xs text-muted-foreground">
+              {shown.length.toLocaleString("en-US")} matching questions
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Includes {MATH_VARIANT_COUNT.toLocaleString("en-US")} Math practice variants with
+              different values.
+            </p>
             <div className="flex flex-wrap items-center gap-2">
               <select
                 aria-label="Question source"
@@ -476,7 +486,8 @@ export function QuestionBank({
                 onChange={(event) => setSource(event.target.value)}
               >
                 <option value="all">All sources</option>
-                <option value="original">Preplira originals</option>
+                <option value="original">Preplira questions</option>
+                <option value="variants">Math practice variants</option>
                 <option value="imported">My imported pack</option>
               </select>
               <select
@@ -550,7 +561,9 @@ export function QuestionBank({
                     <small className="mt-1 block text-[9px] font-normal text-muted-foreground">
                       {q.id.startsWith("import:")
                         ? imported.find((question) => question.id === q.id)?.sourceName
-                        : "Preplira original"}
+                        : q.id.startsWith("variant-math-")
+                          ? "Math practice variant"
+                          : "Preplira original"}
                     </small>
                   </h2>
                   <p className="question-bank-passage mt-3 line-clamp-3 min-h-20 text-sm leading-7 text-muted-foreground">

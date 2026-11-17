@@ -107,7 +107,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/preplira-icon-64.png", type: "image/png" },
-      { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/preplira-icon-192.png" },
       { rel: "canonical", href: "https://preplira.fyi" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },

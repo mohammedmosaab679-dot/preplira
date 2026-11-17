@@ -16,16 +16,21 @@ export function gradeCreditExam(input: {
   answers: Record<string, string>;
   questionIds: string[];
 }) {
-  let exam = createExam(input.mode, 0, input.adaptive, input.seed);
-  exam.answers = input.answers;
-  while (exam.stage < 5) exam = advanceExam(exam, 0);
-  const questions = examQuestions(exam);
-  if (
-    input.questionIds.length !== questions.length ||
-    new Set(input.questionIds).size !== questions.length ||
-    questions.some((q) => !input.questionIds.includes(q.id))
-  )
-    throw new Error("This exam paper could not be verified.");
+  const ids = new Set(input.questionIds);
+  const exams = [2, 1].map((version) => {
+    let exam = createExam(input.mode, 0, input.adaptive, input.seed, version === 2 ? 2 : 1);
+    exam.answers = input.answers;
+    while (exam.stage < 5) exam = advanceExam(exam, 0);
+    return { exam, questions: examQuestions(exam) };
+  });
+  const match = exams.find(
+    ({ questions }) =>
+      questions.length === input.questionIds.length &&
+      ids.size === questions.length &&
+      questions.every((q) => ids.has(q.id)),
+  );
+  if (!match) throw new Error("This exam paper could not be verified.");
+  const { exam, questions } = match;
   const correct = scoreQuestions(exam, questions);
   return {
     correct,

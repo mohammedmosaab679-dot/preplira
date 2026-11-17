@@ -1,5 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { ExamQuestion } from "./exam-bank";
+import {
+  arenaQuestionAt,
+  rainCorrectStreak,
+  type ArenaAnswer,
+  type ArenaPaper,
+} from "./competitive.server";
 import { arenaPhase, publicArenaQuestion, type ArenaState, type ArenaMode } from "./competitive";
 export async function readArenaState(
   admin: SupabaseClient,
@@ -36,7 +41,7 @@ export async function readArenaState(
     .eq("room_id", roomId)
     .single();
   if (response.error) throw new Error("The shared paper could not load.");
-  const questions = response.data.questions as ExamQuestion[],
+  const questions = response.data.questions as ArenaPaper,
     now = Date.now();
   const phase =
     r.status === "finished"
@@ -48,16 +53,20 @@ export async function readArenaState(
           endsAt: new Date(r.ends_at).getTime(),
         }
       : arenaPhase(r.mode as ArenaMode, r.starts_at ? new Date(r.starts_at).getTime() : null, now);
-  const answers = mine.answers as Record<string, { picked: string; correct: boolean }>;
+  const answers = mine.answers as Record<string, ArenaAnswer>;
+  const nextQuestion =
+    phase.key === "rain" ? arenaQuestionAt(questions, mine.next_index, answers) : undefined;
   const visible = mine.finished_at
     ? []
     : phase.key === "rain"
-      ? questions[mine.next_index]
-        ? [publicArenaQuestion(questions[mine.next_index]!, mine.next_index)]
+      ? nextQuestion
+        ? [publicArenaQuestion(nextQuestion, mine.next_index)]
         : []
       : questions
           .slice(phase.from, phase.from + phase.count)
-          .map((question, index) => publicArenaQuestion(question, index + phase.from));
+          .flatMap((slot, index) =>
+            "variants" in slot ? [] : [publicArenaQuestion(slot, index + phase.from)],
+          );
   return {
     id: r.id,
     mode: r.mode,
@@ -74,6 +83,7 @@ export async function readArenaState(
       Object.entries(answers).map(([index, value]) => [index, value.picked]),
     ),
     nextIndex: mine.next_index,
+    ...(r.mode === "rain" ? { streak: rainCorrectStreak(answers, mine.next_index) } : {}),
     myId: userId,
     ranked: true,
     players: entries.map((player) => ({
@@ -87,9 +97,11 @@ export async function readArenaState(
     })),
     review:
       r.status === "finished"
-        ? questions.flatMap((question, index) =>
-            answers[index] ? [{ ...question, picked: answers[index]!.picked }] : [],
-          )
+        ? questions.flatMap((_, index) => {
+            if (!answers[index]) return [];
+            const question = arenaQuestionAt(questions, index, answers);
+            return question ? [{ ...question, picked: answers[index]!.picked }] : [];
+          })
         : [],
   };
 }

@@ -1,7 +1,14 @@
-import { selectModule, isCorrect, type ExamQuestion } from "./exam-bank";
+import {
+  CURRENT_EXAM_CONTENT,
+  selectModule,
+  isCorrect,
+  type ExamContentVersion,
+  type ExamQuestion,
+} from "./exam-bank";
 export type ExamMode = "full" | "rw" | "math";
 export type ExamState = {
   seed: number;
+  contentVersion?: ExamContentVersion;
   adaptive?: boolean;
   stage: number;
   mode?: ExamMode;
@@ -35,6 +42,7 @@ export function createExam(
   now = Date.now(),
   adaptive = true,
   paperSeed?: number,
+  contentVersion: ExamContentVersion = CURRENT_EXAM_CONTENT,
 ): ExamState {
   const stage = mode === "math" ? 3 : 0,
     seed = paperSeed ?? now % 1000000000;
@@ -42,6 +50,7 @@ export function createExam(
     mode,
     adaptive,
     seed,
+    contentVersion,
     stage,
     modules: {
       [stage]: selectModule(
@@ -77,6 +86,7 @@ export function advanceExam(current: ExamState, now = Date.now()): ExamState {
         : first.length
           ? scoreQuestions(current, first) / first.length
           : 0,
+      current.contentVersion ?? 1,
     );
   }
   if (next === 3) modules[3] = selectModule("math", 1, current.seed + 321, []);
@@ -92,6 +102,7 @@ export function advanceExam(current: ExamState, now = Date.now()): ExamState {
         : first.length
           ? scoreQuestions(current, first) / first.length
           : 0,
+      current.contentVersion ?? 1,
     );
   }
   return {

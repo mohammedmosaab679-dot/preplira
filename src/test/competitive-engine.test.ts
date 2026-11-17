@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { createExam, advanceExam, examQuestions } from "@/lib/exam-engine";
 import { englishQuestionOrder } from "@/lib/exam-bank";
 import { arenaPhase, arenaAward, creditRank, publicArenaQuestion } from "@/lib/competitive";
-import { createArenaPaper } from "@/lib/competitive.server";
+import { arenaQuestionAt, createArenaPaper, rainCorrectStreak, type ArenaAnswer } from "@/lib/competitive.server";
 import {
   earnedCreditDiscount,
   validCreditCoupon,
@@ -61,6 +61,30 @@ describe("Numbered exams and competitive rules", () => {
       }
       expect(createArenaPaper("full", fixed.seed)).toEqual(examQuestions(fixed));
     }
+  });
+  it("selects extended passages and distinct Math problem families in hard modules", () => {
+    for (const seed of [1, 26, 77, 150, 300]) {
+      const exam = finish(seed, "full", false);
+      expect(exam.modules[1]).toHaveLength(27);
+      expect(exam.modules[1]!.every((q) => q.passage.trim().split(/\s+/).length >= 70)).toBe(true);
+      expect(exam.modules[4]).toHaveLength(22);
+      expect(new Set(exam.modules[4]!.map((q) => q.id.replace(/-\d+$/, ""))).size).toBe(22);
+    }
+  });
+  it("raises Rain difficulty at each streak threshold and resets after a miss", () => {
+    const slots = createArenaPaper("rain", 37);
+    const answers: Record<string, ArenaAnswer> = {};
+    expect(slots).toHaveLength(120);
+    expect(slots.every(({ variants }) => variants.foundation && variants.standard && variants.advanced)).toBe(true);
+    expect(arenaQuestionAt(slots, 0, answers)).toEqual(slots[0]!.variants.foundation);
+    for (let i = 0; i < 3; i++) answers[i] = { picked: "1", correct: true };
+    expect(arenaQuestionAt(slots, 3, answers)).toEqual(slots[3]!.variants.standard);
+    for (let i = 3; i < 6; i++) answers[i] = { picked: "1", correct: true };
+    expect(rainCorrectStreak(answers, 6)).toBe(6);
+    expect(arenaQuestionAt(slots, 6, answers)).toEqual(slots[6]!.variants.advanced);
+    answers[6] = { picked: "", correct: false };
+    expect(arenaQuestionAt(slots, 7, answers)).toEqual(slots[7]!.variants.foundation);
+    expect(arenaQuestionAt(slots, 3, answers)).toEqual(slots[3]!.variants.standard);
   });
   it("uses ten-minute Rain and shared full-exam breaks", () => {
     expect(arenaPhase("rain", 1000, 600999).key).toBe("rain");

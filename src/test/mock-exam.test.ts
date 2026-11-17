@@ -3,6 +3,9 @@ import { ALL_EXAM_QUESTIONS,READING_BANK,MATH_BANK,selectModule,isCorrect,cleanN
 
 describe('Full-length exam integrity',()=>{
   it('has sufficient independent questions for both sections',()=>{
+    const variants = ALL_EXAM_QUESTIONS.filter((q) => q.id.startsWith("variant-math-"));
+    expect(variants.length).toBeGreaterThan(5000);
+    expect(new Set(variants.map((q) => q.prompt)).size).toBe(variants.length);
     expect(READING_BANK.length).toBeGreaterThanOrEqual(54);
     expect(MATH_BANK.length).toBeGreaterThanOrEqual(44);
     expect(new Set(ALL_EXAM_QUESTIONS.map(q=>q.id)).size).toBe(ALL_EXAM_QUESTIONS.length);

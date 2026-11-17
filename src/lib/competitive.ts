@@ -78,6 +78,7 @@ export type ArenaState = {
   players: ArenaPlayer[];
   answers: Record<string, string>;
   nextIndex: number;
+  streak?: number;
   myId: string;
   review: Array<ExamQuestion & { picked: string }>;
   ranked: boolean;
