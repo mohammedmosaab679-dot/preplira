@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { AuthPage } from "@/routes/auth";
@@ -193,6 +193,8 @@ describe("Email code sign-in", () => {
     enterEmail();
     fireEvent.click(screen.getByRole("button", { name: "Send code to email" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Email rate limit");
+    expect(screen.getByRole("timer")).toHaveTextContent("60:00");
+    expect(screen.getByRole("alert")).toHaveTextContent("an exact reset time");
     expect(screen.queryByLabelText("Verification code")).not.toBeInTheDocument();
     expect(screen.getByLabelText(/^Email/)).toBeEnabled();
   });
@@ -207,6 +209,26 @@ describe("Email code sign-in", () => {
   });
 });
 
+it("counts down the provider retry time and leaves password and Google login available", async () => {
+  auth.signInWithOtp.mockResolvedValue({
+    error: new Error("For security purposes, you can only request this after 2 seconds."),
+  });
+  render(<AuthPage />);
+  enterEmail();
+  fireEvent.click(screen.getByRole("button", { name: "Send code to email" }));
+  await screen.findByRole("timer");
+  expect(screen.getByRole("timer")).toHaveTextContent("0:02");
+  expect(screen.getByRole("button", { name: "Send code to email" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Continue with Google" })).toBeEnabled();
+  fireEvent.click(screen.getByRole("button", { name: /^Password$/ }));
+  expect(screen.getByRole("button", { name: /^Log in$/ })).toBeEnabled();
+  fireEvent.click(screen.getByRole("button", { name: "Email code" }));
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 2100));
+  });
+  expect(screen.getByRole("button", { name: "Send code to email" })).toBeEnabled();
+  expect(screen.getByRole("alert")).toHaveTextContent("You can try sending an email again");
+});
 describe("Password login", () => {
   it("uses the password endpoint without sending a code or link", async () => {
     render(<AuthPage />);

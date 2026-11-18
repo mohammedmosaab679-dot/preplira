@@ -48,6 +48,25 @@ function authErrorMessage(error: unknown, fallback: string) {
   return error.message;
 }
 
+type EmailWait = { until: number; estimated: boolean; address?: string };
+
+function emailWaitFromError(error: unknown, address: string, now: number): EmailWait | null {
+  if (!error || typeof error !== "object") return null;
+  const message = "message" in error && typeof error.message === "string" ? error.message : "";
+  const code = "code" in error ? error.code : undefined;
+  const secondsMatch = message.match(/(?:after|in|wait)\s+(\d+)\s+seconds?\b/i);
+  const seconds = Number(secondsMatch?.[1]);
+  if (seconds > 0 && Number.isSafeInteger(seconds)) {
+    return { until: now + seconds * 1000, estimated: false, address };
+  }
+  if (code === "over_email_send_rate_limit" || /email.*rate limit|too many emails/i.test(message)) {
+    return { until: now + 60 * 60 * 1000, estimated: true };
+  }
+  if (code === "over_request_rate_limit" || ("status" in error && error.status === 429)) {
+    return { until: now + 5 * 60 * 1000, estimated: true };
+  }
+  return null;
+}
 export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>) => ({
     returnTo: safeReturnTo(search["returnTo"]),
@@ -92,14 +111,34 @@ export function AuthPage() {
   const [code, setCode] = useState("");
   const [resendAt, setResendAt] = useState(0);
   const [now, setNow] = useState(Date.now());
+  const [emailWait, setEmailWait] = useState<EmailWait | null>(null);
+  const isSendingEmail = !codeEmail && (mode === "signup" || method === "code");
+  const emailAddress = codeEmail ?? email.trim().toLowerCase();
+  const activeWait =
+    (codeEmail || isSendingEmail) && (!emailWait?.address || emailWait.address === emailAddress)
+      ? emailWait
+      : null;
+  const waitSeconds = activeWait ? Math.max(0, Math.ceil((activeWait.until - now) / 1000)) : 0;
+  const sendBlocked = waitSeconds > 0 && !activeWait?.estimated;
   const resendSeconds = Math.max(0, Math.ceil((resendAt - now) / 1000));
+  const needsClock = waitSeconds > 0 || Boolean(codeEmail && resendSeconds > 0);
 
   useEffect(() => {
-    if (!codeEmail) return;
+    if (!needsClock) return;
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
-  }, [codeEmail]);
+  }, [needsClock]);
 
+  function handleEmailSendError(error: unknown, fallback: string) {
+    const currentTime = Date.now();
+    const wait = emailWaitFromError(error, emailAddress, currentTime);
+    if (wait) {
+      setNow(currentTime);
+      setEmailWait(wait);
+      return;
+    }
+    setError(authErrorMessage(error, fallback));
+  }
   useEffect(() => {
     const url = new URL(window.location.href);
     const hash = new URLSearchParams(url.hash.slice(1));
@@ -189,6 +228,7 @@ export function AuthPage() {
   });
 
   function showCodeEntry(address: string) {
+    setEmailWait(null);
     setCodeEmail(address);
     setCode("");
     const sentAt = Date.now();
@@ -211,7 +251,7 @@ export function AuthPage() {
     showCodeEntry(address);
   }
   async function resendCode() {
-    if (busy || resendSeconds > 0) return;
+    if (busy || resendSeconds > 0 || sendBlocked) return;
     setBusy(true);
     setError(null);
     setNotice(null);
@@ -228,7 +268,7 @@ export function AuthPage() {
         await sendCode();
       }
     } catch (err) {
-      setError(authErrorMessage(err, "Could not send a new code. Try again."));
+      handleEmailSendError(err, "Could not send a new code. Try again.");
     } finally {
       setBusy(false);
     }
@@ -236,6 +276,7 @@ export function AuthPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy || (isSendingEmail && sendBlocked)) return;
     setError(null);
     if (!isSupabaseConfigured()) {
       setError(
@@ -280,7 +321,8 @@ export function AuthPage() {
       });
       if (loginError) throw loginError;
     } catch (err) {
-      setError(authErrorMessage(err, "Could not sign in. Try again."));
+      if (isSendingEmail) handleEmailSendError(err, "Could not send a code. Try again.");
+      else setError(authErrorMessage(err, "Could not sign in. Try again."));
     } finally {
       setBusy(false);
     }
@@ -595,6 +637,27 @@ export function AuthPage() {
                 {error}
               </p>
             )}
+            {activeWait && (
+              <div role="alert" className="rounded-xl border border-line px-4 py-3 text-sm">
+                <p className="font-semibold">Email rate limit reached</p>
+                {waitSeconds > 0 ? (
+                  <p className="mt-1">
+                    {activeWait.estimated ? "Suggested retry in " : "Try again in "}
+                    <span role="timer" aria-live="off" className="font-mono tabular-nums">
+                      {Math.floor(waitSeconds / 60)}:{String(waitSeconds % 60).padStart(2, "0")}
+                    </span>
+                    {activeWait.estimated && ". Supabase hasn’t provided an exact reset time."}
+                  </p>
+                ) : (
+                  <p className="mt-1">You can try sending an email again.</p>
+                )}
+                <p className="mt-2 text-muted-foreground">
+                  {codeEmail
+                    ? "If you already received a code, you can still enter it."
+                    : "You can use Google or an existing verified password while you wait."}
+                </p>
+              </div>
+            )}
             {notice && (
               <p
                 role="status"
@@ -606,7 +669,7 @@ export function AuthPage() {
 
             <button
               type="submit"
-              disabled={busy}
+              disabled={busy || (isSendingEmail && sendBlocked)}
               className="rounded-full bg-tomato px-4 py-3 text-sm font-semibold text-tomato-ink transition-colors hover:bg-ink disabled:opacity-60"
             >
               {busy
@@ -625,7 +688,7 @@ export function AuthPage() {
             <div className="mt-4 flex flex-wrap justify-between gap-3 text-sm">
               <button
                 type="button"
-                disabled={busy || resendSeconds > 0}
+                disabled={busy || resendSeconds > 0 || sendBlocked}
                 onClick={resendCode}
                 className="font-semibold text-tomato disabled:opacity-50"
               >
