@@ -1,4 +1,17 @@
-import {cp,mkdir,writeFile,readFile} from 'node:fs/promises';
+import {cp,mkdir,writeFile,realpath,rm} from 'node:fs/promises';
+import {resolve} from 'node:path';
+
+const workspace = await realpath('.');
+for (const directory of ['dist/client', 'dist/server']) {
+  const target = resolve(workspace, directory);
+  const existing = await realpath(target).catch((error) => {
+    if (error.code === 'ENOENT') return undefined;
+    throw error;
+  });
+  if (existing && existing !== target) throw new Error(`Unexpected build output path: ${target}`);
+  if (existing) await rm(target, {recursive:true});
+}
+
 await mkdir('dist/server',{recursive:true});
 await cp('.output/server','dist/server',{recursive:true});
 await cp('.output/public','dist/client',{recursive:true});
