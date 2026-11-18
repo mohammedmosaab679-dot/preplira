@@ -18,3 +18,13 @@ it("leaves URLs, dates, and written units alone", () => {
   );
   expect(html).not.toContain("math-fraction");
 });
+
+it("renders fractions within an exponent and keeps thousands separators together", () => {
+  const text = "704.20(1.001)^((x−4)/2) and 9/4,096";
+  const html = renderToStaticMarkup(<div>{formatMathNotation(text)}</div>);
+  const surface = document.createElement("div");
+  surface.innerHTML = html;
+  expect(surface.querySelector("sup .math-fraction-top")?.textContent).toBe("(x−4)");
+  expect(surface.querySelectorAll(".math-fraction-bottom")[1]?.textContent).toBe("4,096");
+  expect(surface.textContent).toBe(text);
+});

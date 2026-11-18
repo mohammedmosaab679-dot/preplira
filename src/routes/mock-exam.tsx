@@ -5,6 +5,7 @@ import { GeometryDiagram } from "@/components/GeometryDiagram";
 import { formatMathNotation } from "@/components/MathNotation";
 import { practiceSectionScore } from "@/lib/practice-score";
 import { ADAPTIVE_HARD_CUTOFFS, isCorrect } from "@/lib/exam-bank";
+import { textForSavedPacketQuestion } from "@/lib/exact-math-packet";
 import { PRIVATE_PAPERS, createPrivateExam } from "@/lib/private-question-pack";
 import { ExamCreditReceipt } from "@/components/ExamCreditReceipt";
 import { CreditRules } from "@/components/CreditRules";
@@ -20,6 +21,7 @@ import {
   isValidExam,
   archiveExam,
   readExamArchive,
+  resumeWithPacketText,
   resumeQuestionIndex,
   STAGES,
   examQuestions as examQs,
@@ -92,6 +94,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
   );
   const [paper, setPaper] = useState(Route.useSearch().paper ?? 1);
   const [archive, setArchive] = useState<ExamState[]>([]);
+  const resumable = resume && resumeWithPacketText(resume);
   useEffect(() => {
     if (!exam) {
       setMode(search.mode ?? "full");
@@ -270,19 +273,27 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
                 {STAGES[resume.stage]?.name} · {STAGES[resume.stage]?.module} · saved{" "}
                 {new Date(resume.startedAt).toLocaleDateString()}
               </span>
+              {!resumable && (
+                <span className="mt-2 block text-sm">
+                  This attempt uses an older question set. Start a fresh attempt for the text
+                  version.
+                </span>
+              )}
             </span>
-            <button
-              onClick={() => {
-                setIndex(resumeQuestionIndex(resume));
-                setExam(resume);
-                setResume(null);
-                setNow(Date.now());
-              }}
-              className="lab-button"
-            >
-              <Play size={14} />
-              Resume exam
-            </button>
+            {resumable && (
+              <button
+                onClick={() => {
+                  setIndex(resumeQuestionIndex(resumable));
+                  setExam(resumable);
+                  setResume(null);
+                  setNow(Date.now());
+                }}
+                className="lab-button"
+              >
+                <Play size={14} />
+                Resume exam
+              </button>
+            )}
           </div>
         )}
         {PRIVATE_PAPERS.length > 0 && (
@@ -626,42 +637,50 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
             <div className="rounded-2xl bg-card p-6">
               <h2 className="font-display text-2xl font-semibold">Question-by-question review</h2>
               <div className="mt-4 max-h-[540px] space-y-2 overflow-y-auto">
-                {questions.map((q, i) => (
-                  <details key={q.id} className="rounded-xl border border-line p-3">
-                    <summary className="cursor-pointer text-sm font-semibold">
-                      {isCorrect(q, exam.answers[q.id]) ? "✓" : "✗"} Question {i + 1} · {q.skill}
-                    </summary>
-                    {q.source && <p className="mt-2 text-xs text-muted-foreground">{q.source}</p>}
-                    <p className="mt-2 whitespace-pre-wrap text-sm">{q.passage}</p>
-                    {q.artwork ? (
-                      <img
-                        className="mt-2 max-w-full rounded-md bg-white"
-                        src={q.artwork}
-                        alt={q.prompt}
-                      />
-                    ) : (
+                {questions.map((original, i) => {
+                  const display = textForSavedPacketQuestion(original);
+                  const q = display ?? original;
+                  return (
+                    <details key={q.id} className="rounded-xl border border-line p-3">
+                      <summary className="cursor-pointer text-sm font-semibold">
+                        {isCorrect(q, exam.answers[q.id]) ? "✓" : "✗"} Question {i + 1} · {q.skill}
+                      </summary>
+                      {q.source && <p className="mt-2 text-xs text-muted-foreground">{q.source}</p>}
+                      <p className="mt-2 whitespace-pre-wrap text-sm">{q.passage}</p>
+                      {!display ? (
+                        <p className="mt-2 text-sm text-muted-foreground">
+                          This archived question’s text is unavailable.
+                        </p>
+                      ) : q.artwork ? (
+                        <img
+                          className="mt-2 max-w-full rounded-md bg-white"
+                          src={q.artwork}
+                          alt={q.prompt}
+                        />
+                      ) : (
+                        <p className="mt-2 whitespace-pre-wrap text-sm">
+                          {q.section === "math" ? formatMathNotation(q.prompt) : q.prompt}
+                        </p>
+                      )}
+                      <GeometryDiagram question={q} />
                       <p className="mt-2 text-sm">
-                        {q.section === "math" ? formatMathNotation(q.prompt) : q.prompt}
+                        Your answer:{" "}
+                        {q.input === "number"
+                          ? (exam.answers[q.id] ?? "Skipped")
+                          : (q.choices[Number(exam.answers[q.id])] ?? "Skipped")}
                       </p>
-                    )}
-                    <GeometryDiagram question={q} />
-                    <p className="mt-2 text-sm">
-                      Your answer:{" "}
-                      {q.input === "number"
-                        ? (exam.answers[q.id] ?? "Skipped")
-                        : (q.choices[Number(exam.answers[q.id])] ?? "Skipped")}
-                    </p>
-                    <p className="text-sm font-semibold">
-                      Correct: {q.input === "number" ? q.answer : q.choices[Number(q.answer)]}
-                    </p>
-                    <p className="mt-1 text-sm leading-7 text-muted-foreground">
-                      {q.section === "math" ? formatMathNotation(q.explanation) : q.explanation}
-                    </p>
-                    <p className="mt-2 font-mono text-[10px] text-muted-foreground">
-                      Time spent: {time(exam.times?.[q.id] ?? 0)}
-                    </p>
-                  </details>
-                ))}
+                      <p className="text-sm font-semibold">
+                        Correct: {q.input === "number" ? q.answer : q.choices[Number(q.answer)]}
+                      </p>
+                      <p className="mt-1 text-sm leading-7 text-muted-foreground">
+                        {q.section === "math" ? formatMathNotation(q.explanation) : q.explanation}
+                      </p>
+                      <p className="mt-2 font-mono text-[10px] text-muted-foreground">
+                        Time spent: {time(exam.times?.[q.id] ?? 0)}
+                      </p>
+                    </details>
+                  );
+                })}
               </div>
             </div>
           </div>

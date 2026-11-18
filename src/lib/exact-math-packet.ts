@@ -3,6 +3,14 @@ import data from "./dsatuz-hard-math.json";
 import { mathFormNumber } from "./varied-math";
 
 export const DSATUZ_MATH_PACKET = data as ExamQuestion[];
+const packetById = new Map(DSATUZ_MATH_PACKET.map((item) => [item.id, item]));
+
+export function textForSavedPacketQuestion(question: ExamQuestion): ExamQuestion | undefined {
+  if (!question.artwork?.startsWith("/math-packet/")) return question;
+  const id = question.id.match(/dsatuz-hard-math-\d+$/)?.[0];
+  const item = id && packetById.get(id);
+  return item ? { ...item, id: question.id } : undefined;
+}
 
 function packetTopic(question: ExamQuestion) {
   if (

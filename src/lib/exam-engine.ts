@@ -1,4 +1,5 @@
 import { progressStorageKey } from "./study-history";
+import { textForSavedPacketQuestion } from "./exact-math-packet";
 import {
   CURRENT_EXAM_CONTENT,
   PACKET_DYNAMIC_CONTENT,
@@ -43,6 +44,18 @@ export const STAGES = [
 ];
 export function examQuestions(exam: ExamState) {
   return [0, 1, 3, 4].flatMap((k) => exam.modules[k] ?? []);
+}
+
+export function resumeWithPacketText(exam: ExamState): ExamState | undefined {
+  const math = exam.modules[4];
+  if (!math?.some((question) => question.artwork?.startsWith("/math-packet/"))) return exam;
+  const converted: ExamQuestion[] = [];
+  for (const question of math) {
+    const display = textForSavedPacketQuestion(question);
+    if (!display) return undefined;
+    converted.push(display);
+  }
+  return { ...exam, modules: { ...exam.modules, 4: converted } };
 }
 function readingSeed(seed: number, mode: ExamMode | undefined, version: ExamContentVersion) {
   // Full-length and subject-only numbered papers have separate vocabulary sequences.

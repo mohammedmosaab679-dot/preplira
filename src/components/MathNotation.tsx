@@ -1,6 +1,8 @@
 import { Fragment } from "react";
 
-const exponentPattern = /\^(\([^()]+\)|[+−-]?\d+(?:\.\d+)?|[a-zA-Z])/g;
+const simpleGroup = String.raw`\([^()\n]+\)`;
+const group = String.raw`\((?:[^()\n]|${simpleGroup})+\)`;
+const exponentPattern = new RegExp(String.raw`\^(${group}|[+−-]?\d+(?:\.\d+)?|[a-zA-Z])`, "g");
 
 function formatPowers(text: string) {
   const exponents = [...text.matchAll(exponentPattern)];
@@ -27,9 +29,9 @@ function formatPowers(text: string) {
   return [...parts, text.slice(start)];
 }
 
-const group = String.raw`\((?:[^()\n]|\([^()\n]*\))+\)`;
-const power = String.raw`(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+|\^\([^()\n]+\)|\^[+−-]?\d+|\^[A-Za-z])?`;
-const atom = String.raw`(?:${group}|[+−-]?\d+(?:\.\d+)?[A-Za-zπ]?|[+−-]?[A-Za-zπ])${power}`;
+const fractionGroup = String.raw`\((?:[^()\n]|${group})+\)`;
+const power = String.raw`(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+|\^${group}|\^[+−-]?\d+|\^[A-Za-z])?`;
+const atom = String.raw`(?:${fractionGroup}|[+−-]?\d+(?:,\d{3})*(?:\.\d+)?[A-Za-zπ]?|[+−-]?[A-Za-zπ])${power}`;
 const fractions = new RegExp(
   String.raw`(?<![\p{L}\p{N}./])(${atom})([ \t]*(?:/|÷)[ \t]*)(${atom})(?![\p{L}\p{N}/]|\.\d)`,
   "gu",

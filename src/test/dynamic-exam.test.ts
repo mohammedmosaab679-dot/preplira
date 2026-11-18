@@ -3,11 +3,14 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { GeometryDiagram } from "@/components/GeometryDiagram";
 import { cleanNumericAnswer, isCorrect, type ExamQuestion } from "@/lib/exam-bank";
+import { DSATUZ_MATH_PACKET } from "@/lib/exact-math-packet";
+import { gradeCreditExam } from "@/lib/exam-credits";
 import {
   advanceExam,
   createAdaptiveExam,
   createFreeExam,
   examQuestions,
+  resumeWithPacketText,
   type ExamState,
 } from "@/lib/exam-engine";
 
@@ -41,7 +44,11 @@ describe("Practice Tests 301 to 500", { timeout: 60000 }, () => {
         expect(q.prompt).not.toMatch(/undefined|NaN|Infinity/);
         expect(q.passage).not.toMatch(/undefined|NaN|Infinity/);
         expect(isCorrect(q, q.answer)).toBe(true);
-        if (!q.artwork && /(?<![A-Za-z])xy(?![A-Za-z]|-plane)/.test(q.prompt)) {
+        if (
+          !q.artwork &&
+          !q.id.includes("-packet-") &&
+          /(?<![A-Za-z])xy(?![A-Za-z]|-plane)/.test(q.prompt)
+        ) {
           expect(q.prompt).toMatch(/(?<![A-Za-z])x [+−]/);
         }
         if (q.input === "choice") {
@@ -176,9 +183,56 @@ it("adds exactly two original packet questions to every free Math Module 2", () 
       expect(exam.modules[3]!.some((q) => q.id.includes("-packet-"))).toBe(false);
       const questions = exam.modules[4]!.filter((q) => q.id.includes("-packet-"));
       expect(questions).toHaveLength(2);
-      expect(questions.every((q) => q.artwork?.startsWith("/math-packet/"))).toBe(true);
+      expect(
+        questions.every(
+          (q) =>
+            !q.artwork &&
+            q.prompt.includes("?") &&
+            (q.input === "number" || q.choices.every((choice, index) => choice !== "ABCD"[index])),
+        ),
+      ).toBe(true);
     }
   }
+});
+
+it("can resume and grade an attempt saved with a packet screenshot", () => {
+  const exam = finishModules(createFreeExam("math", 1, 1), false);
+  const module = exam.modules[4]!;
+  const packet = module.find((q) => q.id.includes("-packet-"))!;
+  const saved = {
+    ...exam,
+    answers: { [packet.id]: packet.answer },
+    modules: {
+      ...exam.modules,
+      4: module.map((q) =>
+        q === packet ? { ...q, artwork: "/math-packet/question-1.webp", prompt: "See image." } : q,
+      ),
+    },
+  };
+  const resumed = resumeWithPacketText(saved)!;
+  expect(resumed.modules[4]!.find((q) => q.id === packet.id)).toEqual(packet);
+  expect(resumed.answers).toEqual(saved.answers);
+  expect(
+    gradeCreditExam({
+      adaptive: false,
+      mode: "math",
+      seed: resumed.seed,
+      answers: resumed.answers,
+      questionIds: examQuestions(resumed).map((q) => q.id),
+    }).correct,
+  ).toBe(1);
+});
+
+it("transcribes all the packet pages, including the pyramid in the report", () => {
+  expect(DSATUZ_MATH_PACKET).toHaveLength(232);
+  for (const item of DSATUZ_MATH_PACKET) {
+    expect(item.artwork).toBeUndefined();
+    expect(item.prompt).not.toMatch(/answer preview|mark for review|dsatuz\.com/i);
+    expect(item.choices).toHaveLength(item.input === "choice" ? 4 : 0);
+  }
+  const pyramid = DSATUZ_MATH_PACKET.find((item) => item.id.endsWith("-161"));
+  expect(pyramid?.prompt).toContain("96 centimeters long");
+  expect(pyramid?.answer).toBe("9216");
 });
 
 it("reserves adaptive packet questions for the 20 out of 22 practice target", () => {
