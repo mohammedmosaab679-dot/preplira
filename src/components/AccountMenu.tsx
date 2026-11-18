@@ -1,3 +1,4 @@
+import { LoginStreak } from "@/components/LoginStreak";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
@@ -52,7 +53,8 @@ export function AccountMenu({ returnTo }: { returnTo: string }) {
     }
   };
   return (
-    <div className="relative">
+    <div className="relative flex items-center gap-1.5 sm:gap-2">
+      {role === "student" && user.id && <LoginStreak userId={user.id} />}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button className="lab-account-link" aria-label="My account" disabled={busy}>

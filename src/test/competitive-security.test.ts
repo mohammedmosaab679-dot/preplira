@@ -163,18 +163,84 @@ describe("Competitive credit security", () => {
     expect(board.rows[0]?.id).toBe(a);
     expect(board.rows.some((row) => row.id === t)).toBe(false);
   });
-  it('caps old friend-duel rewards and includes them in the shared daily budget', async () => {
+  it("caps old friend-duel rewards and includes them in the shared daily budget", async () => {
     await admin();
-    const c='00000000-0000-4000-8000-000000000004';
-    const d='00000000-0000-4000-8000-000000000005';
-    await db.exec(`INSERT INTO auth.users VALUES('${c}','c@example.test','{"account_type":"student"}'),('${d}','d@example.test','{"account_type":"student"}');SELECT award_practice_credits('${c}','initial-budget',98);`);
-    const id=await scalar(`INSERT INTO challenges(test_id,creator_id,creator_score,creator_seconds,reward) VALUES(1,'${c}',5,60,50) RETURNING id`);
+    const c = "00000000-0000-4000-8000-000000000004";
+    const d = "00000000-0000-4000-8000-000000000005";
+    await db.exec(
+      `INSERT INTO auth.users VALUES('${c}','c@example.test','{"account_type":"student"}'),('${d}','d@example.test','{"account_type":"student"}');SELECT award_practice_credits('${c}','initial-budget',98);`,
+    );
+    const id = await scalar(
+      `INSERT INTO challenges(test_id,creator_id,creator_score,creator_seconds,reward) VALUES(1,'${c}',5,60,50) RETURNING id`,
+    );
     await db.exec(`SELECT complete_challenge('${id}','${d}','Friend',1,60)`);
     expect(await scalar(`SELECT credits FROM profiles WHERE id='${c}'`)).toBe(100);
-    expect(await scalar(`SELECT points FROM practice_awards WHERE attempt_id='duel:${id}'`)).toBe(2);
-    await expect(db.exec(`SELECT complete_challenge('${id}','${d}','Friend',1,60)`)).rejects.toThrow('already finished');
-    const zero=await scalar(`INSERT INTO challenges(test_id,creator_id,creator_score,creator_seconds) VALUES(1,'${c}',0,60) RETURNING id`);
+    expect(await scalar(`SELECT points FROM practice_awards WHERE attempt_id='duel:${id}'`)).toBe(
+      2,
+    );
+    await expect(
+      db.exec(`SELECT complete_challenge('${id}','${d}','Friend',1,60)`),
+    ).rejects.toThrow("already finished");
+    const zero = await scalar(
+      `INSERT INTO challenges(test_id,creator_id,creator_score,creator_seconds) VALUES(1,'${c}',0,60) RETURNING id`,
+    );
     await db.exec(`SELECT complete_challenge('${zero}','${d}','Friend',0,60)`);
     expect(await scalar(`SELECT credits FROM profiles WHERE id='${d}'`)).toBe(0);
   });
+});
+
+describe("Student login streak", () => {
+  const learner = "00000000-0000-4000-8000-000000000021";
+  const daysAgo = (days: number) =>
+    `(clock_timestamp() AT TIME ZONE 'Africa/Cairo')::date - ${days}`;
+  async function checkIn() {
+    return (await db.query("SELECT * FROM public.check_in_student()")).rows[0];
+  }
+
+  it("awards once per Cairo day and blocks direct writes and teacher claims", async () => {
+    await admin();
+    await db.exec(
+      `INSERT INTO auth.users VALUES('${learner}','streak@example.test','{"account_type":"student"}');`,
+    );
+    await user(learner);
+    expect(await checkIn()).toEqual({ streak_days: 1, credits_awarded: 5, new_check_in: true });
+    expect(await checkIn()).toEqual({ streak_days: 1, credits_awarded: 5, new_check_in: false });
+    await expect(db.exec("SELECT * FROM public.student_check_ins")).rejects.toThrow();
+    await user(t);
+    await expect(checkIn()).rejects.toThrow("Student accounts only");
+    await admin();
+    await db.exec("SET ROLE anon");
+    await expect(checkIn()).rejects.toThrow();
+    await admin();
+    expect(await scalar(`SELECT lifetime_credits FROM public.profiles WHERE id='${learner}'`)).toBe(
+      5,
+    );
+  });
+
+  it.each([
+    [6, 1, 7, 15],
+    [29, 1, 30, 30],
+    [209, 1, 210, 40],
+    [11, 2, 1, 5],
+  ])(
+    "counts streak %i from %i day(s) ago as %i days and %i credits",
+    async (previous, gap, days, reward) => {
+      await admin();
+      await db.exec(`DELETE FROM public.student_check_ins WHERE user_id='${learner}';
+        INSERT INTO public.student_check_ins VALUES('${learner}',${daysAgo(gap)},${previous},5);`);
+      const before = Number(
+        await scalar(`SELECT credits FROM public.profiles WHERE id='${learner}'`),
+      );
+      await user(learner);
+      expect(await checkIn()).toEqual({
+        streak_days: days,
+        credits_awarded: reward,
+        new_check_in: true,
+      });
+      await admin();
+      expect(await scalar(`SELECT credits FROM public.profiles WHERE id='${learner}'`)).toBe(
+        before + reward,
+      );
+    },
+  );
 });

@@ -253,6 +253,10 @@ export type Database = {
         Args: { _user_id: string; _attempt_id: string; _points: number }
         Returns: number
       }
+      check_in_student: {
+        Args: never
+        Returns: { streak_days: number; credits_awarded: number; new_check_in: boolean }[]
+      }
       complete_challenge: {
         Args: {
           _challenge_id: string
