@@ -1,8 +1,8 @@
 import { progressStorageKey } from "./study-history";
 import {
   CURRENT_EXAM_CONTENT,
-  DYNAMIC_EXAM_CONTENT,
-  REVIEWED_FREE_EXAM_CONTENT,
+  WORD_CHOICE_DYNAMIC_CONTENT,
+  WORD_CHOICE_NUMBERED_CONTENT,
   selectModule,
   isCorrect,
   type ExamContentVersion,
@@ -101,15 +101,21 @@ export function createFreeExam(mode: ExamMode, paper: number, now = Date.now()) 
   const limit = mode === "full" ? FREE_FULL_TESTS : FREE_SECTION_TESTS;
   const number = Math.min(limit, paper);
   return number > ORIGINAL_FULL_TESTS
-    ? createExam(mode, now, false, number * 104729, DYNAMIC_EXAM_CONTENT)
-    : createExam(mode, now, false, number * 104729, REVIEWED_FREE_EXAM_CONTENT);
+    ? createExam(mode, now, false, number * 104729, WORD_CHOICE_DYNAMIC_CONTENT)
+    : createExam(mode, now, false, number * 104729, WORD_CHOICE_NUMBERED_CONTENT);
 }
 export function createAdaptiveExam(mode: ExamMode, paper: number | undefined, now = Date.now()) {
-  if (!paper) return createExam(mode, now, true, undefined, REVIEWED_FREE_EXAM_CONTENT);
+  if (!paper) return createExam(mode, now, true, undefined, WORD_CHOICE_NUMBERED_CONTENT);
   const number = Math.min(ADAPTIVE_TESTS, paper);
   return number > ORIGINAL_ADAPTIVE_TESTS
-    ? createExam(mode, now, true, (number + ADAPTIVE_FORM_OFFSET) * 104729, DYNAMIC_EXAM_CONTENT)
-    : createExam(mode, now, true, number * 104729, REVIEWED_FREE_EXAM_CONTENT);
+    ? createExam(
+        mode,
+        now,
+        true,
+        (number + ADAPTIVE_FORM_OFFSET) * 104729,
+        WORD_CHOICE_DYNAMIC_CONTENT,
+      )
+    : createExam(mode, now, true, number * 104729, WORD_CHOICE_NUMBERED_CONTENT);
 }
 export function advanceExam(current: ExamState, now = Date.now()): ExamState {
   if (current.stage >= 5) return current;

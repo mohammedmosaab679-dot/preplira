@@ -1,3 +1,5 @@
+import { strengthenGeneratedMath, strengthenGeneratedReading } from "./generated-module-review";
+import { replacePunctuationOnlyChoice } from "./conventions-word-choices";
 import { STUDENT_NOTES_BANK, VARIED_STUDENT_NOTES } from "./student-notes-bank";
 import {
   PRIVATE_MATH_PACKET,
@@ -748,11 +750,14 @@ export const READING_BANK = [
   ...expandedLongReading,
   ...PUBLIC_DOMAIN_READING,
   ...VOCAB_QUESTIONS,
-];
+].map((question, slot) => replacePunctuationOnlyChoice(question, 419, slot));
 export const MATH_BANK = [...mathBank, ...mathVariants, ...MATH_MODULE_TWO_BANK];
 export const ALL_EXAM_QUESTIONS = [...READING_BANK, ...MATH_BANK];
 export const MATH_VARIANT_COUNT = mathVariants.length + MATH_MODULE_TWO_BANK.length;
-export const CURRENT_EXAM_CONTENT = 10;
+export const BASE_EXAM_CONTENT = 10;
+export const CURRENT_EXAM_CONTENT = 14;
+export const WORD_CHOICE_DYNAMIC_CONTENT = 15;
+export const WORD_CHOICE_NUMBERED_CONTENT = 16;
 export const LEGACY_DYNAMIC_EXAM_CONTENT = 11;
 export const DYNAMIC_EXAM_CONTENT = 12;
 export const REVIEWED_FREE_EXAM_CONTENT = 13;
@@ -766,6 +771,9 @@ export type ExamContentVersion =
   | 7
   | 8
   | 9
+  | typeof BASE_EXAM_CONTENT
+  | typeof WORD_CHOICE_DYNAMIC_CONTENT
+  | typeof WORD_CHOICE_NUMBERED_CONTENT
   | typeof CURRENT_EXAM_CONTENT
   | typeof LEGACY_DYNAMIC_EXAM_CONTENT
   | typeof DYNAMIC_EXAM_CONTENT
@@ -905,6 +913,32 @@ export function selectModule(
   route: number | "hard" = 0,
   contentVersion: ExamContentVersion = CURRENT_EXAM_CONTENT,
 ): ExamQuestion[] {
+  if (
+    contentVersion === CURRENT_EXAM_CONTENT ||
+    contentVersion === WORD_CHOICE_DYNAMIC_CONTENT ||
+    contentVersion === WORD_CHOICE_NUMBERED_CONTENT
+  ) {
+    const baseVersion =
+      contentVersion === WORD_CHOICE_DYNAMIC_CONTENT
+        ? DYNAMIC_EXAM_CONTENT
+        : contentVersion === WORD_CHOICE_NUMBERED_CONTENT
+          ? REVIEWED_FREE_EXAM_CONTENT
+          : BASE_EXAM_CONTENT;
+    const questions = selectModule(
+      section,
+      moduleNumber,
+      seed,
+      takenIds.map((id) => id.replace(/-word-choice$/, "")),
+      route,
+      baseVersion,
+    ).map((question, slot) => replacePunctuationOnlyChoice(question, seed, slot));
+    const cutoff = ADAPTIVE_HARD_CUTOFFS[section];
+    const hard = moduleNumber === 2 && (route === "hard" || route >= cutoff.correct / cutoff.total);
+    if (contentVersion !== WORD_CHOICE_DYNAMIC_CONTENT || !hard) return questions;
+    return section === "rw"
+      ? strengthenGeneratedReading(questions, seed, englishQuestionOrder)
+      : strengthenGeneratedMath(questions, seed);
+  }
   if (contentVersion === REVIEWED_FREE_EXAM_CONTENT) {
     if (
       section === "math" &&
@@ -915,11 +949,11 @@ export function selectModule(
       const math = selectVariedHardMathModule(seed, shuffle, new Set(takenIds));
       return addReviewedMathPacket(math, seed, route, PRIVATE_MATH_PACKET);
     }
-    return selectModule(section, moduleNumber, seed, takenIds, route, CURRENT_EXAM_CONTENT);
+    return selectModule(section, moduleNumber, seed, takenIds, route, BASE_EXAM_CONTENT);
   }
   if (contentVersion === DYNAMIC_EXAM_CONTENT || contentVersion === LEGACY_DYNAMIC_EXAM_CONTENT) {
     const revised = contentVersion === DYNAMIC_EXAM_CONTENT;
-    const base = selectModule(section, moduleNumber, seed, takenIds, route, CURRENT_EXAM_CONTENT);
+    const base = selectModule(section, moduleNumber, seed, takenIds, route, BASE_EXAM_CONTENT);
     const limit = ADAPTIVE_HARD_CUTOFFS[section];
     const hardRoute =
       moduleNumber === 2 && (route === "hard" || route >= limit.correct / limit.total);

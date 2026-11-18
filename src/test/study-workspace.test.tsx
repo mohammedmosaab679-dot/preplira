@@ -166,12 +166,10 @@ describe("Connected study workspace", () => {
       confidence: "sure",
     });
   });
-  it("requires the rehearsal checklist and completes without enabling the camera", () => {
+  it("starts and completes the rehearsal without requiring the checklist or camera", () => {
     vi.useFakeTimers();
     render(<TestDayRehearsal />);
     const start = screen.getByRole("button", { name: "Start rehearsal" });
-    expect(start).toBeDisabled();
-    screen.getAllByRole("checkbox").forEach((c) => fireEvent.click(c));
     expect(start).toBeEnabled();
     fireEvent.click(start);
     act(() => vi.advanceTimersByTime(120000));

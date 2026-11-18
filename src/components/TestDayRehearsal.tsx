@@ -75,6 +75,7 @@ export function TestDayRehearsal() {
     }
   }, [camera]);
   async function finish() {
+    deadline.current = 0;
     setRunning(false);
     setDone(true);
     stopCamera();
@@ -111,17 +112,18 @@ export function TestDayRehearsal() {
     setDone(false);
     setChanges(0);
     setRemaining(120);
+    deadline.current = Date.now() + 120000;
+    setRunning(true);
     setMessage("");
     if (surface.current?.requestFullscreen) {
       try {
         await surface.current.requestFullscreen();
-        ownFullscreen.current = true;
+        if (deadline.current > 0 && alive.current) ownFullscreen.current = true;
+        else if (document.fullscreenElement === surface.current) await document.exitFullscreen();
       } catch {
         setMessage("Fullscreen was unavailable. The rehearsal still works in this window.");
       }
     }
-    deadline.current = Date.now() + 120000;
-    setRunning(true);
   }
   function printScratch() {
     document.body.classList.add("printing-scratch");
@@ -149,7 +151,7 @@ export function TestDayRehearsal() {
             <h3 className="font-display text-2xl">Two-minute focus rehearsal</h3>
           </div>
           <p className="mt-3 text-sm leading-7 text-muted-foreground">
-            A preparation checklist, optional fullscreen, and a short quiet sitting. This is an
+            An optional preparation checklist, fullscreen, and a short quiet sitting. This is an
             unofficial rehearsal, not Bluebook or a browser lock.
           </p>
           <div className="mt-5 space-y-3">
@@ -209,11 +211,7 @@ export function TestDayRehearsal() {
                 <Square size={14} /> End rehearsal
               </button>
             ) : (
-              <button
-                className="lab-button disabled:opacity-40"
-                disabled={checked.length !== steps.length}
-                onClick={() => void start()}
-              >
+              <button className="lab-button disabled:opacity-40" onClick={() => void start()}>
                 <Maximize size={14} /> Start rehearsal
               </button>
             )}

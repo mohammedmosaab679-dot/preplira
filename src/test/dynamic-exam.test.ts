@@ -41,7 +41,7 @@ describe("Practice Tests 301 to 500", { timeout: 60000 }, () => {
         expect(q.prompt).not.toMatch(/undefined|NaN|Infinity/);
         expect(q.passage).not.toMatch(/undefined|NaN|Infinity/);
         expect(isCorrect(q, q.answer)).toBe(true);
-        if (/(?<![A-Za-z])xy(?![A-Za-z])/.test(q.prompt)) {
+        if (/(?<![A-Za-z])xy(?![A-Za-z]|-plane)/.test(q.prompt)) {
           expect(q.prompt).toMatch(/(?<![A-Za-z])x [+−]/);
         }
         if (q.input === "choice") {
@@ -191,5 +191,50 @@ it("reserves adaptive packet questions for the 20 out of 22 practice target", ()
       const packet = next.modules[4]!.filter((q) => q.id.includes("-packet-"));
       expect(packet).toHaveLength(correct < 20 ? 0 : correct === 20 ? 1 : 2);
     }
+  }
+});
+
+it("replaces punctuation-only choices in both English modules of the public exam catalog", () => {
+  let replacements = 0;
+  const validate = (question: ExamQuestion) => {
+    const conventions = /conventions of Standard English/i.test(question.prompt);
+    if (!conventions) return;
+    expect(question.choices.every((choice) => /[\p{L}\p{N}]/u.test(choice))).toBe(true);
+    if (!question.id.endsWith("-word-choice")) return;
+    replacements++;
+    expect(question.passage.match(/___/g)).toHaveLength(1);
+    expect(new Set(question.choices)).toHaveProperty("size", 4);
+    expect(isCorrect(question, question.answer)).toBe(true);
+  };
+  for (const [mode, count] of [
+    ["full", 500],
+    ["rw", 150],
+  ] as const) {
+    for (let paper = 1; paper <= count; paper++) {
+      const exam = finishModules(createFreeExam(mode, paper, 1), false);
+      for (const stage of [0, 1]) exam.modules[stage]!.forEach(validate);
+    }
+  }
+  for (let paper = 1; paper <= 200; paper++) {
+    for (const correct of [true, false]) {
+      const exam = finishModules(createAdaptiveExam("full", paper, 1), correct);
+      for (const stage of [0, 1]) exam.modules[stage]!.forEach(validate);
+    }
+  }
+  expect(replacements).toBeGreaterThan(100);
+});
+
+it("extends hard generated reading and replaces several short Math problems without changing routing", () => {
+  for (const paper of [301, 302, 355, 420, 500]) {
+    const exam = finishModules(createFreeExam("full", paper, 1), false);
+    const reviewedReading = exam.modules[1]!.filter((q) =>
+      /-(long-reviewed|literary-reviewed|extended)$/.test(q.id),
+    );
+    expect(reviewedReading.length).toBeGreaterThanOrEqual(11);
+    for (const q of reviewedReading) {
+      expect(q.passage.trim().split(/\s+/).length).toBeGreaterThanOrEqual(80);
+      expect(q.choices.every((choice) => choice.trim().split(/\s+/).length >= 17)).toBe(true);
+    }
+    expect(exam.modules[4]!.filter((q) => q.id.endsWith("-step-reviewed"))).toHaveLength(3);
   }
 });
