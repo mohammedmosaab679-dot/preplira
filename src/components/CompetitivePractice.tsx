@@ -38,6 +38,9 @@ import { RewardsSection } from "./RewardsSection";
 import { FormulaReference } from "@/components/ExamCalculator";
 import { CalculatorDock } from "./CalculatorDock";
 import { GeometryDiagram } from "./GeometryDiagram";
+import { CreditToken } from "./CreditToken";
+import { ArenaTournamentSchedule } from "./ArenaTournamentSchedule";
+import { TOURNAMENT_PREFIX } from "@/lib/arena-tournaments";
 import { formatMathNotation } from "./MathNotation";
 import { ExamBreak, ExamWorkspace, examTime, type WorkspaceState } from "./ExamWorkspace";
 export function CompetitivePractice({
@@ -91,7 +94,7 @@ export function CompetitivePractice({
     <PageShell
       kicker="Competitive practice"
       title="A little rivalry. A lot of progress."
-      intro="Face the same questions, keep your focus, and turn good practice into credits. Play solo or invite a friend into a shared sitting."
+      intro="Play solo, invite a group, or join a scheduled tournament."
     >
       <section className="arena-hero">
         <div>
@@ -113,6 +116,9 @@ export function CompetitivePractice({
         </div>
       </section>
       <nav className="my-7 flex flex-wrap gap-2" aria-label="Competitive practice sections">
+        <Link to="/competitive" search={{ classGame: "join" }} className="lab-button-secondary">
+          Join a classroom game
+        </Link>
         {[
           ["arena", "Play"],
           ["rankings", "Global rankings"],
@@ -137,6 +143,11 @@ export function CompetitivePractice({
         <RewardsSection />
       ) : (
         <>
+          <ArenaTournamentSchedule
+            signedIn={Boolean(user)}
+            canPlay={role === "student"}
+            onJoin={onOpenRoom}
+          />
           <div className="grid gap-5 md:grid-cols-2">
             {(
               [
@@ -206,7 +217,7 @@ export function CompetitivePractice({
                     onClick={() => void start(false)}
                   >
                     <Swords size={15} />
-                    Create a friend room
+                    Create a group room
                   </button>
                 </div>
               ) : user ? (
@@ -420,6 +431,7 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
     );
   const results = state.status === "finished",
     waiting = Boolean(mine?.finished && !results);
+  const tournament = state.joinCode.startsWith(TOURNAMENT_PREFIX);
   if (state.phase.key === "break" && !waiting && !results) {
     return <ExamBreak remaining={remaining} />;
   }
@@ -440,7 +452,13 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
   }
   return (
     <PageShell
-      kicker={state.mode === "rain" ? "Question Rain" : "Full-length face-off"}
+      kicker={
+        tournament
+          ? "Preplira tournament"
+          : state.mode === "rain"
+            ? "Question Rain"
+            : "Full-length face-off"
+      }
       title={
         results
           ? "Good practice. A new personal best?"
@@ -451,7 +469,9 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
       intro={
         state.solo
           ? "Solo practice · your credits are still server-verified."
-          : "Two students share the same timer and rules. Question Rain adjusts to each player’s streak."
+          : tournament
+            ? "All players start at the scheduled time with the same questions."
+            : "Everyone shares the timer. Question Rain adjusts to each player’s streak."
       }
     >
       <div className="arena-score-strip">
@@ -494,9 +514,9 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
       )}
       {state.phase.key === "lobby" ? (
         <div className="teacher-panel">
-          <h2 className="font-display text-2xl">Invite your friend, then get ready.</h2>
+          <h2 className="font-display text-2xl">Invite your group, then get ready.</h2>
           <p className="mt-3 text-sm leading-7 text-muted-foreground">
-            Both students must be in this room and ready. The host starts a shared five-second
+            At least two students must join. Once everyone is ready, the host starts a five-second
             countdown.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
@@ -509,7 +529,7 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
                 void navigator.clipboard
                   .writeText(`${window.location.origin}/competitive?invite=${state.joinCode}`)
                   .then(
-                    () => setError("Invite link copied. Send it to your friend."),
+                    () => setError("Invite link copied."),
                     () => setError(`Share room code ${state.joinCode}.`),
                   )
               }
@@ -530,9 +550,7 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
             {state.hostId === state.myId && (
               <button
                 disabled={
-                  busy ||
-                  state.players.length !== 2 ||
-                  state.players.some((player) => !player.ready)
+                  busy || state.players.length < 2 || state.players.some((player) => !player.ready)
                 }
                 className="lab-button-secondary disabled:opacity-40"
                 onClick={() => void action("start")}
@@ -566,7 +584,9 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
                     Estimated practice score · {player.correct} correct
                   </p>
                 )}
-                <p className="mt-2 text-sm text-moss">+{player.creditsAwarded} credits awarded</p>
+                <p className="mt-2 flex items-center gap-1 text-sm text-moss">
+                  <CreditToken className="size-5" /> +{player.creditsAwarded} credits awarded
+                </p>
                 <p className="mt-2 text-xs text-muted-foreground">
                   {state.solo
                     ? "Your solo result"
@@ -650,9 +670,9 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
               {state.mode === "rain" && (
                 <span className="text-xs text-muted-foreground" aria-live="polite">
                   {state.streak ?? 0} in a row ·{" "}
-                  {(state.streak ?? 0) >= 6
+                  {question.difficulty === "advanced"
                     ? "Hard"
-                    : (state.streak ?? 0) >= 3
+                    : question.difficulty === "standard"
                       ? "Medium"
                       : "Starting level"}
                 </span>

@@ -1,4 +1,5 @@
 import type { ExamQuestion } from "./exam-bank";
+import { mathFamilyId, mathGeometryCount, mathHash, mathPaperQuestions } from "./varied-math";
 
 type Level = "medium" | "hard" | "very-hard";
 type Problem = [
@@ -13,6 +14,7 @@ type Family = {
   skill: string;
   graphing?: true;
   recent?: true;
+  introduced?: 9;
   create: (a: number, b: number) => Problem;
 };
 
@@ -21,6 +23,16 @@ const algebra = "Algebra";
 const advanced = "Advanced Math";
 const data = "Problem-Solving and Data Analysis";
 const tenth = (n: number) => Math.round(n * 10) / 10;
+
+export function deliveryFrequency(a: number, b: number) {
+  return [
+    [a, b],
+    [a + 2, b + 1],
+    [a + 4, 2 * b + 2],
+    [a + 6, b + 3],
+    [a + 10, 3],
+  ] as const;
+}
 
 function crossing(f: (x: number) => number, left: number, right: number) {
   const sign = Math.sign(f(left));
@@ -638,6 +650,164 @@ const families: Family[] = [
       ];
     },
   },
+  {
+    id: "ticket-revenue",
+    introduced: 9,
+    level: "medium",
+    skill: algebra,
+    create: (a, b) => {
+      const count = 30 + a;
+      const sold = 10 + b;
+      const revenue = 5 * (count - sold) + 12 * sold;
+      return [
+        `A student theater sold ${count} tickets. Discounted tickets cost $5 and regular tickets cost $12. Ticket sales brought in $${revenue}. How many regular tickets did the theater sell?`,
+        sold,
+        [count - sold, sold + 5, sold - 5],
+        `If all tickets were discounted, revenue would be $${5 * count}. Each regular ticket adds $7, so divide the difference by 7.`,
+      ];
+    },
+  },
+  {
+    id: "machine-cycles",
+    introduced: 9,
+    level: "medium",
+    skill: data,
+    create: (a, b) => [
+      `A printer can print ${12 * a} labels in ${3 * a} seconds. After printing for ${b} minutes, the printer stops for 30 seconds. How many labels does it print in the first ${b * 60 + 30} seconds?`,
+      240 * b,
+      [4 * b, 240 * b + 120, 60 * a * b],
+      "Divide labels by seconds to get 4 labels per second, then multiply by the number of active seconds.",
+    ],
+  },
+  {
+    id: "scale-factor-comparison",
+    introduced: 9,
+    level: "medium",
+    skill: data,
+    create: (a, b) => {
+      const start = 40 + b;
+      const percent = 5 * a;
+      const after = start * (1 + percent / 100);
+      return [
+        `A town increased its daily shuttle capacity by ${percent}%. Capacity then rose by 20% of the new amount. Before both increases the capacity was ${start} seats per hour. After both increases, how many seats per hour can the shuttle system carry, rounded to the nearest whole number?`,
+        Math.round(1.2 * after),
+        [Math.round(after), Math.round(start * (1.2 + percent / 100)), Math.round(1.2 * start)],
+        "Apply the two percentage multipliers in order: multiply the starting number by 1 plus the first percentage, then by 1.20.",
+      ];
+    },
+  },
+  {
+    id: "negative-root-branch",
+    introduced: 9,
+    level: "hard",
+    skill: geo,
+    create: (a, b) => {
+      const radius = a + b;
+      const shift = 2 * b;
+      const root = Math.sqrt(radius ** 2 - b ** 2);
+      return [
+        `The equation (x − ${shift})² + (y + ${a})² = ${radius ** 2} describes a circle. The line x = ${shift + b} meets the circle twice. What is the y-coordinate of the point farther below the x-axis, to the nearest tenth?`,
+        tenth(-a - root),
+        [tenth(-a + root), tenth(a - root), tenth(-a - radius)],
+        `Substitute x = ${shift + b}. The lower intersection uses the negative square root: y = −${a} − √(${radius ** 2} − ${b ** 2}).`,
+      ];
+    },
+  },
+  {
+    id: "inverse-composition",
+    introduced: 9,
+    level: "hard",
+    skill: advanced,
+    create: (a, b) => {
+      const center = a + b;
+      const target = 2 * b;
+      return [
+        `Let f(x) = (x − ${center})² + ${a} and g(x) = ${b}x + 1. Two distinct values of t satisfy f(g(t)) = ${target ** 2 + a}. What is the distance between the two values of t?`,
+        4,
+        [2, 4 * b, (2 * center) / b],
+        "The square equals the square of twice the slope of g. The two possible inputs to f differ by four times that slope, so the original inputs to g differ by 4.",
+      ];
+    },
+  },
+  {
+    id: "box-plot-spread",
+    introduced: 9,
+    level: "medium",
+    skill: data,
+    create: (a, b) => [
+      "The box plots show two sets of delivery times in minutes. By how many minutes is the interquartile range of Set B greater than that of Set A?",
+      b,
+      [a, b + 3, 2 * b],
+      `Set A has an interquartile range of (${a + 8}) − ${a + 3} = 5. Set B has an interquartile range of (${a + 7 + b}) − ${a + 2} = ${5 + b}. The difference is ${b}.`,
+    ],
+  },
+  {
+    id: "quadratic-vertex-piecewise",
+    introduced: 9,
+    level: "very-hard",
+    skill: advanced,
+    graphing: true,
+    create: (a, b) => {
+      const peak = b ** 2 + a ** 2;
+      const intercept = peak + 3 * b ** 2;
+      return [
+        `A model predicts a signal level of ${peak} − (t − ${a})². A second sensor reports a level of ${intercept} − ${4 * b}|t − ${a}|. The models agree at four real values of t. What is the sum of the distances from the smallest and largest of these values to t = ${a}?`,
+        6 * b,
+        [2 * b, 4 * b, 8 * b],
+        `Set u = |t − ${a}|. The equality gives u² − ${4 * b}u + ${3 * b ** 2} = 0, with roots ${b} and ${3 * b}. The outer times are both ${3 * b} from t = ${a}.`,
+      ];
+    },
+  },
+  {
+    id: "weighted-frequency-mean",
+    introduced: 9,
+    level: "medium",
+    skill: data,
+    create: (a, b) => {
+      const rows = deliveryFrequency(a, b);
+      const total = rows.reduce((sum, [, frequency]) => sum + frequency, 0);
+      const sum = rows.reduce((value, [time, frequency]) => value + time * frequency, 0);
+      return [
+        "The table shows the times, in minutes, recorded at a repair shop. What is the mean time, rounded to the nearest tenth of a minute?",
+        tenth(sum / total),
+        [
+          tenth(rows.reduce((value, [time]) => value + time, 0) / rows.length),
+          tenth(sum / (total - 3)),
+          a + 4,
+        ],
+        `Multiply each time by its frequency to get a total of ${sum} minutes over ${total} repairs. The mean is ${sum}/${total}, rounded to the nearest tenth.`,
+      ];
+    },
+  },
+  {
+    id: "frequency-table-median",
+    introduced: 9,
+    level: "medium",
+    skill: data,
+    create: (a, b) => [
+      "The table shows the times, in minutes, recorded at a repair shop. What is the median time?",
+      a + 4,
+      [a + 2, a + 6, a + 10],
+      `There are ${5 * b + 9} observations. Only ${2 * b + 1} fall below ${a + 4} minutes, and the cumulative frequency reaches ${4 * b + 3} at that time. The median is therefore ${a + 4} minutes.`,
+    ],
+  },
+  {
+    id: "similar-windows",
+    introduced: 9,
+    level: "medium",
+    skill: geo,
+    create: (a, b) => {
+      const scale = b - 1;
+      const width = 2 * a + 1;
+      const area = width * (a + 3);
+      return [
+        `Two rectangular windows are similar. The smaller window has area ${area} square centimeters and width ${width} centimeters. The larger window has width ${width * scale} centimeters. What is the difference between their areas, in square centimeters?`,
+        area * (scale ** 2 - 1),
+        [area * scale ** 2, area * (scale - 1), area * scale],
+        `The width ratio is ${scale}, so the area ratio is ${scale ** 2}. Subtract the smaller area from the larger area: ${area} × (${scale ** 2} − 1).`,
+      ];
+    },
+  },
 ];
 
 export function mathModuleTwoParameters(index: number) {
@@ -688,6 +858,56 @@ const diagrammedGeometry = questionGroups.filter(
   ({ family }) => family.recent && family.level === "medium",
 );
 
+export function selectVariedHardMathModule(
+  seed: number,
+  shuffle: SeededShuffle,
+  taken: Set<string>,
+): ExamQuestion[] {
+  const used = new Set([...taken].map(mathFamilyId));
+  const available = shuffle(questionGroups, mathHash(seed)).sort(
+    (a, b) =>
+      Number(used.has(`module-two-${a.family.id}`)) - Number(used.has(`module-two-${b.family.id}`)),
+  );
+  const groups = (level: Level, predicate: (family: Family) => boolean) =>
+    available.filter(({ family }) => family.level === level && predicate(family));
+  const geometry = (family: Family) => family.skill === geo;
+  const graphing = (family: Family) => family.graphing === true;
+  const other = (family: Family) => !geometry(family) && !graphing(family);
+  const hardGeometry = mathGeometryCount(seed, 2) - 1;
+  const hard = [
+    ...groups("hard", geometry).slice(0, hardGeometry),
+    groups("hard", graphing)[0]!,
+    ...groups("hard", other).slice(0, 3 - hardGeometry),
+  ];
+  const veryHard = [
+    groups("very-hard", geometry)[0]!,
+    groups("very-hard", graphing)[0]!,
+    groups("very-hard", other)[0]!,
+  ];
+  const medium = groups("medium", other).slice(0, 15);
+  const leadingSlots = [
+    2 + (mathHash(seed + 11) % 5),
+    7 + (mathHash(seed + 19) % 7),
+    14 + (mathHash(seed + 23) % 8),
+  ];
+  const reserved = new Set(leadingSlots);
+  const hardSlots = shuffle(
+    Array.from({ length: 20 }, (_, index) => index + 2).filter((index) => !reserved.has(index)),
+    mathHash(seed + 37),
+  ).slice(0, hard.length);
+  const placed = new Map(
+    [...shuffle(veryHard, mathHash(seed + 41)), ...shuffle(hard, mathHash(seed + 47))].map(
+      (group, index) => [[...leadingSlots, ...hardSlots][index]!, group] as const,
+    ),
+  );
+  let index = 0;
+  const ordered = Array.from(
+    { length: 22 },
+    (_, slot) => (placed.get(slot) ?? medium[index++]!).questions,
+  );
+  return mathPaperQuestions(ordered, seed, taken);
+}
+
 export function selectDiagrammedGeometry(
   seed: number,
   taken: Set<string>,
@@ -713,6 +933,7 @@ export function selectHardMathModule(
       questionGroups.filter(
         ({ family }) =>
           family.level === level &&
+          !family.introduced &&
           (moreGeometry || !family.recent) &&
           Boolean(family.graphing) === graphing &&
           (skill ? family.skill === skill : family.skill !== geo),

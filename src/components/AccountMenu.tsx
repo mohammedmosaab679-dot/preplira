@@ -30,9 +30,11 @@ export function AccountMenu({ returnTo }: { returnTo: string }) {
       </Link>
     );
   const name =
-    typeof user.user_metadata?.["full_name"] === "string"
-      ? user.user_metadata["full_name"]
-      : (user.email ?? "Your account");
+    typeof user.user_metadata?.["username"] === "string"
+      ? user.user_metadata["username"]
+      : typeof user.user_metadata?.["full_name"] === "string"
+        ? user.user_metadata["full_name"]
+        : (user.email ?? "Your account");
   const signOut = async () => {
     setBusy(true);
     setError("");

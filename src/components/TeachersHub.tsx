@@ -28,6 +28,7 @@ import {
 } from "@/hooks/use-teacher-workspace";
 import { PageShell, LoginGate } from "@/components/PageShell";
 import { TeacherSocial } from "./TeacherSocial";
+import { LiveClassGame } from "./LiveClassGame";
 import { CourseQuestions } from "./CourseQuestions";
 import { TeacherAssistant, TeacherDraftReview } from "./TeacherAssistant";
 import { MATERIAL_ACCEPT, type HubDraft, type HubFile } from "@/lib/teacher-hub";
@@ -256,6 +257,12 @@ export function TeacherWorkspace({ user }: { user: User }) {
               Explore question bank
               <ArrowUpRight size={15} />
             </Link>
+            <Link
+              to="/ai-chat"
+              className="flex items-center gap-2 rounded-full border border-paper/25 px-5 py-3 text-sm text-paper"
+            >
+              <Sparkles size={15} /> AI Chatbot
+            </Link>
           </div>
         </div>
         <div className="teacher-welcome-art" aria-hidden="true">
@@ -271,6 +278,12 @@ export function TeacherWorkspace({ user }: { user: User }) {
           <span className="teacher-art-star">✳</span>
         </div>
       </section>
+      <details className="teacher-panel my-5">
+        <summary className="cursor-pointer font-semibold">Host a live classroom game</summary>
+        <div className="pt-4">
+          <LiveClassGame host />
+        </div>
+      </details>
       <div className="teacher-tabs" role="tablist" aria-label="Teachers Hub sections">
         <button
           id="educational-tab"

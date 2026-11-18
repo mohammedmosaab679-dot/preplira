@@ -46,6 +46,13 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: () => mocks.generate }));
 vi.mock("@/lib/teacher-assistant.functions", () => ({ createTeacherDraft: vi.fn() }));
+vi.mock("@/lib/class-game.functions", () => ({
+  hostClassGame: vi.fn(),
+  enterClassGame: vi.fn(),
+  getClassGame: vi.fn(),
+  controlClassGame: vi.fn(),
+  submitClassAnswer: vi.fn(),
+}));
 vi.mock("@/lib/social-planner.functions", () => ({ createSocialPlan: vi.fn() }));
 vi.mock("@/components/PageShell", () => ({
   PageShell: ({

@@ -135,6 +135,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <div className="site-drift" aria-hidden="true" />
         {children}
         <Scripts />
       </body>

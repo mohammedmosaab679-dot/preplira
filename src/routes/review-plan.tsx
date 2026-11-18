@@ -2,6 +2,7 @@ import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { generateReviewPlan, type ReviewPlan } from "@/lib/ai-coach.functions";
+import { AiUsageMeter } from "@/components/AiUsageMeter";
 import { StudentAiGate } from "@/components/StudentAiGate";
 import { PageShell, LoginGate } from "@/components/PageShell";
 import { useAuth } from "@/hooks/use-auth";
@@ -106,6 +107,7 @@ export function ReviewPlanPage({
           ) : (
             <StudentAiGate title="Your personalized AI coaching plan is included in Pro.">
               <div className="grid gap-6">
+                <AiUsageMeter refreshKey={busy} />
                 <div className="grid gap-4 rounded-2xl bg-card p-6 outline-1 -outline-offset-1 outline-ink/10">
                   {saved ? (
                     <p className="text-sm">

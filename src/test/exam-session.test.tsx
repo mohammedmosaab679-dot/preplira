@@ -243,7 +243,7 @@ describe("Exam sitting lifecycle", () => {
     for (let seed = 0; seed < 12; seed++) {
       const first = selectModule("math", 1, seed, []);
       expect(first).toHaveLength(22);
-      expect(first.filter(({ skill }) => /geometry/i.test(skill)).length).toBeGreaterThanOrEqual(2);
+      expect([1, 2]).toContain(first.filter(({ skill }) => /geometry/i.test(skill)).length);
       for (const route of [0, "hard"] as const) {
         const firstIds = first.map(({ id }) => id);
         const second = selectModule("math", 2, seed, firstIds, route);

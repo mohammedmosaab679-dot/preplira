@@ -5,11 +5,12 @@ import { AuthPage } from "@/routes/auth";
 
 const auth = vi.hoisted(() => ({
   configured: true,
+  user: null as { id: string; user_metadata: Record<string, unknown> } | null,
   signInWithOtp: vi.fn(),
   verifyOtp: vi.fn(),
   signInWithOAuth: vi.fn(),
 }));
-vi.mock("@/hooks/use-auth", () => ({ useAuth: () => ({ user: null, loading: false }) }));
+vi.mock("@/hooks/use-auth", () => ({ useAuth: () => ({ user: auth.user, loading: false }) }));
 vi.mock("@/integrations/supabase/client", () => ({
   isSupabaseConfigured: () => auth.configured,
   supabase: { auth },
@@ -25,6 +26,7 @@ vi.mock("@tanstack/react-router", () => ({
 
 beforeEach(() => {
   auth.configured = true;
+  auth.user = null;
   auth.signInWithOtp.mockResolvedValue({ error: null });
   auth.verifyOtp.mockResolvedValue({ error: new Error("Code expired. Request a new code.") });
   auth.signInWithOAuth.mockResolvedValue({
@@ -44,7 +46,7 @@ describe("Google sign-in", () => {
         expect(auth.signInWithOAuth).toHaveBeenCalledWith({
           provider: "google",
           options: {
-            redirectTo: `${window.location.origin}/auth?returnTo=${encodeURIComponent(role === "Teacher" ? "/teacher" : "/dashboard")}`,
+            redirectTo: `${window.location.origin}/auth`,
             scopes: "openid email profile",
             queryParams: { prompt: "select_account" },
           },
@@ -80,6 +82,24 @@ describe("Google sign-in", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("not available in this preview");
     expect(auth.signInWithOAuth).not.toHaveBeenCalled();
   });
+
+  it("shows an actionable error when an expired email link returns to the site", async () => {
+    window.history.replaceState(null, "", "/auth#error_code=otp_expired");
+    try {
+      render(<AuthPage />);
+      expect(await screen.findByRole("alert")).toHaveTextContent("This email link expired");
+      expect(window.location.hash).toBe("");
+    } finally {
+      window.history.replaceState(null, "", "/");
+    }
+  });
+});
+
+it("prompts a signed-in user who has not set a username", () => {
+  auth.user = { id: "learner", user_metadata: {} };
+  render(<AuthPage />);
+  expect(screen.getByRole("heading", { name: "Choose a username" })).toBeVisible();
+  expect(screen.getByLabelText("Username")).toBeVisible();
 });
 afterEach(() => {
   cleanup();
@@ -99,7 +119,7 @@ describe("Email code sign-in", () => {
     await screen.findByLabelText("Verification code");
     expect(auth.signInWithOtp).toHaveBeenCalledWith({
       email: "learner@gmail.com",
-      options: { shouldCreateUser: false },
+      options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/auth` },
     });
     expect(screen.getByRole("button", { name: /Resend code in/ })).toBeDisabled();
     fireEvent.change(screen.getByLabelText("Verification code"), { target: { value: "123456" } });
@@ -130,6 +150,7 @@ describe("Email code sign-in", () => {
         email: "learner@gmail.com",
         options: {
           shouldCreateUser: true,
+          emailRedirectTo: `${window.location.origin}/auth`,
           data: { full_name: "Sam", country: "Egypt", account_type: role.toLowerCase() },
         },
       });

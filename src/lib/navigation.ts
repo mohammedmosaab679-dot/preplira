@@ -26,6 +26,11 @@ export const PRIMARY_NAV_ITEMS = [
 
 export const AI_NAV_ITEMS = [
   {
+    label: "AI Chatbot",
+    to: "/ai-chat",
+    description: "Ask SAT questions and view your AI usage",
+  },
+  {
     label: "AI Study Plan",
     to: "/review-plan",
     description: "Build a personalized SAT study schedule",
@@ -121,6 +126,7 @@ export function navigationSection(path: string) {
       "/revision",
       "/mistake-lab",
       "/review-plan",
+      "/ai-chat",
       "/challenges",
       "/ranks",
       "/rewards",

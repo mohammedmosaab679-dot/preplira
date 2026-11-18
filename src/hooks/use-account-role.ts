@@ -22,10 +22,10 @@ export function useAccountRole(user: User | null) {
         .from("account_roles")
         .select("account_type")
         .eq("user_id", id)
-        .single();
+        .maybeSingle();
       if (result.error)
         throw new Error("Account access could not be checked. Please contact the site owner.");
-      let role = result.data.account_type;
+      let role = result.data?.account_type;
       if (!role) {
         const chosen = metadataRole === "teacher" ? "teacher" : "student";
         const claimed = await db.rpc("claim_account_type", { _account_type: chosen });

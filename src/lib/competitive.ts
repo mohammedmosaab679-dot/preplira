@@ -49,9 +49,16 @@ export function arenaPhase(mode: ArenaMode, startsAt: number | null, now: number
   }
   return { key: "ended", label: "Exam complete", from: 0, count: 0, endsAt: end };
 }
-export type ArenaQuestion = Omit<ExamQuestion, "answer" | "explanation"> & { index: number };
+export type ArenaQuestion = Omit<ExamQuestion, "answer" | "acceptedAnswers" | "explanation"> & {
+  index: number;
+};
 export function publicArenaQuestion(question: ExamQuestion, index: number): ArenaQuestion {
-  const { answer: _answer, explanation: _explanation, ...safe } = question;
+  const {
+    answer: _answer,
+    acceptedAnswers: _alternatives,
+    explanation: _explanation,
+    ...safe
+  } = question;
   return { ...safe, index };
 }
 export type ArenaPlayer = {

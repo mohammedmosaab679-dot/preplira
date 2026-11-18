@@ -1,4 +1,5 @@
 import { CreditRules } from "./CreditRules";
+import { CreditToken } from "./CreditToken";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -134,7 +135,10 @@ export function RewardsSection() {
         ].map(([label, value, body]) => (
           <div key={label} className="teacher-panel">
             <span className="text-xs text-muted-foreground">{label}</span>
-            <strong className="mt-3 block font-display text-3xl">{value}</strong>
+            <strong className="mt-3 flex items-center gap-2 font-display text-3xl">
+              {label !== rank.name && <CreditToken />}
+              {value}
+            </strong>
             <p className="mt-2 text-[11px] leading-6 text-muted-foreground">{body}</p>
           </div>
         ))}

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { ExamQuestion } from "@/lib/exam-bank";
-import { mathModuleTwoParameters } from "@/lib/math-module-two";
+import { deliveryFrequency, mathModuleTwoParameters } from "@/lib/math-module-two";
 import { mathVariantParameters } from "@/lib/math-practice-variants";
 
 type Sketch = [description: string, marks: ReactNode];
@@ -64,6 +64,37 @@ function chordInCircle(kind: string, a: number, b: number): Sketch {
 
 function sketchFor(family: string, a: number, b: number): Sketch | undefined {
   switch (family) {
+    case "box-plot-spread": {
+      const first = [a + 1, a + 3, a + 5, a + 8, a + 11];
+      const second = [a, a + 2, a + 5 + b / 2, a + 7 + b, a + 10 + b];
+      const x = (value: number) => 48 + 8.2 * value;
+      const box = ([min, lower, median, upper, max]: number[], y: number) => (
+        <>
+          <path
+            d={`M${x(min!)} ${y - 9}v18 M${x(min!)} ${y}H${x(lower!)} M${x(upper!)} ${y}H${x(max!)} M${x(max!)} ${y - 9}v18`}
+          />
+          <rect x={x(lower!)} y={y - 13} width={x(upper!) - x(lower!)} height="26" />
+          <path d={`M${x(median!)} ${y - 13}v26`} />
+        </>
+      );
+      return [
+        `Delivery times, from minimum through first quartile, median, third quartile, and maximum. Set A: ${first.join(", ")}. Set B: ${second.join(", ")}.`,
+        <>
+          {label(24, 46, "Set A")}
+          {label(24, 91, "Set B")}
+          {box(first, 42)}
+          {box(second, 87)}
+          <path d={`M${x(0)} 118H${x(30)}`} />
+          {Array.from({ length: 31 }, (_, value) => (
+            <g key={value}>
+              <path d={`M${x(value)} 118v${value % 5 ? 3 : 6}`} />
+              {value % 5 === 0 && label(x(value), 140, value)}
+            </g>
+          ))}
+          {label(171, 157, "Minutes")}
+        </>,
+      ];
+    }
     case "geometry":
       return rightTriangle(3 * a, 4 * a);
     case "right-triangle-area":
@@ -82,6 +113,16 @@ function sketchFor(family: string, a: number, b: number): Sketch | undefined {
       return rectangle(a, a + b);
     case "scale-units":
       return rectangle(2 * a, 3 * a);
+    case "similar-windows":
+      return [
+        `Two similar rectangular windows of widths ${2 * a + 1} and ${(2 * a + 1) * (b - 1)}.`,
+        <>
+          <rect x="40" y="53" width="65" height="54" />
+          <rect x="152" y="26" width="121" height="100" />
+          {label(72, 128, 2 * a + 1)}
+          {label(212, 147, (2 * a + 1) * (b - 1))}
+        </>,
+      ];
     case "similar":
       return [
         `Two similar polygons with a labeled side of ${a} on the smaller one.`,
@@ -224,6 +265,19 @@ function sketchFor(family: string, a: number, b: number): Sketch | undefined {
           <circle cx="150" cy="80" r="2.6" fill="currentColor" stroke="none" />
         </>,
       ];
+    case "negative-root-branch":
+      return [
+        `Circle centered at (${2 * b}, −${a}), crossed by the vertical line x = ${3 * b}.`,
+        <>
+          <circle cx="143" cy="80" r="58" />
+          <path d="M174 11V149" />
+          <circle cx="143" cy="80" r="2.8" fill="currentColor" stroke="none" />
+          <circle cx="174" cy="31" r="2.8" fill="currentColor" stroke="none" />
+          <circle cx="174" cy="129" r="2.8" fill="currentColor" stroke="none" />
+          {label(132, 101, `(${2 * b}, −${a})`)}
+          {label(184, 25, `x = ${3 * b}`, "start")}
+        </>,
+      ];
     case "dilated-circle":
       return [
         `Circle A is inside circle B. Both are centered at (${a}, −${b}).`,
@@ -302,7 +356,7 @@ export function GeometryDiagram({
   if (
     question.section !== "math" ||
     question.artwork ||
-    !/geometry|trigonometry/i.test(question.skill)
+    !/geometry|trigonometry|data analysis/i.test(question.skill)
   ) {
     return null;
   }
@@ -317,6 +371,31 @@ export function GeometryDiagram({
       : source === "variant-math"
         ? mathVariantParameters(index)
         : [index + 1, 0];
+  if (family === "weighted-frequency-mean" || family === "frequency-table-median") {
+    return (
+      <table className="my-4 w-full max-w-xs text-left text-sm">
+        <caption className="sr-only">Repair times and frequencies</caption>
+        <thead className="border-b border-line">
+          <tr>
+            <th scope="col" className="p-2">
+              Time (minutes)
+            </th>
+            <th scope="col" className="p-2">
+              Frequency
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {deliveryFrequency(a, b).map(([time, frequency]) => (
+            <tr key={time} className="border-b border-line">
+              <td className="p-2">{time}</td>
+              <td className="p-2">{frequency}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  }
   const sketch = sketchFor(family!, a, b);
   if (!sketch) return null;
 
@@ -336,7 +415,11 @@ export function GeometryDiagram({
       >
         {marks}
       </svg>
-      <figcaption className="text-center text-xs opacity-80">Figure not drawn to scale.</figcaption>
+      {family !== "box-plot-spread" && (
+        <figcaption className="text-center text-xs opacity-80">
+          Figure not drawn to scale.
+        </figcaption>
+      )}
     </figure>
   );
 }

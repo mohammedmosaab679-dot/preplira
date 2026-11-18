@@ -6,7 +6,16 @@ import {
   MATH_MODULE_TWO_BANK,
   selectDiagrammedGeometry,
   selectHardMathModule,
+  selectVariedHardMathModule,
 } from "./math-module-two";
+import {
+  groupMathQuestions,
+  isMathGeometry,
+  mathFamilyId,
+  mathGeometryCount,
+  mathHash,
+  mathPaperQuestions,
+} from "./varied-math";
 import { buildMathVariants, mathVariantFamily } from "./math-practice-variants";
 import { ALL_QUESTIONS, questionKey, type Question } from "./question-bank";
 
@@ -716,8 +725,8 @@ export const READING_BANK = [
 export const MATH_BANK = [...mathBank, ...mathVariants, ...MATH_MODULE_TWO_BANK];
 export const ALL_EXAM_QUESTIONS = [...READING_BANK, ...MATH_BANK];
 export const MATH_VARIANT_COUNT = mathVariants.length + MATH_MODULE_TWO_BANK.length;
-export const CURRENT_EXAM_CONTENT = 8;
-export type ExamContentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | typeof CURRENT_EXAM_CONTENT;
+export const CURRENT_EXAM_CONTENT = 9;
+export type ExamContentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | typeof CURRENT_EXAM_CONTENT;
 export const ADAPTIVE_HARD_CUTOFFS = {
   rw: { correct: 22, total: 27 },
   math: { correct: 18, total: 22 },
@@ -754,6 +763,39 @@ function shuffle<T>(items: T[], seed: number): T[] {
   }
   return arr;
 }
+const variedMathGroups = groupMathQuestions(MATH_BANK);
+
+function selectStandardMathModule(moduleNumber: 1 | 2, seed: number, taken: Set<string>) {
+  const seenFamilies = new Set([...taken].map(mathFamilyId));
+  const ordered = shuffle(variedMathGroups, mathHash(seed)).sort(
+    (a, b) =>
+      Number(seenFamilies.has(mathFamilyId(a[0]!.id))) -
+      Number(seenFamilies.has(mathFamilyId(b[0]!.id))),
+  );
+  const geometryCount = mathGeometryCount(seed, moduleNumber);
+  const geometry = ordered.filter(([q]) => isMathGeometry(q!) && q!.difficulty === "standard");
+  const basic = ordered.filter(([q]) => !isMathGeometry(q!) && q!.difficulty === "foundation");
+  const standard = ordered.filter(([q]) => !isMathGeometry(q!) && q!.difficulty === "standard");
+  const stretch = ordered.filter(
+    ([q]) =>
+      !isMathGeometry(q!) && q!.difficulty === "advanced" && q!.id.startsWith("variant-math-"),
+  );
+  const firstModule = moduleNumber === 1;
+  const basicCount = (firstModule ? 4 : 6) + (mathHash(seed + 71) % 3);
+  const stretchCount = firstModule ? 3 : 2;
+  const foundations = basic.slice(0, basicCount);
+  const main = [
+    ...geometry.slice(0, geometryCount),
+    ...foundations,
+    ...standard.slice(0, 22 - stretchCount - geometryCount - foundations.length),
+  ];
+  const last = stretch.slice(0, stretchCount);
+  const groups = firstModule
+    ? [...shuffle(main, mathHash(seed + 193)), ...last]
+    : shuffle([...main, ...last], mathHash(seed + 193));
+  return mathPaperQuestions(groups, seed, taken);
+}
+
 const vocabularyTracks = [false, true].map((advanced) => {
   const pool = shuffle(
     VOCAB_QUESTIONS.filter((q) => (q.difficulty === "advanced") === advanced),
@@ -804,6 +846,11 @@ export function selectModule(
   const cutoff = ADAPTIVE_HARD_CUTOFFS[section];
   const hardThreshold = contentVersion >= 6 ? cutoff.correct / cutoff.total : 0.65;
   const high = moduleNumber === 2 && (route === "hard" || route >= hardThreshold);
+  if (section === "math" && contentVersion >= 9) {
+    return high
+      ? selectVariedHardMathModule(seed, shuffle, taken)
+      : selectStandardMathModule(moduleNumber, seed, taken);
+  }
   if (section === "math" && high && contentVersion >= 5) {
     return selectHardMathModule(seed, shuffle, contentVersion >= 8, takenIds);
   }

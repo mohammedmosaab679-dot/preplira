@@ -45,6 +45,9 @@ function readingSeed(seed: number, mode: ExamMode | undefined, version: ExamCont
   // Full-length and subject-only numbered papers have separate vocabulary sequences.
   return mode === "rw" && version >= 4 ? seed + 300 * 104729 : seed;
 }
+function mathSeed(seed: number, mode: ExamMode | undefined, version: ExamContentVersion) {
+  return mode === "math" && version >= 9 ? seed + 307 * 104729 : seed;
+}
 export function scoreQuestions(exam: ExamState, questions: ExamQuestion[]) {
   return questions.filter((q) => isCorrect(q, exam.answers[q.id])).length;
 }
@@ -67,7 +70,9 @@ export function createExam(
       [stage]: selectModule(
         mode === "math" ? "math" : "rw",
         1,
-        mode === "math" ? seed + 321 : readingSeed(seed, mode, contentVersion),
+        mode === "math"
+          ? mathSeed(seed, mode, contentVersion) + 321
+          : readingSeed(seed, mode, contentVersion),
         [],
         0,
         contentVersion,
@@ -109,7 +114,7 @@ export function advanceExam(current: ExamState, now = Date.now()): ExamState {
     modules[4] = selectModule(
       "math",
       2,
-      current.seed + 543,
+      mathSeed(current.seed, current.mode, current.contentVersion ?? 1) + 543,
       first.map((q) => q.id),
       current.adaptive === false
         ? "hard"

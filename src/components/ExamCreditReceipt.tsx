@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/use-auth";
 import { claimExamCredits } from "@/lib/exam-credits.functions";
+import { CreditToken } from "./CreditToken";
 import { examQuestions, type ExamState } from "@/lib/exam-engine";
 export function ExamCreditReceipt({ exam }: { exam: ExamState }) {
   const { user } = useAuth();
@@ -58,6 +59,7 @@ export function ExamCreditReceipt({ exam }: { exam: ExamState }) {
         "Checking your exam credits…"
       ) : (
         <span>
+          <CreditToken className="mr-1 inline-block size-5 align-middle" />
           <strong>{receipt} credits earned for this exam.</strong> This is the saved receipt;
           reopening this result does not award it again.
         </span>

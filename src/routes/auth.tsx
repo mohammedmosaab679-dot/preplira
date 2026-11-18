@@ -10,6 +10,27 @@ function safeReturnTo(value: unknown): string | undefined {
     : undefined;
 }
 
+function rememberSignIn(accountType: "student" | "teacher", returnTo?: string) {
+  try {
+    window.sessionStorage.setItem("lab-account-type", accountType);
+    if (returnTo) window.sessionStorage.setItem("lab-auth-return-to", returnTo);
+    else window.sessionStorage.removeItem("lab-auth-return-to");
+  } catch {
+    // The Supabase session can still be used when per-tab storage is unavailable.
+  }
+}
+
+function authErrorMessage(error: unknown, fallback: string) {
+  if (!(error instanceof Error)) return fallback;
+  if (
+    /email (address )?not authorized|email rate limit|over_email_send_rate_limit/i.test(
+      error.message,
+    )
+  )
+    return `${error.message}. Try Google sign-in or your existing password while email delivery is unavailable.`;
+  return error.message;
+}
+
 export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>) => ({
     returnTo: safeReturnTo(search["returnTo"]),
@@ -36,8 +57,9 @@ export const Route = createFileRoute("/auth")({
 export function AuthPage() {
   const search = Route.useSearch();
   const [accountType, setAccountType] = useState<"student" | "teacher">("student");
-  const returnTo = search.returnTo ?? (accountType === "teacher" ? "/teacher" : "/dashboard");
   const { user, loading } = useAuth();
+  const hasUsername = typeof user?.user_metadata["username"] === "string";
+  const [username, setUsername] = useState("");
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -60,10 +82,31 @@ export function AuthPage() {
   }, [codeEmail]);
 
   useEffect(() => {
-    if (loading || !user) return;
+    const url = new URL(window.location.href);
+    const hash = new URLSearchParams(url.hash.slice(1));
+    const code = url.searchParams.get("error_code") ?? hash.get("error_code");
+    const error = url.searchParams.get("error") ?? hash.get("error");
+    if (!code && !error) return;
+    setError(
+      code === "otp_expired"
+        ? "This email link expired. Request a new code or try Google sign-in."
+        : "Sign-in was interrupted. Try Google again or choose an email sign-in method.",
+    );
+    for (const key of ["error", "error_code", "error_description"]) url.searchParams.delete(key);
+    if (hash.has("error") || hash.has("error_code")) url.hash = "";
+    window.history.replaceState(window.history.state, "", url);
+  }, []);
+
+  useEffect(() => {
+    if (loading || !user || !hasUsername) return;
     let cancelled = false;
     async function finishSignIn() {
-      const pendingType = window.sessionStorage.getItem("lab-account-type");
+      let pendingType: string | null = null;
+      let pendingReturn: string | undefined;
+      try {
+        pendingType = window.sessionStorage.getItem("lab-account-type");
+        pendingReturn = safeReturnTo(window.sessionStorage.getItem("lab-auth-return-to"));
+      } catch {}
       const savedType = user!.user_metadata?.["account_type"];
       const chosenType =
         savedType === "teacher" || savedType === "student"
@@ -73,28 +116,24 @@ export function AuthPage() {
             : pendingType === "student"
               ? "student"
               : accountType;
-      if (!savedType && pendingType) {
-        const { error: saveError } = await supabase.auth.updateUser({
-          data: { account_type: chosenType },
+      let verifiedRole: unknown;
+      try {
+        const result = await (supabase as unknown as SupabaseClient).rpc("claim_account_type", {
+          _account_type: chosenType,
         });
-        if (saveError) {
-          if (!cancelled)
-            setError("You signed in, but your account type could not be saved. Please try again.");
-          return;
-        }
-      }
-      const roleResult = await (supabase as unknown as SupabaseClient).rpc("claim_account_type", {
-        _account_type: chosenType,
-      });
-      if (roleResult.error) {
-        if (!cancelled)
-          setError("Your account access could not be checked. Please contact the site owner.");
-        return;
+        verifiedRole = result.error ? null : result.data;
+      } catch {
+        verifiedRole = null;
       }
       if (!cancelled) {
-        window.sessionStorage.removeItem("lab-account-type");
+        try {
+          window.sessionStorage.removeItem("lab-account-type");
+          window.sessionStorage.removeItem("lab-auth-return-to");
+        } catch {}
         window.location.replace(
-          search.returnTo ?? (roleResult.data === "teacher" ? "/teacher" : "/dashboard"),
+          search.returnTo ??
+            pendingReturn ??
+            (verifiedRole === "teacher" ? "/teacher" : "/dashboard"),
         );
       }
     }
@@ -104,14 +143,33 @@ export function AuthPage() {
     return () => {
       cancelled = true;
     };
-  }, [loading, user, accountType, search.returnTo]);
+  }, [loading, user, hasUsername, accountType, search.returnTo]);
+
+  async function saveUsername(event: React.FormEvent) {
+    event.preventDefault();
+    if (!user) return;
+    const name = username.trim();
+    if (!/^[A-Za-z0-9._]{3,20}$/.test(name)) return;
+    setError(null);
+    setBusy(true);
+    try {
+      await supabase.from("profiles").update({ display_name: name }).eq("id", user.id);
+      const { error: problem } = await supabase.auth.updateUser({ data: { username: name } });
+      if (problem) throw problem;
+    } catch (problem) {
+      setError(authErrorMessage(problem, "Your username could not be saved. Try again."));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function sendCode() {
-    const address = codeEmail ?? email.trim();
+    const address = codeEmail ?? email.trim().toLowerCase();
     const { error: sendError } = await supabase.auth.signInWithOtp({
       email: address,
       options: {
         shouldCreateUser: mode === "signup",
+        emailRedirectTo: `${window.location.origin}/auth`,
         ...(mode === "signup"
           ? {
               data: {
@@ -129,7 +187,9 @@ export function AuthPage() {
     const sentAt = Date.now();
     setNow(sentAt);
     setResendAt(sentAt + 60000);
-    setNotice("Check your inbox and spam folder for your sign-in code.");
+    setNotice(
+      "Check your inbox and spam folder. Enter the code here or open the link in the email.",
+    );
   }
 
   async function resendCode() {
@@ -140,7 +200,7 @@ export function AuthPage() {
     try {
       await sendCode();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not send a new code. Try again.");
+      setError(authErrorMessage(err, "Could not send a new code. Try again."));
     } finally {
       setBusy(false);
     }
@@ -158,7 +218,7 @@ export function AuthPage() {
     setNotice(null);
     setBusy(true);
     try {
-      window.sessionStorage.setItem("lab-account-type", accountType);
+      rememberSignIn(accountType, search.returnTo);
       if (method === "code") {
         if (codeEmail) {
           const { error: verifyError } = await supabase.auth.verifyOtp({
@@ -174,7 +234,7 @@ export function AuthPage() {
       }
       if (mode === "signup") {
         const { data, error: err } = await supabase.auth.signUp({
-          email,
+          email: email.trim().toLowerCase(),
           password,
           options: {
             data: {
@@ -182,7 +242,7 @@ export function AuthPage() {
               country: country.trim(),
               account_type: accountType,
             },
-            emailRedirectTo: `${window.location.origin}/auth?returnTo=${encodeURIComponent(returnTo)}`,
+            emailRedirectTo: `${window.location.origin}/auth`,
           },
         });
         if (err) throw err;
@@ -192,11 +252,14 @@ export function AuthPage() {
           );
         }
       } else {
-        const { error: err } = await supabase.auth.signInWithPassword({ email, password });
+        const { error: err } = await supabase.auth.signInWithPassword({
+          email: email.trim().toLowerCase(),
+          password,
+        });
         if (err) throw err;
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(authErrorMessage(err, "Could not sign in. Try again."));
     } finally {
       setBusy(false);
     }
@@ -214,11 +277,11 @@ export function AuthPage() {
     }
     setBusy(true);
     try {
-      window.sessionStorage.setItem("lab-account-type", accountType);
+      rememberSignIn(accountType, search.returnTo);
       const { error: signInError } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth?returnTo=${encodeURIComponent(returnTo)}`,
+          redirectTo: `${window.location.origin}/auth`,
           scopes: "openid email profile",
           queryParams: { prompt: "select_account" },
         },
@@ -230,6 +293,43 @@ export function AuthPage() {
       setBusy(false);
     }
   }
+
+  if (user && !hasUsername)
+    return (
+      <main className="grid min-h-screen place-items-center bg-paper px-5 text-ink">
+        <form className="teacher-panel grid w-full max-w-md gap-4" onSubmit={saveUsername}>
+          <h1 className="font-display text-3xl font-semibold">Choose a username</h1>
+          <p className="text-sm text-muted-foreground">
+            This is the name people will see in games and on leaderboards.
+          </p>
+          <label className="grid gap-1 text-sm font-semibold">
+            Username
+            <input
+              className="lab-input"
+              autoComplete="username"
+              autoCapitalize="off"
+              required
+              minLength={3}
+              maxLength={20}
+              pattern="[A-Za-z0-9._]{3,20}"
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+            />
+          </label>
+          <p className="text-xs text-muted-foreground">
+            Use 3–20 letters, numbers, periods, or underscores.
+          </p>
+          {error && (
+            <p role="alert" className="text-sm text-tomato">
+              {error}
+            </p>
+          )}
+          <button className="lab-button" disabled={busy}>
+            {busy ? "Saving…" : "Save and continue"}
+          </button>
+        </form>
+      </main>
+    );
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-paper px-6 py-10 font-body text-ink">
@@ -412,7 +512,7 @@ export function AuthPage() {
                       <input
                         type="password"
                         required
-                        minLength={6}
+                        minLength={mode === "signup" ? 6 : undefined}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         className="rounded-xl border border-line bg-paper px-4 py-2.5 text-sm outline-none focus:border-tomato"

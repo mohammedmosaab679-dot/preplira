@@ -3,6 +3,7 @@ import { RevisionRoom as MistakeReview } from "@/components/RevisionRoom";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { generateDrill } from "@/lib/ai-coach.functions";
+import { AiUsageMeter } from "@/components/AiUsageMeter";
 import { PageShell, LoginGate } from "@/components/PageShell";
 import { QuizRunner, type QuizResult } from "@/components/QuizRunner";
 import { useAuth } from "@/hooks/use-auth";
@@ -147,6 +148,7 @@ export function MistakeLab({
         <p className="mt-3 mb-5 text-sm text-muted-foreground">
           Paste a question from your own study session to generate a targeted drill.
         </p>
+        <AiUsageMeter refreshKey={busy} />
         {loading ? null : !user ? (
           <LoginGate
             what="use the AI Mistake Lab"

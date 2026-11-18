@@ -1,8 +1,9 @@
 import { ALL_EXAM_QUESTIONS, selectModule, type Difficulty, type ExamQuestion } from "./exam-bank";
 import type { ArenaMode } from "./competitive";
+import { mathModuleTwoTraits } from "./math-module-two";
 
 export type ArenaAnswer = { picked: string; correct: boolean };
-type RainSlot = { variants: Record<Difficulty, ExamQuestion> };
+type RainSlot = { variants: Record<Difficulty, ExamQuestion>; challenge?: true };
 export type ArenaPaper = Array<ExamQuestion | RainSlot>;
 
 function shuffled<T>(values: T[], seed: number): T[] {
@@ -29,6 +30,7 @@ export function arenaQuestionAt(
 ) {
   const slot = paper[index];
   if (!slot || !("variants" in slot)) return slot;
+  if (slot.challenge) return slot.variants.advanced;
   const streak = rainCorrectStreak(answers, index);
   return slot.variants[streak >= 6 ? "advanced" : streak >= 3 ? "standard" : "foundation"];
 }
@@ -36,6 +38,14 @@ export function arenaQuestionAt(
 function rainPaper(seed: number): RainSlot[] {
   const reading = ALL_EXAM_QUESTIONS.filter((q) => q.section === "rw");
   const math = ALL_EXAM_QUESTIONS.filter((q) => q.section === "math");
+  const veryHard = shuffled(
+    math.filter((q) => mathModuleTwoTraits(q.id)?.level === "very-hard"),
+    seed + 5,
+  );
+  const hard = shuffled(
+    math.filter((q) => mathModuleTwoTraits(q.id)?.level === "hard"),
+    seed + 11,
+  );
   const mixedReading = [
     ...shuffled(
       reading.filter((q) => q.difficulty === "foundation"),
@@ -72,13 +82,9 @@ function rainPaper(seed: number): RainSlot[] {
       math.filter((q) => q.difficulty === "standard"),
       seed + 4,
     ),
-    advanced: shuffled(
-      math.filter(
-        (q) =>
-          q.difficulty === "advanced" &&
-          (q.id.startsWith("variant-math-") || q.id.startsWith("module-two-")),
-      ),
-      seed + 5,
+    advanced: Array.from(
+      { length: 90 },
+      (_, index) => (index % 2 === 0 ? veryHard : hard)[Math.floor(index / 2)]!,
     ),
   };
   // Three independent tracks for each of 120 slots. Keep the section mix equal for both players.
@@ -88,6 +94,7 @@ function rainPaper(seed: number): RainSlot[] {
     const index = readingSlot ? group : slot - group - 1;
     const track = readingSlot ? readingTracks : mathTracks;
     return {
+      ...(!readingSlot && (slot + 1) % 8 === 0 ? { challenge: true as const } : {}),
       variants: {
         foundation: track.foundation[index]!,
         standard: track.standard[index]!,

@@ -45,7 +45,7 @@ describe("Numbered exams and competitive rules", () => {
     }
     expect(signatures.size).toBe(300);
   });
-  it("builds 150 complete subject papers and gives English-only papers their own vocabulary", () => {
+  it("builds 150 complete subject papers with different questions from the full-length papers", () => {
     for (let n = 1; n <= 150; n++) {
       const full = finish(n, "full", false);
       for (const mode of ["rw", "math"] as const) {
@@ -53,7 +53,8 @@ describe("Numbered exams and competitive rules", () => {
         expect(examQuestions(e)).toHaveLength(mode === "rw" ? 54 : 44);
         const subject = examQuestions(e);
         const fullSection = examQuestions(full).filter((q) => q.section === mode);
-        if (mode === "math") expect(subject).toEqual(fullSection);
+        if (mode === "math")
+          expect(subject.some((q) => fullSection.some((full) => full.id === q.id))).toBe(false);
         else expect(subject.slice(0, 4)).not.toEqual(fullSection.slice(0, 4));
       }
     }
@@ -136,6 +137,8 @@ describe("Numbered exams and competitive rules", () => {
   });
   it("ends Math Module 1 with three stretch questions and mixes harder problems across Module 2", () => {
     const mathFamilies = new Set<string>();
+    const geometryMixes = new Set<string>();
+    let previousMath = new Set<string>();
     for (let paper = 1; paper <= 300; paper++) {
       const exam = finish(paper, "full", false);
       const first = exam.modules[3]!;
@@ -145,14 +148,21 @@ describe("Numbered exams and competitive rules", () => {
           .slice(-3)
           .every((q) => q.difficulty === "advanced" && q.id.startsWith("variant-math-")),
       ).toBe(true);
-      expect(first.slice(0, 19).every((q) => !q.id.startsWith("variant-math-"))).toBe(true);
+      expect(new Set(first.map((q) => q.id.replace(/-\d+$/, ""))).size).toBe(22);
+      expect(first.some((q) => q.input === "number")).toBe(true);
+      expect(second.some((q) => q.input === "number")).toBe(true);
+      const math = [...first, ...second];
+      expect(math.some((q) => previousMath.has(q.id))).toBe(false);
+      previousMath = new Set(math.map((q) => q.id));
       const traits = second.map((q) => mathModuleTwoTraits(q.id)!);
       expect(traits.filter((q) => q.level === "medium")).toHaveLength(15);
       expect(traits.filter((q) => q.level === "hard")).toHaveLength(4);
       expect(traits.filter((q) => q.level === "very-hard")).toHaveLength(3);
-      expect(
-        traits.filter((q) => q.level !== "medium" && q.skill === "Geometry and Trigonometry"),
-      ).toHaveLength(3);
+      const geometry = (questions: typeof first) =>
+        questions.filter((q) => /geometry|trigonometry/i.test(q.skill)).length;
+      const mix = `${geometry(first)}/${geometry(second)}`;
+      expect(["1/2", "2/3"]).toContain(mix);
+      geometryMixes.add(mix);
       expect(traits.filter((q) => q.graphing)).toHaveLength(2);
       for (const [start, end] of [
         [0, 7],
@@ -167,6 +177,7 @@ describe("Numbered exams and competitive rules", () => {
       expect(mathFamilies.has(family)).toBe(true);
     }
     expect(mathFamilies.size).toBeGreaterThan(30);
+    expect(geometryMixes.size).toBe(2);
   });
   it("spreads the new paired text and evidence questions across numbered papers", () => {
     const seen = new Set<string>();
@@ -218,8 +229,11 @@ describe("Numbered exams and competitive rules", () => {
     for (let i = 3; i < 6; i++) answers[i] = { picked: "1", correct: true };
     expect(rainCorrectStreak(answers, 6)).toBe(6);
     expect(arenaQuestionAt(slots, 6, answers)).toEqual(slots[6]!.variants.advanced);
+    expect(mathModuleTwoTraits(slots[6]!.variants.advanced.id)?.level).toMatch(/hard/);
     answers[6] = { picked: "", correct: false };
-    expect(arenaQuestionAt(slots, 7, answers)).toEqual(slots[7]!.variants.foundation);
+    expect(arenaQuestionAt(slots, 7, answers)).toEqual(slots[7]!.variants.advanced);
+    answers[7] = { picked: "", correct: false };
+    expect(arenaQuestionAt(slots, 8, answers)).toEqual(slots[8]!.variants.foundation);
     expect(arenaQuestionAt(slots, 3, answers)).toEqual(slots[3]!.variants.standard);
   });
   it("uses ten-minute Rain and shared full-exam breaks", () => {
