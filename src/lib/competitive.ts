@@ -1,4 +1,5 @@
 import type { ExamQuestion } from "./exam-bank";
+import type { TeamSize } from "./arena-tournaments";
 export type ArenaMode = "full" | "rain";
 export const CREDIT_RANKS = [
   { name: "Unranked", min: 0, color: "#87938f" },
@@ -90,6 +91,12 @@ export type ArenaState = {
   myId: string;
   review: Array<ExamQuestion & { picked: string }>;
   ranked: boolean;
+  tournament?: {
+    teamSize: TeamSize;
+    teamNumber: number;
+    teams: { number: number; score: number; players: string[] }[];
+    chat: { id: string; text: string; time: number; name: string }[];
+  };
 };
 export function arenaAward(mode: ArenaMode, correct: number) {
   return Math.min(mode === "rain" ? 20 : 75, Math.max(0, correct));

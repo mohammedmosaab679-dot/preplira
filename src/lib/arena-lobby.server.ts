@@ -1,5 +1,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { arenaTournaments, TOURNAMENT_PREFIX } from "./arena-tournaments";
+import {
+  arenaTournaments,
+  completeTeamPlayerCount,
+  MIN_TOURNAMENT_TEAMS,
+  TEAM_FORMAT,
+  tournamentTeamSize,
+  rankTournamentTeams,
+  TOURNAMENT_PRIZES,
+} from "./arena-tournaments";
 import { ARENA_SECONDS, type ArenaMode } from "./competitive";
 import { createArenaPaper } from "./competitive.server";
 
@@ -17,6 +25,7 @@ type Room = {
   created_at: string;
   status: string;
   starts_at: string | null;
+  ends_at: string | null;
   mode: ArenaMode;
 };
 
@@ -132,7 +141,7 @@ export async function registerTournament(admin: SupabaseClient, userId: string, 
       .insert({
         host_id: userId,
         join_code: slot.code,
-        solo: false,
+        solo: true,
         mode: "rain",
         starts_at: new Date(startsAt).toISOString(),
         ends_at: new Date(startsAt + ARENA_SECONDS.rain * 1000).toISOString(),
@@ -166,18 +175,145 @@ export async function registerTournament(admin: SupabaseClient, userId: string, 
   return admitPlayer(admin, room.id, userId, name, true);
 }
 
-export async function ensureTournamentHasOpponents(admin: SupabaseClient, room: Room) {
-  if (
-    !room.join_code.startsWith(TOURNAMENT_PREFIX) ||
-    !room.starts_at ||
-    Date.now() < Date.parse(room.starts_at)
-  )
-    return;
+export async function ensureTournamentSeat(admin: SupabaseClient, room: Room, userId: string) {
+  const teamSize = tournamentTeamSize(room.join_code);
+  if (!teamSize || !room.starts_at || Date.now() < Date.parse(room.starts_at)) return;
   const participants = await admin
     .from("competition_players")
-    .select("user_id", { count: "exact", head: true })
-    .eq("room_id", room.id);
-  checkResult(participants);
-  if ((participants.count ?? 0) < 2)
-    throw new Error("This tournament needs two students. Join the next scheduled round.");
+    .select("user_id")
+    .eq("room_id", room.id)
+    .lte("joined_at", room.starts_at)
+    .order("joined_at")
+    .order("user_id");
+  const entries = checkResult(participants) ?? [];
+  const seats = completeTeamPlayerCount(entries.length, teamSize);
+  if (room.status === "cancelled" || seats < MIN_TOURNAMENT_TEAMS * teamSize) {
+    if (room.status === "active") {
+      checkResult(
+        await admin
+          .from("competition_rooms")
+          .update({ status: "cancelled" })
+          .eq("id", room.id)
+          .eq("status", "active"),
+      );
+    }
+    throw new Error(
+      `Tournament canceled. At least eight full ${TEAM_FORMAT[teamSize].toLowerCase()} teams are required.`,
+    );
+  }
+  const position = entries.findIndex((entry) => entry.user_id === userId);
+  if (position < 0 || position >= seats)
+    throw new Error("Your team did not fill before the start. Join the next tournament to play.");
+  return { number: Math.floor(position / teamSize) + 1, teamSize, seats };
+}
+
+type TeamMessage = { id: string; text: string; time: number };
+
+export async function sendTournamentMessage(
+  admin: SupabaseClient,
+  room: Room,
+  userId: string,
+  text: string,
+) {
+  const seat = await ensureTournamentSeat(admin, room, userId);
+  if (!seat || room.status !== "active" || !room.ends_at || Date.now() >= Date.parse(room.ends_at))
+    throw new Error("Team chat opens when the tournament starts.");
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const player = checkResult(
+      await admin
+        .from("competition_players")
+        .select("answers,answered")
+        .eq("room_id", room.id)
+        .eq("user_id", userId)
+        .single(),
+    );
+    if (!player) throw new Error("Join a tournament team to send a message.");
+    const previous: TeamMessage[] = player.answers.teamChat ?? [];
+    const lastTime = previous.at(-1)?.time;
+    if (lastTime && Date.now() - lastTime < 1200)
+      throw new Error("Wait a moment before sending another message.");
+    const message = { id: crypto.randomUUID(), time: Date.now(), text };
+    const update = admin
+      .from("competition_players")
+      .update({
+        answers: { ...player.answers, teamChat: [...previous.slice(-11), message] },
+      })
+      .eq("room_id", room.id)
+      .eq("user_id", userId)
+      .eq("answered", player.answered);
+    const guarded = previous.length
+      ? update.filter("answers->teamChat", "eq", JSON.stringify(previous))
+      : update.filter("answers->teamChat", "is", "null");
+    const result = checkResult(await guarded.select("user_id").maybeSingle());
+    if (result) return;
+  }
+  throw new Error("The team chat changed. Please send again.");
+}
+
+export async function settleTournament(
+  admin: SupabaseClient,
+  room: Room,
+  players: { user_id: string; display_name: string; correct: number }[],
+) {
+  const teamSize = tournamentTeamSize(room.join_code);
+  if (
+    !teamSize ||
+    !room.ends_at ||
+    Date.now() < Date.parse(room.ends_at) ||
+    room.status !== "active"
+  )
+    return;
+  const winningTeams = rankTournamentTeams(players, teamSize);
+  if (winningTeams.length < MIN_TOURNAMENT_TEAMS) return;
+  const attemptId = `tournament:${room.id}`;
+  await Promise.all(
+    winningTeams.slice(0, TOURNAMENT_PRIZES.length).flatMap((team, index) =>
+      team.members.map(async (member) => {
+        checkResult(
+          await admin.rpc("award_practice_credits", {
+            _user_id: member.user_id,
+            _attempt_id: attemptId,
+            _points: TOURNAMENT_PRIZES[index],
+          }),
+        );
+      }),
+    ),
+  );
+  const receipts =
+    checkResult(
+      await admin.from("practice_awards").select("user_id,points").eq("attempt_id", attemptId),
+    ) ?? [];
+  const byId = new Map(players.map((player) => [player.user_id, player]));
+  const payoutRows = receipts.flatMap((receipt) => {
+    const player = byId.get(receipt.user_id);
+    return player
+      ? [
+          {
+            room_id: room.id,
+            user_id: player.user_id,
+            display_name: player.display_name,
+            credits_awarded: receipt.points,
+          },
+        ]
+      : [];
+  });
+  if (payoutRows.length) {
+    checkResult(
+      await admin.from("competition_players").upsert(payoutRows, { onConflict: "room_id,user_id" }),
+    );
+  }
+  checkResult(
+    await admin
+      .from("competition_players")
+      .update({ finished_at: room.ends_at })
+      .eq("room_id", room.id)
+      .is("finished_at", null),
+  );
+  checkResult(
+    await admin
+      .from("competition_rooms")
+      .update({ status: "finished" })
+      .eq("id", room.id)
+      .eq("status", "active"),
+  );
 }

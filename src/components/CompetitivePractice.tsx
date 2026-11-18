@@ -40,6 +40,7 @@ import { CalculatorDock } from "./CalculatorDock";
 import { GeometryDiagram } from "./GeometryDiagram";
 import { CreditToken } from "./CreditToken";
 import { ArenaTournamentSchedule } from "./ArenaTournamentSchedule";
+import { TournamentTeamPanel } from "./TournamentTeamPanel";
 import { TOURNAMENT_PREFIX } from "@/lib/arena-tournaments";
 import { formatMathNotation } from "./MathNotation";
 import { ExamBreak, ExamWorkspace, examTime, type WorkspaceState } from "./ExamWorkspace";
@@ -143,11 +144,6 @@ export function CompetitivePractice({
         <RewardsSection />
       ) : (
         <>
-          <ArenaTournamentSchedule
-            signedIn={Boolean(user)}
-            canPlay={role === "student"}
-            onJoin={onOpenRoom}
-          />
           <div className="grid gap-5 md:grid-cols-2">
             {(
               [
@@ -165,7 +161,7 @@ export function CompetitivePractice({
                   title: "The full-length face-off",
                   time: "98 questions · 134 min + break",
                   icon: GraduationCap,
-                  body: "Four timed modules, a scheduled break, and the same fixed original paper for both players. This is a matched mock, not an official or adaptive SAT.",
+                  body: "Four timed modules, a scheduled break, and the same original practice paper for every player.",
                   credits:
                     "1 credit per correct answer · up to 75 per sitting · 5-credit friend win bonus",
                 },
@@ -191,6 +187,15 @@ export function CompetitivePractice({
               </button>
             ))}
           </div>
+          {mode === "rain" && (
+            <div className="mt-5">
+              <ArenaTournamentSchedule
+                signedIn={Boolean(user)}
+                canPlay={role === "student"}
+                onJoin={onOpenRoom}
+              />
+            </div>
+          )}
           <div className="teacher-panel mt-6">
             <div className="flex flex-wrap items-center justify-between gap-5">
               <div>
@@ -355,6 +360,40 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
     [drafts, setDrafts] = useState<Record<string, string>>({}),
     [calculator, setCalculator] = useState(false),
     [reference, setReference] = useState(false);
+  const tournament = state?.joinCode.startsWith(TOURNAMENT_PREFIX) === true;
+  const [focus, setFocus] = useState({ supported: false, fullscreen: false, visible: true });
+  const ownsFullscreen = useRef(false);
+  useEffect(() => {
+    if (!tournament) return;
+    function syncFocus() {
+      setFocus({
+        supported: document.fullscreenEnabled === true,
+        fullscreen: document.fullscreenElement === document.documentElement,
+        visible: !document.hidden,
+      });
+    }
+    syncFocus();
+    document.addEventListener("fullscreenchange", syncFocus);
+    document.addEventListener("visibilitychange", syncFocus);
+    return () => {
+      document.removeEventListener("fullscreenchange", syncFocus);
+      document.removeEventListener("visibilitychange", syncFocus);
+      if (ownsFullscreen.current && document.fullscreenElement === document.documentElement)
+        void document.exitFullscreen().catch(() => {});
+    };
+  }, [tournament]);
+  const focusBlocked = tournament && (!focus.visible || (focus.supported && !focus.fullscreen));
+  async function enterFullscreen() {
+    setError("");
+    try {
+      await document.documentElement.requestFullscreen();
+      ownsFullscreen.current = true;
+    } catch {
+      setError(
+        "Your browser blocked fullscreen. Try again or open the tournament in a regular browser tab.",
+      );
+    }
+  }
   const request = useRef(0),
     alive = useRef(true);
   const refresh = useCallback(async () => {
@@ -399,7 +438,7 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
     : 0;
   const value = question ? (drafts[question.index] ?? state?.answers[question.index] ?? "") : "";
   async function submit(skip = false) {
-    if (!question || !state) return;
+    if (!question || !state || focusBlocked) return;
     setBusy(true);
     setError("");
     try {
@@ -431,7 +470,6 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
     );
   const results = state.status === "finished",
     waiting = Boolean(mine?.finished && !results);
-  const tournament = state.joinCode.startsWith(TOURNAMENT_PREFIX);
   if (state.phase.key === "break" && !waiting && !results) {
     return <ExamBreak remaining={remaining} />;
   }
@@ -467,13 +505,25 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
             : state.phase.label
       }
       intro={
-        state.solo
-          ? "Solo practice · your credits are still server-verified."
-          : tournament
-            ? "All players start at the scheduled time with the same questions."
+        tournament
+          ? "Work with your team in chat. Every team starts at the scheduled time with the same questions."
+          : state.solo
+            ? "Solo practice · your credits are still server-verified."
             : "Everyone shares the timer. Question Rain adjusts to each player’s streak."
       }
     >
+      {tournament && !results && (
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <Link to="/competitive" className="lab-button-secondary tournament-focus-exit">
+            Exit tournament
+          </Link>
+          {focus.supported && !focus.fullscreen && (
+            <button type="button" className="lab-button" onClick={() => void enterFullscreen()}>
+              Enter fullscreen
+            </button>
+          )}
+        </div>
+      )}
       <div className="arena-score-strip">
         <div className="flex items-center gap-2 text-sm">
           <Clock3 size={17} />
@@ -498,7 +548,7 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
                   ? player.ready
                     ? "Ready"
                     : "Not ready"
-                  : results || state.mode === "rain"
+                  : results || (!tournament && state.mode === "rain")
                     ? `${player.correct} correct · ${player.answered} seen`
                     : `${player.answered} answers saved`}
                 {player.finished ? " · finished" : ""}
@@ -511,6 +561,9 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
         <p role="alert" className="mb-5 rounded-xl bg-tomato/10 p-4 text-sm text-tomato">
           {error}
         </p>
+      )}
+      {tournament && (state.phase.key === "countdown" || !focusBlocked || results) && (
+        <TournamentTeamPanel state={state} />
       )}
       {state.phase.key === "lobby" ? (
         <div className="teacher-panel">
@@ -588,13 +641,15 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
                   <CreditToken className="size-5" /> +{player.creditsAwarded} credits awarded
                 </p>
                 <p className="mt-2 text-xs text-muted-foreground">
-                  {state.solo
-                    ? "Your solo result"
-                    : state.players.every((item) => item.correct === player.correct)
-                      ? "A shared finish · tie bonus split"
-                      : player.correct === Math.max(...state.players.map((item) => item.correct))
-                        ? "Winner · well played"
-                        : "A useful next step"}
+                  {tournament
+                    ? "Tournament result"
+                    : state.solo
+                      ? "Your solo result"
+                      : state.players.every((item) => item.correct === player.correct)
+                        ? "A shared finish · tie bonus split"
+                        : player.correct === Math.max(...state.players.map((item) => item.correct))
+                          ? "Winner · well played"
+                          : "A useful next step"}
                 </p>
               </div>
             ))}
@@ -650,11 +705,19 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
           <Check size={35} className="mx-auto text-moss" />
           <h2 className="mt-4 font-display text-3xl">Your result is locked.</h2>
           <p className="mt-3 text-sm leading-7 text-muted-foreground">
-            Your friend is still working. The final result and answer review appear when both
-            players finish or the session ends.
+            The final result and answer review appear when everyone finishes or the session ends.
           </p>
           <p className="mt-3 text-sm text-moss">+{mine?.creditsAwarded ?? 0} credits so far</p>
         </div>
+      ) : focusBlocked ? (
+        <section className="teacher-panel" aria-live="polite">
+          <h2 className="font-display text-2xl">Questions paused</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {focus.supported
+              ? "Return to fullscreen to see the questions. The tournament timer is still running."
+              : "Return to the tournament tab. The timer is still running."}
+          </p>
+        </section>
       ) : question ? (
         <div
           className={
@@ -667,7 +730,7 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
                 {question.section === "math" ? "Math" : "Reading & Writing"} · Question{" "}
                 {question.index + 1}
               </span>
-              {state.mode === "rain" && (
+              {state.mode === "rain" && !tournament && (
                 <span className="text-xs text-muted-foreground" aria-live="polite">
                   {state.streak ?? 0} in a row ·{" "}
                   {question.difficulty === "advanced"
@@ -693,13 +756,22 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
                 </button>
               )}
             </div>
-            {question.passage && (
-              <p className="mt-6 whitespace-pre-wrap text-sm leading-8">{question.passage}</p>
-            )}
-            <h2 className="mt-5 text-lg font-semibold leading-8">
-              {question.section === "math" ? formatMathNotation(question.prompt) : question.prompt}
-            </h2>
-            <GeometryDiagram question={question} />
+            <div
+              className={tournament ? "arena-tournament-question" : undefined}
+              onCopy={tournament ? (event) => event.preventDefault() : undefined}
+              onCut={tournament ? (event) => event.preventDefault() : undefined}
+              onContextMenu={tournament ? (event) => event.preventDefault() : undefined}
+            >
+              {question.passage && (
+                <p className="mt-6 whitespace-pre-wrap text-sm leading-8">{question.passage}</p>
+              )}
+              <h2 className="mt-5 text-lg font-semibold leading-8">
+                {question.section === "math"
+                  ? formatMathNotation(question.prompt)
+                  : question.prompt}
+              </h2>
+              <GeometryDiagram question={question} />
+            </div>
             <form
               onSubmit={(event) => {
                 event.preventDefault();
@@ -782,27 +854,33 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
       ) : (
         <div className="teacher-panel">
           <p>
-            {state.mode === "rain"
-              ? "You reached the end of this question pool. Finish to lock your result."
-              : "Refreshing the next module…"}
+            {tournament
+              ? "Your answers are saved. Team results appear when the timer ends."
+              : state.mode === "rain"
+                ? "You reached the end of this question pool. Finish to lock your result."
+                : "Refreshing the next module…"}
           </p>
         </div>
       )}
-      {!results && state.phase.key !== "lobby" && state.phase.key !== "countdown" && !waiting && (
-        <details className="mt-6 text-xs text-muted-foreground">
-          <summary className="cursor-pointer">Finish this session early</summary>
-          <p className="mt-3">
-            This locks your current answers and score. You cannot resume this sitting.
-          </p>
-          <button
-            disabled={busy}
-            onClick={() => void action("finish")}
-            className="lab-button-secondary mt-3"
-          >
-            Lock my result
-          </button>
-        </details>
-      )}
+      {!tournament &&
+        !results &&
+        state.phase.key !== "lobby" &&
+        state.phase.key !== "countdown" &&
+        !waiting && (
+          <details className="mt-6 text-xs text-muted-foreground">
+            <summary className="cursor-pointer">Finish this session early</summary>
+            <p className="mt-3">
+              This locks your current answers and score. You cannot resume this sitting.
+            </p>
+            <button
+              disabled={busy}
+              onClick={() => void action("finish")}
+              className="lab-button-secondary mt-3"
+            >
+              Lock my result
+            </button>
+          </details>
+        )}
     </PageShell>
   );
 }

@@ -15,7 +15,7 @@ function check(error: { message: string } | null) {
 async function regularArena(admin: SupabaseClient, roomId: string) {
   const room = await admin
     .from("competition_rooms")
-    .select("id,join_code,host_id,mode,created_at,status,starts_at")
+    .select("id,join_code,host_id,mode,created_at,status,starts_at,ends_at")
     .eq("id", roomId)
     .maybeSingle();
   check(room.error);
@@ -83,12 +83,13 @@ export const arenaAction = createServerFn({ method: "POST" })
     };
     const admin = await adminClient();
     const room = await regularArena(admin, data.roomId);
-    const { GROUP_PREFIX, startGroupRoom, ensureTournamentHasOpponents } =
+    const { GROUP_PREFIX, startGroupRoom, ensureTournamentSeat } =
       await import("./arena-lobby.server");
     if (room.join_code.startsWith(TOURNAMENT_PREFIX)) {
       if (data.action !== "finish")
         throw new Error("Tournaments start automatically at the scheduled time.");
-      await ensureTournamentHasOpponents(admin, room);
+      await ensureTournamentSeat(admin, room, context.userId);
+      return { ok: true };
     }
     if (data.action === "start" && room.join_code.startsWith(GROUP_PREFIX)) {
       await startGroupRoom(admin, room, context.userId);
@@ -108,8 +109,8 @@ export const getArenaState = createServerFn({ method: "GET" })
     const { readArenaState } = await import("./competitive-state.server");
     const admin = await adminClient();
     const room = await regularArena(admin, data.roomId);
-    const { ensureTournamentHasOpponents } = await import("./arena-lobby.server");
-    await ensureTournamentHasOpponents(admin, room);
+    const { ensureTournamentSeat } = await import("./arena-lobby.server");
+    await ensureTournamentSeat(admin, room, context.userId);
     return readArenaState(admin, context.userId, data.roomId);
   });
 export const submitArenaAnswer = createServerFn({ method: "POST" })
@@ -122,8 +123,8 @@ export const submitArenaAnswer = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const admin = await adminClient();
     const room = await regularArena(admin, data.roomId);
-    const { ensureTournamentHasOpponents } = await import("./arena-lobby.server");
-    await ensureTournamentHasOpponents(admin, room);
+    const { ensureTournamentSeat } = await import("./arena-lobby.server");
+    await ensureTournamentSeat(admin, room, context.userId);
     const member = await admin
       .from("competition_players")
       .select("user_id,answers")
@@ -159,4 +160,17 @@ export const joinArenaTournament = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { registerTournament } = await import("./arena-lobby.server");
     return registerTournament(await adminClient(), context.userId, data.startsAt);
+  });
+
+export const postTournamentMessage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((value: unknown) =>
+    roomInput.extend({ text: z.string().trim().min(1).max(180) }).parse(value),
+  )
+  .handler(async ({ data, context }) => {
+    const admin = await adminClient();
+    const room = await regularArena(admin, data.roomId);
+    const { sendTournamentMessage } = await import("./arena-lobby.server");
+    await sendTournamentMessage(admin, room, context.userId, data.text);
+    return { ok: true };
   });

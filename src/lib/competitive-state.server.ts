@@ -7,6 +7,8 @@ import {
   type ArenaPaper,
 } from "./competitive.server";
 import { arenaPhase, publicArenaQuestion, type ArenaState, type ArenaMode } from "./competitive";
+import { rankTournamentTeams, tournamentTeamSize } from "./arena-tournaments";
+import { settleTournament } from "./arena-lobby.server";
 export async function readArenaState(
   admin: SupabaseClient,
   userId: string,
@@ -17,25 +19,39 @@ export async function readArenaState(
     .from("competition_players")
     .select("*")
     .eq("room_id", roomId)
-    .order("joined_at");
+    .order("joined_at")
+    .order("user_id");
   if (room.error || players.error || !players.data?.some((player) => player.user_id === userId))
     throw new Error("This room is private. Join with its code first.");
   let r = room.data,
     entries = players.data;
+  const teamSize = tournamentTeamSize(r.join_code);
   if (r.status === "active" && r.ends_at && Date.now() >= new Date(r.ends_at).getTime()) {
-    const settled = await admin.rpc("finish_competition", { _user_id: userId, _room_id: roomId });
-    if (settled.error) throw new Error("Results could not be settled. Please refresh.");
+    if (teamSize)
+      await settleTournament(
+        admin,
+        r,
+        entries.filter((player) => Date.parse(player.joined_at) <= Date.parse(r.starts_at)),
+      );
+    else {
+      const settled = await admin.rpc("finish_competition", { _user_id: userId, _room_id: roomId });
+      if (settled.error) throw new Error("Results could not be settled. Please refresh.");
+    }
     const updated = await admin.from("competition_rooms").select("*").eq("id", roomId).single();
     const updatedPlayers = await admin
       .from("competition_players")
       .select("*")
       .eq("room_id", roomId)
-      .order("joined_at");
+      .order("joined_at")
+      .order("user_id");
     if (updated.error || updatedPlayers.error) throw new Error("Results could not load.");
     r = updated.data;
     entries = updatedPlayers.data;
   }
-  const mine = entries.find((player) => player.user_id === userId)!;
+  if (teamSize && r.starts_at && Date.now() >= Date.parse(r.starts_at))
+    entries = entries.filter((player) => Date.parse(player.joined_at) <= Date.parse(r.starts_at));
+  const playerIndex = entries.findIndex((player) => player.user_id === userId);
+  const mine = entries[playerIndex]!;
   const response = await admin
     .from("competition_papers")
     .select("questions")
@@ -68,6 +84,29 @@ export async function readArenaState(
           .flatMap((slot, index) =>
             "variants" in slot ? [] : [publicArenaQuestion(slot, index + phase.from)],
           );
+  const teamNumber = teamSize ? Math.floor(playerIndex / teamSize) + 1 : 0;
+  const tournament = teamSize
+    ? {
+        teamSize,
+        teamNumber,
+        teams: rankTournamentTeams(entries, teamSize)
+          .map((team) => ({
+            number: team.number,
+            score: r.status === "finished" ? team.score : 0,
+            players: team.members.map((player) => player.display_name),
+          }))
+          .sort((a, b) => (r.status === "finished" ? 0 : a.number - b.number)),
+        chat: entries
+          .slice((teamNumber - 1) * teamSize, teamNumber * teamSize)
+          .flatMap((player) => {
+            const messages = player.answers.teamChat as
+              { id: string; text: string; time: number }[] | undefined;
+            return (messages ?? []).map((message) => ({ ...message, name: player.display_name }));
+          })
+          .sort((a, b) => a.time - b.time)
+          .slice(-24),
+      }
+    : undefined;
   return {
     id: r.id,
     mode: r.mode,
@@ -81,12 +120,17 @@ export async function readArenaState(
     phase,
     questions: visible,
     answers: Object.fromEntries(
-      Object.entries(answers).map(([index, value]) => [index, value.picked]),
+      Object.entries(answers)
+        .filter(([index]) => /^\d+$/.test(index))
+        .map(([index, value]) => [index, value.picked]),
     ),
     nextIndex: mine.next_index,
-    ...(r.mode === "rain" ? { streak: rainCorrectStreak(answers, mine.next_index) } : {}),
+    ...(r.mode === "rain" && !teamSize
+      ? { streak: rainCorrectStreak(answers, mine.next_index) }
+      : {}),
     myId: userId,
     ranked: true,
+    ...(tournament ? { tournament } : {}),
     players: entries.map((player) => {
       const finishedAnswers = player.answers as Record<string, ArenaAnswer>;
       const fullScore = r.mode === "full" && r.status === "finished";
@@ -103,7 +147,7 @@ export async function readArenaState(
         userId: player.user_id,
         name: player.display_name,
         ready: player.ready,
-        correct: r.mode === "rain" || r.status === "finished" ? player.correct : 0,
+        correct: (!teamSize && r.mode === "rain") || r.status === "finished" ? player.correct : 0,
         answered: player.answered,
         finished: Boolean(player.finished_at),
         creditsAwarded: player.credits_awarded,

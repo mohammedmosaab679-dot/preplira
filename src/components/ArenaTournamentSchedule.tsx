@@ -2,7 +2,13 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
 import { Trophy } from "lucide-react";
-import { arenaTournaments } from "@/lib/arena-tournaments";
+import {
+  arenaTournaments,
+  MIN_TOURNAMENT_TEAMS,
+  TEAM_FORMAT,
+  TOURNAMENT_PRIZES,
+} from "@/lib/arena-tournaments";
+import { CreditToken } from "./CreditToken";
 import { joinArenaTournament } from "@/lib/competitive.functions";
 
 const cairoTime = new Intl.DateTimeFormat("en-GB", {
@@ -50,11 +56,11 @@ export function ArenaTournamentSchedule({
         <Trophy size={21} /> Preplira tournaments
       </h2>
       <p className="mt-2 text-sm text-muted-foreground">
-        Ten-minute Question Rain matches with the same questions for every player. Join up to 20
-        minutes before the start.
+        Join up to 20 minutes before the start. The match is canceled if fewer than{" "}
+        {MIN_TOURNAMENT_TEAMS} full teams join.
       </p>
       {now === null ? (
-        <p className="mt-4 text-sm">Daily at 6 PM and 9 PM Cairo time.</p>
+        <p className="mt-4 text-sm">Seven tournaments daily, from 3 AM to 9 PM Cairo time.</p>
       ) : (
         <ul className="mt-4 grid gap-2">
           {arenaTournaments(now).map((slot) => (
@@ -62,7 +68,9 @@ export function ArenaTournamentSchedule({
               key={slot.startsAt}
               className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line px-4 py-3"
             >
-              <span className="font-semibold">{cairoTime.format(slot.startsAt)} Cairo</span>
+              <span className="font-semibold">
+                {TEAM_FORMAT[slot.teamSize]} · {cairoTime.format(slot.startsAt)} Cairo
+              </span>
               {now < slot.opensAt ? (
                 <span className="text-sm text-muted-foreground">
                   Join from {cairoTime.format(slot.opensAt)}
@@ -90,6 +98,20 @@ export function ArenaTournamentSchedule({
           ))}
         </ul>
       )}
+      <details className="mt-4 text-sm">
+        <summary className="cursor-pointer font-semibold">Credit prizes</summary>
+        <ol className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {TOURNAMENT_PRIZES.map((prize, index) => (
+            <li key={prize} className="flex items-center gap-2">
+              <span>#{index + 1}</span>
+              <CreditToken className="size-5" /> {prize}
+            </li>
+          ))}
+        </ol>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Per player on a placing team, within the shared daily credit cap.
+        </p>
+      </details>
       {error && (
         <p role="alert" className="mt-3 text-sm text-tomato">
           {error}
