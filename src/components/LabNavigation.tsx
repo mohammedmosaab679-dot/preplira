@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ThemeToggle } from "./ThemeToggle";
+import { SiteNotifications } from "./SiteNotifications";
 
 export function LabNavigation({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -70,19 +71,22 @@ export function SiteHeader() {
         Skip to content
       </a>
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 md:gap-5 md:px-6">
-        <Link to="/home" className="flex min-w-0 shrink-0 items-center gap-2.5">
-          <img
-            src="/preplira-logo.png"
-            alt="Preplira"
-            className="size-9 rounded-full object-cover sm:size-10"
-          />
-          <span className="font-display text-sm font-semibold leading-tight sm:text-base">
-            Preplira
-            <span className="mt-0.5 hidden font-mono text-[9px] font-normal uppercase tracking-[.12em] text-muted-foreground sm:block">
-              Learn it. Practice it. Master it.
+        <div className="flex min-w-0 flex-none items-center gap-2 sm:gap-3">
+          <SiteNotifications />
+          <Link to="/home" className="flex min-w-0 items-center gap-2.5">
+            <img
+              src="/preplira-logo.png"
+              alt=""
+              className="size-9 rounded-full object-cover sm:size-10"
+            />
+            <span className="font-display text-sm font-semibold leading-tight sm:text-base">
+              Preplira
+              <span className="mt-0.5 hidden font-mono text-[9px] font-normal uppercase tracking-[.12em] text-muted-foreground sm:block">
+                Learn it. Practice it. Master it.
+              </span>
             </span>
-          </span>
-        </Link>
+          </Link>
+        </div>
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
           {PRIMARY_NAV_ITEMS.map((item) => (
             <Link

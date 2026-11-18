@@ -1,3 +1,4 @@
+import { AI_DAILY_LIMIT } from "@/lib/ai-usage-limit";
 import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
@@ -35,11 +36,13 @@ export const createTeacherDraft = createServerFn({ method: "POST" })
       const quota = await supabaseAdmin.rpc("consume_ai_quota", {
         _user_id: context.userId,
         _feature: "teacher-assistant",
-        _hourly_limit: 3,
-        _daily_limit: 3,
+        _hourly_limit: AI_DAILY_LIMIT,
+        _daily_limit: AI_DAILY_LIMIT,
       });
       if (quota.error || !quota.data)
-        return { error: "Your assistant limit is 3 requests per day. Please try again later." };
+        return {
+          error: `Your assistant limit is ${AI_DAILY_LIMIT} requests per 24 hours. Please try again later.`,
+        };
       let files: HubFile[] = [];
       if (data.task === "sort" || data.fileIds.length) {
         let query = db

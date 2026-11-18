@@ -1,3 +1,4 @@
+import { AI_DAILY_LIMIT } from "@/lib/ai-usage-limit";
 import { useEffect, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ProFeatureGate } from "@/components/ProFeatureGate";
@@ -25,7 +26,7 @@ export function StudentAiGate({ title, children }: { title: string; children: Re
   return (
     <>
       <p className="mb-4 text-sm text-muted-foreground">
-        Free during the preview. Sign in to use up to 3 AI requests every 24 hours.
+        Free during the preview. Sign in to use up to {AI_DAILY_LIMIT} AI requests every 24 hours.
       </p>
       {children}
     </>

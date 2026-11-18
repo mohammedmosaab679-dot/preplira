@@ -8,10 +8,19 @@ import {
 import { MATH_MODULE_TWO_BANK, mathModuleTwoTraits } from "@/lib/math-module-two";
 import { NEW_LONG_READING_QUESTIONS } from "@/lib/long-reading";
 import { PUBLIC_DOMAIN_READING } from "@/lib/public-domain-reading";
-import { arenaPhase, arenaAward, creditRank, publicArenaQuestion } from "@/lib/competitive";
+import {
+  arenaPhase,
+  arenaAward,
+  creditRank,
+  isRainDuration,
+  publicArenaQuestion,
+  RAIN_DURATIONS,
+} from "@/lib/competitive";
 import {
   arenaQuestionAt,
   createArenaPaper,
+  paperRainDuration,
+  rainPromptKey,
   rainCorrectStreak,
   type ArenaAnswer,
 } from "@/lib/competitive.server";
@@ -28,6 +37,23 @@ function finish(paper: number, mode: "full" | "math" | "rw", correct: boolean, a
   return e;
 }
 describe("Numbered exams and competitive rules", () => {
+  it("keeps the room's selected Question Rain duration from countdown to finish", () => {
+    expect(RAIN_DURATIONS.map((seconds) => seconds / 60)).toEqual([5, 7.5, 10, 12.5, 15, 17.5, 20]);
+    expect(isRainDuration(700)).toBe(false);
+    expect(paperRainDuration(createArenaPaper("rain", 42))).toBe(600);
+    const startsAt = 5000;
+    for (const seconds of RAIN_DURATIONS) {
+      expect(isRainDuration(seconds)).toBe(true);
+      expect(paperRainDuration(createArenaPaper("rain", 42, seconds))).toBe(seconds);
+      const endsAt = startsAt + seconds * 1000;
+      expect(arenaPhase("rain", startsAt, startsAt - 1, endsAt).endsAt).toBe(startsAt);
+      expect(arenaPhase("rain", startsAt, endsAt - 1, endsAt)).toMatchObject({
+        key: "rain",
+        endsAt,
+      });
+      expect(arenaPhase("rain", startsAt, endsAt, endsAt).key).toBe("ended");
+    }
+  });
   it("builds every requested free full paper with 98 distinct questions and ordered English modules", () => {
     const signatures = new Set<string>();
     for (let n = 1; n <= 300; n++) {
@@ -279,6 +305,23 @@ describe("Numbered exams and competitive rules", () => {
     answers[7] = { picked: "", correct: false };
     expect(arenaQuestionAt(slots, 8, answers)).toEqual(slots[8]!.variants.foundation);
     expect(arenaQuestionAt(slots, 3, answers)).toEqual(slots[3]!.variants.standard);
+  });
+  it("gives each Rain round distinct prompts and varies the opening math families", () => {
+    for (const seed of [1, 37, 101, 9567, 0xffffffff]) {
+      const paper = createArenaPaper("rain", seed);
+      const questions = paper.flatMap(({ variants }) => Object.values(variants));
+      expect(questions).toHaveLength(360);
+      const prompts = questions.map(rainPromptKey);
+      expect(new Set(prompts).size).toBe(prompts.length);
+      const openingMath = paper
+        .slice(0, 12)
+        .map(({ variants }) => variants.foundation)
+        .filter((question) => question.section === "math")
+        .slice(0, 8);
+      expect(new Set(openingMath.map((question) => question.id.replace(/-\d+$/, ""))).size).toBe(
+        openingMath.length,
+      );
+    }
   });
   it("uses ten-minute Rain and shared full-exam breaks", () => {
     expect(arenaPhase("rain", 1000, 600999).key).toBe("rain");

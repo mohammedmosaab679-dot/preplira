@@ -1,3 +1,4 @@
+import { AI_DAILY_LIMIT } from "@/lib/ai-usage-limit";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -5,7 +6,6 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Question } from "./questions-core";
 
 type Fail = { error: string };
-const AI_DAILY_LIMIT = 3;
 
 async function consumeAiQuota(userId: string, feature: string): Promise<string | null> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -32,7 +32,7 @@ async function consumeAiQuota(userId: string, feature: string): Promise<string |
   if (error) return "The AI coach usage check failed. Try again in a moment.";
   return allowed
     ? null
-    : "You've reached the AI coach limit (3 requests per 24 hours). Try again later.";
+    : `You've reached the AI coach limit (${AI_DAILY_LIMIT} requests per 24 hours). Try again later.`;
 }
 
 export const getStudentAiPreview = createServerFn({ method: "GET" }).handler(async () => {

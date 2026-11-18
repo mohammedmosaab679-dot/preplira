@@ -4,7 +4,9 @@ import {
   rankTournamentTeams,
   MIN_TOURNAMENT_TEAMS,
   TOURNAMENT_PRIZES,
+  tournamentPrizeMultiplier,
 } from "@/lib/arena-tournaments";
+import { siteNotifications } from "@/lib/site-notifications";
 
 describe("Preplira tournament schedule", () => {
   it.each([
@@ -28,6 +30,21 @@ describe("Preplira tournament schedule", () => {
     expect(
       slots.slice(1).map(({ startsAt }, index) => (startsAt - slots[index]!.startsAt) / 3_600_000),
     ).toEqual([3, 3, 3, 3, 3, 3]);
+  });
+
+  it("offers bonus prizes on Fridays and Saturdays in Cairo", () => {
+    expect(tournamentPrizeMultiplier(Date.parse("2026-11-19T23:00:00Z"))).toBe(2);
+    expect(tournamentPrizeMultiplier(Date.parse("2026-11-21T19:00:00Z"))).toBe(2);
+    expect(tournamentPrizeMultiplier(Date.parse("2026-11-21T22:00:00Z"))).toBe(1);
+  });
+
+  it("shows tournament notices only for registration and the scheduled round", () => {
+    const eventsAt = (time: string) =>
+      siteNotifications(Date.parse(time)).filter((item) => item.kind === "Event");
+    expect(eventsAt("2026-11-20T00:39:59Z")).toHaveLength(0);
+    expect(eventsAt("2026-11-20T00:40:00Z")[0]?.title).toContain("registration is open");
+    expect(eventsAt("2026-11-20T01:00:00Z")[0]?.title).toContain("tournament start");
+    expect(eventsAt("2026-11-20T01:10:00Z")).toHaveLength(0);
   });
 
   it("ranks only complete teams and assigns prizes to the top eight", () => {

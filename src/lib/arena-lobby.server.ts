@@ -7,15 +7,35 @@ import {
   tournamentTeamSize,
   rankTournamentTeams,
   TOURNAMENT_PRIZES,
+  tournamentPrizeMultiplier,
 } from "./arena-tournaments";
-import { ARENA_SECONDS, type ArenaMode } from "./competitive";
-import { createArenaPaper } from "./competitive.server";
+import { ARENA_SECONDS, type ArenaMode, type RainDuration } from "./competitive";
+import { createArenaPaper, paperRainDuration } from "./competitive.server";
 
 export const GROUP_PREFIX = "GROUP-";
 
 function checkResult<T>(result: { data: T; error: { message: string } | null }): T {
   if (result.error) throw new Error(result.error.message);
   return result.data;
+}
+
+export async function setSoloRainDuration(
+  admin: SupabaseClient,
+  roomId: string,
+  duration: RainDuration,
+) {
+  const room = checkResult(
+    await admin.from("competition_rooms").select("starts_at").eq("id", roomId).single(),
+  );
+  if (!room?.starts_at) throw new Error("The solo countdown could not start.");
+  const start = Date.parse(room.starts_at);
+  checkResult(
+    await admin
+      .from("competition_rooms")
+      .update({ ends_at: new Date(start + duration * 1000).toISOString() })
+      .eq("id", roomId)
+      .eq("status", "active"),
+  );
 }
 
 type Room = {
@@ -112,6 +132,14 @@ export async function startGroupRoom(admin: SupabaseClient, room: Room, userId: 
   );
   if (!players || players.length < 2 || players.some((player) => !player.ready))
     throw new Error("At least two students need to join, and everyone needs to be ready.");
+  let duration: number = ARENA_SECONDS[room.mode];
+  if (room.mode === "rain") {
+    const paper = checkResult(
+      await admin.from("competition_papers").select("questions").eq("room_id", room.id).single(),
+    );
+    if (!Array.isArray(paper?.questions)) throw new Error("The shared paper could not load.");
+    duration = paperRainDuration(paper.questions);
+  }
   const start = Date.now() + 5000;
   checkResult(
     await admin
@@ -119,7 +147,7 @@ export async function startGroupRoom(admin: SupabaseClient, room: Room, userId: 
       .update({
         status: "active",
         starts_at: new Date(start).toISOString(),
-        ends_at: new Date(start + ARENA_SECONDS[room.mode] * 1000).toISOString(),
+        ends_at: new Date(start + duration * 1000).toISOString(),
       })
       .eq("id", room.id)
       .eq("status", "lobby"),
@@ -266,6 +294,7 @@ export async function settleTournament(
   const winningTeams = rankTournamentTeams(players, teamSize);
   if (winningTeams.length < MIN_TOURNAMENT_TEAMS) return;
   const attemptId = `tournament:${room.id}`;
+  const multiplier = room.starts_at ? tournamentPrizeMultiplier(Date.parse(room.starts_at)) : 1;
   await Promise.all(
     winningTeams.slice(0, TOURNAMENT_PRIZES.length).flatMap((team, index) =>
       team.members.map(async (member) => {
@@ -273,7 +302,7 @@ export async function settleTournament(
           await admin.rpc("award_practice_credits", {
             _user_id: member.user_id,
             _attempt_id: attemptId,
-            _points: TOURNAMENT_PRIZES[index],
+            _points: TOURNAMENT_PRIZES[index]! * multiplier,
           }),
         );
       }),

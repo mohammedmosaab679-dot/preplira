@@ -4038,3 +4038,27 @@ summary {
 .tutor-send:disabled {
   opacity: 0.45;
 }
+
+.math-fraction {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: max-content;
+  grid-template-rows: auto auto;
+  margin-inline: 0.12em;
+  vertical-align: -0.48em;
+  text-align: center;
+  font-size: 0.87em;
+  line-height: 1.08;
+}
+.math-fraction-top {
+  border-bottom: 1px solid currentColor;
+  padding: 0 0.16em 0.08em;
+}
+.math-fraction-bottom {
+  padding: 0.08em 0.16em 0;
+}
+.math-fraction-separator {
+  position: absolute;
+  font-size: 0;
+  white-space: pre;
+}

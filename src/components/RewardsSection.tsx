@@ -111,7 +111,6 @@ export function RewardsSection() {
     next = nextCreditRank(earned);
   return (
     <section id="rewards">
-      <CreditRules />
       <div className="flex items-start justify-between gap-4">
         <div>
           <span className="lab-eyebrow text-moss">Good practice deserves something useful</span>
@@ -123,6 +122,7 @@ export function RewardsSection() {
         Redeem original study packs and profile extras with your saved credits. Every reward costs
         at least 1,000 credits, and each can be redeemed once.
       </p>
+      <CreditDiscountNotice earned={earned} showProgress />
       <div className="my-6 grid gap-4 md:grid-cols-3">
         {[
           ["Spendable balance", wallet.toLocaleString(), "Use these credits to redeem rewards."],
@@ -152,7 +152,6 @@ export function RewardsSection() {
           cannot be redeemed.
         </p>
       )}
-      <CreditDiscountNotice earned={earned} />
       {notice && !selected && (
         <p role="status" className="mb-5 rounded-xl bg-butter/15 p-4 text-sm">
           {notice}
@@ -208,7 +207,8 @@ export function RewardsSection() {
         rolling daily cap. Rewards are digital items created for Preplira. No cash value or official
         score guarantee.
       </p>
-      <Link className="lab-button mt-5" to="/competitive">
+      <CreditRules />
+      <Link className="lab-button" to="/competitive">
         Earn credits in the arena
         <ArrowRight size={15} />
       </Link>

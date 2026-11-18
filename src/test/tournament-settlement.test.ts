@@ -88,3 +88,19 @@ it("assigns the top eight prizes to full teams and uses a stable receipt for ret
   );
   expect(payouts).toHaveLength(2);
 });
+
+it("sends doubled Friday prizes through the existing credit cap", async () => {
+  const { admin, players, credits } = harness(16);
+  await settleTournament(
+    admin,
+    {
+      ...room,
+      starts_at: "2026-11-13T01:00:00.000Z",
+      ends_at: "2026-11-13T01:10:00.000Z",
+    },
+    players,
+  );
+  expect(credits.get("student-15")).toBe(200);
+  expect(credits.get("student-13")).toBe(150);
+  expect(credits.get("student-0")).toBe(10);
+});

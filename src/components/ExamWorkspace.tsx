@@ -690,12 +690,13 @@ export function ExamWorkspace<T extends WorkspaceState>({
                       const eliminated = excluded.includes(k),
                         selected = response === String(k),
                         letter = String.fromCharCode(65 + k);
+                      const letterOnly = q.artwork && option === letter;
                       return (
                         <div key={k} className="exam-option-row">
                           <button
                             disabled={saving}
                             aria-pressed={selected}
-                            aria-label={`Answer ${letter}: ${option}${eliminated ? ", eliminated" : ""}`}
+                            aria-label={`Answer ${letter}${letterOnly ? "" : ": " + option}${eliminated ? ", eliminated" : ""}`}
                             className={`exam-option ${selected ? "is-selected" : ""} ${eliminated ? "is-eliminated" : ""}`}
                             onClick={() => {
                               answer(String(k));
@@ -704,7 +705,11 @@ export function ExamWorkspace<T extends WorkspaceState>({
                           >
                             <span className="exam-option-letter">{letter}</span>
                             <span className="exam-option-text">
-                              {q.section === "math" ? formatMathNotation(option) : option}
+                              {letterOnly
+                                ? "Select this choice"
+                                : q.section === "math"
+                                  ? formatMathNotation(option)
+                                  : option}
                             </span>
                           </button>
                           {(eliminating || eliminated) && (

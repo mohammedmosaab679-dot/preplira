@@ -106,13 +106,13 @@ describe("Teacher assistant server checks", () => {
     );
     expect(mocks.rpc).toHaveBeenCalledWith(
       "consume_ai_quota",
-      expect.objectContaining({ _daily_limit: 3 }),
+      expect.objectContaining({ _daily_limit: 10 }),
     );
     expect(mocks.tables).not.toHaveBeenCalledWith("classroom_announcements");
   });
   it("stops at the daily limit before model generation", async () => {
     mocks.quota = false;
-    expect((await run(args())).error).toContain("3 requests per day");
+    expect((await run(args())).error).toContain("10 requests per 24 hours");
     expect(mocks.generate).not.toHaveBeenCalled();
   });
   it("rejects model attempts to change the requested action", async () => {

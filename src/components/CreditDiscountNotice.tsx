@@ -4,17 +4,22 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { Gift } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase, isSupabaseConfigured } from "@/integrations/supabase/client";
-export function CreditDiscountNotice({ earned }: { earned?: number }) {
+const DISCOUNT_MILESTONE = 5000;
+
+export function CreditDiscountNotice({
+  earned,
+  showProgress = false,
+}: {
+  earned?: number;
+  showProgress?: boolean;
+}) {
   const { user } = useAuth();
-  const [total, setTotal] = useState(earned ?? 0),
+  const [profile, setProfile] = useState<{ id: string; earned: number }>(),
     [busy, setBusy] = useState(false),
     [notice, setNotice] = useState("");
+  const total = earned ?? (profile && profile.id === user?.id ? profile.earned : 0);
   useEffect(() => {
-    if (earned !== undefined) {
-      setTotal(earned);
-      return;
-    }
-    if (!user || !isSupabaseConfigured()) return;
+    if (earned !== undefined || !user || !isSupabaseConfigured()) return;
     let active = true;
     void (async () => {
       const result = await (supabase as unknown as SupabaseClient)
@@ -22,13 +27,39 @@ export function CreditDiscountNotice({ earned }: { earned?: number }) {
         .select("lifetime_credits")
         .eq("id", user.id)
         .maybeSingle();
-      if (active) setTotal(result.data?.lifetime_credits ?? 0);
+      if (active) setProfile({ id: user.id, earned: result.data?.lifetime_credits ?? 0 });
     })().catch(() => {});
     return () => {
       active = false;
     };
   }, [earned, user]);
-  if (total < 5000) return null;
+  if (total < DISCOUNT_MILESTONE) {
+    if (!showProgress) return null;
+    return (
+      <section className="my-5 rounded-2xl border border-butter bg-butter/15 p-6">
+        <span className="lab-eyebrow flex items-center gap-2 text-moss">
+          <Gift size={16} />
+          5,000-credit milestone
+        </span>
+        <h2 className="mt-3 font-display text-2xl">Unlock 20% off Pro</h2>
+        <p className="mt-2 text-sm leading-7 text-muted-foreground">
+          Earn 5,000 lifetime credits to unlock the discount. Spending credits on rewards keeps your
+          progress.
+        </p>
+        <div className="mt-3 max-w-md">
+          <progress
+            max={DISCOUNT_MILESTONE}
+            value={total}
+            aria-label="Lifetime credit progress"
+            className="w-full accent-moss"
+          />
+          <p className="mt-1 text-xs font-medium">
+            {total.toLocaleString()} / 5,000 lifetime credits
+          </p>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="my-5 rounded-2xl border border-butter bg-butter/15 p-6">
       <span className="lab-eyebrow flex items-center gap-2 text-moss">

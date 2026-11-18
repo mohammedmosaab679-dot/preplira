@@ -26,11 +26,14 @@ import {
   submitArenaAnswer,
 } from "@/lib/competitive.functions";
 import {
+  ARENA_SECONDS,
   CREDIT_RANKS,
+  RAIN_DURATIONS,
   creditRank,
   nextCreditRank,
   type ArenaMode,
   type ArenaState,
+  type RainDuration,
 } from "@/lib/competitive";
 import { PageShell, LoginGate } from "./PageShell";
 import { Leaderboard } from "./Leaderboard";
@@ -57,6 +60,7 @@ export function CompetitivePractice({
   const { role, roleLoading, roleError } = useAccountRole(user);
   const [view, setView] = useState("arena"),
     [mode, setMode] = useState<ArenaMode>("rain"),
+    [rainDuration, setRainDuration] = useState<RainDuration>(ARENA_SECONDS.rain),
     [code, setCode] = useState(invite ?? ""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -69,7 +73,9 @@ export function CompetitivePractice({
     setBusy(true);
     setError("");
     try {
-      const result = await create({ data: { mode, solo } });
+      const result = await create({
+        data: { mode, solo, ...(mode === "rain" ? { rainDuration } : {}) },
+      });
       onOpenRoom(result.id);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not create the session.");
@@ -112,7 +118,7 @@ export function CompetitivePractice({
         </div>
         <div className="arena-hero-mark" aria-hidden="true">
           <CloudRain size={70} />
-          <span>10:00</span>
+          <span>{examTime(rainDuration)}</span>
           <small>QUESTION RAIN</small>
         </div>
       </section>
@@ -150,7 +156,7 @@ export function CompetitivePractice({
                 {
                   value: "rain",
                   title: "Question Rain",
-                  time: "10 minutes",
+                  time: "5–20 minutes",
                   icon: CloudRain,
                   body: "A fast, mixed-subject stream. Solve as many questions correctly as you can before the shared timer ends.",
                   credits:
@@ -187,20 +193,11 @@ export function CompetitivePractice({
               </button>
             ))}
           </div>
-          {mode === "rain" && (
-            <div className="mt-5">
-              <ArenaTournamentSchedule
-                signedIn={Boolean(user)}
-                canPlay={role === "student"}
-                onJoin={onOpenRoom}
-              />
-            </div>
-          )}
           <div className="teacher-panel mt-6">
             <div className="flex flex-wrap items-center justify-between gap-5">
               <div>
                 <span className="lab-eyebrow text-tomato">
-                  {mode === "rain" ? "A ten-minute burst" : "Settle in for the full sitting"}
+                  {mode === "rain" ? "Question Rain" : "Full-length face-off"}
                 </span>
                 <h2 className="mt-3 font-display text-2xl">Choose your starting line.</h2>
               </div>
@@ -247,6 +244,32 @@ export function CompetitivePractice({
                 </Link>
               )}
             </div>
+            {mode === "rain" && (
+              <fieldset disabled={busy} className="mt-5">
+                <legend className="mb-2 text-xs font-semibold">Round length</legend>
+                <div className="flex flex-wrap gap-2">
+                  {RAIN_DURATIONS.map((seconds) => (
+                    <label key={seconds}>
+                      <input
+                        type="radio"
+                        name="rain-duration"
+                        checked={rainDuration === seconds}
+                        onChange={() => setRainDuration(seconds)}
+                        className="peer sr-only"
+                      />
+                      <span
+                        className={`${rainDuration === seconds ? "lab-button" : "lab-button-secondary"} cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2`}
+                      >
+                        {seconds / 60} min
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  In a group room, everyone plays for the length the host chooses.
+                </p>
+              </fieldset>
+            )}
             {user && role === "student" && (
               <form
                 onSubmit={enter}
@@ -308,6 +331,15 @@ export function CompetitivePractice({
             Free for student accounts · up to 10 competitive sessions per rolling 24 hours. Your
             private room uses a shared server clock; keep the page online for answer submission.
           </p>
+          {mode === "rain" && (
+            <div className="mt-5">
+              <ArenaTournamentSchedule
+                signedIn={Boolean(user)}
+                canPlay={role === "student"}
+                onJoin={onOpenRoom}
+              />
+            </div>
+          )}
         </>
       )}
     </PageShell>
@@ -529,11 +561,15 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
           <Clock3 size={17} />
           <span className="font-mono text-2xl">
             {state.phase.key === "lobby"
-              ? "READY?"
+              ? (state.rainDuration ? examTime(state.rainDuration) : "READY?")
               : `${String(Math.floor(remaining / 60)).padStart(2, "0")}:${String(remaining % 60).padStart(2, "0")}`}
           </span>
           <small className="text-[10px] text-muted-foreground">
-            {state.phase.key === "countdown" ? "until start" : "server clock"}
+            {state.phase.key === "countdown"
+              ? "until start"
+              : state.phase.key === "lobby" && state.rainDuration
+                ? "round length"
+                : "server clock"}
           </small>
         </div>
         <div className="flex flex-wrap gap-5">

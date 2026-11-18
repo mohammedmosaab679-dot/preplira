@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { ArenaState } from "./competitive";
+import { ARENA_SECONDS, isRainDuration, type ArenaState, type RainDuration } from "./competitive";
 import { TOURNAMENT_PREFIX } from "./arena-tournaments";
 const roomInput = z.object({ roomId: z.string().uuid() });
 async function adminClient() {
@@ -27,14 +27,21 @@ async function regularArena(admin: SupabaseClient, roomId: string) {
 export const createArena = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((value: unknown) =>
-    z.object({ mode: z.enum(["full", "rain"]), solo: z.boolean() }).parse(value),
+    z
+      .object({
+        mode: z.enum(["full", "rain"]),
+        solo: z.boolean(),
+        rainDuration: z.custom<RainDuration>(isRainDuration).optional(),
+      })
+      .parse(value),
   )
   .handler(async ({ data, context }) => {
     const admin = await adminClient();
     const { createArenaPaper } = await import("./competitive.server");
     const random = crypto.getRandomValues(new Uint32Array(2));
     const seed = random[0]!;
-    const { GROUP_PREFIX } = await import("./arena-lobby.server");
+    const { GROUP_PREFIX, setSoloRainDuration } = await import("./arena-lobby.server");
+    const rainDuration = data.mode === "rain" ? data.rainDuration : undefined;
     const joinCode =
       (data.solo ? "" : GROUP_PREFIX) +
       Array.from(
@@ -46,10 +53,14 @@ export const createArena = createServerFn({ method: "POST" })
       _mode: data.mode,
       _solo: data.solo,
       _join_code: joinCode,
-      _questions: createArenaPaper(data.mode, seed),
+      _questions: createArenaPaper(data.mode, seed, rainDuration),
     });
     check(result.error);
-    return { id: result.data as string };
+    const id = result.data as string;
+    if (data.solo && rainDuration !== undefined && rainDuration !== ARENA_SECONDS.rain) {
+      await setSoloRainDuration(admin, id, rainDuration);
+    }
+    return { id };
   });
 export const joinArena = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

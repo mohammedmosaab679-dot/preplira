@@ -2,6 +2,7 @@ import { practiceSectionScore } from "./practice-score";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   arenaQuestionAt,
+  paperRainDuration,
   rainCorrectStreak,
   type ArenaAnswer,
   type ArenaPaper,
@@ -69,7 +70,12 @@ export async function readArenaState(
           count: 0,
           endsAt: new Date(r.ends_at).getTime(),
         }
-      : arenaPhase(r.mode as ArenaMode, r.starts_at ? new Date(r.starts_at).getTime() : null, now);
+      : arenaPhase(
+          r.mode as ArenaMode,
+          r.starts_at ? Date.parse(r.starts_at) : null,
+          now,
+          r.ends_at ? Date.parse(r.ends_at) : undefined,
+        );
   const answers = mine.answers as Record<string, ArenaAnswer>;
   const nextQuestion =
     phase.key === "rain" ? arenaQuestionAt(questions, mine.next_index, answers) : undefined;
@@ -116,6 +122,7 @@ export async function readArenaState(
     status: r.status,
     startsAt: r.starts_at,
     endsAt: r.ends_at,
+    ...(r.mode === "rain" ? { rainDuration: paperRainDuration(questions) } : {}),
     serverNow: now,
     phase,
     questions: visible,

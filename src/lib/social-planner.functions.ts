@@ -1,3 +1,4 @@
+import { AI_DAILY_LIMIT } from "@/lib/ai-usage-limit";
 import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
@@ -32,13 +33,12 @@ export const createSocialPlan = createServerFn({ method: "POST" })
       const quota = await supabaseAdmin.rpc("consume_ai_quota", {
         _user_id: context.userId,
         _feature: "teacher-social",
-        _hourly_limit: 3,
-        _daily_limit: 3,
+        _hourly_limit: AI_DAILY_LIMIT,
+        _daily_limit: AI_DAILY_LIMIT,
       });
       if (quota.error || !quota.data)
         return {
-          error:
-            "Your free teacher AI limit is 3 requests per day across the Hub and social planner.",
+          error: `Your free teacher AI limit is ${AI_DAILY_LIMIT} requests per 24 hours across the Hub and social planner.`,
         };
       const { generateText, extractJson } = await import("./ai-gateway.server");
       const raw = await generateText(

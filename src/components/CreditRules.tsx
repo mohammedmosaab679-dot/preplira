@@ -19,7 +19,7 @@ export function CreditRules() {
               ["Full-length practice exam", "1", "75"],
               ["English or Math section exam", "1", "40"],
               ["Competitive full-length exam", "1", "75 + 5 friend-win bonus"],
-              ["Question Rain · 10 minutes", "1", "20 + 2 friend-win bonus"],
+              ["Question Rain · 5–20 minutes", "1", "20 + 2 friend-win bonus"],
             ].map((row) => (
               <tr key={row[0]} className="border-b border-line">
                 <th className="py-3 pr-4 font-medium">{row[0]}</th>

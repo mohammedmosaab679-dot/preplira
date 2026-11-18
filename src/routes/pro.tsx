@@ -1,3 +1,4 @@
+import { AI_DAILY_LIMIT } from "@/lib/ai-usage-limit";
 import { CreditDiscountNotice } from "@/components/CreditDiscountNotice";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -119,7 +120,7 @@ function ProPage() {
               "Targeted Reading & Writing lessons",
               "Student dashboard and progress",
               "Homework, courses and private materials",
-              "Free Teachers Hub AI assistant (3 requests/day)",
+              `Free Teachers Hub AI assistant (${AI_DAILY_LIMIT} requests per 24 hours)`,
               "800 free non-adaptive practice options",
               "Friend challenges and ranks",
             ].map((f) => (
@@ -149,7 +150,7 @@ function ProPage() {
               "Everything in Standard",
               "Full and section adaptive Preplira exams",
               "200 adaptive practice options",
-              "Student AI explanations, drills and review plans (3 requests/day)",
+              `Student AI explanations, drills and review plans (${AI_DAILY_LIMIT} requests per 24 hours)`,
               "Original past-paper strategy and study guides",
               "Premium explanation-based practice analysis",
               "Exam-focus study recommendations (not leaked questions)",

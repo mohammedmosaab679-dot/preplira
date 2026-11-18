@@ -1,3 +1,4 @@
+import { AI_DAILY_LIMIT } from "@/lib/ai-usage-limit";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Sparkles, X, Send, Paperclip, ArrowUpRight } from "lucide-react";
@@ -313,7 +314,7 @@ export function TeacherAssistant({
               </button>
             </div>
             <p className="text-[10px] text-muted-foreground">
-              Free for teacher accounts · 3 AI requests per day.
+              Free for teacher accounts · {AI_DAILY_LIMIT} AI requests per day.
             </p>
           </form>
         </section>

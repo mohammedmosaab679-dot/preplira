@@ -10,6 +10,15 @@ const cairoHour = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",
   hourCycle: "h23",
 });
+const cairoWeekday = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Africa/Cairo",
+  weekday: "short",
+});
+
+export function tournamentPrizeMultiplier(startsAt: number) {
+  const day = cairoWeekday.format(startsAt);
+  return day === "Fri" || day === "Sat" ? 2 : 1;
+}
 
 export function arenaTournaments(now: number) {
   const slots: { startsAt: number; opensAt: number; code: string; teamSize: TeamSize }[] = [];

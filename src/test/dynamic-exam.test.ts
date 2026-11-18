@@ -41,7 +41,7 @@ describe("Practice Tests 301 to 500", { timeout: 60000 }, () => {
         expect(q.prompt).not.toMatch(/undefined|NaN|Infinity/);
         expect(q.passage).not.toMatch(/undefined|NaN|Infinity/);
         expect(isCorrect(q, q.answer)).toBe(true);
-        if (/(?<![A-Za-z])xy(?![A-Za-z]|-plane)/.test(q.prompt)) {
+        if (!q.artwork && /(?<![A-Za-z])xy(?![A-Za-z]|-plane)/.test(q.prompt)) {
           expect(q.prompt).toMatch(/(?<![A-Za-z])x [+−]/);
         }
         if (q.input === "choice") {
@@ -166,7 +166,7 @@ describe("Adaptive Tests 101 to 200", { timeout: 60000 }, () => {
   });
 });
 
-it("adds one or two packet questions to Math Module 2 of every free Math or full test", () => {
+it("adds exactly two original packet questions to every free Math Module 2", () => {
   for (const [mode, maximum] of [
     ["full", 500],
     ["math", 150],
@@ -175,7 +175,8 @@ it("adds one or two packet questions to Math Module 2 of every free Math or full
       const exam = finishModules(createFreeExam(mode, paper, 1), false);
       expect(exam.modules[3]!.some((q) => q.id.includes("-packet-"))).toBe(false);
       const questions = exam.modules[4]!.filter((q) => q.id.includes("-packet-"));
-      expect([1, 2]).toContain(questions.length);
+      expect(questions).toHaveLength(2);
+      expect(questions.every((q) => q.artwork?.startsWith("/math-packet/"))).toBe(true);
     }
   }
 });
@@ -189,7 +190,7 @@ it("reserves adaptive packet questions for the 20 out of 22 practice target", ()
       );
       const next = advanceExam({ ...base, answers }, 1);
       const packet = next.modules[4]!.filter((q) => q.id.includes("-packet-"));
-      expect(packet).toHaveLength(correct < 20 ? 0 : correct === 20 ? 1 : 2);
+      expect(packet).toHaveLength(correct < 20 ? 0 : 2);
     }
   }
 });

@@ -49,7 +49,7 @@ export const NAV_ITEMS = [
   {
     label: "Competitive practice",
     to: "/competitive",
-    description: "Shared full-length mocks, solo play, and 10-minute Question Rain",
+    description: "Shared full-length mocks, solo play, and timed Question Rain",
   },
   {
     label: "Learning library",

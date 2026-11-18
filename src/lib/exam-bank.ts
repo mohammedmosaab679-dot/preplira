@@ -1,3 +1,4 @@
+import { addExactMathPacket } from "./exact-math-packet";
 import { strengthenGeneratedMath, strengthenGeneratedReading } from "./generated-module-review";
 import { replacePunctuationOnlyChoice } from "./conventions-word-choices";
 import { STUDENT_NOTES_BANK, VARIED_STUDENT_NOTES } from "./student-notes-bank";
@@ -758,6 +759,8 @@ export const BASE_EXAM_CONTENT = 10;
 export const CURRENT_EXAM_CONTENT = 14;
 export const WORD_CHOICE_DYNAMIC_CONTENT = 15;
 export const WORD_CHOICE_NUMBERED_CONTENT = 16;
+export const PACKET_NUMBERED_CONTENT = 17;
+export const PACKET_DYNAMIC_CONTENT = 18;
 export const LEGACY_DYNAMIC_EXAM_CONTENT = 11;
 export const DYNAMIC_EXAM_CONTENT = 12;
 export const REVIEWED_FREE_EXAM_CONTENT = 13;
@@ -771,6 +774,8 @@ export type ExamContentVersion =
   | 7
   | 8
   | 9
+  | typeof PACKET_NUMBERED_CONTENT
+  | typeof PACKET_DYNAMIC_CONTENT
   | typeof BASE_EXAM_CONTENT
   | typeof WORD_CHOICE_DYNAMIC_CONTENT
   | typeof WORD_CHOICE_NUMBERED_CONTENT
@@ -913,6 +918,36 @@ export function selectModule(
   route: number | "hard" = 0,
   contentVersion: ExamContentVersion = CURRENT_EXAM_CONTENT,
 ): ExamQuestion[] {
+  if (contentVersion === PACKET_NUMBERED_CONTENT || contentVersion === PACKET_DYNAMIC_CONTENT) {
+    const baseline =
+      contentVersion === PACKET_DYNAMIC_CONTENT
+        ? WORD_CHOICE_DYNAMIC_CONTENT
+        : WORD_CHOICE_NUMBERED_CONTENT;
+    const questions = selectModule(section, moduleNumber, seed, takenIds, route, baseline);
+    if (section === "math") {
+      const reviewed =
+        contentVersion === PACKET_DYNAMIC_CONTENT
+          ? questions.map((q) => {
+              const prompt = q.prompt
+                .replace(/A app\b/g, "An app")
+                .replace(/([a-z])² \+ kx \+ m/g, "$1² + k$1 + m");
+              return prompt === q.prompt ? q : { ...q, prompt, id: q.id + "-clean" };
+            })
+          : questions;
+      return moduleNumber === 2 ? addExactMathPacket(reviewed, seed, route) : reviewed;
+    }
+    if (contentVersion !== PACKET_DYNAMIC_CONTENT) return questions;
+    const taken = new Set(takenIds);
+    const high = moduleNumber === 2 && (route === "hard" || route >= 22 / 27);
+    const vocab = selectVocabulary(moduleNumber, seed, high, taken);
+    const notes = selectStudentNotes(moduleNumber, seed, taken);
+    let nextNote = 0;
+    return questions.map((q, index) => {
+      const selected =
+        index < 4 ? vocab[index] : englishQuestionOrder(q) === 4 ? notes[nextNote++] : undefined;
+      return selected ? { ...selected, id: q.id + "-varied-reviewed" } : q;
+    });
+  }
   if (
     contentVersion === CURRENT_EXAM_CONTENT ||
     contentVersion === WORD_CHOICE_DYNAMIC_CONTENT ||

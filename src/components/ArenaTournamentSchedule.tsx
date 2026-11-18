@@ -7,6 +7,7 @@ import {
   MIN_TOURNAMENT_TEAMS,
   TEAM_FORMAT,
   TOURNAMENT_PRIZES,
+  tournamentPrizeMultiplier,
 } from "@/lib/arena-tournaments";
 import { CreditToken } from "./CreditToken";
 import { joinArenaTournament } from "@/lib/competitive.functions";
@@ -51,17 +52,23 @@ export function ArenaTournamentSchedule({
   }
 
   return (
-    <section className="teacher-panel mb-5" aria-label="Scheduled tournaments">
+    <section
+      id="question-rain-tournaments"
+      className="teacher-panel mb-5 scroll-mt-24"
+      aria-label="Scheduled tournaments"
+    >
       <h2 className="flex items-center gap-2 font-display text-2xl font-semibold">
         <Trophy size={21} /> Preplira tournaments
       </h2>
       <p className="mt-2 text-sm text-muted-foreground">
-        Join up to 20 minutes before the start. The match is canceled if fewer than{" "}
-        {MIN_TOURNAMENT_TEAMS} full teams join.
+        Seven tournaments every day, from 3 AM to 9 PM Cairo time. Registration opens 20 minutes
+        before each start. The match is canceled if fewer than {MIN_TOURNAMENT_TEAMS} full teams
+        join.
       </p>
-      {now === null ? (
-        <p className="mt-4 text-sm">Seven tournaments daily, from 3 AM to 9 PM Cairo time.</p>
-      ) : (
+      <p className="mt-2 text-sm font-semibold text-moss">
+        Friday and Saturday tournaments award double credits within the daily cap.
+      </p>
+      {now !== null && (
         <ul className="mt-4 grid gap-2">
           {arenaTournaments(now).map((slot) => (
             <li
@@ -70,6 +77,11 @@ export function ArenaTournamentSchedule({
             >
               <span className="font-semibold">
                 {TEAM_FORMAT[slot.teamSize]} · {cairoTime.format(slot.startsAt)} Cairo
+                {tournamentPrizeMultiplier(slot.startsAt) === 2 && (
+                  <span className="ml-2 rounded-full bg-butter/25 px-2 py-1 text-xs">
+                    2× credits
+                  </span>
+                )}
               </span>
               {now < slot.opensAt ? (
                 <span className="text-sm text-muted-foreground">
