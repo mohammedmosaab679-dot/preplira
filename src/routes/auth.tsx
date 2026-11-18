@@ -30,6 +30,14 @@ function enterPreplira(destination: string) {
 }
 
 function authErrorMessage(error: unknown, fallback: string) {
+  if (
+    error &&
+    typeof error === "object" &&
+    "code" in error &&
+    error.code === "email_not_confirmed"
+  ) {
+    return "Verify your email with Email code first. Then you can use your password to log in.";
+  }
   if (!(error instanceof Error)) return fallback;
   if (
     /email (address )?not authorized|email rate limit|over_email_send_rate_limit/i.test(
@@ -70,6 +78,7 @@ export function AuthPage() {
   const hasUsername = typeof user?.user_metadata["username"] === "string";
   const [arrival, setArrival] = useState<{ destination: string; teacher: boolean } | null>(null);
   const [username, setUsername] = useState("");
+  const [newPassword, setNewPassword] = useState("");
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -160,7 +169,10 @@ export function AuthPage() {
     setBusy(true);
     try {
       await supabase.from("profiles").update({ display_name: name }).eq("id", user.id);
-      const { error: problem } = await supabase.auth.updateUser({ data: { username: name } });
+      const { error: problem } = await supabase.auth.updateUser({
+        data: { username: name },
+        ...(user.email_confirmed_at && newPassword ? { password: newPassword } : {}),
+      });
       if (problem) throw problem;
     } catch (problem) {
       setError(authErrorMessage(problem, "Your username could not be saved. Try again."));
@@ -193,9 +205,7 @@ export function AuthPage() {
     const sentAt = Date.now();
     setNow(sentAt);
     setResendAt(sentAt + 60000);
-    setNotice(
-      "Check your inbox and spam folder. Enter the code here or open the link in the email.",
-    );
+    setNotice("Check your inbox and spam folder, then enter the verification code here.");
   }
 
   async function resendCode() {
@@ -238,32 +248,11 @@ export function AuthPage() {
         }
         return;
       }
-      if (mode === "signup") {
-        const { data, error: err } = await supabase.auth.signUp({
-          email: email.trim().toLowerCase(),
-          password,
-          options: {
-            data: {
-              full_name: displayName.trim(),
-              country: country.trim(),
-              account_type: accountType,
-            },
-            emailRedirectTo: `${window.location.origin}/auth`,
-          },
-        });
-        if (err) throw err;
-        if (!data.session) {
-          setNotice(
-            "Check your email to confirm your account. After confirming, log in and you'll return to where you left off.",
-          );
-        }
-      } else {
-        const { error: err } = await supabase.auth.signInWithPassword({
-          email: email.trim().toLowerCase(),
-          password,
-        });
-        if (err) throw err;
-      }
+      const { error: err } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+      });
+      if (err) throw err;
     } catch (err) {
       setError(authErrorMessage(err, "Could not sign in. Try again."));
     } finally {
@@ -344,6 +333,22 @@ export function AuthPage() {
               {error}
             </p>
           )}
+          {user.email_confirmed_at && (
+            <label className="grid gap-1 text-sm font-semibold">
+              Set a password (optional)
+              <input
+                type="password"
+                className="lab-input"
+                autoComplete="new-password"
+                minLength={6}
+                value={newPassword}
+                onChange={(event) => setNewPassword(event.target.value)}
+              />
+              <span className="text-xs font-normal text-muted-foreground">
+                Use at least 6 characters to log in with a password next time.
+              </span>
+            </label>
+          )}
           <button className="lab-button" disabled={busy}>
             {busy ? "Saving…" : "Save and continue"}
           </button>
@@ -370,7 +375,7 @@ export function AuthPage() {
           <p className="mt-2 text-sm text-muted-foreground">
             {mode === "login"
               ? "Log in to sync your practice results and progress."
-              : "Sign up to keep your study progress across devices."}
+              : "Verify your email with a code or sign up with Google. You can set a password after verification."}
           </p>
 
           {!codeEmail && (
@@ -381,6 +386,8 @@ export function AuthPage() {
                 disabled={busy}
                 onClick={() => {
                   setMode(mode === "login" ? "signup" : "login");
+                  setMethod("code");
+                  setPassword("");
                   setError(null);
                   setNotice(null);
                 }}
@@ -431,24 +438,26 @@ export function AuthPage() {
                 </span>
                 <span className="h-px flex-1 bg-line" />
               </div>
-              <div className="mb-5 grid grid-cols-2 gap-2" aria-label="Sign-in method">
-                {(["code", "password"] as const).map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    disabled={busy}
-                    aria-pressed={method === value}
-                    onClick={() => {
-                      setMethod(value);
-                      setError(null);
-                      setNotice(null);
-                    }}
-                    className={`rounded-full px-3 py-2 text-sm font-semibold ${method === value ? "bg-ink text-paper" : "border border-line"}`}
-                  >
-                    {value === "code" ? "Email code" : "Password"}
-                  </button>
-                ))}
-              </div>
+              {mode === "login" && (
+                <div className="mb-5 grid grid-cols-2 gap-2" aria-label="Sign-in method">
+                  {(["code", "password"] as const).map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      disabled={busy}
+                      aria-pressed={method === value}
+                      onClick={() => {
+                        setMethod(value);
+                        setError(null);
+                        setNotice(null);
+                      }}
+                      className={`rounded-full px-3 py-2 text-sm font-semibold ${method === value ? "bg-ink text-paper" : "border border-line"}`}
+                    >
+                      {value === "code" ? "Email code" : "Password"}
+                    </button>
+                  ))}
+                </div>
+              )}
             </>
           )}
 
@@ -532,7 +541,7 @@ export function AuthPage() {
                       <input
                         type="password"
                         required
-                        minLength={mode === "signup" ? 6 : undefined}
+                        autoComplete="current-password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         className="rounded-xl border border-line bg-paper px-4 py-2.5 text-sm outline-none focus:border-tomato"

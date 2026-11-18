@@ -8,6 +8,7 @@ export function LoginStreak({ userId }: { userId: string }) {
     queryKey: ["student-check-in", userId],
     queryFn: async () => {
       const { data, error } = await supabase.rpc("check_in_student").single();
+      if (error?.code === "PGRST202") return null;
       if (error) throw error;
       return data;
     },
@@ -15,6 +16,7 @@ export function LoginStreak({ userId }: { userId: string }) {
     refetchInterval: 300_000,
     retry: false,
   });
+  if (data === null) return null;
   const days = data?.streak_days;
   const label = days === undefined ? "Login streak" : `${days}-day login streak`;
 

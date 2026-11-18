@@ -11,6 +11,7 @@ const auth = vi.hoisted(() => ({
   updateUser: vi.fn(),
   claimRole: vi.fn(),
   signInWithOAuth: vi.fn(),
+  signInWithPassword: vi.fn(),
 }));
 vi.mock("@/hooks/use-auth", () => ({ useAuth: () => ({ user: auth.user, loading: false }) }));
 vi.mock("@/integrations/supabase/client", () => ({
@@ -30,6 +31,7 @@ beforeEach(() => {
   auth.configured = true;
   auth.user = null;
   auth.signInWithOtp.mockResolvedValue({ error: null });
+  auth.signInWithPassword.mockResolvedValue({ error: null });
   auth.verifyOtp.mockResolvedValue({ error: new Error("Code expired. Request a new code.") });
   auth.signInWithOAuth.mockResolvedValue({
     data: { url: "https://example.test/oauth" },
@@ -200,5 +202,31 @@ describe("Email code sign-in", () => {
     fireEvent.click(screen.getByRole("button", { name: "Send code to email" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("not available in this preview");
     expect(auth.signInWithOtp).not.toHaveBeenCalled();
+  });
+});
+
+describe("Password login", () => {
+  it("uses the password endpoint without sending a code or link", async () => {
+    render(<AuthPage />);
+    fireEvent.click(screen.getByRole("button", { name: /^Password$/ }));
+    enterEmail();
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "test-password" } });
+    fireEvent.submit(screen.getByLabelText("Password").closest("form")!);
+    await waitFor(() =>
+      expect(auth.signInWithPassword).toHaveBeenCalledWith({
+        email: "learner@gmail.com",
+        password: "test-password",
+      }),
+    );
+    expect(auth.signInWithOtp).not.toHaveBeenCalled();
+    expect(screen.queryByLabelText("Verification code")).not.toBeInTheDocument();
+  });
+
+  it("moves signup to email code even when Password was selected", () => {
+    render(<AuthPage />);
+    fireEvent.click(screen.getByRole("button", { name: /^Password$/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Create an account" }));
+    expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Send code to email" })).toBeEnabled();
   });
 });
