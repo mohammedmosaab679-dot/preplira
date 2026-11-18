@@ -181,25 +181,14 @@ export function AuthPage() {
     }
   }
 
-  async function sendCode() {
-    const address = codeEmail ?? email.trim().toLowerCase();
-    const { error: sendError } = await supabase.auth.signInWithOtp({
-      email: address,
-      options: {
-        shouldCreateUser: mode === "signup",
-        emailRedirectTo: `${window.location.origin}/auth`,
-        ...(mode === "signup"
-          ? {
-              data: {
-                full_name: displayName.trim(),
-                country: country.trim(),
-                account_type: accountType,
-              },
-            }
-          : {}),
-      },
-    });
-    if (sendError) throw sendError;
+  const emailRedirectTo = () => `${window.location.origin}/auth`;
+  const signupDetails = () => ({
+    full_name: displayName.trim(),
+    country: country.trim(),
+    account_type: accountType,
+  });
+
+  function showCodeEntry(address: string) {
     setCodeEmail(address);
     setCode("");
     const sentAt = Date.now();
@@ -208,13 +197,36 @@ export function AuthPage() {
     setNotice("Check your inbox and spam folder, then enter the verification code here.");
   }
 
+  async function sendCode() {
+    const address = codeEmail ?? email.trim().toLowerCase();
+    const { error: sendError } = await supabase.auth.signInWithOtp({
+      email: address,
+      options: {
+        shouldCreateUser: mode === "signup",
+        emailRedirectTo: emailRedirectTo(),
+        ...(mode === "signup" ? { data: signupDetails() } : {}),
+      },
+    });
+    if (sendError) throw sendError;
+    showCodeEntry(address);
+  }
   async function resendCode() {
     if (busy || resendSeconds > 0) return;
     setBusy(true);
     setError(null);
     setNotice(null);
     try {
-      await sendCode();
+      if (codeEmail && mode === "signup" && method === "password") {
+        const { error: resendError } = await supabase.auth.resend({
+          type: "signup",
+          email: codeEmail,
+          options: { emailRedirectTo: emailRedirectTo() },
+        });
+        if (resendError) throw resendError;
+        showCodeEntry(codeEmail);
+      } else {
+        await sendCode();
+      }
     } catch (err) {
       setError(authErrorMessage(err, "Could not send a new code. Try again."));
     } finally {
@@ -235,24 +247,38 @@ export function AuthPage() {
     setBusy(true);
     try {
       rememberSignIn(accountType, search.returnTo);
-      if (method === "code") {
-        if (codeEmail) {
-          const { error: verifyError } = await supabase.auth.verifyOtp({
-            email: codeEmail,
-            token: code.trim(),
-            type: "email",
-          });
-          if (verifyError) throw verifyError;
-        } else {
-          await sendCode();
-        }
+      if (codeEmail) {
+        const { error: verifyError } = await supabase.auth.verifyOtp({
+          email: codeEmail,
+          token: code.trim(),
+          type: "email",
+        });
+        if (verifyError) throw verifyError;
         return;
       }
-      const { error: err } = await supabase.auth.signInWithPassword({
-        email: email.trim().toLowerCase(),
+      if (method === "code") {
+        await sendCode();
+        return;
+      }
+
+      const address = email.trim().toLowerCase();
+      if (mode === "signup") {
+        const { data, error: signupError } = await supabase.auth.signUp({
+          email: address,
+          password,
+          options: { data: signupDetails(), emailRedirectTo: emailRedirectTo() },
+        });
+        if (signupError) throw signupError;
+        setPassword("");
+        if (!data.session) showCodeEntry(address);
+        return;
+      }
+
+      const { error: loginError } = await supabase.auth.signInWithPassword({
+        email: address,
         password,
       });
-      if (err) throw err;
+      if (loginError) throw loginError;
     } catch (err) {
       setError(authErrorMessage(err, "Could not sign in. Try again."));
     } finally {
@@ -333,7 +359,7 @@ export function AuthPage() {
               {error}
             </p>
           )}
-          {user.email_confirmed_at && (
+          {user.email_confirmed_at && !(mode === "signup" && method === "password") && (
             <label className="grid gap-1 text-sm font-semibold">
               Set a password (optional)
               <input
@@ -375,7 +401,7 @@ export function AuthPage() {
           <p className="mt-2 text-sm text-muted-foreground">
             {mode === "login"
               ? "Log in to sync your practice results and progress."
-              : "Verify your email with a code or sign up with Google. You can set a password after verification."}
+              : "Create an account with an email code, a password, or Google."}
           </p>
 
           {!codeEmail && (
@@ -438,26 +464,27 @@ export function AuthPage() {
                 </span>
                 <span className="h-px flex-1 bg-line" />
               </div>
-              {mode === "login" && (
-                <div className="mb-5 grid grid-cols-2 gap-2" aria-label="Sign-in method">
-                  {(["code", "password"] as const).map((value) => (
-                    <button
-                      key={value}
-                      type="button"
-                      disabled={busy}
-                      aria-pressed={method === value}
-                      onClick={() => {
-                        setMethod(value);
-                        setError(null);
-                        setNotice(null);
-                      }}
-                      className={`rounded-full px-3 py-2 text-sm font-semibold ${method === value ? "bg-ink text-paper" : "border border-line"}`}
-                    >
-                      {value === "code" ? "Email code" : "Password"}
-                    </button>
-                  ))}
-                </div>
-              )}
+              <div
+                className="mb-5 grid grid-cols-2 gap-2"
+                aria-label={mode === "signup" ? "Signup method" : "Sign-in method"}
+              >
+                {(["code", "password"] as const).map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    disabled={busy}
+                    aria-pressed={method === value}
+                    onClick={() => {
+                      setMethod(value);
+                      setError(null);
+                      setNotice(null);
+                    }}
+                    className={`rounded-full px-3 py-2 text-sm font-semibold ${method === value ? "bg-ink text-paper" : "border border-line"}`}
+                  >
+                    {value === "code" ? "Email code" : "Password"}
+                  </button>
+                ))}
+              </div>
             </>
           )}
 
@@ -541,12 +568,19 @@ export function AuthPage() {
                       <input
                         type="password"
                         required
-                        autoComplete="current-password"
+                        autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                        minLength={mode === "signup" ? 6 : undefined}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         className="rounded-xl border border-line bg-paper px-4 py-2.5 text-sm outline-none focus:border-tomato"
                         placeholder="••••••••"
                       />
+                      {mode === "signup" && (
+                        <span className="text-xs font-normal text-muted-foreground">
+                          Use at least 6 characters. Verify your email once to activate your
+                          account.
+                        </span>
+                      )}
                     </label>
                   )}
                 </>
@@ -577,13 +611,13 @@ export function AuthPage() {
             >
               {busy
                 ? "One moment…"
-                : method === "code"
-                  ? codeEmail
-                    ? "Verify code and continue"
-                    : "Send code to email"
-                  : mode === "login"
-                    ? "Log in"
-                    : "Sign up"}
+                : codeEmail
+                  ? "Verify code and continue"
+                  : method === "code"
+                    ? "Send code to email"
+                    : mode === "login"
+                      ? "Log in"
+                      : "Sign up with password"}
             </button>
           </form>
 

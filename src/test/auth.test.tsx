@@ -12,6 +12,7 @@ const auth = vi.hoisted(() => ({
   claimRole: vi.fn(),
   signInWithOAuth: vi.fn(),
   signInWithPassword: vi.fn(),
+  signUp: vi.fn(),
 }));
 vi.mock("@/hooks/use-auth", () => ({ useAuth: () => ({ user: auth.user, loading: false }) }));
 vi.mock("@/integrations/supabase/client", () => ({
@@ -32,6 +33,7 @@ beforeEach(() => {
   auth.user = null;
   auth.signInWithOtp.mockResolvedValue({ error: null });
   auth.signInWithPassword.mockResolvedValue({ error: null });
+  auth.signUp.mockResolvedValue({ data: { session: null }, error: null });
   auth.verifyOtp.mockResolvedValue({ error: new Error("Code expired. Request a new code.") });
   auth.signInWithOAuth.mockResolvedValue({
     data: { url: "https://example.test/oauth" },
@@ -222,11 +224,34 @@ describe("Password login", () => {
     expect(screen.queryByLabelText("Verification code")).not.toBeInTheDocument();
   });
 
-  it("moves signup to email code even when Password was selected", () => {
+  it("lets a new user choose a password and verify the account by code", async () => {
     render(<AuthPage />);
-    fireEvent.click(screen.getByRole("button", { name: /^Password$/ }));
     fireEvent.click(screen.getByRole("button", { name: "Create an account" }));
-    expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Send code to email" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: /^Password$/ }));
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Sam" } });
+    fireEvent.change(screen.getByLabelText(/^Country/), { target: { value: "Egypt" } });
+    enterEmail();
+    fireEvent.change(screen.getByLabelText(/^Password/), { target: { value: "test-password" } });
+    fireEvent.click(screen.getByRole("button", { name: "Sign up with password" }));
+
+    const code = await screen.findByLabelText("Verification code");
+    expect(auth.signUp).toHaveBeenCalledWith({
+      email: "learner@gmail.com",
+      password: "test-password",
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth`,
+        data: { full_name: "Sam", country: "Egypt", account_type: "student" },
+      },
+    });
+    expect(auth.signInWithOtp).not.toHaveBeenCalled();
+    fireEvent.change(code, { target: { value: "123456" } });
+    fireEvent.click(screen.getByRole("button", { name: "Verify code and continue" }));
+    await waitFor(() =>
+      expect(auth.verifyOtp).toHaveBeenCalledWith({
+        email: "learner@gmail.com",
+        token: "123456",
+        type: "email",
+      }),
+    );
   });
 });
