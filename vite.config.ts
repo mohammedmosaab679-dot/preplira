@@ -67,6 +67,7 @@ export default defineConfig({
           "OPENAI_MODEL",
           "AI_PREVIEW_FREE",
           "SUPABASE_SERVICE_ROLE_KEY",
+          "PREPLIRA_USERNAME_NAMESPACE",
           "SUPABASE_URL",
           "SUPABASE_PUBLISHABLE_KEY",
         ]) {

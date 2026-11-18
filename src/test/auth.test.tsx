@@ -12,8 +12,11 @@ const auth = vi.hoisted(() => ({
   claimRole: vi.fn(),
   signInWithOAuth: vi.fn(),
   signInWithPassword: vi.fn(),
-  signUp: vi.fn(),
+  usernamePassword: vi.fn(),
+  setSession: vi.fn(),
 }));
+vi.mock("@tanstack/react-start", () => ({ useServerFn: () => auth.usernamePassword }));
+vi.mock("@/lib/username-password.functions", () => ({ usernamePassword: vi.fn() }));
 vi.mock("@/hooks/use-auth", () => ({ useAuth: () => ({ user: auth.user, loading: false }) }));
 vi.mock("@/integrations/supabase/client", () => ({
   isSupabaseConfigured: () => auth.configured,
@@ -33,7 +36,10 @@ beforeEach(() => {
   auth.user = null;
   auth.signInWithOtp.mockResolvedValue({ error: null });
   auth.signInWithPassword.mockResolvedValue({ error: null });
-  auth.signUp.mockResolvedValue({ data: { session: null }, error: null });
+  auth.usernamePassword.mockResolvedValue({
+    session: { access_token: "test-access", refresh_token: "test-refresh" },
+  });
+  auth.setSession.mockResolvedValue({ error: null });
   auth.verifyOtp.mockResolvedValue({ error: new Error("Code expired. Request a new code.") });
   auth.signInWithOAuth.mockResolvedValue({
     data: { url: "https://example.test/oauth" },
@@ -233,7 +239,9 @@ describe("Password login", () => {
   it("uses the password endpoint without sending a code or link", async () => {
     render(<AuthPage />);
     fireEvent.click(screen.getByRole("button", { name: /^Password$/ }));
-    enterEmail();
+    fireEvent.change(screen.getByLabelText("Username or email"), {
+      target: { value: "learner@gmail.com" },
+    });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "test-password" } });
     fireEvent.submit(screen.getByLabelText("Password").closest("form")!);
     await waitFor(() =>
@@ -246,34 +254,46 @@ describe("Password login", () => {
     expect(screen.queryByLabelText("Verification code")).not.toBeInTheDocument();
   });
 
-  it("lets a new user choose a password and verify the account by code", async () => {
+  it("creates a username account and starts a session without email", async () => {
     render(<AuthPage />);
     fireEvent.click(screen.getByRole("button", { name: "Create an account" }));
     fireEvent.click(screen.getByRole("button", { name: /^Password$/ }));
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Sam" } });
     fireEvent.change(screen.getByLabelText(/^Country/), { target: { value: "Egypt" } });
-    enterEmail();
+    fireEvent.change(screen.getByLabelText("Username"), { target: { value: "sam3" } });
     fireEvent.change(screen.getByLabelText(/^Password/), { target: { value: "test-password" } });
     fireEvent.click(screen.getByRole("button", { name: "Sign up with password" }));
 
-    const code = await screen.findByLabelText("Verification code");
-    expect(auth.signUp).toHaveBeenCalledWith({
-      email: "learner@gmail.com",
-      password: "test-password",
-      options: {
-        emailRedirectTo: `${window.location.origin}/auth`,
-        data: { full_name: "Sam", country: "Egypt", account_type: "student" },
+    await waitFor(() =>
+      expect(auth.setSession).toHaveBeenCalledWith({
+        access_token: "test-access",
+        refresh_token: "test-refresh",
+      }),
+    );
+    expect(auth.usernamePassword).toHaveBeenCalledWith({
+      data: {
+        mode: "signup",
+        username: "sam3",
+        password: "test-password",
+        displayName: "Sam",
+        country: "Egypt",
+        accountType: "student",
       },
     });
     expect(auth.signInWithOtp).not.toHaveBeenCalled();
-    fireEvent.change(code, { target: { value: "123456" } });
-    fireEvent.click(screen.getByRole("button", { name: "Verify code and continue" }));
-    await waitFor(() =>
-      expect(auth.verifyOtp).toHaveBeenCalledWith({
-        email: "learner@gmail.com",
-        token: "123456",
-        type: "email",
-      }),
-    );
+    expect(screen.queryByLabelText("Verification code")).not.toBeInTheDocument();
+  });
+
+  it("logs in with a username and never requests a verification code", async () => {
+    render(<AuthPage />);
+    fireEvent.click(screen.getByRole("button", { name: /^Password$/ }));
+    fireEvent.change(screen.getByLabelText("Username or email"), { target: { value: "Sam3" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "test-password" } });
+    fireEvent.click(screen.getByRole("button", { name: /^Log in$/ }));
+    await waitFor(() => expect(auth.setSession).toHaveBeenCalledOnce());
+    expect(auth.usernamePassword).toHaveBeenCalledWith({
+      data: { mode: "login", username: "Sam3", password: "test-password" },
+    });
+    expect(auth.signInWithOtp).not.toHaveBeenCalled();
   });
 });

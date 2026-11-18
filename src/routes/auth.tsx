@@ -1,3 +1,5 @@
+import { useServerFn } from "@tanstack/react-start";
+import { usernamePassword } from "@/lib/username-password.functions";
 import { WelcomeTour } from "@/components/WelcomeTour";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -92,6 +94,7 @@ export const Route = createFileRoute("/auth")({
 
 export function AuthPage() {
   const search = Route.useSearch();
+  const signInByUsername = useServerFn(usernamePassword);
   const [accountType, setAccountType] = useState<"student" | "teacher">("student");
   const { user, loading } = useAuth();
   const hasUsername = typeof user?.user_metadata["username"] === "string";
@@ -100,6 +103,7 @@ export function AuthPage() {
   const [newPassword, setNewPassword] = useState("");
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
+  const [loginName, setLoginName] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [country, setCountry] = useState("");
@@ -112,7 +116,7 @@ export function AuthPage() {
   const [resendAt, setResendAt] = useState(0);
   const [now, setNow] = useState(Date.now());
   const [emailWait, setEmailWait] = useState<EmailWait | null>(null);
-  const isSendingEmail = !codeEmail && (mode === "signup" || method === "code");
+  const isSendingEmail = !codeEmail && method === "code";
   const emailAddress = codeEmail ?? email.trim().toLowerCase();
   const activeWait =
     (codeEmail || isSendingEmail) && (!emailWait?.address || emailWait.address === emailAddress)
@@ -256,17 +260,7 @@ export function AuthPage() {
     setError(null);
     setNotice(null);
     try {
-      if (codeEmail && mode === "signup" && method === "password") {
-        const { error: resendError } = await supabase.auth.resend({
-          type: "signup",
-          email: codeEmail,
-          options: { emailRedirectTo: emailRedirectTo() },
-        });
-        if (resendError) throw resendError;
-        showCodeEntry(codeEmail);
-      } else {
-        await sendCode();
-      }
+      await sendCode();
     } catch (err) {
       handleEmailSendError(err, "Could not send a new code. Try again.");
     } finally {
@@ -302,24 +296,35 @@ export function AuthPage() {
         return;
       }
 
-      const address = email.trim().toLowerCase();
-      if (mode === "signup") {
-        const { data, error: signupError } = await supabase.auth.signUp({
-          email: address,
+      const identifier = loginName.trim();
+      if (mode === "login" && identifier.includes("@")) {
+        const { error: loginError } = await supabase.auth.signInWithPassword({
+          email: identifier.toLowerCase(),
           password,
-          options: { data: signupDetails(), emailRedirectTo: emailRedirectTo() },
         });
-        if (signupError) throw signupError;
-        setPassword("");
-        if (!data.session) showCodeEntry(address);
+        if (loginError) throw loginError;
         return;
       }
 
-      const { error: loginError } = await supabase.auth.signInWithPassword({
-        email: address,
-        password,
+      if (!/^[A-Za-z0-9._]{3,20}$/.test(identifier)) {
+        setError("Enter a username with 3–20 letters, numbers, dots, or underscores.");
+        return;
+      }
+
+      const credentials = { username: identifier, password };
+      const result = await signInByUsername({
+        data:
+          mode === "signup"
+            ? { mode, ...credentials, displayName, country, accountType }
+            : { mode, ...credentials },
       });
-      if (loginError) throw loginError;
+      if (result.error || !result.session) {
+        setError(result.error ?? "Could not start your session. Try logging in.");
+        return;
+      }
+      const { error: sessionError } = await supabase.auth.setSession(result.session);
+      if (sessionError) throw sessionError;
+      setPassword("");
     } catch (err) {
       if (isSendingEmail) handleEmailSendError(err, "Could not send a code. Try again.");
       else setError(authErrorMessage(err, "Could not sign in. Try again."));
@@ -587,23 +592,38 @@ export function AuthPage() {
                       </label>
                     </>
                   )}
-                  <label className="grid gap-1.5 text-sm font-medium">
-                    Email
-                    <input
-                      type="email"
-                      autoComplete="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="rounded-xl border border-line bg-paper px-4 py-2.5 text-sm outline-none focus:border-tomato"
-                      placeholder="you@gmail.com"
-                    />
-                    {method === "code" && (
-                      <span className="text-xs font-normal text-muted-foreground">
-                        Use Gmail or any other email. We'll send you a one-time code.
-                      </span>
-                    )}
-                  </label>
+                  {method === "code" ? (
+                    <label className="grid gap-1.5 text-sm font-medium">
+                      Email
+                      <input
+                        type="email"
+                        autoComplete="email"
+                        required
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
+                        className="lab-input"
+                        placeholder="you@gmail.com"
+                      />
+                    </label>
+                  ) : (
+                    <label className="grid gap-1.5 text-sm font-medium">
+                      {mode === "signup" ? "Username" : "Username or email"}
+                      <input
+                        type="text"
+                        autoComplete="username"
+                        autoCapitalize="none"
+                        required
+                        pattern={mode === "signup" ? "[A-Za-z0-9._]{3,20}" : undefined}
+                        maxLength={mode === "signup" ? 20 : 254}
+                        value={loginName}
+                        onChange={(event) => setLoginName(event.target.value)}
+                        className="lab-input"
+                        placeholder={
+                          mode === "signup" ? "e.g. satlearner" : "Your username or email"
+                        }
+                      />
+                    </label>
+                  )}
                   {method === "password" && (
                     <label className="grid gap-1.5 text-sm font-medium">
                       Password
@@ -611,7 +631,8 @@ export function AuthPage() {
                         type="password"
                         required
                         autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                        minLength={mode === "signup" ? 6 : undefined}
+                        minLength={mode === "signup" ? 8 : undefined}
+                        maxLength={mode === "signup" ? 128 : undefined}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         className="rounded-xl border border-line bg-paper px-4 py-2.5 text-sm outline-none focus:border-tomato"
@@ -619,8 +640,8 @@ export function AuthPage() {
                       />
                       {mode === "signup" && (
                         <span className="text-xs font-normal text-muted-foreground">
-                          Use at least 6 characters. Verify your email once to activate your
-                          account.
+                          Use at least 8 characters. Save your password somewhere safe.
+                          Username-only accounts have no email reset.
                         </span>
                       )}
                     </label>
