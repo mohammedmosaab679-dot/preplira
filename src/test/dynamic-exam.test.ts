@@ -1,4 +1,7 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { GeometryDiagram } from "@/components/GeometryDiagram";
 import { cleanNumericAnswer, isCorrect, type ExamQuestion } from "@/lib/exam-bank";
 import {
   advanceExam,
@@ -83,6 +86,23 @@ describe("Practice Tests 301 to 500", { timeout: 60000 }, () => {
         }
       }
     }
+  });
+
+  it("includes literary passages, graphs and drawn figures in every test", () => {
+    tests.forEach((questions) => {
+      const english = questions.filter((q) => q.section === "rw");
+      const math = questions.filter((q) => q.section === "math");
+      expect(
+        english.filter((q) => /^(It was |In this poem|In this scene)/.test(q.passage)),
+      ).toHaveLength(2);
+      expect(english.filter((q) => q.figure?.kind === "bars")).toHaveLength(2);
+      expect(math.filter((q) => q.figure).length).toBeGreaterThanOrEqual(2);
+      for (const q of questions.filter((item) => item.figure)) {
+        const html = renderToStaticMarkup(createElement(GeometryDiagram, { question: q }));
+        expect(html).toContain("<svg");
+        expect(html).not.toMatch(/undefined|NaN/);
+      }
+    });
   });
 
   it("gives generated questions different wording and numbers across all 200 tests", () => {

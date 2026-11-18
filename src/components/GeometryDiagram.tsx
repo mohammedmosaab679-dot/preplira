@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { ExamQuestion } from "@/lib/exam-bank";
+import { ExamFigureView } from "@/components/ExamFigureView";
 import { deliveryFrequency, mathModuleTwoParameters } from "@/lib/math-module-two";
 import { mathVariantParameters } from "@/lib/math-practice-variants";
 
@@ -351,8 +352,9 @@ function sketchFor(family: string, a: number, b: number): Sketch | undefined {
 export function GeometryDiagram({
   question,
 }: {
-  question: Pick<ExamQuestion, "id" | "section" | "artwork" | "skill">;
+  question: Pick<ExamQuestion, "id" | "section" | "artwork" | "skill" | "figure">;
 }) {
+  if (question.figure) return <ExamFigureView figure={question.figure} />;
   if (
     question.section !== "math" ||
     question.artwork ||

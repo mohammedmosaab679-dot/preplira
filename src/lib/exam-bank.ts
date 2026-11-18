@@ -24,10 +24,27 @@ import { ALL_QUESTIONS, questionKey, type Question } from "./question-bank";
 
 export type ExamSection = "rw" | "math";
 export type Difficulty = "foundation" | "standard" | "advanced";
+export type ExamFigure =
+  | { kind: "bars"; title: string; bars: { label: string; value: number }[] }
+  | {
+      kind: "scatter";
+      xLabel: string;
+      yLabel: string;
+      points: [number, number][];
+      slope: number;
+      intercept: number;
+    }
+  | { kind: "right-triangle"; vertical: string; base: string; hypotenuse: string }
+  | { kind: "rectangle"; length: string; width: string }
+  | { kind: "sector"; radius: string; angle: number }
+  | { kind: "circle"; radius: string }
+  | { kind: "triangle"; angles: [string, string, string] }
+  | { kind: "parallel"; first: string; second: string };
 export type ExamQuestion = {
   id: string;
   source?: string;
   artwork?: string;
+  figure?: ExamFigure;
   acceptedAnswers?: string[];
   section: ExamSection;
   skill: string;

@@ -20,7 +20,11 @@ vi.mock("@/lib/username-password.functions", () => ({ usernamePassword: vi.fn() 
 vi.mock("@/hooks/use-auth", () => ({ useAuth: () => ({ user: auth.user, loading: false }) }));
 vi.mock("@/integrations/supabase/client", () => ({
   isSupabaseConfigured: () => auth.configured,
-  supabase: { auth, rpc: auth.claimRole },
+  supabase: {
+    auth,
+    rpc: auth.claimRole,
+    from: () => ({ update: () => ({ eq: async () => ({ error: null }) }) }),
+  },
 }));
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => () => ({ useSearch: () => ({}) }),
@@ -112,6 +116,28 @@ it("prompts a signed-in user who has not set a username", () => {
   render(<AuthPage />);
   expect(screen.getByRole("heading", { name: "Choose a username" })).toBeVisible();
   expect(screen.getByLabelText("Username")).toBeVisible();
+});
+
+it("saves the username when the optional password matches the current one", async () => {
+  auth.user = {
+    id: "learner",
+    email_confirmed_at: "2026-01-01T00:00:00Z",
+    user_metadata: {},
+  } as typeof auth.user;
+  auth.updateUser
+    .mockResolvedValueOnce({
+      error: Object.assign(new Error("New password should be different from the old password."), {
+        code: "same_password",
+      }),
+    })
+    .mockResolvedValueOnce({ error: null });
+  render(<AuthPage />);
+  fireEvent.change(screen.getByLabelText("Username"), { target: { value: "learner_1" } });
+  fireEvent.change(screen.getByLabelText(/Set a password/), { target: { value: "same-pass" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
+  await waitFor(() => expect(auth.updateUser).toHaveBeenCalledTimes(2));
+  expect(auth.updateUser).toHaveBeenLastCalledWith({ data: { username: "learner_1" } });
+  expect(screen.queryByRole("alert")).toBeNull();
 });
 
 it.each([

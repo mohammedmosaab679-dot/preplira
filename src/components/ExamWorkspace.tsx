@@ -577,6 +577,7 @@ export function ExamWorkspace<T extends WorkspaceState>({
                     {markedText(q.passage, "passage", highlights)}
                   </p>
                 </div>
+                {q.figure && <GeometryDiagram question={q} />}
               </section>
               <div className="exam-divider">
                 <button

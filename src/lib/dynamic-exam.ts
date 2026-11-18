@@ -1,4 +1,4 @@
-import type { Difficulty, ExamQuestion } from "./exam-bank";
+import type { Difficulty, ExamFigure, ExamQuestion } from "./exam-bank";
 
 /**
  * Original, seeded questions for Practice Tests 301+ and Adaptive Tests 101+.
@@ -13,6 +13,7 @@ type Random = {
 };
 type Built = Pick<ExamQuestion, "prompt" | "choices" | "answer" | "explanation" | "input"> & {
   passage?: string;
+  figure?: ExamFigure;
 };
 type Family = { id: string; skill: string; make: (r: Random, style: 0 | 1) => Built };
 type Tier = "easy" | "medium" | "hard";
@@ -1715,6 +1716,121 @@ const BALANCE_MATH: Record<Tier, Family[]> = {
 };
 (Object.keys(BALANCE_MATH) as Tier[]).forEach((tier) => MATH[tier].push(...BALANCE_MATH[tier]));
 
+const CHART_MATH: Family[] = [
+  {
+    id: "scatter-trend",
+    skill: DATA,
+    make: (r, s) => {
+      const m = r.int(2, 6),
+        b = r.int(2, 15),
+        k = r.int(9, 16),
+        [xLabel, yLabel] = r.pick([
+          ["Hours practiced", "Points earned"],
+          ["Weeks of training", "Laps completed"],
+          ["Days of growth", "Plant height (cm)"],
+          ["Workers", "Boxes packed"],
+        ] as const);
+      const points = [1, 2, 3, 4, 5, 6, 7, 8].map(
+        (x) => [x, m * x + b + r.int(-2, 2)] as [number, number],
+      );
+      const intro = `The scatterplot shows ${yLabel.toLowerCase()} and ${xLabel.toLowerCase()} for 8 groups. The line of best fit is y = ${m}x + ${b}.`;
+      const built = s
+        ? grid(
+            `${intro} By how much does the line predict y will increase when x increases by 1?`,
+            m,
+            `The slope of the line is ${m}.`,
+          )
+        : choice(
+            r,
+            `${intro} What value of y does the line predict when x = ${k}?`,
+            m * k + b,
+            [m * k, m + k + b, m * (k + 1) + b],
+            `${m}(${k}) + ${b} = ${m * k + b}.`,
+          );
+      return {
+        ...built,
+        figure: { kind: "scatter", xLabel, yLabel, points, slope: m, intercept: b },
+      };
+    },
+  },
+];
+MATH.medium.push(...CHART_MATH);
+
+function figureFor(id: string, prompt: string): ExamFigure | undefined {
+  const read = (pattern: RegExp) => pattern.exec(prompt);
+  if (id === "rectangle") {
+    const full = read(/length (\d+) and width (\d+)/);
+    if (full) return { kind: "rectangle", length: full[1]!, width: full[2]! };
+    const partial = read(/and length (\d+)/);
+    return partial ? { kind: "rectangle", length: partial[1]!, width: "?" } : undefined;
+  }
+  if (id === "right-triangle") {
+    const legs = read(/legs (\d+) and (\d+)/);
+    return legs
+      ? {
+          kind: "right-triangle",
+          vertical: legs[1]!,
+          base: legs[2]!,
+          hypotenuse: prompt.includes("hypotenuse") ? "?" : "",
+        }
+      : undefined;
+  }
+  if (id === "sector") {
+    const parts = read(/radius (\d+) and a central angle of (\d+)°/);
+    return parts ? { kind: "sector", radius: parts[1]!, angle: Number(parts[2]) } : undefined;
+  }
+  if (id === "circle-basics") {
+    const radius = read(/radius (\d+)/);
+    return radius ? { kind: "circle", radius: radius[1]! } : undefined;
+  }
+  if (id === "triangle-angles") {
+    const two = read(/measure (\d+)° and (\d+)°/);
+    if (two) return { kind: "triangle", angles: [`${two[1]}°`, `${two[2]}°`, "?"] };
+    const vertex = read(/vertex angle of (\d+)°/);
+    return vertex ? { kind: "triangle", angles: ["?", "?", `${vertex[1]}°`] } : undefined;
+  }
+  if (id === "parallel-angles") {
+    const angles = read(/\(([^)]+)\)° and \(([^)]+)\)°/);
+    return angles
+      ? { kind: "parallel", first: `(${angles[1]})°`, second: `(${angles[2]})°` }
+      : undefined;
+  }
+  if (id === "survey-share") {
+    const counts = read(
+      /recorded (\d+) students who (walk|ride a \w+), (\d+) who drive, and (\d+)/,
+    );
+    return counts
+      ? {
+          kind: "bars",
+          title: "Students by travel method",
+          bars: [
+            {
+              label: counts[2] === "walk" ? "Walk" : cap(counts[2]!.replace("ride a ", "")),
+              value: Number(counts[1]),
+            },
+            { label: "Drive", value: Number(counts[3]) },
+            { label: "Train", value: Number(counts[4]) },
+          ],
+        }
+      : undefined;
+  }
+  return undefined;
+}
+
+function prepareFamilyQuestion(
+  family: Family,
+  r: Random,
+  style: 0 | 1,
+  form: number,
+  slot: number,
+) {
+  const made = family.make(r, style);
+  if (made.figure) return made;
+  const built = renameUnknown(made, form, slot);
+  const figure = figureFor(family.id, built.prompt);
+  return figure ? { ...built, figure } : built;
+}
+
 const tierFor = (difficulty: Difficulty): Tier =>
   difficulty === "foundation" ? "easy" : difficulty === "advanced" ? "hard" : "medium";
 const familyOf = (id: string) => /^dyn-math-(.+)-s[01]-f\d+/.exec(id)?.[1];
@@ -1776,6 +1892,7 @@ function withAnswerFormat(built: Built, r: Random, studentResponse: boolean): Bu
   return {
     ...choice(r, built.prompt, right, wrong, built.explanation),
     ...(built.passage ? { passage: built.passage } : {}),
+    ...(built.figure ? { figure: built.figure } : {}),
   };
 }
 
@@ -1814,7 +1931,7 @@ export function blendDynamicMath(
       const r = random(mix(form, moduleNumber, slot, family.id.length, 41));
       const reserved = responseSlots.has(slot);
       const built = withAnswerFormat(
-        renameUnknown(family.make(r, style), form, slot),
+        prepareFamilyQuestion(family, r, style, form, slot),
         r,
         reserved || owedResponses > 0,
       );
@@ -2424,7 +2541,7 @@ function convention(r: Random, s: Study, pattern: number, { n, year }: Numbers):
     ...choice(r, ask, right, wrong, why),
     passage,
   });
-  switch (pattern % 6) {
+  switch (pattern % 10) {
     case 0:
       return make(
         `${stem}___ ${s.finding}.`,
@@ -2464,12 +2581,40 @@ function convention(r: Random, s: Study, pattern: number, { n, year }: Numbers):
         ["; … ;", "— … ,", ", … —"],
         "A matching pair of commas sets off the descriptive phrase.",
       );
-    default:
+    case 5:
       return make(
         `In ${year}, ${s.group} ___ ${n} ${s.item} ${s.place}.`,
         s.past,
         [`${s.base}s`, `will ${s.base}`, `is ${s.ing}`],
         `A completed action in ${year} calls for the past tense.`,
+      );
+    case 6:
+      return make(
+        `In ${year}, ${s.group} found that ${s.finding}___ however___ ${s.contrast}.`,
+        "; however,",
+        [", however,", "; however", ", however"],
+        "A semicolon joins the clauses, and a comma follows the transition.",
+      );
+    case 7:
+      return make(
+        `In ${year}, ${s.group}—a ${s.noun} devoted to ${s.topic}___ ${s.past} ${n} ${s.item} ${s.place}.`,
+        "—",
+        [",", ";", ":"],
+        "A second dash must close the phrase opened by the first dash.",
+      );
+    case 8:
+      return make(
+        `The ${n}-page ${year} report compared two ${n % 2 ? "sites" : "locations"}___ ${s.a} and ${s.b}.`,
+        ":",
+        [";", " that", " which"],
+        "A colon can introduce the items named by a complete clause.",
+      );
+    default:
+      return make(
+        `The ${n} ${s.item} that ${s.group} ${s.past} in ${year} ___ later described in a regional journal.`,
+        "were",
+        ["was", "being", "to be"],
+        `The plural subject "${s.item}" needs the finite verb "were."`,
       );
   }
 }
@@ -2530,14 +2675,14 @@ function notes(r: Random, s: Study, pattern: number, { year, x, gap }: Numbers):
   };
 }
 
-function evidence(r: Random, s: Study, { year, x, gap, form, order }: Numbers): Built {
+function evidence(r: Random, s: Study, { n, year, x, gap, form, order }: Numbers): Built {
   const y = x + 6 + (gap % 15);
   const z = x + 1 + ((form + order) % (y - x - 1));
-  const passage = `${cap(s.group)} reported these observation totals while studying ${s.item} in ${year}:\n• ${cap(s.a)}: ${x}\n• ${cap(s.b)}: ${y}\n• Comparison site: ${z}\nA researcher claims that ${s.b} had the highest total of the three locations.`;
+  const passage = `Over ${n} visits in ${year}, ${s.group} logged observations while studying ${s.item}. The graph shows the totals. A researcher claims that ${s.b} had the highest total of the three locations.`;
   return {
     ...choice(
       r,
-      "Which choice most effectively uses data from the text to support the researcher's claim?",
+      "Which choice most effectively uses data from the graph to support the researcher's claim?",
       `${cap(s.b)} had ${y}, compared with ${x} at ${s.a} and ${z} at the comparison site.`,
       [
         `${cap(s.a)} had ${x}, while the comparison site had ${z}.`,
@@ -2547,7 +2692,382 @@ function evidence(r: Random, s: Study, { year, x, gap, form, order }: Numbers): 
       "It is the only choice comparing that location with both others.",
     ),
     passage,
+    figure: {
+      kind: "bars",
+      title: "Observation totals",
+      bars: [
+        { label: cap(s.a.replace(/^the /, "")), value: x },
+        { label: cap(s.b.replace(/^the /, "")), value: y },
+        { label: "Comparison site", value: z },
+      ],
+    },
   };
+}
+
+type Scene = {
+  frame?: "poem" | "play";
+  subject?: string;
+  text: (name: string) => string;
+  truth: (name: string) => string;
+  falses: ((name: string) => string)[];
+  ending: string;
+  word: string;
+  meaning: string;
+  wrongMeanings: string[];
+};
+const WRITERS = [
+  "Mira",
+  "Tomas",
+  "Anika",
+  "Rafael",
+  "Lena",
+  "Idris",
+  "Noor",
+  "Mateo",
+  "Sana",
+  "Elias",
+  "Yuki",
+  "Dara",
+  "Kofi",
+  "Ines",
+  "Arjun",
+  "Talia",
+];
+const MOMENTS = [
+  "a rainy Tuesday in March",
+  "the first cold morning of October",
+  "a windless evening in June",
+  "the last Sunday of winter",
+  "a gray afternoon in November",
+  "an early hour in April",
+  "a humid night in August",
+  "the morning after the fair",
+  "a bright day in January",
+  "the quiet end of September",
+  "a stormy Friday in May",
+  "the longest evening of July",
+  "a foggy dawn in February",
+  "the week before the harvest",
+  "a mild night in December",
+  "the first warm day of spring",
+  "a dim morning in autumn",
+  "the eve of the town festival",
+  "a still noon in summer",
+  "a snowy Thursday in January",
+  "the hour before sunrise",
+  "a blue evening in October",
+  "a washed-out morning in April",
+  "a slow Sunday in August",
+  "the final night of the year",
+];
+const SCENES: Scene[] = [
+  {
+    text: (n) =>
+      `${n} unfolded the letter for the third time, as though its words might have rearranged themselves overnight. They had not. ${n} set the page beside the cold tea and looked out at the empty road.`,
+    truth: (n) => `${n} is struggling to accept what the letter says.`,
+    falses: [
+      (n) => `${n} has not yet read the letter.`,
+      (n) => `${n} is eager to share happy news.`,
+      (n) => `${n} is waiting for a visitor to bring more tea.`,
+    ],
+    ending: "It shows a turn from the letter toward a quiet sense of emptiness.",
+    word: "set",
+    meaning: "placed",
+    wrongMeanings: ["hardened", "scheduled", "decided"],
+  },
+  {
+    text: (n) =>
+      `The storm had spent itself by dawn, and ${n} climbed the lighthouse stairs with a lantern no longer needed. Still, ${n} polished the great lens until it shone, for a promise to the sea did not end with fair weather.`,
+    truth: (n) => `${n} regards the duty as lasting regardless of conditions.`,
+    falses: [
+      (n) => `${n} expects the storm to return within the hour.`,
+      (n) => `${n} resents having to maintain the lighthouse.`,
+      (n) => `${n} climbed the stairs to escape the rising water.`,
+    ],
+    ending: "It explains the devotion behind an apparently unnecessary task.",
+    word: "spent",
+    meaning: "exhausted",
+    wrongMeanings: ["purchased", "passed", "paid"],
+  },
+  {
+    text: (n) =>
+      `Every vendor on Mill Street knew that ${n} would haggle over a single pear, then leave a coin on the counter for the child sweeping the floor.`,
+    truth: (n) => `${n} is careful about small costs yet generous to others.`,
+    falses: [
+      (n) => `${n} is unknown to the vendors on Mill Street.`,
+      (n) => `${n} refuses to spend money on anything.`,
+      (n) => `${n} works alongside the child in the shop.`,
+    ],
+    ending: "It complicates the impression of thrift with an act of kindness.",
+    word: "sweeping",
+    meaning: "cleaning with a broom",
+    wrongMeanings: ["extensive", "curving", "winning easily"],
+  },
+  {
+    text: (n) =>
+      `${n} had planned to clear the overgrown garden in a single afternoon. Instead, the hours went to a patch of wild mint, where ${n} kept kneeling to breathe it in, the shovel forgotten in the grass.`,
+    truth: (n) => `${n} became absorbed in the garden rather than finishing the work.`,
+    falses: [
+      (n) => `${n} completed the planned work ahead of schedule.`,
+      (n) => `${n} dislikes the smell of the mint.`,
+      (n) => `${n} lost the shovel while digging.`,
+    ],
+    ending: "It shows how fully the original plan has been abandoned.",
+    word: "clear",
+    meaning: "remove the growth from",
+    wrongMeanings: ["explain", "brighten", "jump over"],
+  },
+  {
+    text: (n) =>
+      `When the whistle sounded, ${n} lifted one hand, then lowered it before anyone on the departing train could notice. The platform emptied slowly around that unfinished gesture.`,
+    truth: (n) => `${n} hesitates to show feeling openly.`,
+    falses: [
+      (n) => `${n} is boarding the departing train.`,
+      (n) => `${n} is signaling the engineer to stop.`,
+      (n) => `${n} did not know anyone on the train.`,
+    ],
+    ending: "It lingers on the gesture to emphasize what was left unexpressed.",
+    word: "sounded",
+    meaning: "was heard",
+    wrongMeanings: ["seemed", "measured", "was healthy"],
+  },
+  {
+    text: (n) =>
+      `${n} ran a thumb along the finished chair and frowned at a flaw no customer would ever find. By lamplight the plane was out again, curling thin ribbons of wood onto the floor.`,
+    truth: (n) => `${n} holds the work to an exacting personal standard.`,
+    falses: [
+      (n) => `${n} is responding to a customer's complaint.`,
+      (n) => `${n} has decided to discard the chair.`,
+      (n) => `${n} is learning woodworking for the first time.`,
+    ],
+    ending: "It shows that the small flaw is enough to restart the work.",
+    word: "plane",
+    meaning: "woodworking tool",
+    wrongMeanings: ["aircraft", "flat surface", "level of thought"],
+  },
+  {
+    text: (n) =>
+      `The new teacher's name was still chalked crookedly on the board when ${n} arrived, and the room smelled of rain and pencil shavings. ${n} chose a desk by the window, close enough to the door to leave unnoticed.`,
+    truth: (n) => `${n} feels unsure about remaining in the classroom.`,
+    falses: [
+      (n) => `${n} has attended this class for many years.`,
+      (n) => `${n} wants to sit beside the teacher.`,
+      (n) => `${n} wrote the name on the board.`,
+    ],
+    ending: "It reveals unease through a seemingly ordinary choice of seat.",
+    word: "close",
+    meaning: "near",
+    wrongMeanings: ["shut", "careful", "finish"],
+  },
+  {
+    text: (n) =>
+      `${n} had rowed this bend of the river for forty years and still slowed at the willows, the way one slows when passing an old friend's house.`,
+    truth: (n) => `${n} feels lasting affection for this stretch of river.`,
+    falses: [
+      (n) => `${n} is rowing the river for the first time.`,
+      (n) => `${n} fears the current near the willows.`,
+      (n) => `${n} is hurrying to reach a friend's house.`,
+    ],
+    ending: "It uses a comparison to convey warmth toward a familiar place.",
+    word: "bend",
+    meaning: "curve",
+    wrongMeanings: ["stoop", "yield", "knot"],
+  },
+  {
+    text: (n) =>
+      `The recipe called for patience, and ${n} had brought only hunger. The bread came from the oven as dense as a doorstop, yet ${n} cut the first slice with great ceremony.`,
+    truth: (n) => `${n} meets the disappointing result with good humor.`,
+    falses: [
+      (n) => `${n} followed the recipe with perfect care.`,
+      (n) => `${n} throws the bread away in anger.`,
+      (n) => `${n} is preparing the loaf for a formal banquet.`,
+    ],
+    ending: "It adds comic dignity to a small failure.",
+    word: "called for",
+    meaning: "required",
+    wrongMeanings: ["telephoned", "named aloud", "shouted to"],
+  },
+  {
+    text: (n) =>
+      `Snow had erased the path to the barn, but ${n} walked it anyway, each step placed from memory rather than sight.`,
+    truth: (n) => `${n} knows the route from long familiarity.`,
+    falses: [
+      (n) => `${n} has become lost in the snow.`,
+      (n) => `${n} is seeing the barn for the first time.`,
+      (n) => `${n} waits for the path to be cleared.`,
+    ],
+    ending: "It stresses how deeply the route has been learned.",
+    word: "erased",
+    meaning: "hidden from view",
+    wrongMeanings: ["forgiven", "corrected", "scratched"],
+  },
+  {
+    text: (n) =>
+      `Long after the audience had gone, ${n} stood at the center of the stage and spoke the last line once more, softly, to the rows of folded seats.`,
+    truth: (n) => `${n} is reluctant to let the performance end.`,
+    falses: [
+      (n) => `${n} is rehearsing for an audience that is still arriving.`,
+      (n) => `${n} has forgotten the final line.`,
+      (n) => `${n} is eager to leave the theater.`,
+    ],
+    ending: "It creates a mood of private farewell.",
+    word: "folded",
+    meaning: "closed flat",
+    wrongMeanings: ["failed", "blended", "surrendered"],
+  },
+  {
+    text: (n) =>
+      `${n} traced the inked coastline with one finger, naming harbors never visited, and for a moment the small attic room seemed to tilt like the deck of a ship.`,
+    truth: (n) => `${n} imagines journeys beyond the attic.`,
+    falses: [
+      (n) => `${n} has sailed to each of the harbors.`,
+      (n) => `${n} is repairing a damaged ship.`,
+      (n) => `${n} is afraid that the attic will collapse.`,
+    ],
+    ending: "It shows imagination briefly transforming an ordinary room.",
+    word: "traced",
+    meaning: "followed the line of",
+    wrongMeanings: ["investigated", "located", "decorated"],
+  },
+  {
+    frame: "poem",
+    subject: "the speaker",
+    text: () =>
+      `The kettle hums its small domestic tune,\nand I, who swore I'd leave this house by June,\nam counting cups again, and setting two.`,
+    truth: () => "The speaker remains attached to the home despite an earlier vow.",
+    falses: [
+      () => "The speaker has already moved far away.",
+      () => "The speaker is annoyed by the sound of the kettle.",
+      () => "The speaker is preparing a meal for a large gathering.",
+    ],
+    ending: "It reveals through a small action that the speaker has not left.",
+    word: "swore",
+    meaning: "promised firmly",
+    wrongMeanings: ["cursed", "guessed", "hoped"],
+  },
+  {
+    frame: "poem",
+    subject: "the speaker",
+    text: () =>
+      `Low tide has left its ledger on the sand:\nshell, rope, a bottle no one's message filled.\nI read the debts the ocean could not pay.`,
+    truth: () => "The speaker treats what the tide leaves behind as a kind of record.",
+    falses: [
+      () => "The speaker has found a message inside the bottle.",
+      () => "The speaker is collecting shells to sell.",
+      () => "The speaker fears the returning tide.",
+    ],
+    ending: "It extends the comparison of the shore to an account book.",
+    word: "ledger",
+    meaning: "record",
+    wrongMeanings: ["shelf", "boundary", "loan"],
+  },
+  {
+    frame: "poem",
+    subject: "the speaker",
+    text: () =>
+      `All winter the orchard kept its counsel,\nbare arms raised against the white.\nNow one bud breaks the long agreement.`,
+    truth: () => "The speaker sees the first bud as ending a long stillness.",
+    falses: [
+      () => "The speaker regrets that winter is ending.",
+      () => "The speaker believes the orchard has died.",
+      () => "The speaker is describing a harvest.",
+    ],
+    ending: "It marks a change from stillness to renewal.",
+    word: "counsel",
+    meaning: "silence",
+    wrongMeanings: ["lawyer", "advice", "committee"],
+  },
+  {
+    frame: "poem",
+    subject: "the speaker",
+    text: () =>
+      `My father's coat still keeps the shape of him;\nI wear it to the gate and no farther,\nas if the road might ask me who I am.`,
+    truth: () => "The speaker feels unsure about stepping into a father's place.",
+    falses: [
+      () => "The speaker is eager to travel far from home.",
+      () => "The speaker has bought the coat recently.",
+      () => "The speaker is waiting at the gate for a stranger.",
+    ],
+    ending: "It suggests hesitation about moving beyond what is familiar.",
+    word: "keeps",
+    meaning: "retains",
+    wrongMeanings: ["guards", "delays", "celebrates"],
+  },
+  {
+    frame: "play",
+    subject: "Orsa",
+    text: () =>
+      `HALE: You might have told me the well was dry.\nORSA: And spoil the one hopeful morning you've had all year?`,
+    truth: () => "Orsa withheld the news out of a wish to spare Hale.",
+    falses: [
+      () => "Orsa did not know that the well was dry.",
+      () => "Orsa wants Hale to leave the farm.",
+      () => "Orsa blames Hale for the dry well.",
+    ],
+    ending: "It reveals the motive behind Orsa's silence.",
+    word: "spoil",
+    meaning: "ruin",
+    wrongMeanings: ["rot", "indulge", "steal"],
+  },
+  {
+    frame: "play",
+    subject: "Corin",
+    text: () =>
+      `VALE: The curtain rises in five minutes.\nCORIN: Then I have five minutes in which I am still nobody.`,
+    truth: () => "Corin values a last moment before being seen by the public.",
+    falses: [
+      () => "Corin has forgotten when the show begins.",
+      () => "Corin wants the performance to start sooner.",
+      () => "Corin believes the show has been canceled.",
+    ],
+    ending: "It shows Corin's wish to hold on to the time before the performance.",
+    word: "still",
+    meaning: "even now",
+    wrongMeanings: ["motionless", "quiet", "nevertheless"],
+  },
+];
+
+function literary(r: Random, form: number, moduleNumber: 1 | 2): Built & { kind: number } {
+  const scene = SCENES[(form + moduleNumber * 5) % SCENES.length]!;
+  const name = WRITERS[(form * 3 + moduleNumber) % WRITERS.length]!;
+  const moment = MOMENTS[(form + moduleNumber * 2) % MOMENTS.length]!;
+  const kind = (form + moduleNumber) % 3;
+  const who = scene.subject ?? name;
+  const passage =
+    scene.frame === "poem"
+      ? `In this poem, set on ${moment}, the speaker reflects:\n${scene.text(name)}`
+      : scene.frame === "play"
+        ? `In this scene, set on ${moment}, two characters speak:\n${scene.text(name)}`
+        : `It was ${moment}. ${scene.text(name)}`;
+  const built =
+    kind === 0
+      ? choice(
+          r,
+          `Based on the text, what can most reasonably be inferred about ${who}?`,
+          scene.truth(name),
+          scene.falses.map((make) => make(name)),
+          "The details of the text support this reading.",
+        )
+      : kind === 1
+        ? choice(
+            r,
+            "Which choice best describes the function of the final line or sentence in the text?",
+            scene.ending,
+            [
+              "It introduces a conflict between two people who have not yet met.",
+              "It provides a detailed history of the setting.",
+              "It reveals what will happen many years later.",
+            ],
+            "The closing line develops the moment described before it.",
+          )
+        : choice(
+            r,
+            `As used in the text, what does "${scene.word}" most nearly mean?`,
+            scene.meaning,
+            scene.wrongMeanings,
+            `In this context, "${scene.word}" means "${scene.meaning}."`,
+          );
+  return { ...built, passage, kind };
 }
 
 type Word = { word: string; sense: number; noun: string; clue: (n: number) => string };
@@ -2636,25 +3156,47 @@ const WORDS: Word[] = [
   ]),
 ];
 
+const ADVANCED_WORDS = [
+  "laconic",
+  "scrupulous",
+  "equivocal",
+  "anomalous",
+  "omnipresent",
+  "evanescent",
+  "discordant",
+  "utilitarian",
+  "nebulous",
+  "groundbreaking",
+  "abiding",
+  "infinitesimal",
+  "encyclopedic",
+  "seminal",
+  "dispassionate",
+  "extraneous",
+];
+
 function vocabulary(
   r: Random,
   s: Study,
   { n, year, form, order }: Numbers,
   moduleNumber: 1 | 2,
+  advanced: boolean,
 ): Built {
   const item = WORDS[(form * 8 + (moduleNumber - 1) * 4 + order) % WORDS.length]!;
+  const right = advanced ? ADVANCED_WORDS[item.sense]! : item.word;
   const wrong: string[] = [];
   while (wrong.length < 3) {
     const other = r.pick(WORDS);
-    if (other.sense !== item.sense && !wrong.includes(other.word)) wrong.push(other.word);
+    const word = advanced ? ADVANCED_WORDS[other.sense]! : other.word;
+    if (other.sense !== item.sense && !wrong.includes(word)) wrong.push(word);
   }
   return {
     ...choice(
       r,
       "Which choice completes the text with the most logical and precise word or phrase?",
-      item.word,
+      right,
       wrong,
-      `The clue after the colon shows that "${item.word}" fits the ${item.noun}.`,
+      `The clue after the colon shows that "${right}" fits the ${item.noun}.`,
     ),
     passage: `The ${item.noun} in the ${year} report from ${s.group} was ___: ${item.clue(n)}.`,
   };
@@ -2669,7 +3211,9 @@ const READING_SKILLS = [
   "Text Structure and Purpose",
   "Command of Evidence",
   "Cross-Text Connections",
+  "Inferences",
 ] as const;
+const ADVANCED_READING_KINDS = [8, 2, 7, 6, 1, 8, 4, 2];
 
 function reading(
   r: Random,
@@ -2693,7 +3237,7 @@ function reading(
     ...choice(r, prompt, right, wrong, why),
     passage,
   });
-  switch (kind % 8) {
+  switch (kind % 9) {
     case 0:
       return build(
         core,
@@ -2778,6 +3322,18 @@ function reading(
         ],
         "A larger study without the pattern directly undercuts the claim.",
       );
+    case 8:
+      return build(
+        `${lead}${method} The work showed that ${s.finding}. By comparison, ${s.contrast}. Taken together, these observations suggest that ___`,
+        "Which choice most logically completes the text?",
+        "the outcome depended on conditions that differed among the cases studied.",
+        [
+          "the same outcome would occur in every possible setting.",
+          `${s.group} recorded its observations incorrectly.`,
+          `no further research on ${s.topic} is needed.`,
+        ],
+        "The contrast shows that the result varied with conditions, without overclaiming.",
+      );
     default:
       return build(
         `Text 1\n${method} The work showed that ${s.finding}, and many observers treated the question as settled.\n\nText 2\nA study of only ${n} ${s.item} can reveal a promising pattern, but one season of work cannot show that the pattern will last. Similar studies should be repeated before firm conclusions are drawn.`,
@@ -2815,29 +3371,31 @@ export function blendDynamicEnglish(
       order,
       form,
     };
-    const kind = (form + order + moduleNumber * 5) % 9;
-    const built =
-      category === 0
-        ? vocabulary(r, s, numbers, moduleNumber)
-        : category === 1
-          ? kind === 8
-            ? evidence(r, s, numbers)
-            : reading(r, s, kind, numbers, question.difficulty === "advanced")
-          : category === 2
-            ? convention(r, s, pattern, numbers)
-            : category === 3
-              ? transition(r, s, pattern, numbers)
-              : notes(r, s, pattern, numbers);
+    const advanced = question.difficulty === "advanced";
+    const turn = (form + order + moduleNumber * 5) % 8;
+    const kind = advanced ? ADVANCED_READING_KINDS[turn]! : turn;
+    let skill = question.skill;
+    let built: Built;
+    if (category === 0) built = vocabulary(r, s, numbers, moduleNumber, advanced);
+    else if (category === 2) built = convention(r, s, pattern, numbers);
+    else if (category === 3) built = transition(r, s, pattern, numbers);
+    else if (category === 4) built = notes(r, s, pattern, numbers);
+    else if (order === 0) {
+      const { kind: literaryKind, ...scene } = literary(r, form, moduleNumber);
+      built = scene;
+      skill = ["Inferences", "Text Structure and Purpose", "Words in Context"][literaryKind]!;
+    } else if (order === 1) {
+      built = evidence(r, s, numbers);
+      skill = "Command of Evidence";
+    } else {
+      built = reading(r, s, kind, numbers, advanced);
+      skill = READING_SKILLS[kind]!;
+    }
     return {
       ...built,
       id: `dyn-rw-${category}-f${form}-m${moduleNumber}-${slot}`,
       section: "rw" as const,
-      skill:
-        category === 1
-          ? kind === 8
-            ? "Command of Evidence"
-            : READING_SKILLS[kind]!
-          : question.skill,
+      skill,
       passage: built.passage ?? "",
       difficulty: question.difficulty,
     };

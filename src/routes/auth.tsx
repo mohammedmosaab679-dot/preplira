@@ -31,6 +31,10 @@ function enterPreplira(destination: string) {
   window.location.replace(destination);
 }
 
+function isSamePasswordError(error: { code?: string | undefined; message: string }) {
+  return error.code === "same_password" || /different from the old password/i.test(error.message);
+}
+
 function authErrorMessage(error: unknown, fallback: string) {
   if (
     error &&
@@ -212,10 +216,14 @@ export function AuthPage() {
     setBusy(true);
     try {
       await supabase.from("profiles").update({ display_name: name }).eq("id", user.id);
-      const { error: problem } = await supabase.auth.updateUser({
+      let { error: problem } = await supabase.auth.updateUser({
         data: { username: name },
         ...(user.email_confirmed_at && newPassword ? { password: newPassword } : {}),
       });
+      // The password is optional, so re-entering the current one must not block the username.
+      if (problem && isSamePasswordError(problem)) {
+        ({ error: problem } = await supabase.auth.updateUser({ data: { username: name } }));
+      }
       if (problem) throw problem;
     } catch (problem) {
       setError(authErrorMessage(problem, "Your username could not be saved. Try again."));
