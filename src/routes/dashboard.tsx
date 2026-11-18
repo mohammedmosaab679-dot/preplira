@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { StudyFocusShortcut } from "@/components/WelcomeTour";
 import { PageShell } from "@/components/PageShell";
 import { StudentSidebar } from "@/components/StudentSidebar";
 import { WeeklyBrief } from "@/components/WeeklyBrief";
@@ -152,6 +153,7 @@ function Dashboard() {
             <ReviewPlanPage embedded showAi={ai} />
           ) : (
             <>
+              <StudyFocusShortcut />
               <StudyOverview />
               <WeeklyBrief />
               <div className="mt-7 grid gap-5 md:grid-cols-2">

@@ -2535,3 +2535,147 @@ summary {
   --exam-surface: var(--card);
   --exam-muted: var(--muted-foreground);
 }
+
+/* Ambient books on Preplira, pixel blocks in Competitive. */
+.background-rain {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  overflow: hidden;
+  pointer-events: none;
+}
+.background-rain span {
+  position: absolute;
+  top: -42px;
+  left: var(--lane);
+  width: 19px;
+  height: 25px;
+  color: var(--moss);
+  background: currentColor;
+  border: 1px solid currentColor;
+  border-radius: 3px 5px 5px 3px;
+  box-shadow:
+    inset 3px 0 #fff5,
+    inset 0 -4px #fff9;
+  opacity: 0.24;
+  animation: background-rain-fall var(--fall-time) var(--fall-delay) linear infinite;
+}
+.background-rain span:nth-child(3n + 2) {
+  color: var(--tomato);
+}
+.background-rain span:nth-child(3n) {
+  color: #a592dc;
+}
+.background-rain span::after {
+  content: "";
+  position: absolute;
+  inset: 5px 4px auto 6px;
+  height: 4px;
+  border-block: 1px solid #fff9;
+}
+.background-rain--arcade {
+  z-index: 10;
+}
+.background-rain--arcade span {
+  width: 16px;
+  height: 16px;
+  border-radius: 0;
+  color: #6df9e3;
+  box-shadow:
+    5px 5px 0 -1px currentColor,
+    inset 0 0 0 3px #ffffff4d;
+  opacity: 0.3;
+  animation-name: arcade-block-fall;
+}
+.background-rain--arcade span:nth-child(3n + 2) {
+  color: #79a6ff;
+}
+.background-rain--arcade span:nth-child(3n) {
+  color: #ffbd85;
+}
+.background-rain--arcade span::after {
+  content: none;
+}
+
+@keyframes background-rain-fall {
+  from {
+    transform: translate3d(-10px, 0, 0) rotate(-27deg);
+  }
+  to {
+    transform: translate3d(14px, calc(100dvh + 70px), 0) rotate(34deg);
+  }
+}
+@keyframes arcade-block-fall {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(100dvh + 70px));
+  }
+}
+.arcade-world .arena-hero {
+  background:
+    linear-gradient(90deg, #87ccff16 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(#87ccff16 1px, transparent 1px) 0 0 / 24px 24px,
+    radial-gradient(ellipse at 95% 0%, #135c68, transparent 62%),
+    linear-gradient(155deg, #193d68, #0b1831 72%);
+  border-color: #71dfed55;
+  box-shadow:
+    0 18px 54px #030d1c85,
+    inset 0 3px #79e5ee22;
+}
+.arcade-world .arena-mode-card {
+  border-radius: 12px;
+  box-shadow: inset 0 2px #9fc5ff1c;
+}
+.arcade-world .arena-mode-card.is-active {
+  box-shadow:
+    0 0 20px #78f7cd2c,
+    inset 0 -3px #78f7cd42;
+}
+.welcome-tour-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 17px;
+  border-radius: 16px;
+  color: var(--foreground);
+  background: linear-gradient(130deg, #7da49542, #e99a5240, #a592dc44);
+}
+.welcome-tour-art > :first-child {
+  transform: rotate(-17deg);
+}
+.welcome-tour-art > :last-child {
+  transform: rotate(18deg);
+}
+.welcome-tour-slide {
+  animation: welcome-arrive 320ms ease-out both;
+}
+@keyframes welcome-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@media (max-width: 640px) {
+  .background-rain span:nth-child(even) {
+    display: none;
+  }
+}
+:fullscreen .background-rain {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .background-rain {
+    display: none;
+  }
+  .welcome-tour,
+  .welcome-tour-slide {
+    animation: none !important;
+  }
+}

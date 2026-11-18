@@ -1,3 +1,4 @@
+import { StudyFocusShortcut } from "@/components/WelcomeTour";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import type { User } from "@supabase/supabase-js";
@@ -229,6 +230,7 @@ export function TeacherWorkspace({ user }: { user: User }) {
       title={`Room to teach, ${displayName}.`}
       intro="A home for your courses. A community for your ideas. A little help with everything in between."
     >
+      <StudyFocusShortcut />
       <section className="teacher-welcome">
         <div className="relative z-10">
           <span className="font-mono text-[10px] uppercase tracking-[.2em] text-paper/60">
