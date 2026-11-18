@@ -11,7 +11,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
-import { BackgroundRain, WelcomeTour } from "@/components/WelcomeTour";
+import { BackgroundRain } from "@/components/WelcomeTour";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
@@ -175,7 +175,6 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <BackgroundRain arcade={pathname === "/competitive"} />
       <Outlet />
-      <WelcomeTour pathname={pathname} />
     </QueryClientProvider>
   );
 }

@@ -1,3 +1,4 @@
+import { WelcomeTour } from "@/components/WelcomeTour";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
@@ -18,6 +19,14 @@ function rememberSignIn(accountType: "student" | "teacher", returnTo?: string) {
   } catch {
     // The Supabase session can still be used when per-tab storage is unavailable.
   }
+}
+
+function enterPreplira(destination: string) {
+  try {
+    window.sessionStorage.removeItem("lab-account-type");
+    window.sessionStorage.removeItem("lab-auth-return-to");
+  } catch {}
+  window.location.replace(destination);
 }
 
 function authErrorMessage(error: unknown, fallback: string) {
@@ -59,6 +68,7 @@ export function AuthPage() {
   const [accountType, setAccountType] = useState<"student" | "teacher">("student");
   const { user, loading } = useAuth();
   const hasUsername = typeof user?.user_metadata["username"] === "string";
+  const [arrival, setArrival] = useState<{ destination: string; teacher: boolean } | null>(null);
   const [username, setUsername] = useState("");
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
@@ -98,7 +108,7 @@ export function AuthPage() {
   }, []);
 
   useEffect(() => {
-    if (loading || !user || !hasUsername) return;
+    if (loading || !user || !hasUsername || arrival) return;
     let cancelled = false;
     async function finishSignIn() {
       let pendingType: string | null = null;
@@ -126,15 +136,11 @@ export function AuthPage() {
         verifiedRole = null;
       }
       if (!cancelled) {
-        try {
-          window.sessionStorage.removeItem("lab-account-type");
-          window.sessionStorage.removeItem("lab-auth-return-to");
-        } catch {}
-        window.location.replace(
-          search.returnTo ??
-            pendingReturn ??
-            (verifiedRole === "teacher" ? "/teacher" : "/dashboard"),
-        );
+        const teacher = verifiedRole === "teacher";
+        const destination =
+          search.returnTo ?? pendingReturn ?? (teacher ? "/teacher" : "/dashboard");
+        if (user!.user_metadata["preplira_welcome_done"]) enterPreplira(destination);
+        else setArrival({ destination, teacher });
       }
     }
     void finishSignIn().catch(() => {
@@ -143,7 +149,7 @@ export function AuthPage() {
     return () => {
       cancelled = true;
     };
-  }, [loading, user, hasUsername, accountType, search.returnTo]);
+  }, [loading, user, hasUsername, accountType, search.returnTo, arrival]);
 
   async function saveUsername(event: React.FormEvent) {
     event.preventDefault();
@@ -293,6 +299,20 @@ export function AuthPage() {
       setBusy(false);
     }
   }
+
+  if (user && arrival)
+    return (
+      <main className="min-h-screen bg-paper">
+        <WelcomeTour teacher={arrival.teacher} onDone={() => enterPreplira(arrival.destination)} />
+      </main>
+    );
+
+  if (user && hasUsername)
+    return (
+      <main className="grid min-h-screen place-items-center bg-paper px-5 text-ink">
+        <p role="status">{error ?? "Opening Preplira…"}</p>
+      </main>
+    );
 
   if (user && !hasUsername)
     return (

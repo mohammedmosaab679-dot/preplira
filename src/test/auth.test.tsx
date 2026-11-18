@@ -8,12 +8,14 @@ const auth = vi.hoisted(() => ({
   user: null as { id: string; user_metadata: Record<string, unknown> } | null,
   signInWithOtp: vi.fn(),
   verifyOtp: vi.fn(),
+  updateUser: vi.fn(),
+  claimRole: vi.fn(),
   signInWithOAuth: vi.fn(),
 }));
 vi.mock("@/hooks/use-auth", () => ({ useAuth: () => ({ user: auth.user, loading: false }) }));
 vi.mock("@/integrations/supabase/client", () => ({
   isSupabaseConfigured: () => auth.configured,
-  supabase: { auth },
+  supabase: { auth, rpc: auth.claimRole },
 }));
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => () => ({ useSearch: () => ({}) }),
@@ -100,6 +102,30 @@ it("prompts a signed-in user who has not set a username", () => {
   render(<AuthPage />);
   expect(screen.getByRole("heading", { name: "Choose a username" })).toBeVisible();
   expect(screen.getByLabelText("Username")).toBeVisible();
+});
+
+it.each([
+  ["student", "Enter the arcade"],
+  ["teacher", "Run your classroom"],
+])("opens the continuous tour for a %s after username setup", async (role, heading) => {
+  auth.user = { id: "learner", user_metadata: { username: "learner", account_type: role } };
+  auth.claimRole.mockResolvedValue({ data: role, error: null });
+  auth.updateUser.mockResolvedValue({ error: new Error("Network error") });
+  render(<AuthPage />);
+
+  const tour = await screen.findByRole("dialog", {
+    name: "Everything you need for the SAT is here.",
+  });
+  expect(tour).toContainElement(screen.getByRole("heading", { name: "Build your skills" }));
+  expect(tour).toContainElement(screen.getByRole("heading", { name: heading }));
+  expect(tour).toContainElement(screen.getByRole("heading", { name: "Customize your experience" }));
+
+  fireEvent.click(screen.getByRole("radio", { name: "Math" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save and enter Preplira" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Couldn’t save your focus");
+  expect(auth.updateUser).toHaveBeenCalledWith({
+    data: { preplira_welcome_done: true, preplira_study_focus: "math" },
+  });
 });
 afterEach(() => {
   cleanup();

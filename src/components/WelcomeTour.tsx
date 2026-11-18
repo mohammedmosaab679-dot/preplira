@@ -1,6 +1,16 @@
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, Calculator, ClipboardList, Sparkles, Target } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowRight,
+  BookOpen,
+  Calculator,
+  ClipboardList,
+  Gamepad2,
+  GraduationCap,
+  LayoutDashboard,
+  Sparkles,
+} from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -34,46 +44,52 @@ export function BackgroundRain({ arcade }: { arcade: boolean }) {
   );
 }
 
-export function WelcomeTour({ pathname }: { pathname: string }) {
-  const { user } = useAuth();
-  if (
-    !user ||
-    typeof user.user_metadata?.["username"] !== "string" ||
-    user.user_metadata?.["preplira_welcome_done"] ||
-    !["/home", "/dashboard", "/teacher"].includes(pathname)
-  )
-    return null;
+const tourStops = [
+  {
+    title: "Build your skills",
+    body: "Find Reading & Writing drills, vocabulary, and Math practice in their hubs. Use the Question Bank to work on one topic at a time.",
+    icon: BookOpen,
+  },
+  {
+    title: "Sit a practice exam",
+    body: "Take a free fixed practice test or try a Pro adaptive mock. Review your score and send missed questions to AI Mistake Lab.",
+    icon: ClipboardList,
+  },
+  {
+    title: "Know what to study next",
+    body: "Track your progress on the dashboard. AI Study Plan helps organize your study time, and the AI Chatbot can explain a problem or give you a hint.",
+    icon: LayoutDashboard,
+  },
+] as const;
 
-  return <WelcomeDialog key={user.id} />;
-}
-
-function WelcomeDialog() {
-  const [step, setStep] = useState(0);
+export function WelcomeTour({ teacher, onDone }: { teacher: boolean; onDone: () => void }) {
+  const firstStop = useRef<HTMLElement>(null);
   const [track, setTrack] = useState<Track>("full");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [closed, setClosed] = useState(false);
-  const slides = [
-    {
-      title: "Everything you need for the SAT is here.",
-      description:
-        "Welcome to Preplira. Open a practice test, sharpen one skill at a time, or challenge yourself in Question Rain.",
-      icon: Sparkles,
-    },
-    {
-      title: "Practice. Review. Get better.",
-      description:
-        "Find practice sets in the English and Math hubs, try a timed mock exam, and send missed questions to AI Mistake Lab to review.",
-      icon: Target,
-    },
-    {
-      title: "Customize your experience",
-      description: "Choose your starting focus. We’ll save a shortcut to it on your dashboard.",
-      icon: BookOpen,
-    },
-  ] as const;
-  const slide = slides[step] ?? slides[0];
-  const Icon = slide.icon;
+  const stops = [
+    ...tourStops,
+    teacher
+      ? {
+          title: "Run your classroom",
+          body: "In Teachers Hub, create a course, upload materials, assign homework, post announcements, and host live games for your students.",
+          icon: GraduationCap,
+        }
+      : {
+          title: "Enter the arcade",
+          body: "Try Question Rain solo, invite friends, or play scheduled team tournaments. Earn credits, climb the ranks, and redeem rewards.",
+          icon: Gamepad2,
+        },
+    ...(teacher
+      ? []
+      : [
+          {
+            title: "Keep up with your class",
+            body: "In Student Hub you can join available courses, see announcements, ask questions, and turn in homework.",
+            icon: GraduationCap,
+          },
+        ]),
+  ];
 
   async function finish(focus?: Track) {
     if (busy) return;
@@ -83,10 +99,12 @@ function WelcomeDialog() {
       const { error: saveError } = await supabase.auth.updateUser({
         data: { preplira_welcome_done: true, ...(focus && { preplira_study_focus: focus }) },
       });
-      if (saveError) throw saveError;
-      setClosed(true);
+      if (saveError && focus) throw saveError;
+      onDone();
     } catch {
-      setError("Couldn’t save your choice. Try again, or close the tour for now.");
+      if (focus)
+        setError("Couldn’t save your focus. Try again or skip the tour to enter Preplira.");
+      else onDone();
     } finally {
       setBusy(false);
     }
@@ -94,41 +112,68 @@ function WelcomeDialog() {
 
   return (
     <Dialog
-      open={!closed}
+      open
       onOpenChange={(open) => {
-        if (open || busy) return;
-        if (error) setClosed(true);
-        else void finish();
+        if (!open) void finish();
       }}
     >
-      <DialogContent className="welcome-tour max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-3xl p-5 sm:p-7">
-        <div key={step} className="welcome-tour-slide grid gap-4">
-          <div className="welcome-tour-art" aria-hidden="true">
-            <BookOpen size={28} />
-            <Icon size={44} />
-            <Sparkles size={25} />
-          </div>
-          <div className="flex items-center gap-2" aria-label={`Step ${step + 1} of 3`}>
-            {slides.map(({ title }, index) => (
-              <span
-                key={title}
-                className={`h-1.5 rounded-full ${index === step ? "w-8 bg-primary" : "w-4 bg-muted-foreground/30"}`}
-              />
-            ))}
-          </div>
-          <div aria-live="polite">
-            <DialogTitle className="font-display text-3xl leading-tight">{slide.title}</DialogTitle>
-            <DialogDescription className="mt-2 leading-relaxed">
-              {slide.description}
+      <DialogContent className="welcome-journey flex h-[min(85dvh,48rem)] w-[calc(100%-1rem)] max-w-3xl flex-col gap-0 overflow-hidden rounded-3xl p-0">
+        <div
+          className="welcome-journey-scroll overflow-y-auto overscroll-contain"
+          tabIndex={0}
+          aria-label="Preplira tour"
+        >
+          <header className="welcome-journey-hero px-6 py-12 sm:px-12 sm:py-16">
+            <div className="welcome-journey-emblem" aria-hidden="true">
+              <Sparkles size={30} />
+            </div>
+            <DialogTitle className="max-w-lg font-display text-4xl leading-tight sm:text-5xl">
+              Everything you need for the SAT is here.
+            </DialogTitle>
+            <DialogDescription className="mt-3 max-w-md text-base text-inherit opacity-85">
+              Welcome to Preplira. Take a quick walk through your study space.
             </DialogDescription>
-          </div>
-          {step === 2 && (
-            <fieldset className="grid gap-2">
+            <button
+              type="button"
+              className="mt-6 inline-flex items-center gap-2 rounded-full border border-current px-4 py-2 text-sm font-semibold"
+              onClick={() => {
+                firstStop.current?.focus({ preventScroll: true });
+                firstStop.current?.scrollIntoView();
+              }}
+            >
+              Explore Preplira <ArrowDown size={16} aria-hidden="true" />
+            </button>
+          </header>
+          <ol className="welcome-journey-path mx-6 my-7 sm:mx-12">
+            {stops.map(({ title, body, icon: Icon }, index) => (
+              <li key={title}>
+                <section
+                  className="welcome-journey-stop"
+                  ref={index === 0 ? firstStop : undefined}
+                  tabIndex={index === 0 ? -1 : undefined}
+                >
+                  <div className="welcome-journey-icon">
+                    <Icon size={23} aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h3 className="font-display text-2xl">{title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
+                  </div>
+                </section>
+              </li>
+            ))}
+          </ol>
+          <section className="border-t border-line px-6 py-7 sm:px-12">
+            <h3 className="font-display text-3xl">Customize your experience</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Choose what you want to work on first. We’ll save a shortcut in your workspace.
+            </p>
+            <fieldset className="mt-4 grid gap-2 sm:grid-cols-3">
               <legend className="sr-only">Study focus</legend>
               {tracks.map(({ id, title, icon: TrackIcon }) => (
                 <label
                   key={id}
-                  className="flex cursor-pointer items-center gap-3 rounded-xl border border-line p-3 text-sm font-semibold has-checked:border-primary has-checked:bg-primary/10"
+                  className="flex cursor-pointer items-center gap-2 rounded-xl border border-line p-3 text-sm font-semibold has-checked:border-primary has-checked:bg-primary/10"
                 >
                   <input
                     type="radio"
@@ -136,54 +181,41 @@ function WelcomeDialog() {
                     checked={id === track}
                     onChange={() => setTrack(id)}
                   />
-                  <TrackIcon size={18} aria-hidden="true" />
+                  <TrackIcon size={16} aria-hidden="true" />
                   {title}
                 </label>
               ))}
             </fieldset>
-          )}
-        </div>
-        {error && (
-          <p role="alert" className="text-sm text-tomato">
-            {error}
-          </p>
-        )}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void finish()}
-            className="text-sm font-medium text-muted-foreground underline underline-offset-4"
-          >
-            Skip tour
-          </button>
-          <div className="flex items-center gap-3">
-            {step > 0 && (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => setStep(step - 1)}
-                className="text-sm font-medium"
-              >
-                Back
-              </button>
+            {error && (
+              <p role="alert" className="mt-3 text-sm text-tomato">
+                {error}
+              </p>
             )}
             <button
               type="button"
               disabled={busy}
-              onClick={() => (step < 2 ? setStep(step + 1) : void finish(track))}
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground"
+              onClick={() => void finish(track)}
+              className="lab-button mt-5"
             >
-              {busy ? "Saving…" : step === 2 ? "Save my focus" : "Continue"}{" "}
+              {busy ? "Saving…" : "Save and enter Preplira"}{" "}
               <ArrowRight size={16} aria-hidden="true" />
             </button>
-          </div>
+          </section>
         </div>
+        <footer className="flex justify-end border-t border-line px-6 py-3">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void finish()}
+            className="text-sm font-semibold underline underline-offset-4"
+          >
+            Skip tour
+          </button>
+        </footer>
       </DialogContent>
     </Dialog>
   );
 }
-
 export function StudyFocusShortcut() {
   const { user } = useAuth();
   const focus = tracks.find(({ id }) => id === user?.user_metadata?.["preplira_study_focus"]);
