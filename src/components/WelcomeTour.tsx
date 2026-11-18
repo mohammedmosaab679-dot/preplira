@@ -38,8 +38,8 @@ export function WelcomeTour({ pathname }: { pathname: string }) {
   const { user } = useAuth();
   if (
     !user ||
-    typeof user.user_metadata?.username !== "string" ||
-    user.user_metadata?.preplira_welcome_done ||
+    typeof user.user_metadata?.["username"] !== "string" ||
+    user.user_metadata?.["preplira_welcome_done"] ||
     !["/home", "/dashboard", "/teacher"].includes(pathname)
   )
     return null;
@@ -71,8 +71,8 @@ function WelcomeDialog() {
       description: "Choose your starting focus. We’ll save a shortcut to it on your dashboard.",
       icon: BookOpen,
     },
-  ];
-  const slide = slides[step];
+  ] as const;
+  const slide = slides[step] ?? slides[0];
   const Icon = slide.icon;
 
   async function finish(focus?: Track) {
@@ -186,7 +186,7 @@ function WelcomeDialog() {
 
 export function StudyFocusShortcut() {
   const { user } = useAuth();
-  const focus = tracks.find(({ id }) => id === user?.user_metadata?.preplira_study_focus);
+  const focus = tracks.find(({ id }) => id === user?.user_metadata?.["preplira_study_focus"]);
   if (!focus) return null;
   return (
     <Link to={focus.to} className="lab-card mb-5 flex items-center gap-3 p-4 font-semibold">
