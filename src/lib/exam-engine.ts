@@ -1,5 +1,6 @@
 import {
   CURRENT_EXAM_CONTENT,
+  DYNAMIC_EXAM_CONTENT,
   selectModule,
   isCorrect,
   type ExamContentVersion,
@@ -87,6 +88,26 @@ export function createExam(
     deadline: now + STAGES[stage]!.seconds * 1000,
     startedAt: new Date(now).toISOString(),
   };
+}
+export const FREE_FULL_TESTS = 500;
+export const FREE_SECTION_TESTS = 150;
+export const ADAPTIVE_TESTS = 200;
+const ORIGINAL_FULL_TESTS = 300;
+const ORIGINAL_ADAPTIVE_TESTS = 100;
+const ADAPTIVE_FORM_OFFSET = 1000;
+export function createFreeExam(mode: ExamMode, paper: number, now = Date.now()) {
+  const limit = mode === "full" ? FREE_FULL_TESTS : FREE_SECTION_TESTS;
+  const number = Math.min(limit, paper);
+  return number > ORIGINAL_FULL_TESTS
+    ? createExam(mode, now, false, number * 104729, DYNAMIC_EXAM_CONTENT)
+    : createExam(mode, now, false, number * 104729);
+}
+export function createAdaptiveExam(mode: ExamMode, paper: number | undefined, now = Date.now()) {
+  if (!paper) return createExam(mode, now, true);
+  const number = Math.min(ADAPTIVE_TESTS, paper);
+  return number > ORIGINAL_ADAPTIVE_TESTS
+    ? createExam(mode, now, true, (number + ADAPTIVE_FORM_OFFSET) * 104729, DYNAMIC_EXAM_CONTENT)
+    : createExam(mode, now, true, number * 104729);
 }
 export function advanceExam(current: ExamState, now = Date.now()): ExamState {
   if (current.stage >= 5) return current;

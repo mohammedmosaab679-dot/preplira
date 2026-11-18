@@ -15,15 +15,15 @@ export const startProExam = createServerFn({ method: "POST" })
     z
       .object({
         mode: z.enum(["full", "rw", "math"]),
-        paper: z.number().int().min(1).max(100).optional(),
+        paper: z.number().int().min(1).max(200).optional(),
       })
       .parse(value),
   )
   .handler(async ({ data, context }) => {
     const { requirePro } = await import("./pro-access.server");
     await requirePro(context.supabase as unknown as SupabaseClient, context.userId);
-    const { createExam } = await import("./exam-engine");
-    return createExam(data.mode, Date.now(), true, data.paper ? data.paper * 104729 : undefined);
+    const { createAdaptiveExam } = await import("./exam-engine");
+    return createAdaptiveExam(data.mode, data.paper);
   });
 export const getProPapers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

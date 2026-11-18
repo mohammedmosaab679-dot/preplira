@@ -204,8 +204,13 @@ describe("Connected study workspace", () => {
     expect(screen.getAllByRole("heading", { level: 3 })[0]).toHaveTextContent(
       "Math Practice Test 150",
     );
-    fireEvent.click(screen.getByRole("button", { name: "Adaptive · Pro · 100" }));
+    fireEvent.click(screen.getByRole("button", { name: "Adaptive · Pro · 200" }));
     expect(screen.getAllByRole("link", { name: /Start adaptive/ })).toHaveLength(12);
-    expect(screen.getByRole("status")).toHaveTextContent("100 tests");
+    expect(screen.getByRole("status")).toHaveTextContent("200 tests");
+    fireEvent.click(screen.getByRole("button", { name: "Full-length · 500" }));
+    fireEvent.change(screen.getByLabelText("Test order"), { target: { value: "reverse" } });
+    expect(screen.getAllByRole("heading", { level: 3 })[0]).toHaveTextContent(
+      "Full-length Practice Test 500",
+    );
   });
 });

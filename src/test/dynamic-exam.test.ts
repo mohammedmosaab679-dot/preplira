@@ -1,0 +1,144 @@
+import { describe, expect, it } from "vitest";
+import { cleanNumericAnswer, isCorrect, type ExamQuestion } from "@/lib/exam-bank";
+import {
+  advanceExam,
+  createAdaptiveExam,
+  createFreeExam,
+  examQuestions,
+  type ExamState,
+} from "@/lib/exam-engine";
+
+function finishModules(start: ExamState, correct: boolean) {
+  let exam = start;
+  while (exam.stage < 4) {
+    const answers = { ...exam.answers };
+    if (correct) for (const q of exam.modules[exam.stage] ?? []) answers[q.id] = q.answer;
+    exam = advanceExam({ ...exam, answers }, 1);
+  }
+  return exam;
+}
+const fullTest = (paper: number) =>
+  examQuestions(finishModules(createFreeExam("full", paper, 1), false));
+const dynamic = (questions: ExamQuestion[]) => questions.filter((q) => q.id.startsWith("dyn-"));
+const mathKey = (q: ExamQuestion) => /^dyn-math-(.+-s[01])-f/.exec(q.id)?.[1];
+const family = (q: ExamQuestion) => /^dyn-math-(.+)-s[01]-f/.exec(q.id)?.[1];
+const papers = Array.from({ length: 200 }, (_, i) => 301 + i);
+
+describe("Practice Tests 301 to 500", { timeout: 60000 }, () => {
+  const tests = papers.map(fullTest);
+
+  it("builds complete tests with valid, unique questions", () => {
+    for (const questions of tests) {
+      expect(questions).toHaveLength(98);
+      expect(new Set(questions.map((q) => q.id)).size).toBe(98);
+      expect(new Set(questions.map((q) => `${q.passage}|${q.prompt}`)).size).toBe(98);
+      expect(dynamic(questions)).toHaveLength(98);
+      for (const q of dynamic(questions)) {
+        expect(q.explanation.length).toBeGreaterThan(5);
+        expect(q.prompt).not.toMatch(/undefined|NaN|Infinity/);
+        expect(q.passage).not.toMatch(/undefined|NaN|Infinity/);
+        expect(isCorrect(q, q.answer)).toBe(true);
+        if (/(?<![A-Za-z])xy(?![A-Za-z])/.test(q.prompt)) {
+          expect(q.prompt).toMatch(/(?<![A-Za-z])x [+−]/);
+        }
+        if (q.input === "choice") {
+          expect(q.choices).toHaveLength(4);
+          expect(new Set(q.choices).size).toBe(4);
+          expect(q.choices.join(" ")).not.toMatch(/undefined|NaN|Infinity/);
+          expect(Number(q.answer)).toBeLessThan(4);
+        } else {
+          expect(cleanNumericAnswer(q.answer)).not.toBe("");
+        }
+      }
+    }
+  });
+
+  it("never repeats a Math family in a test or a Math pattern on the next test", () => {
+    tests.forEach((questions, index) => {
+      const families = dynamic(questions).map(family).filter(Boolean);
+      expect(new Set(families).size).toBe(families.length);
+      const next = new Set(
+        dynamic(tests[index + 1] ?? [])
+          .map(mathKey)
+          .filter(Boolean),
+      );
+      for (const key of dynamic(questions).map(mathKey).filter(Boolean)) {
+        expect(next.has(key)).toBe(false);
+      }
+    });
+  });
+
+  it("keeps a realistic answer format and Math domain mix in every module", () => {
+    for (const paper of papers) {
+      const exam = finishModules(createFreeExam("full", paper, 1), false);
+      for (const stage of [3, 4]) {
+        const module = exam.modules[stage]!;
+        const typed = module.filter((q) => q.input === "number").length;
+        expect(typed).toBeGreaterThanOrEqual(4);
+        expect(typed).toBeLessThanOrEqual(7);
+        const skills = new Set(module.map((q) => q.skill));
+        expect(skills.size).toBe(4);
+        for (const skill of skills) {
+          expect(module.filter((q) => q.skill === skill).length).toBeGreaterThanOrEqual(2);
+        }
+      }
+    }
+  });
+
+  it("gives generated questions different wording and numbers across all 200 tests", () => {
+    const generated = tests.flatMap(dynamic);
+    const distinct = new Set(generated.map((q) => `${q.passage}|${q.prompt}`));
+    expect(distinct.size / generated.length).toBeGreaterThan(0.97);
+  });
+
+  it("shares no question with the next test or with earlier numbered tests", () => {
+    const key = (q: ExamQuestion) => `${q.passage}|${q.prompt}`;
+    const earlier = new Set([1, 2, 150, 299, 300].flatMap(fullTest).map(key));
+    tests.forEach((questions, index) => {
+      const next = new Set((tests[index + 1] ?? []).map(key));
+      for (const q of questions) {
+        expect(next.has(key(q))).toBe(false);
+        expect(earlier.has(key(q))).toBe(false);
+      }
+    });
+  });
+
+  it("keeps earlier numbered tests on their published content", () => {
+    expect(dynamic(fullTest(300))).toHaveLength(0);
+    expect(fullTest(301).map((q) => q.id)).toEqual(fullTest(301).map((q) => q.id));
+  });
+});
+
+describe("Adaptive Tests 101 to 200", { timeout: 60000 }, () => {
+  it("routes Module 2 by performance and stays separate from free tests", () => {
+    for (const paper of [101, 150, 200]) {
+      const low = finishModules(createAdaptiveExam("full", paper, 1), false);
+      const high = finishModules(createAdaptiveExam("full", paper, 1), true);
+      expect(examQuestions(low)).toHaveLength(98);
+      expect(dynamic(examQuestions(high))).toHaveLength(98);
+      expect(dynamic(examQuestions(low))).toHaveLength(98);
+      expect(high.modules[4]!.map((q) => q.id)).not.toEqual(low.modules[4]!.map((q) => q.id));
+    }
+    const free = new Set(fullTest(301).map((q) => q.id));
+    const adaptive = examQuestions(finishModules(createAdaptiveExam("full", 101, 1), false));
+    expect(dynamic(adaptive).some((q) => free.has(q.id))).toBe(false);
+  });
+
+  it("makes the hard Math route clearly harder than the standard route", () => {
+    const hardCount = (exam: ExamState) =>
+      exam.modules[4]!.filter((q) => q.difficulty === "advanced").length;
+    const low = finishModules(createAdaptiveExam("full", 120, 1), false);
+    const high = finishModules(createAdaptiveExam("full", 120, 1), true);
+    expect(hardCount(high)).toBeGreaterThanOrEqual(14);
+    expect(hardCount(high)).toBeGreaterThan(hardCount(low));
+    expect(hardCount(finishModules(createFreeExam("full", 320, 1), false))).toBeGreaterThanOrEqual(
+      14,
+    );
+  });
+
+  it("keeps Adaptive Test 100 on its published content", () => {
+    expect(
+      dynamic(examQuestions(finishModules(createAdaptiveExam("full", 100, 1), true))),
+    ).toHaveLength(0);
+  });
+});

@@ -120,7 +120,7 @@ function ProPage() {
               "Student dashboard and progress",
               "Homework, courses and private materials",
               "Free Teachers Hub AI assistant (3 requests/day)",
-              "600 free non-adaptive practice options",
+              "800 free non-adaptive practice options",
               "Friend challenges and ranks",
             ].map((f) => (
               <li key={f}>✓ {f}</li>
@@ -148,7 +148,7 @@ function ProPage() {
             {[
               "Everything in Standard",
               "Full and section adaptive Preplira exams",
-              "100 adaptive practice options",
+              "200 adaptive practice options",
               "Student AI explanations, drills and review plans (3 requests/day)",
               "Original past-paper strategy and study guides",
               "Premium explanation-based practice analysis",
@@ -240,7 +240,7 @@ function ProPage() {
       <section className="mt-8 rounded-2xl bg-butter/20 p-6">
         <h3 className="font-display text-xl font-bold">Practice at your pace.</h3>
         <p className="mt-2 text-sm">
-          All 600 non-adaptive practice options are free. Pro adds adaptive exams and student AI
+          All 800 non-adaptive practice options are free. Pro adds adaptive exams and student AI
           tools.
         </p>
         <Link to="/real-exams" className="mt-3 inline-block text-sm font-bold text-tomato">

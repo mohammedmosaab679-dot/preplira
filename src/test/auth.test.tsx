@@ -117,18 +117,34 @@ it("prompts a signed-in user who has not set a username", () => {
 it.each([
   ["student", "Enter the arcade"],
   ["teacher", "Run your classroom"],
-])("opens the continuous tour for a %s after username setup", async (role, heading) => {
+])("plays the welcome slideshow for a %s after username setup", async (role, heading) => {
   auth.user = { id: "learner", user_metadata: { username: "learner", account_type: role } };
   auth.claimRole.mockResolvedValue({ data: role, error: null });
   auth.updateUser.mockResolvedValue({ error: new Error("Network error") });
   render(<AuthPage />);
 
-  const tour = await screen.findByRole("dialog", {
-    name: "Everything you need for the SAT is here.",
+  const tour = await screen.findByRole("dialog", { name: "Welcome to Preplira" });
+  expect(tour).toContainElement(
+    screen.getByRole("heading", { name: "Everything you need for the SAT is here." }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Pause tour" }));
+  expect(screen.getByRole("button", { name: "Play tour" })).toBeVisible();
+
+  const seen: string[] = [];
+  while (!screen.queryByRole("heading", { name: "Customize your experience" })) {
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    seen.push(screen.getAllByRole("heading", { level: 2 }).at(-1)!.textContent!.trim());
+  }
+  expect(seen).toContain("Build your skills");
+  expect(seen).toContain(heading);
+  expect(screen.queryByRole("button", { name: "Pause tour" })).toBeNull();
+
+  fireEvent.keyDown(tour, { key: "ArrowLeft" });
+  expect(screen.queryByRole("heading", { name: "Customize your experience" })).toBeNull();
+  fireEvent.keyDown(tour, { key: "ArrowRight" });
+  await waitFor(() => expect(document.querySelector(".cinema-scene.is-leaving")).toBeNull(), {
+    timeout: 1500,
   });
-  expect(tour).toContainElement(screen.getByRole("heading", { name: "Build your skills" }));
-  expect(tour).toContainElement(screen.getByRole("heading", { name: heading }));
-  expect(tour).toContainElement(screen.getByRole("heading", { name: "Customize your experience" }));
 
   fireEvent.click(screen.getByRole("radio", { name: "Math" }));
   fireEvent.click(screen.getByRole("button", { name: "Save and enter Preplira" }));
@@ -137,6 +153,19 @@ it.each([
     data: { preplira_welcome_done: true, preplira_study_focus: "math" },
   });
 });
+it("does not auto-play the slideshow for reduced-motion users", async () => {
+  const motion = vi
+    .spyOn(window, "matchMedia")
+    .mockReturnValue({ ...window.matchMedia(""), matches: true });
+  auth.user = { id: "learner", user_metadata: { username: "learner", account_type: "student" } };
+  auth.claimRole.mockResolvedValue({ data: "student", error: null });
+  render(<AuthPage />);
+  await screen.findByRole("dialog", { name: "Welcome to Preplira" });
+  expect(screen.queryByRole("button", { name: "Pause tour" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Next" })).toBeVisible();
+  motion.mockRestore();
+});
+
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();

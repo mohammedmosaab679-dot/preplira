@@ -13,7 +13,10 @@ import { ExamLibrary } from "@/components/ExamLibrary";
 import { TestDayRehearsal } from "@/components/TestDayRehearsal";
 import {
   advanceExam,
-  createExam,
+  ADAPTIVE_TESTS,
+  createFreeExam,
+  FREE_FULL_TESTS,
+  FREE_SECTION_TESTS,
   isValidExam,
   archiveExam,
   readExamArchive,
@@ -41,7 +44,7 @@ export const Route = createFileRoute("/mock-exam")({
       ? { mode: search["mode"] as ExamMode }
       : {}),
     style: search["style"] === "adaptive" ? "adaptive" : "standard",
-    paper: Math.min(300, Math.max(1, Math.floor(Number(search["paper"])) || 1)),
+    paper: Math.min(FREE_FULL_TESTS, Math.max(1, Math.floor(Number(search["paper"])) || 1)),
   }),
   head: () => ({
     meta: [
@@ -128,6 +131,8 @@ function MockExam() {
     );
     return () => clearInterval(timer);
   }, [exam?.stage, index, Boolean(exam)]);
+  const testLimit =
+    style === "adaptive" ? ADAPTIVE_TESTS : mode === "full" ? FREE_FULL_TESTS : FREE_SECTION_TESTS;
   const start = async () => {
     if ((style === "adaptive" && !hasPro) || starting) return;
     setStarting(true);
@@ -135,13 +140,8 @@ function MockExam() {
     try {
       setExam(
         style === "adaptive"
-          ? await startPaid({ data: { mode, paper: Math.min(100, paper) } })
-          : createExam(
-              mode,
-              Date.now(),
-              false,
-              Math.min(mode === "full" ? 300 : 150, paper) * 104729,
-            ),
+          ? await startPaid({ data: { mode, paper: Math.min(ADAPTIVE_TESTS, paper) } })
+          : createFreeExam(mode, paper),
       );
       setResume(null);
       setIndex(0);
@@ -238,7 +238,7 @@ function MockExam() {
         <nav aria-label="Exam center sections" className="lab-exam-shortcuts">
           <a href="#exam-simulator">Take a mock exam</a>
 
-          <a href="#exam-library">600 free practice tests</a>
+          <a href="#exam-library">800 free practice tests</a>
           <a href="#test-day-rehearsal">Test-day rehearsal</a>
         </nav>
         {resume && (resume.adaptive === false || hasPro) && resume.stage < 5 && (
@@ -328,17 +328,14 @@ function MockExam() {
               Practice test number
               <select
                 className="lab-input mt-2 max-w-xs"
-                value={Math.min(style === "adaptive" ? 100 : mode === "full" ? 300 : 150, paper)}
+                value={Math.min(testLimit, paper)}
                 onChange={(e) => setPaper(Number(e.target.value))}
               >
-                {Array.from(
-                  { length: style === "adaptive" ? 100 : mode === "full" ? 300 : 150 },
-                  (_, i) => (
-                    <option key={i + 1} value={i + 1}>
-                      {style === "adaptive" ? "Adaptive" : "Practice"} Test {i + 1}
-                    </option>
-                  ),
-                )}
+                {Array.from({ length: testLimit }, (_, i) => (
+                  <option key={i + 1} value={i + 1}>
+                    {style === "adaptive" ? "Adaptive" : "Practice"} Test {i + 1}
+                  </option>
+                ))}
               </select>
             </label>
           }
@@ -437,7 +434,7 @@ function MockExam() {
                 to="/real-exams"
                 className="mt-4 inline-block text-xs font-semibold text-butter"
               >
-                Browse all 600 free practice tests →
+                Browse all 800 free practice tests →
               </Link>
             </aside>
           </div>

@@ -1,5 +1,6 @@
 import { STUDENT_NOTES_BANK, VARIED_STUDENT_NOTES } from "./student-notes-bank";
 import { rotatePrivateHardMath, rotatePrivateStudentNotes } from "./private-exam-rotation";
+import { blendDynamicEnglish, blendDynamicMath } from "./dynamic-exam";
 import { LONG_READING_QUESTIONS, NEW_LONG_READING_QUESTIONS } from "./long-reading";
 import { PUBLIC_DOMAIN_READING } from "./public-domain-reading";
 import { HARD_READING_QUESTIONS } from "./extended-reading";
@@ -730,7 +731,9 @@ export const MATH_BANK = [...mathBank, ...mathVariants, ...MATH_MODULE_TWO_BANK]
 export const ALL_EXAM_QUESTIONS = [...READING_BANK, ...MATH_BANK];
 export const MATH_VARIANT_COUNT = mathVariants.length + MATH_MODULE_TWO_BANK.length;
 export const CURRENT_EXAM_CONTENT = 10;
-export type ExamContentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | typeof CURRENT_EXAM_CONTENT;
+export const DYNAMIC_EXAM_CONTENT = 11;
+export type ExamContentVersion =
+  1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | typeof CURRENT_EXAM_CONTENT | typeof DYNAMIC_EXAM_CONTENT;
 export const ADAPTIVE_HARD_CUTOFFS = {
   rw: { correct: 22, total: 27 },
   math: { correct: 18, total: 22 },
@@ -866,6 +869,15 @@ export function selectModule(
   route: number | "hard" = 0,
   contentVersion: ExamContentVersion = CURRENT_EXAM_CONTENT,
 ): ExamQuestion[] {
+  if (contentVersion === DYNAMIC_EXAM_CONTENT) {
+    const base = selectModule(section, moduleNumber, seed, takenIds, route, CURRENT_EXAM_CONTENT);
+    const limit = ADAPTIVE_HARD_CUTOFFS[section];
+    const hardRoute =
+      moduleNumber === 2 && (route === "hard" || route >= limit.correct / limit.total);
+    return section === "math"
+      ? blendDynamicMath(base, seed, moduleNumber, takenIds, hardRoute)
+      : blendDynamicEnglish(base, seed, moduleNumber, englishQuestionOrder);
+  }
   const finish = section === "math" && moduleNumber === 1 && contentVersion >= 5;
   const count = section === "rw" ? 27 : finish ? 19 : 22;
   const taken = new Set(takenIds);

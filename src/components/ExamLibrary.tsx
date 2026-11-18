@@ -4,13 +4,13 @@ import { FileText, Search } from "lucide-react";
 import { readLabValue, writeLabValue } from "@/lib/training";
 
 export const EXAM_COLLECTIONS = [
-  { key: "full", title: "Full-length", count: 300, mode: "full", style: "standard", questions: 98 },
+  { key: "full", title: "Full-length", count: 500, mode: "full", style: "standard", questions: 98 },
   { key: "rw", title: "English", count: 150, mode: "rw", style: "standard", questions: 54 },
   { key: "math", title: "Math", count: 150, mode: "math", style: "standard", questions: 44 },
   {
     key: "adaptive",
     title: "Adaptive · Pro",
-    count: 100,
+    count: 200,
     mode: "full",
     style: "adaptive",
     questions: 98,
@@ -67,7 +67,7 @@ export function ExamLibrary() {
         <div>
           <span className="lab-eyebrow text-tomato">The practice exam shelf</span>
           <h2 id="exam-library-title" className="mt-2 font-display text-3xl">
-            600 free tests. 100 adaptive options.
+            800 free tests. 200 adaptive options.
           </h2>
         </div>
         <span className="rounded-full bg-moss/10 px-3 py-2 text-xs text-moss">
@@ -75,14 +75,14 @@ export function ExamLibrary() {
         </span>
       </div>
       <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">
-        Each free test has a fixed hard Module 2. Tests use Preplira’s original question bank, and questions
-        may repeat across tests. Choose from 300 full-length, 150 English, and 150 Math non-adaptive
-        tests, plus 100 Pro adaptive starting papers. Adaptive second modules respond to your
-        answers. These are unofficial practice combinations, with answer explanations after
+        Each free test has a fixed hard Module 2. Tests use Preplira’s original question bank, and
+        questions may repeat across tests. Choose from 500 full-length, 150 English, and 150 Math
+        non-adaptive tests, plus 200 Pro adaptive starting papers. Adaptive second modules respond
+        to your answers. These are unofficial practice combinations, with answer explanations after
         completion.
       </p>
       <p className="mt-3 text-xs text-muted-foreground">
-        {completed.length}/700 marked complete on this device. Adaptive modules are available with
+        {completed.length}/1000 marked complete on this device. Adaptive modules are available with
         Pro.
       </p>
       <div className="mt-5 flex flex-wrap gap-2" aria-label="Exam collections">

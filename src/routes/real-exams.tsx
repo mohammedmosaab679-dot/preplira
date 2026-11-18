@@ -12,7 +12,7 @@ function RealExams() {
     <PageShell
       kicker="The practice exam shelf"
       title="Your exam shelf. Your next step."
-      intro="Take 600 free non-adaptive practice tests inside Preplira. Choose from 100 Pro adaptive options. These original practice sets share a question bank; questions can repeat between tests."
+      intro="Take 800 free non-adaptive practice tests inside Preplira. Choose from 200 Pro adaptive options. These original practice sets share a question bank; questions can repeat between tests."
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <Link to="/mock-exam" search={{ style: "adaptive" }} className="teacher-panel">

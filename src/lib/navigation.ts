@@ -15,7 +15,7 @@ export const PRIMARY_NAV_ITEMS = [
   {
     label: "Exams",
     to: "/real-exams",
-    description: "600 free non-adaptive tests and 100 Pro adaptive options",
+    description: "800 free non-adaptive tests and 200 Pro adaptive options",
   },
   {
     label: "Student Hub",
