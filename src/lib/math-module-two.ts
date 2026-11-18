@@ -1,5 +1,12 @@
+import { GRAPHING_CHALLENGE_FAMILIES } from "./graphing-challenge-families";
 import type { ExamQuestion } from "./exam-bank";
-import { mathFamilyId, mathGeometryCount, mathHash, mathPaperQuestions } from "./varied-math";
+import {
+  mathFamilyId,
+  mathFormNumber,
+  mathGeometryCount,
+  mathHash,
+  mathPaperQuestions,
+} from "./varied-math";
 
 type Level = "medium" | "hard" | "very-hard";
 type Problem = [
@@ -8,13 +15,13 @@ type Problem = [
   wrong: [number, number, number],
   explanation: string,
 ];
-type Family = {
+export type Family = {
   id: string;
   level: Level;
   skill: string;
   graphing?: true;
   recent?: true;
-  introduced?: 9;
+  introduced?: 9 | 10;
   create: (a: number, b: number) => Problem;
 };
 
@@ -815,7 +822,7 @@ export function mathModuleTwoParameters(index: number) {
 }
 
 function buildQuestions(family: Family, order: number) {
-  return Array.from({ length: 48 }, (_, index): ExamQuestion => {
+  return Array.from({ length: family.introduced === 10 ? 11 : 48 }, (_, index): ExamQuestion => {
     const [a, b] = mathModuleTwoParameters(index);
     const [prompt, answer, wrong, explanation] = family.create(a, b);
     const values = [...new Set(wrong.map((n) => Number(n.toFixed(5))))].filter(
@@ -843,12 +850,13 @@ function buildQuestions(family: Family, order: number) {
   });
 }
 
-const questionGroups = families.map((family, index) => ({
+const allFamilies = [...families, ...GRAPHING_CHALLENGE_FAMILIES];
+const questionGroups = allFamilies.map((family, index) => ({
   family,
   questions: buildQuestions(family, index),
 }));
 export const MATH_MODULE_TWO_BANK = questionGroups.flatMap(({ questions }) => questions);
-const byId = new Map(families.map((family) => [`module-two-${family.id}`, family]));
+const byId = new Map(allFamilies.map((family) => [`module-two-${family.id}`, family]));
 export function mathModuleTwoTraits(id: string) {
   return byId.get(id.replace(/-\d+$/, ""));
 }
@@ -862,9 +870,13 @@ export function selectVariedHardMathModule(
   seed: number,
   shuffle: SeededShuffle,
   taken: Set<string>,
+  useGraphingPack = false,
 ): ExamQuestion[] {
   const used = new Set([...taken].map(mathFamilyId));
-  const available = shuffle(questionGroups, mathHash(seed)).sort(
+  const available = shuffle(
+    questionGroups.filter(({ family }) => family.introduced !== 10),
+    mathHash(seed),
+  ).sort(
     (a, b) =>
       Number(used.has(`module-two-${a.family.id}`)) - Number(used.has(`module-two-${b.family.id}`)),
   );
@@ -873,15 +885,24 @@ export function selectVariedHardMathModule(
   const geometry = (family: Family) => family.skill === geo;
   const graphing = (family: Family) => family.graphing === true;
   const other = (family: Family) => !geometry(family) && !graphing(family);
+  const form = mathFormNumber(seed);
+  const packGroups = questionGroups.filter(({ family }) => family.introduced === 10);
+  const graphingGroup = (level: "hard" | "very-hard") => {
+    if (!useGraphingPack || form % 4 !== (level === "hard" ? 1 : 2)) {
+      return groups(level, graphing)[0]!;
+    }
+    const track = packGroups.filter(({ family }) => family.level === level);
+    return track[Math.floor(form / 4) % track.length]!;
+  };
   const hardGeometry = mathGeometryCount(seed, 2) - 1;
   const hard = [
     ...groups("hard", geometry).slice(0, hardGeometry),
-    groups("hard", graphing)[0]!,
+    graphingGroup("hard"),
     ...groups("hard", other).slice(0, 3 - hardGeometry),
   ];
   const veryHard = [
     groups("very-hard", geometry)[0]!,
-    groups("very-hard", graphing)[0]!,
+    graphingGroup("very-hard"),
     groups("very-hard", other)[0]!,
   ];
   const medium = groups("medium", other).slice(0, 15);
@@ -905,7 +926,8 @@ export function selectVariedHardMathModule(
     { length: 22 },
     (_, slot) => (placed.get(slot) ?? medium[index++]!).questions,
   );
-  return mathPaperQuestions(ordered, seed, taken);
+  const featured = [...hard, ...veryHard].find(({ family }) => family.introduced === 10);
+  return mathPaperQuestions(ordered, seed, taken, featured?.questions);
 }
 
 export function selectDiagrammedGeometry(

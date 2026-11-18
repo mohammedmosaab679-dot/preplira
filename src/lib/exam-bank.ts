@@ -1,3 +1,5 @@
+import { STUDENT_NOTES_BANK, VARIED_STUDENT_NOTES } from "./student-notes-bank";
+import { rotatePrivateHardMath, rotatePrivateStudentNotes } from "./private-exam-rotation";
 import { LONG_READING_QUESTIONS, NEW_LONG_READING_QUESTIONS } from "./long-reading";
 import { PUBLIC_DOMAIN_READING } from "./public-domain-reading";
 import { HARD_READING_QUESTIONS } from "./extended-reading";
@@ -717,6 +719,8 @@ const mathModuleOneFinish = [
 ].map((families) => advancedMath.filter((q) => families.includes(mathVariantFamily(q.id))));
 export const READING_BANK = [
   ...originalReading,
+  ...STUDENT_NOTES_BANK,
+  ...VARIED_STUDENT_NOTES,
   ...HARD_READING_QUESTIONS,
   ...expandedLongReading,
   ...PUBLIC_DOMAIN_READING,
@@ -725,8 +729,8 @@ export const READING_BANK = [
 export const MATH_BANK = [...mathBank, ...mathVariants, ...MATH_MODULE_TWO_BANK];
 export const ALL_EXAM_QUESTIONS = [...READING_BANK, ...MATH_BANK];
 export const MATH_VARIANT_COUNT = mathVariants.length + MATH_MODULE_TWO_BANK.length;
-export const CURRENT_EXAM_CONTENT = 9;
-export type ExamContentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | typeof CURRENT_EXAM_CONTENT;
+export const CURRENT_EXAM_CONTENT = 10;
+export type ExamContentVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | typeof CURRENT_EXAM_CONTENT;
 export const ADAPTIVE_HARD_CUTOFFS = {
   rw: { correct: 22, total: 27 },
   math: { correct: 18, total: 22 },
@@ -832,6 +836,28 @@ export function englishQuestionOrder(question: Pick<ExamQuestion, "skill">): num
   if (/rhetoric|synthes|note/.test(skill)) return 4;
   return 1;
 }
+function selectHardMathForVersion(seed: number, taken: Set<string>, version: ExamContentVersion) {
+  const questions = selectVariedHardMathModule(seed, shuffle, taken, version >= 10);
+  return version >= 10 ? rotatePrivateHardMath(questions, seed, taken) : questions;
+}
+
+function selectStudentNotes(moduleNumber: 1 | 2, seed: number, taken: Set<string>) {
+  const baseSeed = seed - (moduleNumber === 2 ? 21 : 0);
+  const paper = baseSeed > 0 && baseSeed % 104729 === 0 ? baseSeed / 104729 : mathHash(baseSeed);
+  const studyCount = STUDENT_NOTES_BANK.length / 4;
+  const offset = 6 * paper + 3 * (moduleNumber - 1);
+  const questions = Array.from({ length: 3 }, (_, slot) => {
+    const position = (offset + slot) % STUDENT_NOTES_BANK.length;
+    const study = position % studyCount;
+    const goal = Math.floor(position / studyCount);
+    return STUDENT_NOTES_BANK[4 * study + goal]!;
+  });
+  if (moduleNumber === 2 && paper % 3 === 0) {
+    questions[2] = VARIED_STUDENT_NOTES[Math.floor(paper / 3) % VARIED_STUDENT_NOTES.length]!;
+  }
+  return rotatePrivateStudentNotes(questions, paper, moduleNumber, taken);
+}
+
 export function selectModule(
   section: ExamSection,
   moduleNumber: 1 | 2,
@@ -848,7 +874,7 @@ export function selectModule(
   const high = moduleNumber === 2 && (route === "hard" || route >= hardThreshold);
   if (section === "math" && contentVersion >= 9) {
     return high
-      ? selectVariedHardMathModule(seed, shuffle, taken)
+      ? selectHardMathForVersion(seed, taken, contentVersion)
       : selectStandardMathModule(moduleNumber, seed, taken);
   }
   if (section === "math" && high && contentVersion >= 5) {
@@ -861,6 +887,8 @@ export function selectModule(
     return counts.flatMap((size, category) => {
       if (category === 0 && contentVersion >= 4)
         return selectVocabulary(moduleNumber, seed, high, taken);
+      if (category === 4 && contentVersion >= 10)
+        return selectStudentNotes(moduleNumber, seed, taken);
       const pool = high
         ? category === 1
           ? contentVersion >= 5

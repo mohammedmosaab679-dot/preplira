@@ -45,11 +45,16 @@ function versionedMathQuestion(
   return preferred ?? variants.find((q) => !taken.has(q.id))!;
 }
 
-export function mathPaperQuestions(groups: ExamQuestion[][], seed: number, taken: Set<string>) {
+export function mathPaperQuestions(
+  groups: ExamQuestion[][],
+  seed: number,
+  taken: Set<string>,
+  fixedGroup?: ExamQuestion[],
+) {
   const result = groups.map((group) => versionedMathQuestion(group, seed, taken));
   let numeric = result.filter((question) => question.input === "number").length;
   for (let index = 0; index < result.length && numeric < 4; index++) {
-    if (result[index]!.input === "number") continue;
+    if (result[index]!.input === "number" || groups[index] === fixedGroup) continue;
     const variant = versionedMathQuestion(groups[index]!, seed, taken, "number");
     if (variant.input === "number") {
       result[index] = variant;

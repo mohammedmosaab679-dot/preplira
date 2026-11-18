@@ -179,6 +179,50 @@ describe("Numbered exams and competitive rules", () => {
     expect(mathFamilies.size).toBeGreaterThan(30);
     expect(geometryMixes.size).toBe(2);
   });
+  it("rotates different student-notes topics and graphing problems between numbered papers", () => {
+    const allNotes = new Set<string>();
+    const allChallenges = new Set<string>();
+    let previousTopics = new Set<string>();
+    let featured = 0;
+    for (let paper = 1; paper <= 300; paper++) {
+      const exam = finish(paper, "full", false);
+      const notes = examQuestions(exam).filter(
+        (q) => englishQuestionOrder(q) === 4 && q.section === "rw",
+      );
+      const topics = new Set(
+        notes.map((q) => (q.id.startsWith("rw-study-notes-") ? q.id.replace(/-\d+$/, "") : q.id)),
+      );
+      expect(notes).toHaveLength(6);
+      expect(topics.size).toBe(6);
+      expect([...topics].some((topic) => previousTopics.has(topic))).toBe(false);
+      previousTopics = topics;
+      for (const q of notes) allNotes.add(q.id);
+
+      const challenges = exam.modules[4]!.filter(
+        (q) => mathModuleTwoTraits(q.id)?.introduced === 10,
+      );
+      expect(challenges.length).toBeLessThanOrEqual(1);
+      if (challenges.length) featured++;
+      for (const q of challenges) allChallenges.add(q.id);
+    }
+    expect(allNotes.size).toBe(140);
+    expect(allChallenges.size).toBe(121);
+    expect(featured).toBe(150);
+  });
+
+  it.each([
+    ["delta-positive-threshold", 33],
+    ["delta-absolute-parameter", 100],
+    ["delta-same-tangent", -70],
+    ["graph-circle-secant", 17.493],
+    ["graph-quartic-gap", 4],
+  ] as const)(
+    "keys the first %s question to the independently calculated answer",
+    (id, expected) => {
+      const q = MATH_MODULE_TWO_BANK.find((question) => question.id === `module-two-${id}-1`)!;
+      expect(Number(q.input === "number" ? q.answer : q.choices[Number(q.answer)])).toBe(expected);
+    },
+  );
   it("spreads the new paired text and evidence questions across numbered papers", () => {
     const seen = new Set<string>();
     for (let paper = 1; paper <= 12; paper++) {
