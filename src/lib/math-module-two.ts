@@ -1016,3 +1016,72 @@ export function selectHardMathModule(
     (_, index) => challenges.get(index) ?? choose(medium[nextMedium++]!, 400 + index),
   );
 }
+
+const reviewedPacket = MATH_MODULE_TWO_BANK.filter(
+  (q) => mathModuleTwoTraits(q.id)?.introduced === 10,
+);
+const hardestPacket = reviewedPacket.filter(
+  (q) => mathModuleTwoTraits(q.id)?.level === "very-hard",
+);
+
+export function addReviewedMathPacket(
+  questions: ExamQuestion[],
+  seed: number,
+  route: number | "hard",
+  privatePacket: ExamQuestion[],
+): ExamQuestion[] {
+  // The 20/22 practice target is separate from the usual 18/22 adaptive hard-route cutoff.
+  if (route !== "hard" && route < 20 / 22) return questions;
+  const form = mathFormNumber(seed);
+  const count = route === "hard" ? (form % 3 === 0 ? 2 : 1) : route >= 21 / 22 ? 2 : 1;
+  const originals = route === "hard" ? reviewedPacket : hardestPacket;
+  const pool = privatePacket.length ? privatePacket : originals;
+  const result = [...questions];
+  const slots = Array.from({ length: result.length }, (_, i) => result.length - 1 - i);
+  const used = new Set<number>();
+  for (let next = 0; next < count; next++) {
+    for (let attempt = 0; attempt < pool.length; attempt++) {
+      const candidate = pool[(2 * form + next + attempt) % pool.length]!;
+      if (result.some((q) => q.id === candidate.id || q.id.endsWith("-packet-" + candidate.id)))
+        continue;
+      const canReplace = (index: number) => {
+        const q = result[index]!;
+        return (
+          !used.has(index) &&
+          q.skill === candidate.skill &&
+          (!privatePacket.length || q.input === candidate.input) &&
+          !q.figure
+        );
+      };
+      const slot =
+        slots.find((index) => canReplace(index) && result[index]!.difficulty === "advanced") ??
+        slots.find(canReplace);
+      if (slot === undefined) continue;
+      const previous = result[slot]!;
+      const id = previous.id + "-packet-" + candidate.id;
+      const adapted = { ...candidate, id };
+      if (previous.input === "number" && candidate.input === "choice") {
+        adapted.answer = candidate.choices[Number(candidate.answer)]!;
+        adapted.choices = [];
+        adapted.input = "number";
+      } else if (previous.input === "choice" && candidate.input === "number") {
+        const answer = Number(candidate.answer);
+        const step = Number.isInteger(answer)
+          ? Math.max(1, Math.round(Math.abs(answer) / 10))
+          : 0.13;
+        const choices = [answer - step, answer + step, answer + 2 * step].map((value) =>
+          String(Number(value.toFixed(5))),
+        );
+        const position = (form + next) % 4;
+        choices.splice(position, 0, candidate.answer);
+        adapted.choices = choices;
+        adapted.answer = String(position);
+        adapted.input = "choice";
+      }
+      result[slot] = adapted;
+      used.add(slot);
+      break;
+    }
+  }
+  return result;
+}

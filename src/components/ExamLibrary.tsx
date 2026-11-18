@@ -1,3 +1,5 @@
+import { useAuth } from "@/hooks/use-auth";
+import { progressStorageKey } from "@/lib/study-history";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { FileText, Search } from "lucide-react";
@@ -25,6 +27,19 @@ export const PRACTICE_TESTS = EXAM_COLLECTIONS.flatMap((c) =>
   })),
 );
 export function ExamLibrary() {
+  const { user, loading } = useAuth();
+
+  return (
+    <ExamLibraryForAccount
+      key={loading ? "loading" : (user?.id ?? "guest")}
+      userId={user?.id}
+      ready={!loading}
+    />
+  );
+}
+
+function ExamLibraryForAccount({ userId, ready }: { userId: string | undefined; ready: boolean }) {
+  const completionKey = progressStorageKey("sel:practice-collections-complete", userId);
   const [collection, setCollection] = useState("full");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -33,7 +48,8 @@ export function ExamLibrary() {
   const [completed, setCompleted] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
   useEffect(() => {
-    const saved = readLabValue<unknown>("sel:practice-collections-complete", []);
+    if (!ready) return;
+    const saved = readLabValue<unknown>(completionKey, []);
     setCompleted(
       Array.isArray(saved)
         ? saved.filter(
@@ -156,13 +172,13 @@ export function ExamLibrary() {
               <label className="flex items-center gap-2 text-xs">
                 <input
                   type="checkbox"
+                  disabled={!ready}
                   checked={completed.includes(p.id)}
                   onChange={() => {
                     const next = completed.includes(p.id)
                       ? completed.filter((n) => n !== p.id)
                       : [...completed, p.id];
-                    if (writeLabValue("sel:practice-collections-complete", next))
-                      setCompleted(next);
+                    if (writeLabValue(completionKey, next)) setCompleted(next);
                     else setNotice("This browser could not save your completion mark.");
                   }}
                 />

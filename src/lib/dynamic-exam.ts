@@ -1,3 +1,6 @@
+import { HARD_ENGLISH_BATCH } from "./hard-english";
+
+import { STUDENT_NOTES_BANK, VARIED_STUDENT_NOTES } from "./student-notes-bank";
 import type { Difficulty, ExamFigure, ExamQuestion } from "./exam-bank";
 
 /**
@@ -1896,12 +1899,99 @@ function withAnswerFormat(built: Built, r: Random, studentResponse: boolean): Bu
   };
 }
 
+const reviewedMath = new Set([
+  "line-intersection",
+  "scaled-expression",
+  "similar-scale",
+  "cofunction",
+  "inscribed-angle",
+  "other-root",
+  "exponent-match",
+  "projectile-peak",
+  "ticket-system",
+  "weighted-mean",
+  "root-symmetry",
+]);
+function reviseMathItem(
+  question: ExamQuestion,
+  family: string,
+  form: number,
+  slot: number,
+): ExamQuestion {
+  const r = random(mix(form, slot, 7321));
+  const slope = 3 + (form % 9);
+  const fixed = 12 + (form % 25);
+  const count = 25 + (form % 80);
+  let built: Built | undefined;
+  if (family === "region-peak") {
+    // A single linear inequality rather than optimization over a region.
+    built = choice(
+      r,
+      `A theater pays $${fixed} for lighting and $${slope} for each chair it rents. Its budget for lighting and chairs is $${fixed + slope * count + 1}. What is the greatest number of chairs it can rent?`,
+      count,
+      [count - 1, count + 1, count + slope],
+      `If c chairs are rented, the cost must satisfy ${fixed} + ${slope}c ≤ ${fixed + slope * count + 1}. Thus c ≤ ${count} + 1/${slope}, so the greatest whole-number count is ${count}.`,
+    );
+  } else if (family === "sum-product-system") {
+    const difference = 7 + (form % 13);
+    const smaller = 10 + (form % 90);
+    built = choice(
+      r,
+      `Together, two baskets contain ${2 * smaller + difference} pieces of fruit. The larger basket contains ${difference} more pieces than the smaller basket. How many pieces are in the larger basket?`,
+      smaller + difference,
+      [smaller, smaller + 2 * difference, 2 * smaller + difference],
+      `Subtract the difference from the total and divide the remainder by 2 to find the smaller count. Add ${difference} to get the larger count, ${smaller + difference}.`,
+    );
+  } else if (family === "composition") {
+    const left = 2 + (form % 11),
+      right = count + 2;
+    built = choice(
+      r,
+      `A quadratic function f has zeros ${left} and ${right}. Its leading coefficient is ${slope}, and f(x) = ${slope}x² + bx + c. What is the value of c?`,
+      slope * left * right,
+      [left * right, slope * (left + right), -slope * left * right],
+      `The factored form is ${slope}(x − ${left})(x − ${right}). Its constant term is the product ${slope} × ${left} × ${right}.`,
+    );
+  }
+  if (built) {
+    return {
+      ...question,
+      ...withAnswerFormat(built, r, question.input === "number"),
+      difficulty: "standard",
+    };
+  }
+  if (
+    question.input === "choice" &&
+    new Set(question.choices.map((label) => label.trim())).size < 4
+  ) {
+    const key = Number(question.answer);
+    const used = new Set([question.choices[key]!.trim()]);
+    const choices = question.choices.map((raw, index) => {
+      const label = raw.trim();
+      if (index === key) return label;
+      let option = label;
+      const coefficient = Number(label.replace(/π$/, ""));
+      if (!Number.isFinite(coefficient)) return label;
+      for (let offset = 1; used.has(option); offset++) {
+        option = `${coefficient + offset}${label.endsWith("π") ? "π" : ""}`;
+      }
+      used.add(option);
+      return option;
+    });
+    return { ...question, choices };
+  }
+  return reviewedMath.has(family) && question.difficulty === "advanced"
+    ? { ...question, difficulty: "standard" }
+    : question;
+}
+
 export function blendDynamicMath(
   base: ExamQuestion[],
   seed: number,
   moduleNumber: 1 | 2,
   takenIds: string[],
   hardRoute = false,
+  revised = false,
 ) {
   const form = dynamicFormNumber(seed);
   const style = (form % 2) as 0 | 1;
@@ -1910,7 +2000,7 @@ export function blendDynamicMath(
   const domainCounts: Record<string, number> = {};
   const responseSlots = studentResponseSlots(form, moduleNumber, base.length);
   let owedResponses = 0;
-  return base.map((question, slot) => {
+  const questions = base.map((question, slot) => {
     const wanted: Tier = hardRoute
       ? slot % 4 === 3
         ? "medium"
@@ -1938,7 +2028,7 @@ export function blendDynamicMath(
       // Answers like 12π stay multiple choice, so the next numeric question takes that turn.
       if (built.input === "number" && !reserved && owedResponses > 0) owedResponses--;
       if (built.input !== "number" && reserved) owedResponses++;
-      return {
+      const generated: ExamQuestion = {
         ...built,
         id: `dyn-math-${family.id}-s${style}-f${form}-m${moduleNumber}-${slot}`,
         section: "math" as const,
@@ -1946,9 +2036,16 @@ export function blendDynamicMath(
         passage: built.passage ?? "",
         difficulty: TIER_DIFFICULTY[tier],
       };
+      return revised ? reviseMathItem(generated, family.id, form, slot) : generated;
     }
     return question;
   });
+
+  if (!revised) return questions;
+  const levels = { foundation: 0, standard: 1, advanced: 2 };
+  return questions
+    .map((q) => ({ ...q, id: q.id + "-r12" }))
+    .sort((a, b) => levels[a.difficulty] - levels[b.difficulty]);
 }
 
 type Study = {
@@ -2529,7 +2626,13 @@ const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 type Numbers = { n: number; year: number; x: number; gap: number; order: number; form: number };
 
-function convention(r: Random, s: Study, pattern: number, { n, year }: Numbers): Built {
+function convention(
+  r: Random,
+  s: Study,
+  pattern: number,
+  { n, year }: Numbers,
+  revised = false,
+): Built {
   const opener = `In ${year}, ${s.group} ${s.past} ${n} ${s.item} ${s.place}`;
   const last = opener.split(" ").at(-1)!;
   const stem = opener.slice(0, -last.length);
@@ -2544,7 +2647,7 @@ function convention(r: Random, s: Study, pattern: number, { n, year }: Numbers):
   switch (pattern % 10) {
     case 0:
       return make(
-        `${stem}___ ${s.finding}.`,
+        `${stem}___ ${revised ? s.finding.slice(first.length).trimStart() : s.finding}.`,
         `${last}; ${first}`,
         [`${last}, ${first}`, `${last} ${first}`, `${last}, and, ${first}`],
         "A semicolon correctly joins two independent clauses.",
@@ -2575,6 +2678,13 @@ function convention(r: Random, s: Study, pattern: number, { n, year }: Numbers):
         `The ${s.noun} did the ${s.ing}, so it must follow the opening phrase.`,
       );
     case 4:
+      if (revised)
+        return make(
+          `${person}, who participated in the study, presented the findings on ${s.topic} at a public meeting. The report, which was based on ${n} months of observations___ included an appendix detailing the methods.`,
+          ",",
+          [";", ":", "—"],
+          "The closing comma completes the nonessential clause beginning with ‘which.’",
+        );
       return make(
         `${person}___ a member of ${s.group}___ presented a ${n}-page report at a public meeting in ${year}.`,
         ", … ,",
@@ -2589,6 +2699,13 @@ function convention(r: Random, s: Study, pattern: number, { n, year }: Numbers):
         `A completed action in ${year} calls for the past tense.`,
       );
     case 6:
+      if (revised)
+        return make(
+          `The ${year} report concluded that ${s.finding}___ ${s.contrast}.`,
+          "; however,",
+          [", however,", "; however", ", however"],
+          "A semicolon separates the independent clauses, and a comma follows the transition.",
+        );
       return make(
         `In ${year}, ${s.group} found that ${s.finding}___ however___ ${s.contrast}.`,
         "; however,",
@@ -3349,11 +3466,17 @@ function reading(
   }
 }
 
+const HARD_COMPREHENSION = HARD_ENGLISH_BATCH.filter(
+  (q) => q.skill === "Inferences" || q.skill === "Cross-Text Connections",
+);
+
 export function blendDynamicEnglish(
   base: ExamQuestion[],
   seed: number,
   moduleNumber: 1 | 2,
   categoryOf: (question: ExamQuestion) => number,
+  hardRoute = false,
+  revised = false,
 ) {
   const form = dynamicFormNumber(seed);
   const seen = [0, 0, 0, 0, 0];
@@ -3374,10 +3497,27 @@ export function blendDynamicEnglish(
     const advanced = question.difficulty === "advanced";
     const turn = (form + order + moduleNumber * 5) % 8;
     const kind = advanced ? ADVANCED_READING_KINDS[turn]! : turn;
+    const id = `dyn-rw-${category}-f${form}-m${moduleNumber}-${slot}${revised ? "-r12" : ""}`;
+    if (revised && category === 4 && order === 2) {
+      const n = 2 * form + moduleNumber - 1;
+      const reviewed =
+        form % 3 === 0
+          ? VARIED_STUDENT_NOTES[(form + moduleNumber) % VARIED_STUDENT_NOTES.length]!
+          : STUDENT_NOTES_BANK[n % STUDENT_NOTES_BANK.length]!;
+      return {
+        ...reviewed,
+        id: id + "-reviewed",
+        difficulty: hardRoute ? "advanced" : "standard",
+      } as ExamQuestion;
+    }
+    if (revised && hardRoute && form % 3 === 1 && category === 1 && order === 7) {
+      const curated = HARD_COMPREHENSION[Math.floor(form / 3) % HARD_COMPREHENSION.length]!;
+      return { ...curated, id: id + "-reviewed" };
+    }
     let skill = question.skill;
     let built: Built;
     if (category === 0) built = vocabulary(r, s, numbers, moduleNumber, advanced);
-    else if (category === 2) built = convention(r, s, pattern, numbers);
+    else if (category === 2) built = convention(r, s, pattern, numbers, revised);
     else if (category === 3) built = transition(r, s, pattern, numbers);
     else if (category === 4) built = notes(r, s, pattern, numbers);
     else if (order === 0) {
@@ -3393,11 +3533,12 @@ export function blendDynamicEnglish(
     }
     return {
       ...built,
-      id: `dyn-rw-${category}-f${form}-m${moduleNumber}-${slot}`,
+      id,
       section: "rw" as const,
       skill,
       passage: built.passage ?? "",
-      difficulty: question.difficulty,
+      difficulty:
+        revised && category >= 2 && category <= 3 && !hardRoute ? "standard" : question.difficulty,
     };
   });
 }

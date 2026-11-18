@@ -1,15 +1,65 @@
-import { useEffect, useState } from 'react';
-import { readHistory, subscribeHistory, validStudyAttempt, type StudyAttempt } from '@/lib/study-history';
-import { useAuth } from '@/hooks/use-auth';
-import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
+import { useEffect, useState } from "react";
+import {
+  readHistory,
+  subscribeHistory,
+  validStudyAttempt,
+  type StudyAttempt,
+} from "@/lib/study-history";
+import { useAuth } from "@/hooks/use-auth";
+import { supabase, isSupabaseConfigured } from "@/integrations/supabase/client";
+
 export function useStudyHistory() {
- const {user}=useAuth();const [history,setHistory]=useState<StudyAttempt[]>([]);
- useEffect(()=>{
-  let alive=true,remote:StudyAttempt[]=[];
-  const update=()=>{if(!alive)return;const local=readHistory();const merged=[...local,...remote.filter(r=>!local.some(l=>l.source===r.source&&Math.abs(new Date(l.at).getTime()-new Date(r.at).getTime())<15000))].sort((a,b)=>b.at.localeCompare(a.at)).slice(0,60);setHistory(merged)};
-  update();const unsub=subscribeHistory(update);
-  if(user&&isSupabaseConfigured())void supabase.from('study_results').select('id,source,items,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(60).then(({data})=>{if(data){remote=data.map(r=>({id:r.id,source:r.source,at:r.created_at,items:r.items as unknown as StudyAttempt['items']})).filter(validStudyAttempt);update()}});
-  return()=>{alive=false;unsub()};
- },[user?.id]);
- return history;
+  const { user, loading } = useAuth();
+  const owner = user?.id ?? null;
+  const [state, setState] = useState<{ owner: string | null; attempts: StudyAttempt[] }>();
+  useEffect(() => {
+    if (loading) return;
+    let active = true;
+    let remote: StudyAttempt[] = [];
+    const update = () => {
+      if (!active) return;
+      const local = readHistory(owner ?? undefined);
+      const attempts = [
+        ...local,
+        ...remote.filter(
+          (attempt) =>
+            !local.some(
+              (record) =>
+                record.source === attempt.source &&
+                Date.parse(record.at) === Date.parse(attempt.at),
+            ),
+        ),
+      ]
+        .sort((a, b) => b.at.localeCompare(a.at))
+        .slice(0, 60);
+      setState({ owner, attempts });
+    };
+    update();
+    const unsubscribe = subscribeHistory(update);
+    if (owner && isSupabaseConfigured()) {
+      void supabase
+        .from("study_results")
+        .select("id,source,items,created_at")
+        .eq("user_id", owner)
+        .order("created_at", { ascending: false })
+        .limit(60)
+        .then(({ data }) => {
+          if (!data || !active) return;
+          remote = data
+            .map((record) => ({
+              id: record.id,
+              source: record.source,
+              at: record.created_at,
+              items: record.items as unknown as StudyAttempt["items"],
+            }))
+            .filter(validStudyAttempt);
+          update();
+        });
+    }
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [owner, loading]);
+  return !loading && state?.owner === owner ? state.attempts : [];
 }

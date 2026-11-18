@@ -1,3 +1,4 @@
+import { useAuth } from "@/hooks/use-auth";
 import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, BookOpen, Check, Clock3, Target } from "lucide-react";
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/training")({
   head: () => ({ meta: [{ title: "Personal Training Room | Preplira" }] }),
 });
 export function TrainingRoom({ embedded = false }: { embedded?: boolean } = {}) {
+  const { user } = useAuth();
   const history = useStudyHistory(),
     [day, setDay] = useState(""),
     [focus, setFocus] = useState("Auto"),
@@ -67,6 +69,8 @@ export function TrainingRoom({ embedded = false }: { embedded?: boolean } = {}) 
               challenge === "time-bank" ? "Time-bank training" : "Confidence practice",
               questions,
               answers,
+              undefined,
+              user?.id,
             );
             setResult(answers);
             setRun(false);
@@ -79,7 +83,7 @@ export function TrainingRoom({ embedded = false }: { embedded?: boolean } = {}) 
           timed={timed}
           onExit={() => setRun(false)}
           onFinish={(answers) => {
-            saveDrill("Daily training", questions, answers);
+            saveDrill("Daily training", questions, answers, undefined, user?.id);
             setResult(answers);
             setRun(false);
           }}

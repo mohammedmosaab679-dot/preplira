@@ -1,6 +1,8 @@
+import { progressStorageKey } from "./study-history";
 import {
   CURRENT_EXAM_CONTENT,
   DYNAMIC_EXAM_CONTENT,
+  REVIEWED_FREE_EXAM_CONTENT,
   selectModule,
   isCorrect,
   type ExamContentVersion,
@@ -100,14 +102,14 @@ export function createFreeExam(mode: ExamMode, paper: number, now = Date.now()) 
   const number = Math.min(limit, paper);
   return number > ORIGINAL_FULL_TESTS
     ? createExam(mode, now, false, number * 104729, DYNAMIC_EXAM_CONTENT)
-    : createExam(mode, now, false, number * 104729);
+    : createExam(mode, now, false, number * 104729, REVIEWED_FREE_EXAM_CONTENT);
 }
 export function createAdaptiveExam(mode: ExamMode, paper: number | undefined, now = Date.now()) {
-  if (!paper) return createExam(mode, now, true);
+  if (!paper) return createExam(mode, now, true, undefined, REVIEWED_FREE_EXAM_CONTENT);
   const number = Math.min(ADAPTIVE_TESTS, paper);
   return number > ORIGINAL_ADAPTIVE_TESTS
     ? createExam(mode, now, true, (number + ADAPTIVE_FORM_OFFSET) * 104729, DYNAMIC_EXAM_CONTENT)
-    : createExam(mode, now, true, number * 104729);
+    : createExam(mode, now, true, number * 104729, REVIEWED_FREE_EXAM_CONTENT);
 }
 export function advanceExam(current: ExamState, now = Date.now()): ExamState {
   if (current.stage >= 5) return current;
@@ -188,11 +190,13 @@ export function isValidExam(value: unknown): value is ExamState {
       .every((stage) => (e.modules[stage]?.length ?? 0) === (stage < 2 ? 27 : 22))
   );
 }
-export function archiveExam(exam: ExamState) {
+export function archiveExam(exam: ExamState, userId?: string) {
   try {
-    const history = JSON.parse(localStorage.getItem("sel:exam-archive") ?? "[]");
+    const history = JSON.parse(
+      localStorage.getItem(progressStorageKey("sel:exam-archive", userId)) ?? "[]",
+    );
     localStorage.setItem(
-      "sel:exam-archive",
+      progressStorageKey("sel:exam-archive", userId),
       JSON.stringify(
         [
           exam,
@@ -202,9 +206,11 @@ export function archiveExam(exam: ExamState) {
     );
   } catch {}
 }
-export function readExamArchive(): ExamState[] {
+export function readExamArchive(userId?: string): ExamState[] {
   try {
-    const archive: unknown = JSON.parse(localStorage.getItem("sel:exam-archive") ?? "[]");
+    const archive: unknown = JSON.parse(
+      localStorage.getItem(progressStorageKey("sel:exam-archive", userId)) ?? "[]",
+    );
     return Array.isArray(archive) ? archive.filter(isValidExam) : [];
   } catch {
     return [];

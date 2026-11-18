@@ -1,3 +1,4 @@
+import { useAuth } from "@/hooks/use-auth";
 import { useState } from "react";
 import { Download, Upload, Check } from "lucide-react";
 import {
@@ -9,12 +10,13 @@ import {
 } from "@/lib/progress-backup";
 
 export function ProgressBackup() {
+  const { user } = useAuth();
   const [preview, setPreview] = useState<Backup | null>(null),
     [message, setMessage] = useState(""),
     [error, setError] = useState(false),
     [busy, setBusy] = useState(false);
   function exportFile() {
-    const backup = makeBackup(),
+    const backup = makeBackup(new Date(), user?.id),
       blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }),
       url = URL.createObjectURL(blob),
       link = document.createElement("a");
@@ -86,7 +88,7 @@ export function ProgressBackup() {
               className="lab-button"
               onClick={() => {
                 try {
-                  mergeBackup(preview);
+                  mergeBackup(preview, user?.id);
                   setMessage("Progress merged. Your dashboard and learning tools are up to date.");
                   setError(false);
                   setPreview(null);

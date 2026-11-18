@@ -10,7 +10,13 @@ export function answerIsValid(q: ExamQuestion, value: string) {
 }
 
 export type Confidence = "sure" | "unsure";
-export type DrillAnswer = { value: string; confidence: Confidence; seconds: number; stake?: number; pointChange?: number };
+export type DrillAnswer = {
+  value: string;
+  confidence: Confidence;
+  seconds: number;
+  stake?: number;
+  pointChange?: number;
+};
 export type ReviewRecord = {
   reviewedAt: string;
   dueAt: string;
@@ -229,6 +235,7 @@ export function saveDrill(
   questions: ExamQuestion[],
   answers: DrillAnswer[],
   id = `${source}:${new Date().toISOString()}`,
+  userId?: string,
 ) {
   const items: StudyItem[] = questions.map((q, i) => {
     const a = answers[i];
@@ -250,21 +257,20 @@ export function saveDrill(
       examDetail: q,
     };
   });
-  const attempt = recordAttempt({ id, source, at: new Date().toISOString(), items });
-  if (isSupabaseConfigured())
-    void supabase.auth
-      .getUser()
-      .then(async ({ data }) => {
-        if (!data.user) return;
-        const { error } = await supabase.from("study_results").insert({
-          user_id: data.user.id,
-          source,
-          items: JSON.parse(JSON.stringify(items)),
-          created_at: attempt.at,
-        });
-        if (error) console.warn("Training is saved locally; account sync failed:", error.message);
+  const attempt = recordAttempt({ id, source, at: new Date().toISOString(), items }, userId);
+  if (userId && isSupabaseConfigured()) {
+    void supabase
+      .from("study_results")
+      .insert({
+        user_id: userId,
+        source,
+        items: JSON.parse(JSON.stringify(items)),
+        created_at: attempt.at,
       })
-      .catch(() => {});
+      .then(({ error }) => {
+        if (error) console.warn("Training is saved locally; account sync failed:", error.message);
+      });
+  }
   return attempt;
 }
 export const LESSON_FOR_SKILL: Record<string, string> = {

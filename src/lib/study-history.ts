@@ -47,13 +47,17 @@ export function validStudyAttempt(x: unknown): x is StudyAttempt {
     )
   );
 }
-export function readHistory(): StudyAttempt[] {
+export function progressStorageKey(key: string, userId?: string) {
+  return userId ? `${key}:user:${userId}` : key;
+}
+export function readHistory(userId?: string): StudyAttempt[] {
   try {
-    const stored = localStorage.getItem(KEY);
+    const stored = localStorage.getItem(progressStorageKey(KEY, userId));
     if (stored) {
       const raw: unknown = JSON.parse(stored);
       return Array.isArray(raw) ? raw.filter(validStudyAttempt) : [];
     }
+    if (userId) return [];
     const legacy = JSON.parse(localStorage.getItem("sat:last-results") ?? "null");
     const converted = legacy && { ...legacy, id: `${legacy.source}:${legacy.at}` };
     return validStudyAttempt(converted) ? [converted] : [];
@@ -61,10 +65,10 @@ export function readHistory(): StudyAttempt[] {
     return [];
   }
 }
-export function recordAttempt(attempt: StudyAttempt) {
-  const history = [attempt, ...readHistory().filter((a) => a.id !== attempt.id)].slice(0, 60);
+export function recordAttempt(attempt: StudyAttempt, userId?: string) {
+  const history = [attempt, ...readHistory(userId).filter((a) => a.id !== attempt.id)].slice(0, 60);
   try {
-    localStorage.setItem(KEY, JSON.stringify(history));
+    localStorage.setItem(progressStorageKey(KEY, userId), JSON.stringify(history));
     window.dispatchEvent(new Event(EVENT));
   } catch {
     /* Browsing without storage remains possible. */

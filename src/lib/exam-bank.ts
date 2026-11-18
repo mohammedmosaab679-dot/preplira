@@ -1,11 +1,16 @@
 import { STUDENT_NOTES_BANK, VARIED_STUDENT_NOTES } from "./student-notes-bank";
-import { rotatePrivateHardMath, rotatePrivateStudentNotes } from "./private-exam-rotation";
+import {
+  PRIVATE_MATH_PACKET,
+  rotatePrivateHardMath,
+  rotatePrivateStudentNotes,
+} from "./private-exam-rotation";
 import { blendDynamicEnglish, blendDynamicMath } from "./dynamic-exam";
 import { LONG_READING_QUESTIONS, NEW_LONG_READING_QUESTIONS } from "./long-reading";
 import { PUBLIC_DOMAIN_READING } from "./public-domain-reading";
 import { HARD_READING_QUESTIONS } from "./extended-reading";
 import { VOCAB_QUESTIONS } from "./vocab-questions";
 import {
+  addReviewedMathPacket,
   MATH_MODULE_TWO_BANK,
   selectDiagrammedGeometry,
   selectHardMathModule,
@@ -748,9 +753,23 @@ export const MATH_BANK = [...mathBank, ...mathVariants, ...MATH_MODULE_TWO_BANK]
 export const ALL_EXAM_QUESTIONS = [...READING_BANK, ...MATH_BANK];
 export const MATH_VARIANT_COUNT = mathVariants.length + MATH_MODULE_TWO_BANK.length;
 export const CURRENT_EXAM_CONTENT = 10;
-export const DYNAMIC_EXAM_CONTENT = 11;
+export const LEGACY_DYNAMIC_EXAM_CONTENT = 11;
+export const DYNAMIC_EXAM_CONTENT = 12;
+export const REVIEWED_FREE_EXAM_CONTENT = 13;
 export type ExamContentVersion =
-  1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | typeof CURRENT_EXAM_CONTENT | typeof DYNAMIC_EXAM_CONTENT;
+  | 1
+  | 2
+  | 3
+  | 4
+  | 5
+  | 6
+  | 7
+  | 8
+  | 9
+  | typeof CURRENT_EXAM_CONTENT
+  | typeof LEGACY_DYNAMIC_EXAM_CONTENT
+  | typeof DYNAMIC_EXAM_CONTENT
+  | typeof REVIEWED_FREE_EXAM_CONTENT;
 export const ADAPTIVE_HARD_CUTOFFS = {
   rw: { correct: 22, total: 27 },
   math: { correct: 18, total: 22 },
@@ -886,14 +905,37 @@ export function selectModule(
   route: number | "hard" = 0,
   contentVersion: ExamContentVersion = CURRENT_EXAM_CONTENT,
 ): ExamQuestion[] {
-  if (contentVersion === DYNAMIC_EXAM_CONTENT) {
+  if (contentVersion === REVIEWED_FREE_EXAM_CONTENT) {
+    if (
+      section === "math" &&
+      moduleNumber === 2 &&
+      (route === "hard" ||
+        route >= ADAPTIVE_HARD_CUTOFFS.math.correct / ADAPTIVE_HARD_CUTOFFS.math.total)
+    ) {
+      const math = selectVariedHardMathModule(seed, shuffle, new Set(takenIds));
+      return addReviewedMathPacket(math, seed, route, PRIVATE_MATH_PACKET);
+    }
+    return selectModule(section, moduleNumber, seed, takenIds, route, CURRENT_EXAM_CONTENT);
+  }
+  if (contentVersion === DYNAMIC_EXAM_CONTENT || contentVersion === LEGACY_DYNAMIC_EXAM_CONTENT) {
+    const revised = contentVersion === DYNAMIC_EXAM_CONTENT;
     const base = selectModule(section, moduleNumber, seed, takenIds, route, CURRENT_EXAM_CONTENT);
     const limit = ADAPTIVE_HARD_CUTOFFS[section];
     const hardRoute =
       moduleNumber === 2 && (route === "hard" || route >= limit.correct / limit.total);
-    return section === "math"
-      ? blendDynamicMath(base, seed, moduleNumber, takenIds, hardRoute)
-      : blendDynamicEnglish(base, seed, moduleNumber, englishQuestionOrder);
+    if (section === "rw")
+      return blendDynamicEnglish(
+        base,
+        seed,
+        moduleNumber,
+        englishQuestionOrder,
+        hardRoute,
+        revised,
+      );
+    const math = blendDynamicMath(base, seed, moduleNumber, takenIds, hardRoute, revised);
+    return revised && moduleNumber === 2
+      ? addReviewedMathPacket(math, seed, route, PRIVATE_MATH_PACKET)
+      : math;
   }
   const finish = section === "math" && moduleNumber === 1 && contentVersion >= 5;
   const count = section === "rw" ? 27 : finish ? 19 : 22;

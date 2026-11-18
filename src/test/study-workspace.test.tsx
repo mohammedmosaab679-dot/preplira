@@ -191,6 +191,7 @@ describe("Connected study workspace", () => {
     const { container } = render(<ExamLibrary />);
     expect(screen.getAllByRole("link", { name: /Start free test/ })).toHaveLength(12);
     expect(container.querySelector('a[href^="http"]')).toBeNull();
+    await waitFor(() => expect(screen.getAllByRole("checkbox")[0]).toBeEnabled());
     fireEvent.click(screen.getAllByRole("checkbox")[0]!);
     expect(JSON.parse(localStorage.getItem("sel:practice-collections-complete")!)).toEqual([
       "full:1",

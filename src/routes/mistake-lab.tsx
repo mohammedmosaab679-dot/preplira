@@ -70,9 +70,12 @@ export function MistakeLab({
   const [score, setScore] = useState<QuizResult | null>(null);
 
   useEffect(() => {
-    const exam = examStartedAt
-      ? readExamArchive().find((item) => item.startedAt === examStartedAt && item.stage === 5)
-      : undefined;
+    const exam =
+      !loading && examStartedAt
+        ? readExamArchive(user?.id).find(
+            (item) => item.startedAt === examStartedAt && item.stage === 5,
+          )
+        : undefined;
     const mistakes = exam
       ? examQuestions(exam).flatMap((question, index) => {
           const picked = exam.answers[question.id] ?? "";
@@ -84,7 +87,7 @@ export function MistakeLab({
     setDrill(null);
     setScore(null);
     setError("");
-  }, [examStartedAt]);
+  }, [examStartedAt, loading, user?.id]);
   const mistake = examMistakes.find((item) => item.question.id === selectedMistake);
 
   async function submit(e: React.FormEvent) {

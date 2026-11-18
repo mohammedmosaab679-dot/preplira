@@ -3,7 +3,9 @@ import type { ExamQuestion } from "./exam-bank";
 import { isMathGeometry, mathFormNumber } from "./varied-math";
 
 const packetIds = new Set(pack.papers.find(({ id }) => id === "hard")?.pool ?? []);
-const packet = pack.questions.filter((question) => packetIds.has(question.id) && question.answer);
+export const PRIVATE_MATH_PACKET = pack.questions.filter(
+  (question) => packetIds.has(question.id) && question.answer,
+);
 
 export function rotatePrivateHardMath(
   questions: ExamQuestion[],
@@ -11,11 +13,11 @@ export function rotatePrivateHardMath(
   taken: Set<string>,
 ): ExamQuestion[] {
   const form = mathFormNumber(seed);
-  if (!packet.length || form % 4 > 1) return questions;
+  if (!PRIVATE_MATH_PACKET.length || form % 4 > 1) return questions;
 
   // Only the local preview exposes the packet. Keep the module's difficulty and geometry mix.
-  const index = (Math.floor(form / 4) * 2 + (form % 4)) % packet.length;
-  const candidate = packet[index]!;
+  const index = (Math.floor(form / 4) * 2 + (form % 4)) % PRIVATE_MATH_PACKET.length;
+  const candidate = PRIVATE_MATH_PACKET[index]!;
   if (taken.has(candidate.id)) return questions;
   const matchingSlots = questions.flatMap((question, slot) =>
     question.difficulty === "advanced" && isMathGeometry(question) === isMathGeometry(candidate)

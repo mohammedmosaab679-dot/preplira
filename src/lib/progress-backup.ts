@@ -1,3 +1,4 @@
+import { progressStorageKey } from "./study-history";
 import { z } from "zod";
 import { validStudyAttempt, type StudyAttempt } from "./study-history";
 import { LESSONS } from "./lessons";
@@ -75,11 +76,11 @@ const backupSchema = z
   .strict();
 export type ProgressBackup = z.infer<typeof backupSchema>;
 export const PROGRESS_KEYS = Object.keys(dataSchema.shape);
-export function makeBackup(now = new Date()): ProgressBackup {
+export function makeBackup(now = new Date(), userId?: string): ProgressBackup {
   const data: Record<string, unknown> = {};
   for (const key of PROGRESS_KEYS) {
     try {
-      const raw = localStorage.getItem(key);
+      const raw = localStorage.getItem(key === historyKey ? progressStorageKey(key, userId) : key);
       if (raw) {
         const candidate = dataSchema.safeParse({ [key]: JSON.parse(raw) });
         if (candidate.success) Object.assign(data, candidate.data);
@@ -117,10 +118,10 @@ export function backupCounts(backup: ProgressBackup) {
     saved: backup.data[bookmarkKey]?.length ?? 0,
   };
 }
-export function mergeBackup(incoming: ProgressBackup) {
+export function mergeBackup(incoming: ProgressBackup, userId?: string) {
   // Revalidate even when a caller has retained a typed preview.
   const validated = backupSchema.parse(incoming),
-    current = makeBackup();
+    current = makeBackup(new Date(), userId);
   const merged: Record<string, unknown> = { ...validated.data, ...current.data };
   for (const key of [lessonKey, bookmarkKey, planKey] as const)
     merged[key] = [...new Set([...(validated.data[key] ?? []), ...(current.data[key] ?? [])])];
@@ -141,16 +142,18 @@ export function mergeBackup(incoming: ProgressBackup) {
           records[id] = value;
     merged[key] = records;
   }
+  const storageKey = (key: string) => (key === historyKey ? progressStorageKey(key, userId) : key);
   const checked = dataSchema.parse(merged),
-    previous = new Map(PROGRESS_KEYS.map((k) => [k, localStorage.getItem(k)]));
+    previous = new Map(PROGRESS_KEYS.map((k) => [k, localStorage.getItem(storageKey(k))]));
   try {
     for (const [key, value] of Object.entries(checked))
-      localStorage.setItem(key, JSON.stringify(value));
+      localStorage.setItem(storageKey(key), JSON.stringify(value));
   } catch {
     let restored = true;
     try {
-      for (const key of PROGRESS_KEYS) localStorage.removeItem(key);
-      for (const [key, value] of previous) if (value !== null) localStorage.setItem(key, value);
+      for (const key of PROGRESS_KEYS) localStorage.removeItem(storageKey(key));
+      for (const [key, value] of previous)
+        if (value !== null) localStorage.setItem(storageKey(key), value);
     } catch {
       restored = false;
     }

@@ -1,3 +1,4 @@
+import { useAuth } from "@/hooks/use-auth";
 import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -46,6 +47,7 @@ function QuestionPreview({
   onBookmark: () => void;
   onAdd: () => void;
 }) {
+  const { user } = useAuth();
   const [value, setValue] = useState(""),
     [revealed, setRevealed] = useState(false),
     [guess, setGuess] = useState(false),
@@ -109,6 +111,8 @@ function QuestionPreview({
                         seconds: Math.round((Date.now() - openedAt) / 1000),
                       },
                     ],
+                    undefined,
+                    user?.id,
                   );
                 }}
               >
@@ -127,6 +131,7 @@ export function QuestionBank({
   initialIds = "",
   initialSection,
 }: { embedded?: boolean; initialIds?: string | undefined; initialSection?: "rw" | "math" } = {}) {
+  const { user } = useAuth();
   const ids = initialIds;
   const [imported, setImported] = useState<ImportedQuestion[]>([]),
     [layout, setLayout] = useState<"list" | "grid">("list"),
@@ -268,7 +273,7 @@ export function QuestionBank({
           timed={timed}
           onExit={() => setRunning(false)}
           onFinish={(answers) => {
-            saveDrill("Custom question-bank drill", questions, answers);
+            saveDrill("Custom question-bank drill", questions, answers, undefined, user?.id);
             setResult(answers);
             setRunning(false);
           }}

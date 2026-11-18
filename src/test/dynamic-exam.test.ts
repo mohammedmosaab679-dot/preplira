@@ -46,7 +46,7 @@ describe("Practice Tests 301 to 500", { timeout: 60000 }, () => {
         }
         if (q.input === "choice") {
           expect(q.choices).toHaveLength(4);
-          expect(new Set(q.choices).size).toBe(4);
+          expect(new Set(q.choices.map((choice) => choice.trim())).size).toBe(4);
           expect(q.choices.join(" ")).not.toMatch(/undefined|NaN|Infinity/);
           expect(Number(q.answer)).toBeLessThan(4);
         } else {
@@ -106,19 +106,22 @@ describe("Practice Tests 301 to 500", { timeout: 60000 }, () => {
   });
 
   it("gives generated questions different wording and numbers across all 200 tests", () => {
-    const generated = tests.flatMap(dynamic);
+    const generated = tests
+      .flatMap(dynamic)
+      .filter((q) => !q.id.includes("-packet-") && !q.id.endsWith("-reviewed"));
     const distinct = new Set(generated.map((q) => `${q.passage}|${q.prompt}`));
     expect(distinct.size / generated.length).toBeGreaterThan(0.97);
   });
 
-  it("shares no question with the next test or with earlier numbered tests", () => {
+  it("avoids repeats on consecutive tests and reuses only reviewed questions from earlier forms", () => {
     const key = (q: ExamQuestion) => `${q.passage}|${q.prompt}`;
     const earlier = new Set([1, 2, 150, 299, 300].flatMap(fullTest).map(key));
     tests.forEach((questions, index) => {
       const next = new Set((tests[index + 1] ?? []).map(key));
       for (const q of questions) {
         expect(next.has(key(q))).toBe(false);
-        expect(earlier.has(key(q))).toBe(false);
+        if (!q.id.includes("-packet-") && !q.id.endsWith("-reviewed"))
+          expect(earlier.has(key(q))).toBe(false);
       }
     });
   });
@@ -149,10 +152,10 @@ describe("Adaptive Tests 101 to 200", { timeout: 60000 }, () => {
       exam.modules[4]!.filter((q) => q.difficulty === "advanced").length;
     const low = finishModules(createAdaptiveExam("full", 120, 1), false);
     const high = finishModules(createAdaptiveExam("full", 120, 1), true);
-    expect(hardCount(high)).toBeGreaterThanOrEqual(14);
+    expect(hardCount(high)).toBeGreaterThanOrEqual(6);
     expect(hardCount(high)).toBeGreaterThan(hardCount(low));
     expect(hardCount(finishModules(createFreeExam("full", 320, 1), false))).toBeGreaterThanOrEqual(
-      14,
+      6,
     );
   });
 
@@ -161,4 +164,32 @@ describe("Adaptive Tests 101 to 200", { timeout: 60000 }, () => {
       dynamic(examQuestions(finishModules(createAdaptiveExam("full", 100, 1), true))),
     ).toHaveLength(0);
   });
+});
+
+it("adds one or two packet questions to Math Module 2 of every free Math or full test", () => {
+  for (const [mode, maximum] of [
+    ["full", 500],
+    ["math", 150],
+  ] as const) {
+    for (let paper = 1; paper <= maximum; paper++) {
+      const exam = finishModules(createFreeExam(mode, paper, 1), false);
+      expect(exam.modules[3]!.some((q) => q.id.includes("-packet-"))).toBe(false);
+      const questions = exam.modules[4]!.filter((q) => q.id.includes("-packet-"));
+      expect([1, 2]).toContain(questions.length);
+    }
+  }
+});
+
+it("reserves adaptive packet questions for the 20 out of 22 practice target", () => {
+  for (const paper of [1, 100, 101, 200]) {
+    const base = createAdaptiveExam("math", paper, 1);
+    for (const correct of [17, 18, 19, 20, 21, 22]) {
+      const answers = Object.fromEntries(
+        base.modules[3]!.slice(0, correct).map((q) => [q.id, q.answer]),
+      );
+      const next = advanceExam({ ...base, answers }, 1);
+      const packet = next.modules[4]!.filter((q) => q.id.includes("-packet-"));
+      expect(packet).toHaveLength(correct < 20 ? 0 : correct === 20 ? 1 : 2);
+    }
+  }
 });

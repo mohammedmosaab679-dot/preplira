@@ -4,16 +4,13 @@ import { QuestionAttempt } from "./DrillPlayer";
 import { isCorrect, type ExamQuestion } from "@/lib/exam-bank";
 import { answerIsValid, type DrillAnswer } from "@/lib/training";
 import { confidenceChange, pacingBudget, trapForQuestion, trapProfile } from "@/lib/study-coach";
-import { readHistory } from "@/lib/study-history";
+import { useStudyHistory } from "@/hooks/use-study-history";
 import { examTime } from "./ExamWorkspace";
 
 export function TrapReminder({ question }: { question: ExamQuestion }) {
-  const [reminder, setReminder] = useState("");
-  useEffect(() => {
-    const tag = trapForQuestion(question),
-      repeated = trapProfile(readHistory()).find((t) => t.id === tag?.id && t.count >= 2);
-    setReminder(repeated?.tip ?? "");
-  }, [question.id]);
+  const history = useStudyHistory();
+  const tag = trapForQuestion(question);
+  const reminder = trapProfile(history).find((t) => t.id === tag?.id && t.count >= 2)?.tip;
   return reminder ? (
     <aside className="mb-5 rounded-xl border border-tomato/20 bg-tomato/5 p-4 text-xs leading-6">
       <strong className="block text-tomato">Your pattern reminder</strong>

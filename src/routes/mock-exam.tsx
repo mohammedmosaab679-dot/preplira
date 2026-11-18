@@ -27,7 +27,7 @@ import {
   type ExamState,
   type ExamMode,
 } from "@/lib/exam-engine";
-import { recordAttempt } from "@/lib/study-history";
+import { progressStorageKey, recordAttempt } from "@/lib/study-history";
 import { ArrowRight, Check, History, Play } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
@@ -62,12 +62,25 @@ export const Route = createFileRoute("/mock-exam")({
 const STORAGE_KEY = "sel:mock-exam:v1";
 
 function MockExam() {
+  const { user, loading } = useAuth();
+  if (loading)
+    return (
+      <PageShell kicker="Practice exams" title="Exam Center">
+        <p>Loading your practice history…</p>
+      </PageShell>
+    );
+  return <MockExamSession key={user?.id ?? "guest"} userId={user?.id} />;
+}
+
+function MockExamSession({ userId }: { userId: string | undefined }) {
+  const storageKey = progressStorageKey(STORAGE_KEY, userId);
+  const syncKey = progressStorageKey("sel:last-synced-exam", userId);
   const search = Route.useSearch();
   const { allowed: hasPro, checking: checkingPro } = useProAccess();
   const startPaid = useServerFn(startProExam);
   const [starting, setStarting] = useState(false),
     [startError, setStartError] = useState("");
-  const { user } = useAuth();
+
   const [exam, setExam] = useState<ExamState | null>(null);
   const [resume, setResume] = useState<ExamState | null>(null);
   const [index, setIndex] = useState(0);
@@ -93,9 +106,9 @@ function MockExam() {
 
   useEffect(() => {
     setNow(Date.now());
-    setArchive(readExamArchive());
+    setArchive(readExamArchive(userId));
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(storageKey);
       if (raw) {
         const value = JSON.parse(raw) as ExamState;
         if (isValidExam(value)) setResume(value);
@@ -107,7 +120,7 @@ function MockExam() {
   useEffect(() => {
     if (!exam) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(exam));
+      localStorage.setItem(storageKey, JSON.stringify(exam));
     } catch {
       /* private browsing */
     }
@@ -168,11 +181,11 @@ function MockExam() {
   useEffect(() => {
     if (!exam || exam.stage !== 5 || scoreSaved) return;
     setScoreSaved(true);
-    archiveExam(exam);
+    archiveExam(exam, userId);
     if (exam.privatePaper) return;
     let synced = false;
     try {
-      synced = localStorage.getItem("sel:last-synced-exam") === exam.startedAt;
+      synced = localStorage.getItem(syncKey) === exam.startedAt;
     } catch {}
     const questions = examQs(exam);
     const items = questions.map((q) => ({
@@ -212,21 +225,29 @@ function MockExam() {
         : exam.mode === "math"
           ? "Math mock"
           : "Full SAT mock";
-    recordAttempt({
-      id: exam.startedAt,
-      source,
-      at: exam.submittedAt ?? new Date().toISOString(),
-      items,
-    });
-    if (synced || !user || !isSupabaseConfigured()) return;
+    recordAttempt(
+      {
+        id: exam.startedAt,
+        source,
+        at: exam.submittedAt ?? new Date().toISOString(),
+        items,
+      },
+      userId,
+    );
+    if (synced || !userId || !isSupabaseConfigured()) return;
     void supabase
       .from("study_results")
-      .insert({ user_id: user.id, source, items: JSON.parse(JSON.stringify(items)) })
+      .insert({
+        user_id: userId,
+        source,
+        items: JSON.parse(JSON.stringify(items)),
+        created_at: exam.submittedAt ?? new Date().toISOString(),
+      })
       .then(({ error }) => {
         if (error) console.warn("Could not sync exam report:", error.message);
-        else localStorage.setItem("sel:last-synced-exam", exam.startedAt);
+        else localStorage.setItem(syncKey, exam.startedAt);
       });
-  }, [exam?.stage, scoreSaved, user?.id]);
+  }, [exam?.stage, scoreSaved, userId]);
 
   if (!exam)
     return (
@@ -648,9 +669,9 @@ function MockExam() {
             <button
               onClick={() => {
                 try {
-                  localStorage.removeItem(STORAGE_KEY);
+                  localStorage.removeItem(storageKey);
                 } catch {}
-                setArchive(readExamArchive());
+                setArchive(readExamArchive(userId));
                 setExam(null);
                 setResume(null);
                 setScoreSaved(false);
@@ -667,7 +688,7 @@ function MockExam() {
                 to="/dashboard"
                 search={{ view: "revision", ai: true, exam: exam.startedAt }}
                 hash="ai-mistake-lab"
-                onClick={() => archiveExam(exam)}
+                onClick={() => archiveExam(exam, userId)}
                 className="rounded-full border border-ink px-6 py-3 font-bold"
               >
                 Send {missedCount} {missedCount === 1 ? "mistake" : "mistakes"} to AI Mistake Lab →
