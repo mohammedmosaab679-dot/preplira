@@ -4285,6 +4285,104 @@ summary {
 @media (min-width: 850px) {
   .tournament-dashboard { grid-template-columns: .9fr 1.1fr; }
 }
+
+html:not(.dark) .arcade-world {
+  --paper: #f6f5fc;
+  --ink: #202947;
+  --card: #ffffff;
+  --line: #cacce3;
+  --moss: #14665e;
+  --butter: #80530d;
+  --tomato: #a52b54;
+  --tomato-ink: #ffffff;
+  --muted: #eae9f5;
+  --muted-foreground: #555d78;
+  --secondary: #eeecf8;
+  --accent: #dceeea;
+  background:
+    radial-gradient(ellipse at 92% 15%, #dff4ed, transparent 40rem),
+    radial-gradient(ellipse at 8% 50%, #eae3fb, transparent 36rem),
+    var(--paper);
+}
+html:not(.dark) .arcade-world .arcade-sparks {
+  background:
+    radial-gradient(3px 3px at 9% 22%, #8674c6 85%, transparent),
+    radial-gradient(3px 3px at 20% 71%, #379e89 85%, transparent),
+    radial-gradient(3px 3px at 42% 49%, #8d81c8 85%, transparent),
+    radial-gradient(3px 3px at 78% 21%, #b47372 85%, transparent),
+    radial-gradient(3px 3px at 95% 66%, #379e89 85%, transparent);
+}
+html:not(.dark) .background-rain--arcade span {
+  color: #75c7b6;
+  opacity: .22;
+}
+html:not(.dark) .background-rain--arcade span:nth-child(3n + 2) {
+  color: #ad9bdc;
+}
+html:not(.dark) .background-rain--arcade span:nth-child(3n) {
+  color: #e0b574;
+}
+html:not(.dark) .arcade-world .arena-hero {
+  color: var(--ink);
+  background:
+    linear-gradient(90deg, #6467ad18 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(#6467ad18 1px, transparent 1px) 0 0 / 24px 24px,
+    radial-gradient(ellipse at 95% 5%, #c6efe4, transparent 70%),
+    linear-gradient(120deg, #e8e2fa, #f3f2ff 70%);
+  border-color: #bdc6de;
+  box-shadow: 0 14px 34px #4a49781a, inset 0 3px #ffffff77;
+}
+html:not(.dark) .arcade-world .arena-hero [class~="text-paper/65"] {
+  color: var(--muted-foreground);
+}
+html:not(.dark) .arcade-world .arena-hero-mark {
+  color: var(--moss);
+}
+html:not(.dark) .arcade-world .arena-mode-card.is-active {
+  background: #eaf6f1;
+  box-shadow: inset 0 -3px #539c8f80;
+}
+html:not(.dark) .arcade-world .tournament-banner {
+  color: var(--ink);
+  border-color: #b8c7da;
+  background:
+    radial-gradient(ellipse at 87% 50%, #b6e7d9, transparent 51%),
+    repeating-linear-gradient(122deg, transparent 0 40px, #6473aa1e 41px 42px),
+    linear-gradient(130deg, #e7e0fa 15%, #edf4fc 60%, #cdeee3);
+  box-shadow: 0 16px 38px #384a6f19;
+}
+html:not(.dark) .arcade-world .tournament-banner::after {
+  background: linear-gradient(90deg, #f5f0ff90, transparent 80%);
+}
+html:not(.dark) .arcade-world .tournament-banner :is([class~="text-white/75"], [class~="text-white/70"]) {
+  color: var(--muted-foreground);
+}
+html:not(.dark) .arcade-world .tournament-mode {
+  color: var(--moss);
+}
+html:not(.dark) .arcade-world .tournament-hero-trophy {
+  color: #1a746850;
+}
+html:not(.dark) .arcade-world .tournament-personal-rank {
+  background: #ffffffe0;
+  border-color: #b0cfc8;
+}
+html:not(.dark) .arcade-world .tournament-panel {
+  box-shadow: 0 12px 28px #4a497810;
+}
+html:not(.dark) .arcade-world .tournament-bonus {
+  color: #734a0b;
+  background: #fff1d5;
+}
+html:not(.dark) .arcade-world .tournament-phase--open,
+html:not(.dark) .arcade-world .tournament-phase--live {
+  color: #145849;
+  background: #d9f2e8;
+}
+html:not(.dark) .arcade-world .tournament-phase--canceled {
+  color: #8d2445;
+  background: #f9e4eb;
+}
 .math-fraction-separator {
   position: absolute;
   font-size: 0;
