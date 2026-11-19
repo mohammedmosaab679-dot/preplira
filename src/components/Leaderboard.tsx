@@ -5,6 +5,7 @@ import { RefreshCw, Trophy } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { creditRank } from "@/lib/competitive";
+import { RankBadge } from "./RankBadge";
 type Row = {
   id: string;
   display_name: string | null;
@@ -112,11 +113,8 @@ export function Leaderboard() {
                     {row.display_name || "Student"}
                     {row.id === userId ? " · you" : ""}
                   </h3>
-                  <span
-                    className="mt-1 inline-flex items-center gap-2 text-[10px]"
-                    style={{ color: rank.color }}
-                  >
-                    <span className="arena-rank-dot" style={{ background: rank.color }} />
+                  <span className="mt-1 inline-flex items-center gap-2 text-xs font-medium">
+                    <RankBadge rank={rank} decorative />
                     {rank.name}
                   </span>
                   {row.country && (

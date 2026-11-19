@@ -148,6 +148,7 @@ export function navigationSection(path: string) {
       "/real-exams",
       "/december-outlook",
       "/competitive",
+      "/tournaments",
     ].includes(path)
   )
     return "/real-exams";

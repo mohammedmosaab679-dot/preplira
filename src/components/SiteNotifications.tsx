@@ -82,7 +82,6 @@ export function SiteNotifications() {
             <li key={item.id}>
               <Link
                 to={item.to}
-                {...(item.hash ? { hash: item.hash } : {})}
                 onClick={() => {
                   markRead([item.id]);
                   setOpen(false);

@@ -39,6 +39,7 @@ import { Route as RuleLabRouteImport } from './routes/rule-lab'
 import { Route as StudentRouteImport } from './routes/student'
 import { Route as TeacherRouteImport } from './routes/teacher'
 import { Route as TipsRouteImport } from './routes/tips'
+import { Route as TournamentsRouteImport } from './routes/tournaments'
 import { Route as TrainingRouteImport } from './routes/training'
 import { Route as VideosRouteImport } from './routes/videos'
 import { Route as VocabRouteImport } from './routes/vocab'
@@ -197,6 +198,11 @@ const TipsRoute = TipsRouteImport.update({
   path: '/tips',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TournamentsRoute = TournamentsRouteImport.update({
+  id: '/tournaments',
+  path: '/tournaments',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TrainingRoute = TrainingRouteImport.update({
   id: '/training',
   path: '/training',
@@ -264,6 +270,7 @@ export interface FileRoutesByFullPath {
   '/student': typeof StudentRoute
   '/teacher': typeof TeacherRoute
   '/tips': typeof TipsRoute
+  '/tournaments': typeof TournamentsRoute
   '/training': typeof TrainingRoute
   '/videos': typeof VideosRoute
   '/vocab': typeof VocabRoute
@@ -303,6 +310,7 @@ export interface FileRoutesByTo {
   '/student': typeof StudentRoute
   '/teacher': typeof TeacherRoute
   '/tips': typeof TipsRoute
+  '/tournaments': typeof TournamentsRoute
   '/training': typeof TrainingRoute
   '/videos': typeof VideosRoute
   '/vocab': typeof VocabRoute
@@ -343,6 +351,7 @@ export interface FileRoutesById {
   '/student': typeof StudentRoute
   '/teacher': typeof TeacherRoute
   '/tips': typeof TipsRoute
+  '/tournaments': typeof TournamentsRoute
   '/training': typeof TrainingRoute
   '/videos': typeof VideosRoute
   '/vocab': typeof VocabRoute
@@ -384,6 +393,7 @@ export interface FileRouteTypes {
     | '/student'
     | '/teacher'
     | '/tips'
+    | '/tournaments'
     | '/training'
     | '/videos'
     | '/vocab'
@@ -423,6 +433,7 @@ export interface FileRouteTypes {
     | '/student'
     | '/teacher'
     | '/tips'
+    | '/tournaments'
     | '/training'
     | '/videos'
     | '/vocab'
@@ -462,6 +473,7 @@ export interface FileRouteTypes {
     | '/student'
     | '/teacher'
     | '/tips'
+    | '/tournaments'
     | '/training'
     | '/videos'
     | '/vocab'
@@ -502,6 +514,7 @@ export interface RootRouteChildren {
   StudentRoute: typeof StudentRoute
   TeacherRoute: typeof TeacherRoute
   TipsRoute: typeof TipsRoute
+  TournamentsRoute: typeof TournamentsRoute
   TrainingRoute: typeof TrainingRoute
   VideosRoute: typeof VideosRoute
   VocabRoute: typeof VocabRoute
@@ -722,6 +735,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TipsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tournaments': {
+      id: '/tournaments'
+      path: '/tournaments'
+      fullPath: '/tournaments'
+      preLoaderRoute: typeof TournamentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/training': {
       id: '/training'
       path: '/training'
@@ -817,6 +837,7 @@ const rootRouteChildren: RootRouteChildren = {
   StudentRoute: StudentRoute,
   TeacherRoute: TeacherRoute,
   TipsRoute: TipsRoute,
+  TournamentsRoute: TournamentsRoute,
   TrainingRoute: TrainingRoute,
   VideosRoute: VideosRoute,
   VocabRoute: VocabRoute,

@@ -9,6 +9,7 @@ import { supabase, isSupabaseConfigured } from "@/integrations/supabase/client";
 import { REWARDS, type Reward } from "@/lib/rewards";
 import { creditRank, nextCreditRank } from "@/lib/competitive";
 import { CreditDiscountNotice } from "./CreditDiscountNotice";
+import { RankBadge } from "./RankBadge";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
 const db = () => supabase as unknown as SupabaseClient;
 export function RewardsSection() {
@@ -136,7 +137,7 @@ export function RewardsSection() {
           <div key={label} className="teacher-panel">
             <span className="text-xs text-muted-foreground">{label}</span>
             <strong className="mt-3 flex items-center gap-2 font-display text-3xl">
-              {label !== rank.name && <CreditToken />}
+              {label === rank.name ? <RankBadge rank={rank} decorative /> : <CreditToken />}
               {value}
             </strong>
             <p className="mt-2 text-[11px] leading-6 text-muted-foreground">{body}</p>

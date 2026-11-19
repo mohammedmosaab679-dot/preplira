@@ -173,7 +173,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <BackgroundRain arcade={pathname === "/competitive"} />
+      <BackgroundRain arcade={pathname === "/competitive" || pathname === "/tournaments"} />
       <Outlet />
     </QueryClientProvider>
   );

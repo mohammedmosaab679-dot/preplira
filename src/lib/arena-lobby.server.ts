@@ -8,6 +8,9 @@ import {
   rankTournamentTeams,
   TOURNAMENT_PRIZES,
   tournamentPrizeMultiplier,
+  tournamentCalendar,
+  TOURNAMENT_DURATION_MS,
+  type TournamentEntry,
 } from "./arena-tournaments";
 import { ARENA_SECONDS, type ArenaMode, type RainDuration } from "./competitive";
 import { createArenaPaper, paperRainDuration } from "./competitive.server";
@@ -172,7 +175,7 @@ export async function registerTournament(admin: SupabaseClient, userId: string, 
         solo: true,
         mode: "rain",
         starts_at: new Date(startsAt).toISOString(),
-        ends_at: new Date(startsAt + ARENA_SECONDS.rain * 1000).toISOString(),
+        ends_at: new Date(startsAt + TOURNAMENT_DURATION_MS).toISOString(),
       })
       .select("id")
       .single();
@@ -201,6 +204,66 @@ export async function registerTournament(admin: SupabaseClient, userId: string, 
   );
   if (Date.now() >= startsAt) throw new Error("This tournament has started.");
   return admitPlayer(admin, room.id, userId, name, true);
+}
+
+export async function tournamentEntries(
+  admin: SupabaseClient,
+  userId: string,
+): Promise<{ entries: TournamentEntry[]; earned: number }> {
+  const observedAt = Date.now();
+  const slots = tournamentCalendar(observedAt).flat();
+  const [rooms, profile] = await Promise.all([
+    admin
+      .from("competition_rooms")
+      .select("id,join_code,status")
+      .in(
+        "join_code",
+        slots.map((slot) => slot.code),
+      ),
+    admin.from("profiles").select("lifetime_credits").eq("id", userId).maybeSingle(),
+  ]);
+  const byCode = new Map((checkResult(rooms) ?? []).map((room) => [room.join_code, room]));
+  const members = byCode.size
+    ? checkResult(
+        await admin
+          .from("competition_players")
+          .select("room_id")
+          .eq("user_id", userId)
+          .in(
+            "room_id",
+            [...byCode.values()].map((room) => room.id),
+          ),
+      )
+    : [];
+  const joined = new Set(members?.map((member) => member.room_id));
+  const entries = await Promise.all(
+    slots.map(async (slot): Promise<TournamentEntry> => {
+      const room = byCode.get(slot.code);
+      if (!room)
+        return {
+          startsAt: slot.startsAt,
+          countedAt: observedAt,
+          registeredPlayers: 0,
+          roomId: null,
+          status: "",
+        };
+      const countedAt = Date.now();
+      const players = await admin
+        .from("competition_players")
+        .select("user_id", { count: "exact", head: true })
+        .eq("room_id", room.id)
+        .lte("joined_at", new Date(slot.startsAt).toISOString());
+      checkResult(players);
+      return {
+        startsAt: slot.startsAt,
+        countedAt,
+        registeredPlayers: players.count ?? 0,
+        roomId: joined.has(room.id) ? String(room.id) : null,
+        status: room.status,
+      };
+    }),
+  );
+  return { entries, earned: checkResult(profile)?.lifetime_credits ?? 0 };
 }
 
 export async function ensureTournamentSeat(admin: SupabaseClient, room: Room, userId: string) {

@@ -173,6 +173,13 @@ export const joinArenaTournament = createServerFn({ method: "POST" })
     return registerTournament(await adminClient(), context.userId, data.startsAt);
   });
 
+export const getArenaTournaments = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { tournamentEntries } = await import("./arena-lobby.server");
+    return tournamentEntries(await adminClient(), context.userId);
+  });
+
 export const postTournamentMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((value: unknown) =>

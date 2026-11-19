@@ -5,6 +5,9 @@ import {
   MIN_TOURNAMENT_TEAMS,
   TOURNAMENT_PRIZES,
   tournamentPrizeMultiplier,
+  tournamentCalendar,
+  tournamentPhase,
+  TOURNAMENT_DURATION_MS,
 } from "@/lib/arena-tournaments";
 import { siteNotifications } from "@/lib/site-notifications";
 
@@ -36,6 +39,34 @@ describe("Preplira tournament schedule", () => {
     expect(tournamentPrizeMultiplier(Date.parse("2026-11-19T23:00:00Z"))).toBe(2);
     expect(tournamentPrizeMultiplier(Date.parse("2026-11-21T19:00:00Z"))).toBe(2);
     expect(tournamentPrizeMultiplier(Date.parse("2026-11-21T22:00:00Z"))).toBe(1);
+  });
+
+  it("shows both Cairo calendar days across the daylight-saving transition", () => {
+    const days = tournamentCalendar(Date.parse("2026-10-29T22:40:00Z"));
+    expect(days.map((day) => day.length)).toEqual([7, 7]);
+    expect(days[0]?.[0]?.startsAt).toBe(Date.parse("2026-10-30T01:00:00Z"));
+    expect(days[1]?.[0]?.startsAt).toBe(Date.parse("2026-10-31T01:00:00Z"));
+  });
+
+  it("uses registration counts to distinguish a started round from a cancellation", () => {
+    const [slot] = arenaTournaments(Date.parse("2026-11-20T00:00:00Z"));
+    const event = slot!;
+    const entry = {
+      startsAt: event.startsAt,
+      registeredPlayers: 15,
+      countedAt: event.startsAt,
+      roomId: null,
+      status: "active",
+    };
+    expect(tournamentPhase(event, event.opensAt - 1, entry)).toBe("upcoming");
+    expect(tournamentPhase(event, event.opensAt, entry)).toBe("open");
+    expect(tournamentPhase(event, event.startsAt, entry)).toBe("canceled");
+    expect(
+      tournamentPhase(event, event.startsAt, { ...entry, countedAt: event.startsAt - 1 }),
+    ).toBe("live");
+    entry.registeredPlayers = 16;
+    expect(tournamentPhase(event, event.startsAt, entry)).toBe("live");
+    expect(tournamentPhase(event, event.startsAt + TOURNAMENT_DURATION_MS, entry)).toBe("ended");
   });
 
   it("shows tournament notices only for registration and the scheduled round", () => {

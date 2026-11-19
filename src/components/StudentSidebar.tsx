@@ -74,6 +74,9 @@ export function StudentSidebar({ active }: { active: string }) {
         <Link to="/competitive">
           <Swords size={15} /> Competitive practice <ArrowUpRight size={12} />
         </Link>
+        <Link to="/tournaments">
+          <Trophy size={15} /> Tournaments <ArrowUpRight size={12} />
+        </Link>
         <Link to="/ranks">
           <Trophy size={15} /> Global rankings <ArrowUpRight size={12} />
         </Link>

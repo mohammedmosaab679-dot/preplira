@@ -38,6 +38,7 @@ export function SiteSidebar() {
     { to: "/practice", label: "Daily practice", icon: PencilRuler },
     { to: "/question-bank", label: "Question bank", icon: ListFilter },
     { to: "/competitive", label: "Competitive practice", icon: Swords },
+    { to: "/tournaments", label: "Tournaments", icon: Trophy },
     { to: "/ranks", label: "Global credit rankings", icon: Trophy },
     { to: "/rewards", label: "Redeem rewards", icon: Gift },
     { to: "/mock-exam", label: "Exam simulator · Free / Pro", icon: FileText },

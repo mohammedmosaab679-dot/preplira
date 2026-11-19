@@ -42,7 +42,7 @@ import { FormulaReference } from "@/components/ExamCalculator";
 import { CalculatorDock } from "./CalculatorDock";
 import { GeometryDiagram } from "./GeometryDiagram";
 import { CreditToken } from "./CreditToken";
-import { ArenaTournamentSchedule } from "./ArenaTournamentSchedule";
+import { RankBadge } from "./RankBadge";
 import { TournamentTeamPanel } from "./TournamentTeamPanel";
 import { TOURNAMENT_PREFIX } from "@/lib/arena-tournaments";
 import { formatMathNotation } from "./MathNotation";
@@ -115,6 +115,9 @@ export function CompetitivePractice({
             Same paper. Same starting line. Credits for correct answers—and a little extra for a
             friendly win.
           </p>
+          <Link id="question-rain-tournaments" to="/tournaments" className="lab-button mt-5">
+            <Trophy size={16} /> Open tournament arena <ArrowRight size={15} />
+          </Link>
         </div>
         <div className="arena-hero-mark" aria-hidden="true">
           <CloudRain size={70} />
@@ -331,15 +334,6 @@ export function CompetitivePractice({
             Free for student accounts · up to 10 competitive sessions per rolling 24 hours. Your
             private room uses a shared server clock; keep the page online for answer submission.
           </p>
-          {mode === "rain" && (
-            <div className="mt-5">
-              <ArenaTournamentSchedule
-                signedIn={Boolean(user)}
-                canPlay={role === "student"}
-                onJoin={onOpenRoom}
-              />
-            </div>
-          )}
         </>
       )}
     </PageShell>
@@ -347,7 +341,7 @@ export function CompetitivePractice({
 }
 export function RankLadder() {
   return (
-    <section className="teacher-panel">
+    <section id="rank-badges" className="teacher-panel scroll-mt-24">
       <span className="lab-eyebrow text-moss">Earn your place</span>
       <h2 className="mt-3 font-display text-3xl">From first steps to Master.</h2>
       <p className="mt-3 text-sm text-muted-foreground">
@@ -356,16 +350,18 @@ export function RankLadder() {
       </p>
       <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {CREDIT_RANKS.map((rank, index) => (
-          <div key={rank.name} className="rounded-xl border border-line p-5">
-            <span className="arena-rank-dot" style={{ background: rank.color }} />
-            <strong className="ml-2 font-display text-xl">{rank.name}</strong>
-            <p className="mt-2 font-mono text-xs text-muted-foreground">
-              {rank.min === 0 ? "1" : rank.min.toLocaleString()}
-              {index === CREDIT_RANKS.length - 1
-                ? "+"
-                : `–${(CREDIT_RANKS[index + 1]!.min - 1).toLocaleString()}`}{" "}
-              earned credits
-            </p>
+          <div key={rank.name} className="rank-ladder-card">
+            <RankBadge rank={rank} size="large" decorative />
+            <div>
+              <strong className="font-display text-xl">{rank.name}</strong>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {rank.min.toLocaleString()}
+                {index === CREDIT_RANKS.length - 1
+                  ? "+"
+                  : `–${(CREDIT_RANKS[index + 1]!.min - 1).toLocaleString()}`}{" "}
+                earned credits
+              </p>
+            </div>
           </div>
         ))}
       </div>
@@ -380,7 +376,13 @@ export function RankLadder() {
   );
 }
 
-export function ArenaRoom({ roomId }: { roomId: string }) {
+export function ArenaRoom({
+  roomId,
+  returnTo = "/competitive",
+}: {
+  roomId: string;
+  returnTo?: "/competitive" | "/tournaments";
+}) {
   const load = useServerFn(getArenaState),
     act = useServerFn(arenaAction),
     save = useServerFn(submitArenaAnswer);
@@ -494,7 +496,7 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
           {error || "Checking the server clock and your seat."}
         </p>
         {error && (
-          <Link to="/competitive" className="lab-button mt-5">
+          <Link to={returnTo} className="lab-button mt-5">
             Back to the arena
           </Link>
         )}
@@ -546,7 +548,7 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
     >
       {tournament && !results && (
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <Link to="/competitive" className="lab-button-secondary tournament-focus-exit">
+          <Link to="/tournaments" className="lab-button-secondary tournament-focus-exit">
             Exit tournament
           </Link>
           {focus.supported && !focus.fullscreen && (
@@ -561,7 +563,9 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
           <Clock3 size={17} />
           <span className="font-mono text-2xl">
             {state.phase.key === "lobby"
-              ? (state.rainDuration ? examTime(state.rainDuration) : "READY?")
+              ? state.rainDuration
+                ? examTime(state.rainDuration)
+                : "READY?"
               : `${String(Math.floor(remaining / 60)).padStart(2, "0")}:${String(remaining % 60).padStart(2, "0")}`}
           </span>
           <small className="text-[10px] text-muted-foreground">
@@ -695,7 +699,7 @@ export function ArenaRoom({ roomId }: { roomId: string }) {
             results are not official SAT scores.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link to="/competitive" className="lab-button">
+            <Link to={tournament ? "/tournaments" : returnTo} className="lab-button">
               Back to the arena
               <ArrowRight size={15} />
             </Link>

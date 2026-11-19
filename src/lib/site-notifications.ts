@@ -1,16 +1,26 @@
-import { arenaTournaments, TEAM_FORMAT, tournamentPrizeMultiplier } from "./arena-tournaments";
-import { ARENA_SECONDS } from "./competitive";
+import {
+  arenaTournaments,
+  TEAM_FORMAT,
+  TOURNAMENT_DURATION_MS,
+  tournamentPrizeMultiplier,
+} from "./arena-tournaments";
 
 type SiteNotification = {
   id: string;
   title: string;
   body: string;
   kind: "Update" | "Event";
-  to: "/competitive" | "/rewards" | "/mock-exam";
-  hash?: string;
+  to: "/competitive" | "/rewards" | "/mock-exam" | "/tournaments";
 };
 
 const updates: SiteNotification[] = [
+  {
+    id: "tournament-arena-and-rank-badges",
+    title: "The tournament arena is open",
+    body: "Browse the daily schedule, check registration, and see your rank badge.",
+    kind: "Update",
+    to: "/tournaments",
+  },
   {
     id: "question-rain-round-lengths",
     title: "Choose your Question Rain timer",
@@ -43,7 +53,7 @@ const tournamentTime = new Intl.DateTimeFormat("en-GB", {
 
 export function siteNotifications(now: number | null): SiteNotification[] {
   if (now === null) return updates;
-  const tournamentDuration = ARENA_SECONDS.rain * 1000;
+  const tournamentDuration = TOURNAMENT_DURATION_MS;
   const events = arenaTournaments(now - tournamentDuration).flatMap((slot): SiteNotification[] => {
     if (now < slot.opensAt || now >= slot.startsAt + tournamentDuration) return [];
     const live = now >= slot.startsAt;
@@ -57,8 +67,7 @@ export function siteNotifications(now: number | null): SiteNotification[] {
         body: live
           ? `The scheduled Question Rain round starts now for registered teams if the minimum is met.${bonus}`
           : `Join before ${tournamentTime.format(slot.startsAt)} Cairo time.${bonus}`,
-        to: "/competitive",
-        hash: "question-rain-tournaments",
+        to: "/tournaments",
       },
     ];
   });
