@@ -1,0 +1,338 @@
+.crate-stage {
+  --prize-light: var(--crate-glow);
+  --stage-time: 990ms;
+  --crate-metal: color-mix(in srgb, var(--crate-glow) 22%, #17243b);
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(190px, 48vw, 250px);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--crate-glow) 42%, #18263c);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 50% 78%, #28384a, transparent 69%),
+    linear-gradient(155deg, #192337, #0a0e19 60%, #161d2d);
+}
+
+.crate-stage-floor,
+.crate-stage-beam,
+.crate-stage-halo,
+.crate-stage-sparks,
+.crate-stage-prize,
+.crate-stage-center {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.crate-stage-floor {
+  inset: 53% -30% -60%;
+  transform: perspective(280px) rotateX(48deg);
+  transform-origin: center top;
+  background:
+    repeating-linear-gradient(90deg, #c8dfff14 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(0deg, #c8dfff14 0 1px, transparent 1px 24px);
+  mask-image: radial-gradient(ellipse, #000 5%, transparent 64%);
+}
+
+.crate-stage-halo {
+  inset: auto 18% 16px;
+  height: 38px;
+  border: 1px solid color-mix(in srgb, var(--prize-light) 68%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--prize-light) 30%, transparent),
+    transparent 74%
+  );
+  box-shadow: 0 0 32px color-mix(in srgb, var(--prize-light) 22%, transparent);
+}
+
+.crate-stage-beam {
+  opacity: 0;
+  inset: 14px 12% 25px;
+  background: radial-gradient(ellipse at center bottom, var(--prize-light), transparent 72%);
+  clip-path: polygon(4% 0, 96% 0, 66% 100%, 34% 100%);
+}
+
+.crate-stage-center {
+  display: grid;
+  place-items: center;
+  perspective: 550px;
+  transform: translateY(9px);
+}
+
+.crate-vault {
+  position: relative;
+  width: 132px;
+  height: 72px;
+  transform: rotateX(-22deg) rotateY(-28deg);
+  transform-style: preserve-3d;
+}
+
+.crate-vault-face {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid color-mix(in srgb, var(--crate-glow) 50%, #25334c);
+  background: var(--crate-metal);
+  box-shadow: inset 0 0 0 3px #10172696;
+  backface-visibility: hidden;
+}
+
+.crate-vault-front,
+.crate-vault-back {
+  inset: 0;
+}
+
+.crate-vault-front {
+  display: grid;
+  place-items: center;
+  transform: translateZ(42px);
+  background:
+    linear-gradient(
+      90deg,
+      transparent 13%,
+      #b9d4ff32 13% 17%,
+      transparent 17% 83%,
+      #b9d4ff32 83% 87%,
+      transparent 87%
+    ),
+    linear-gradient(145deg, #fff2, transparent 62%), var(--crate-metal);
+}
+
+.crate-vault-lock {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 38px;
+  border: 1px solid var(--crate-glow);
+  border-radius: 8px;
+  background: #141f32;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--crate-glow) 40%, transparent);
+}
+
+.crate-vault-back {
+  transform: rotateY(180deg) translateZ(42px);
+}
+
+.crate-vault-side {
+  inset: 0 24px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 14px,
+      #c2daff29 14px 16px,
+      transparent 16px 23px
+    ),
+    linear-gradient(165deg, var(--crate-metal), #121c2d);
+}
+.crate-vault-side--left {
+  transform: rotateY(-90deg) translateZ(66px);
+}
+.crate-vault-side--right {
+  transform: rotateY(90deg) translateZ(66px);
+}
+
+.crate-vault-base,
+.crate-vault-top {
+  inset: -6px 0;
+}
+
+.crate-vault-base {
+  transform: rotateX(-90deg) translateZ(35px);
+}
+
+.crate-vault-lid {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.crate-vault-top {
+  transform: rotateX(90deg) translateZ(36px);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 14px, #bbd8ff3d 15px 17px, transparent 17px 24px),
+    linear-gradient(90deg, transparent 34%, var(--crate-glow) 48% 52%, transparent 66%),
+    linear-gradient(145deg, #8c9abb, var(--crate-metal));
+  backface-visibility: visible;
+}
+
+.crate-vault-rim {
+  inset: -5px 0 auto;
+  height: 12px;
+  transform: translateZ(43px);
+  background: linear-gradient(90deg, #202d44, var(--crate-glow) 46% 54%, #202d44);
+}
+
+.crate-stage-sparks span {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 7px;
+  height: 3px;
+  background: var(--prize-light);
+  box-shadow: 0 0 8px var(--prize-light);
+  animation: crate-spark 660ms var(--spark-delay) ease-out both;
+}
+
+.crate-stage-prize {
+  inset: 28px auto auto 50%;
+  display: grid;
+  place-items: center;
+  width: 74px;
+  height: 74px;
+  border: 2px solid var(--prize-light);
+  border-radius: 24px 11px 24px 11px;
+  color: var(--prize-light);
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--prize-light) 42%, #161b2b),
+    #101726 78%
+  );
+  box-shadow:
+    0 0 42px color-mix(in srgb, var(--prize-light) 66%, transparent),
+    inset 0 0 18px #ffffff22;
+  animation: crate-prize var(--stage-time) cubic-bezier(0.18, 0.75, 0.2, 1) both;
+}
+
+.crate-stage[data-phase="charging"] .crate-vault {
+  animation: crate-charge 600ms ease-in-out infinite alternate;
+}
+.crate-stage[data-phase="charging"] .crate-stage-halo {
+  animation: crate-halo-charge 600ms ease-in-out infinite alternate;
+}
+.crate-stage[data-phase="open"] .crate-stage-center {
+  animation: crate-drop var(--stage-time) cubic-bezier(0.23, 0.65, 0.22, 1) both;
+}
+.crate-stage[data-phase="open"] .crate-vault-lid {
+  animation: crate-unseal 760ms ease-out both;
+}
+.crate-stage[data-phase="open"] .crate-stage-beam {
+  animation: crate-beam var(--stage-time) ease-out both;
+}
+.credit-crate-result {
+  animation: crate-caption 650ms ease-out both;
+}
+
+@keyframes crate-charge {
+  from {
+    transform: rotateX(-22deg) rotateY(-28deg);
+  }
+  to {
+    transform: translateY(-9px) rotateX(-17deg) rotateY(-18deg) scale(1.065);
+  }
+}
+@keyframes crate-halo-charge {
+  from {
+    opacity: 0.6;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+@keyframes crate-drop {
+  0%,
+  14% {
+    transform: translateY(9px);
+    opacity: 1;
+  }
+  56%,
+  100% {
+    transform: translateY(46px) scale(0.86);
+    opacity: 0.85;
+  }
+}
+@keyframes crate-unseal {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  10% {
+    transform: translateY(-13px) rotateZ(5deg);
+    opacity: 1;
+  }
+  44% {
+    transform: translate3d(60px, -100px, 34px) rotateX(-20deg) rotateZ(30deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(150px, -120px, -10px) rotateX(25deg) rotateZ(80deg);
+    opacity: 0;
+  }
+}
+@keyframes crate-prize {
+  0%,
+  15% {
+    opacity: 0;
+    transform: translate(-50%, 82px) rotate(-12deg) scale(0.35);
+  }
+  61% {
+    opacity: 1;
+    transform: translate(-50%, -7px) rotate(4deg) scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) rotate(0) scale(1);
+  }
+}
+@keyframes crate-beam {
+  0%,
+  9% {
+    opacity: 0;
+    transform: scaleX(0.3);
+  }
+  33% {
+    opacity: 0.76;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0.32;
+    transform: scaleX(0.95);
+  }
+}
+@keyframes crate-spark {
+  0%,
+  15% {
+    opacity: 0;
+    transform: scale(0.25) rotate(0);
+  }
+  32% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--spark-x), var(--spark-y)) rotate(var(--spark-angle)) scale(0.35);
+  }
+}
+@keyframes crate-caption {
+  0%,
+  38% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crate-stage[data-phase] *,
+  .credit-crate-result {
+    animation: none;
+  }
+  .crate-stage[data-phase="open"] .crate-stage-center {
+    transform: translateY(36px) scale(0.86);
+  }
+  .crate-stage[data-phase="open"] .crate-vault-lid,
+  .crate-stage-sparks {
+    display: none;
+  }
+  .crate-stage[data-phase="open"] .crate-stage-beam {
+    opacity: 0.32;
+  }
+  .crate-stage-prize {
+    transform: translateX(-50%);
+  }
+}

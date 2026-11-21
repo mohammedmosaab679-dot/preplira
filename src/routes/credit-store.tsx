@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { BadgeCheck, Box, Crown, Gem, Gift, Sparkles, UserRound } from "lucide-react";
+import { CrateOpening } from "@/components/CrateOpening";
 import { CreditToken } from "@/components/CreditToken";
 import { PageShell } from "@/components/PageShell";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -91,8 +92,8 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
         sessionStorage.removeItem(storageKey);
       } catch {}
       queryClient.setQueryData(creditStoreKey(userId), result.status);
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (kind === "wheel") {
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const winner = WHEEL_REWARDS.findIndex((reward) => reward === result.rolledReward);
         setWheelRotation(1440 + (360 - (Math.max(0, winner) * 120 + 60)));
         if (!reducedMotion) {
@@ -101,11 +102,6 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
           });
         }
       } else {
-        if (!reducedMotion) {
-          await new Promise<void>((resolve) => {
-            timer.current = window.setTimeout(resolve, 680);
-          });
-        }
         setReceipt(result);
       }
     } catch (problem) {
@@ -149,7 +145,6 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
   const wheelResult = spinning ? null : status?.spin;
   const wheelIndex = WHEEL_REWARDS.findIndex((reward) => reward === wheelResult?.rolledReward);
   const restingAngle = wheelIndex < 0 ? 0 : 360 - (wheelIndex * 120 + 60);
-  const CrateIcon = selected ? marks[selected.id] : Box;
 
   return (
     <PageShell
@@ -345,17 +340,9 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
                   ? "Opening your crate…"
                   : `Opening costs ${selected.cost.toLocaleString()} credits.`}
             </DialogDescription>
-            <div
-              className={`credit-crate-reveal ${busy === selected.id ? "is-opening" : ""} ${receipt ? "is-revealed" : ""}`}
-            >
-              {receipt ? (
-                <Gift size={48} aria-hidden="true" />
-              ) : (
-                <CrateIcon size={48} aria-hidden="true" />
-              )}
-            </div>
+            <CrateOpening opening={busy === selected.id} receipt={receipt} />
             {receipt ? (
-              <div className="text-center" role="status">
+              <div className="credit-crate-result text-center" role="status">
                 <p className="font-display text-2xl font-bold">{rewardName(receipt.reward)}</p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {REWARD_TIERS[receipt.tier]?.name} reward

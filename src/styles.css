@@ -4507,7 +4507,7 @@ html:not(.dark) .arcade-world .tournament-phase--canceled {
   border-radius: 18px;
   background: radial-gradient(ellipse at 20% 0%, color-mix(in oklch, var(--crate-glow) 36%, var(--card)), transparent 65%), var(--card);
 }
-.credit-crate-mark, .credit-crate-reveal {
+.credit-crate-mark {
   display: grid;
   place-items: center;
   width: 59px;
@@ -4518,17 +4518,6 @@ html:not(.dark) .arcade-world .tournament-phase--canceled {
   box-shadow: 0 4px 0 #29345365;
 }
 .credit-crate-dialog { background: var(--card); }
-.credit-crate-reveal { margin: 10px auto; width: 105px; border-radius: 24px; }
-.credit-crate-reveal.is-opening { animation: credit-crate-charge 680ms ease-in-out infinite; }
-.credit-crate-reveal.is-revealed { animation: credit-crate-reveal 560ms cubic-bezier(.18,.77,.24,1.35) both; }
-@keyframes credit-crate-charge {
-  0%, 100% { transform: rotate(-5deg) scale(.97); }
-  50% { transform: rotate(6deg) scale(1.13); box-shadow: 0 0 34px var(--crate-glow); }
-}
-@keyframes credit-crate-reveal {
-  from { transform: scale(.35); opacity: .2; box-shadow: 0 0 48px var(--crate-glow); }
-  to { transform: scale(1); opacity: 1; }
-}
 .credit-store-avatar {
   display: inline-grid;
   flex: none;
@@ -4554,9 +4543,7 @@ html:not(.dark) .arcade-world .tournament-phase--canceled {
   .credit-wheel-wrap { margin-inline: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .competitive-tour-symbol,
-  .credit-crate-reveal.is-opening,
-  .credit-crate-reveal.is-revealed { animation: none; }
+  .competitive-tour-symbol { animation: none; }
   .credit-wheel.is-turning { transition: none; }
 }
 .math-fraction-separator {
