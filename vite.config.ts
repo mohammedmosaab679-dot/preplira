@@ -30,9 +30,17 @@ export default defineConfig({
       load(id) {
         if (id !== "\0" + privatePackId) return null;
         const file = resolve(privatePackDir, "local-data.json");
-        if (servePrivatePack && existsSync(file)) {
-          this.addWatchFile(file);
-          return "export default " + readFileSync(file, "utf8");
+        const packet = resolve(privatePackDir, "dsatuz-hard-math.json");
+        if (servePrivatePack && (existsSync(file) || existsSync(packet))) {
+          const local = existsSync(file)
+            ? JSON.parse(readFileSync(file, "utf8"))
+            : { questions: [], papers: [] };
+          if (existsSync(file)) this.addWatchFile(file);
+          if (existsSync(packet)) {
+            this.addWatchFile(packet);
+            local.mathPacket = JSON.parse(readFileSync(packet, "utf8"));
+          }
+          return "export default " + JSON.stringify(local);
         }
         return 'export default {"questions":[],"papers":[]}';
       },

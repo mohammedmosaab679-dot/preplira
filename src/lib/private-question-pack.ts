@@ -9,7 +9,11 @@ type Paper = {
   modules?: Record<string, string[]>;
   pool?: string[];
 };
-export type PrivateQuestionPack = { questions: ExamQuestion[]; papers: Paper[] };
+export type PrivateQuestionPack = {
+  questions: ExamQuestion[];
+  papers: Paper[];
+  mathPacket?: ExamQuestion[];
+};
 
 export const PRIVATE_QUESTIONS = pack.questions;
 const byId = new Map(PRIVATE_QUESTIONS.map((q) => [q.id, q]));

@@ -1,13 +1,16 @@
+import pack from "virtual:preplira-private-pack";
 import type { ExamQuestion } from "./exam-bank";
-import data from "./dsatuz-hard-math.json";
+import { ORIGINAL_HARD_MATH } from "./original-hard-math";
 import { mathFormNumber } from "./varied-math";
 
-export const DSATUZ_MATH_PACKET = data as ExamQuestion[];
-const packetById = new Map(DSATUZ_MATH_PACKET.map((item) => [item.id, item]));
+// Imported packets exist only in the private local preview; public builds use original questions.
+const privatePacket = pack.mathPacket ?? [];
+export const HARD_MATH_PACKET = privatePacket.length ? privatePacket : ORIGINAL_HARD_MATH;
+const packetById = new Map(HARD_MATH_PACKET.map((item) => [item.id, item]));
 
 export function textForSavedPacketQuestion(question: ExamQuestion): ExamQuestion | undefined {
   if (!question.artwork?.startsWith("/math-packet/")) return question;
-  const id = question.id.match(/dsatuz-hard-math-\d+$/)?.[0];
+  const id = question.id.match(/[a-z]+-hard-math-\d+$/)?.[0];
   const item = id && packetById.get(id);
   return item ? { ...item, id: question.id } : undefined;
 }
@@ -30,7 +33,7 @@ export function addExactMathPacket(
   if (route !== "hard" && route < 20 / 22) return questions;
 
   const form = mathFormNumber(seed);
-  const pool = DSATUZ_MATH_PACKET.filter((_, index) => index % 2 === form % 2);
+  const pool = HARD_MATH_PACKET.filter((_, index) => index % 2 === form % 2);
   const byFormat = [...questions];
   const slots = questions.flatMap((q, index) => (q.id.includes("-packet-") ? [index] : []));
   const topics = questions.map(packetTopic);

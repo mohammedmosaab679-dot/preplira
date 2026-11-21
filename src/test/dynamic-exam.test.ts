@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { GeometryDiagram } from "@/components/GeometryDiagram";
 import { cleanNumericAnswer, isCorrect, type ExamQuestion } from "@/lib/exam-bank";
-import { DSATUZ_MATH_PACKET } from "@/lib/exact-math-packet";
+import { HARD_MATH_PACKET } from "@/lib/exact-math-packet";
 import { gradeCreditExam } from "@/lib/exam-credits";
 import {
   advanceExam,
@@ -223,16 +223,25 @@ it("can resume and grade an attempt saved with a packet screenshot", () => {
   ).toBe(1);
 });
 
-it("transcribes all the packet pages, including the pyramid in the report", () => {
-  expect(DSATUZ_MATH_PACKET).toHaveLength(232);
-  for (const item of DSATUZ_MATH_PACKET) {
+it("uses only original hard Math challenge questions in the public build", () => {
+  expect(HARD_MATH_PACKET.length).toBeGreaterThanOrEqual(190);
+  expect(new Set(HARD_MATH_PACKET.map((item) => item.prompt)).size).toBe(HARD_MATH_PACKET.length);
+  const skills = (skill: string) => HARD_MATH_PACKET.filter((q) => q.skill === skill).length;
+  expect(skills("Advanced Math") / HARD_MATH_PACKET.length).toBeGreaterThan(0.55);
+  expect(skills("Geometry and Trigonometry")).toBeGreaterThan(30);
+  expect(skills("Problem-Solving and Data Analysis")).toBeGreaterThan(15);
+  const typed = HARD_MATH_PACKET.filter((q) => q.input === "number").length;
+  expect(typed / HARD_MATH_PACKET.length).toBeGreaterThan(0.25);
+  for (const item of HARD_MATH_PACKET) {
+    expect(item.id).toMatch(/^original-hard-math-\d+$/);
+    expect(item.source).toBeUndefined();
     expect(item.artwork).toBeUndefined();
-    expect(item.prompt).not.toMatch(/answer preview|mark for review|dsatuz\.com/i);
+    expect(`${item.prompt} ${item.choices.join(" ")}`).not.toMatch(/undefined|NaN|Infinity/);
     expect(item.choices).toHaveLength(item.input === "choice" ? 4 : 0);
+    if (item.input === "choice") expect(new Set(item.choices).size).toBe(4);
+    else expect(cleanNumericAnswer(item.answer)).not.toBe("");
+    expect(isCorrect(item, item.answer)).toBe(true);
   }
-  const pyramid = DSATUZ_MATH_PACKET.find((item) => item.id.endsWith("-161"));
-  expect(pyramid?.prompt).toContain("96 centimeters long");
-  expect(pyramid?.answer).toBe("9216");
 });
 
 it("reserves adaptive packet questions for the 20 out of 22 practice target", () => {
