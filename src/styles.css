@@ -202,11 +202,12 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--avatar-color, var(--ink));
+  color: var(--avatar-ink, var(--paper));
   font-family: var(--font-display);
   font-weight: 600;
 }
+.store-avatar-upgraded { outline: 2px solid #bba0f3; outline-offset: 2px; }
 .arena-avatar.has-champion-frame {
   border: 3px solid #d7af4c;
   box-shadow: 0 0 0 3px #d7af4c30;
@@ -4382,6 +4383,135 @@ html:not(.dark) .arcade-world .tournament-phase--live {
 html:not(.dark) .arcade-world .tournament-phase--canceled {
   color: #8d2445;
   background: #f9e4eb;
+}
+
+.competitive-tour-symbol {
+  display: grid;
+  place-items: center;
+  width: min(75%, 21rem);
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--a), transparent 48%);
+  border-radius: 27%;
+  color: var(--a);
+  background: radial-gradient(ellipse, #0d163d, color-mix(in srgb, var(--b), #080c20 75%));
+  box-shadow: 0 0 4rem color-mix(in srgb, var(--b), transparent 58%), inset 0 0 2rem #090d23;
+  animation: cinema-rise 850ms var(--soft) 210ms both;
+}
+.competitive-tour-symbol svg { width: 46%; height: 46%; }
+.credit-wheel-panel {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: clamp(22px, 4vw, 48px);
+  padding: clamp(22px, 4vw, 42px);
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: radial-gradient(ellipse at 15% 12%, color-mix(in oklch, #b8a1eb 28%, var(--card)), transparent 70%), var(--card);
+}
+.credit-wheel-wrap {
+  position: relative;
+  width: clamp(155px, 24vw, 218px);
+  aspect-ratio: 1;
+}
+.credit-wheel {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 6px solid #252947;
+  background: conic-gradient(#abe9d4 0deg 120deg, #d7bbf5 120deg 240deg, #ffda9c 240deg);
+  box-shadow: 0 7px 0 #161b35, 0 10px 20px #1b213a40;
+  color: #292648;
+  font-weight: 800;
+  transform: rotate(var(--wheel-angle));
+}
+.credit-wheel.is-turning { transition: transform 1.5s cubic-bezier(.12,.68,.11,1); }
+.credit-wheel-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.credit-wheel-label--avatar { top: 34%; left: 78%; }
+.credit-wheel-label--ten { top: 82%; left: 50%; }
+.credit-wheel-label--twenty { top: 34%; left: 22%; }
+.credit-wheel-pointer {
+  position: absolute;
+  z-index: 1;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-inline: 10px solid transparent;
+  border-top: 22px solid #252947;
+}
+.credit-wheel-hub {
+  position: absolute;
+  inset: 38%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #faf5ff;
+  background: #252947;
+}
+.credit-crates { display: grid; gap: 15px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)); }
+.credit-crate--common { --crate-glow: #a5e9d0; }
+.credit-crate--rare { --crate-glow: #9ecbff; }
+.credit-crate--epic { --crate-glow: #d6adff; }
+.credit-crate--master { --crate-glow: #f7ca72; }
+.credit-crate {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 20% 0%, color-mix(in oklch, var(--crate-glow) 36%, var(--card)), transparent 65%), var(--card);
+}
+.credit-crate-mark, .credit-crate-reveal {
+  display: grid;
+  place-items: center;
+  width: 59px;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  color: #202844;
+  background: linear-gradient(140deg, #fff9, transparent 52%), var(--crate-glow);
+  box-shadow: 0 4px 0 #29345365;
+}
+.credit-crate-dialog { background: var(--card); }
+.credit-crate-reveal { margin: 10px auto; width: 105px; border-radius: 24px; }
+.credit-crate-reveal.is-opening { animation: credit-crate-charge 680ms ease-in-out infinite; }
+.credit-crate-reveal.is-revealed { animation: credit-crate-reveal 560ms cubic-bezier(.18,.77,.24,1.35) both; }
+@keyframes credit-crate-charge {
+  0%, 100% { transform: rotate(-5deg) scale(.97); }
+  50% { transform: rotate(6deg) scale(1.13); box-shadow: 0 0 34px var(--crate-glow); }
+}
+@keyframes credit-crate-reveal {
+  from { transform: scale(.35); opacity: .2; box-shadow: 0 0 48px var(--crate-glow); }
+  to { transform: scale(1); opacity: 1; }
+}
+.credit-store-avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--avatar-color, #77d9b5);
+  color: #202944;
+}
+.credit-store-avatar.is-upgraded { border: 3px double #1c6256; box-shadow: 0 0 0 3px var(--avatar-color, #77d9b5); }
+.credit-store-color {
+  border-radius: 99px;
+  background: var(--avatar-color);
+  border: 2px solid transparent;
+  color: #22284a;
+  padding: 5px 10px;
+  text-transform: capitalize;
+}
+.credit-store-color[aria-pressed="true"] { border-color: #22284a; font-weight: 700; }
+@media (max-width: 550px) {
+  .credit-wheel-panel { grid-template-columns: minmax(0, 1fr); }
+  .credit-wheel-wrap { margin-inline: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .competitive-tour-symbol,
+  .credit-crate-reveal.is-opening,
+  .credit-crate-reveal.is-revealed { animation: none; }
+  .credit-wheel.is-turning { transition: none; }
 }
 .math-fraction-separator {
   position: absolute;

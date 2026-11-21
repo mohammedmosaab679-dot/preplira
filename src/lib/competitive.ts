@@ -12,12 +12,16 @@ export const CREDIT_RANKS = [
   { name: "Champion", min: 1600, color: "#ea8766" },
   { name: "Master", min: 2000, color: "#e4bf61" },
 ] as const;
-export function creditRank(earned: number) {
+export function creditRank(earned: number, promoted = false) {
   const value = Math.max(0, Number.isFinite(earned) ? earned : 0);
-  return [...CREDIT_RANKS].reverse().find((rank) => value >= rank.min)!;
+  const next = CREDIT_RANKS.findIndex((rank) => rank.min > value);
+  if (next === -1) return CREDIT_RANKS[8];
+  return CREDIT_RANKS[next - (promoted ? 0 : 1)]!;
 }
-export function nextCreditRank(earned: number) {
-  return CREDIT_RANKS.find((rank) => rank.min > earned) ?? null;
+export function nextCreditRank(earned: number, promoted = false) {
+  const next = CREDIT_RANKS.findIndex((rank) => rank.min > Math.max(0, earned));
+  if (next < 0 || next + Number(promoted) >= CREDIT_RANKS.length) return null;
+  return { ...CREDIT_RANKS[next + Number(promoted)]!, min: CREDIT_RANKS[next]!.min };
 }
 export const FULL_PHASES = [
   { key: "rw1", label: "Reading & Writing · Module 1", seconds: 1920, from: 0, count: 27 },

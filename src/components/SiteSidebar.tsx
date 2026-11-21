@@ -41,6 +41,7 @@ export function SiteSidebar() {
     { to: "/tournaments", label: "Tournaments", icon: Trophy },
     { to: "/ranks", label: "Global credit rankings", icon: Trophy },
     { to: "/rewards", label: "Redeem rewards", icon: Gift },
+    { to: "/credit-store", label: "Credit Store", icon: Gift },
     { to: "/mock-exam", label: "Exam simulator · Free / Pro", icon: FileText },
     { to: "/real-exams", label: "Practice exams & papers", icon: FileText },
     { to: "/december-outlook", label: "December outlook · Free", icon: Sparkles },

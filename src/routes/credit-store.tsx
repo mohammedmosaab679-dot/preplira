@@ -1,0 +1,432 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { BadgeCheck, Box, Crown, Gem, Gift, Sparkles, UserRound } from "lucide-react";
+import { CreditToken } from "@/components/CreditToken";
+import { PageShell } from "@/components/PageShell";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { useAuth } from "@/hooks/use-auth";
+import { useAccountRole } from "@/hooks/use-account-role";
+import {
+  creditStoreKey,
+  drawStoreReward,
+  saveStoreAvatarColor,
+  useCreditStore,
+} from "@/hooks/use-credit-store";
+import {
+  AVATAR_COLORS,
+  CRATES,
+  REWARD_TIERS,
+  WHEEL_REWARDS,
+  rewardName,
+  type AvatarColor,
+  type StoreKind,
+  type StoreReceipt,
+} from "@/lib/credit-store";
+
+export const Route = createFileRoute("/credit-store")({
+  component: CreditStorePage,
+  head: () => ({ meta: [{ title: "Credit Store & Daily Wheel | Preplira" }] }),
+});
+
+const marks = { common: Box, rare: Gem, epic: Sparkles, master: Crown };
+type Crate = (typeof CRATES)[number];
+const percent = new Intl.NumberFormat("en", { maximumFractionDigits: 4 });
+
+function CreditStorePage() {
+  const { user } = useAuth();
+  const { role } = useAccountRole(user);
+  return (
+    <Store
+      key={user?.id ?? "guest"}
+      userId={role === "student" ? user?.id : undefined}
+      signedIn={Boolean(user)}
+    />
+  );
+}
+
+function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boolean }) {
+  const queryClient = useQueryClient();
+  const store = useCreditStore(userId);
+  const { data: status, refetch } = store;
+  const [selected, select] = useState<Crate | null>(null);
+  const [busy, setBusy] = useState<StoreKind | "color" | null>(null);
+  const [error, setError] = useState("");
+  const [receipt, setReceipt] = useState<StoreReceipt | null>(null);
+  const [spinning, setSpinning] = useState(false);
+  const [wheelRotation, setWheelRotation] = useState<number>();
+  const timer = useRef<number | undefined>(undefined);
+  const pending = useRef<Partial<Record<StoreKind, string>>>({});
+  const opening = useRef(false);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (!status?.resetsAt) return;
+    const wake = window.setTimeout(
+      () => {
+        setWheelRotation(undefined);
+        void refetch();
+      },
+      Math.max(1000, Date.parse(status.resetsAt) - Date.now()),
+    );
+    return () => window.clearTimeout(wake);
+  }, [status?.resetsAt, refetch]);
+
+  async function collect(kind: StoreKind) {
+    if (!userId || !status || opening.current) return;
+    opening.current = true;
+    setBusy(kind);
+    setError("");
+    const storageKey = `preplira:credit-draw:${userId}:${kind}`;
+    let requestId = pending.current[kind] ?? crypto.randomUUID();
+    try {
+      requestId = sessionStorage.getItem(storageKey) ?? requestId;
+      sessionStorage.setItem(storageKey, requestId);
+    } catch {}
+    pending.current[kind] = requestId;
+    if (kind === "wheel") setSpinning(true);
+    try {
+      const result = await drawStoreReward(kind, requestId);
+      delete pending.current[kind];
+      try {
+        sessionStorage.removeItem(storageKey);
+      } catch {}
+      queryClient.setQueryData(creditStoreKey(userId), result.status);
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (kind === "wheel") {
+        const winner = WHEEL_REWARDS.findIndex((reward) => reward === result.rolledReward);
+        setWheelRotation(1440 + (360 - (Math.max(0, winner) * 120 + 60)));
+        if (!reducedMotion) {
+          await new Promise<void>((resolve) => {
+            timer.current = window.setTimeout(resolve, 1550);
+          });
+        }
+      } else {
+        if (!reducedMotion) {
+          await new Promise<void>((resolve) => {
+            timer.current = window.setTimeout(resolve, 680);
+          });
+        }
+        setReceipt(result);
+      }
+    } catch (problem) {
+      const failure = problem as { code?: string; message?: string };
+      if (failure?.code === "P0001" || failure?.code === "42501") {
+        delete pending.current[kind];
+        try {
+          sessionStorage.removeItem(storageKey);
+        } catch {}
+      }
+      setError(failure?.message || "The reward could not be opened. Try again.");
+    } finally {
+      opening.current = false;
+      setBusy(null);
+      setSpinning(false);
+    }
+  }
+
+  async function changeColor(color: AvatarColor) {
+    if (!userId || !status || opening.current) return;
+    opening.current = true;
+    setBusy("color");
+    setError("");
+    try {
+      await saveStoreAvatarColor(color);
+      await refetch();
+    } catch {
+      setError("Your avatar color could not be saved.");
+    } finally {
+      opening.current = false;
+      setBusy(null);
+    }
+  }
+
+  let canRetry = Boolean(selected && pending.current[selected.id]);
+  if (selected && userId && !canRetry && typeof window !== "undefined") {
+    try {
+      canRetry = Boolean(sessionStorage.getItem(`preplira:credit-draw:${userId}:${selected.id}`));
+    } catch {}
+  }
+  const wheelResult = spinning ? null : status?.spin;
+  const wheelIndex = WHEEL_REWARDS.findIndex((reward) => reward === wheelResult?.rolledReward);
+  const restingAngle = wheelIndex < 0 ? 0 : 360 - (wheelIndex * 120 + 60);
+  const CrateIcon = selected ? marks[selected.id] : Box;
+
+  return (
+    <PageShell
+      kicker="Competitive Practice"
+      title="Credit Store"
+      intro="Open crates with credits you’ve earned or try a free daily spin. Higher-tier crates offer better odds for stronger rewards."
+    >
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <Link to="/rewards" className="lab-button-secondary">
+          Browse fixed-price rewards
+        </Link>
+        {status && (
+          <div className="inline-flex items-center gap-2 font-semibold">
+            <CreditToken /> {status.balance.toLocaleString()} credits available
+          </div>
+        )}
+        {!signedIn && (
+          <Link to="/auth" search={{ returnTo: "/credit-store" }} className="lab-button">
+            Sign in to play
+          </Link>
+        )}
+      </div>
+      {signedIn && !userId && (
+        <p className="mb-4 text-sm text-muted-foreground">
+          Store actions are available to student accounts.
+        </p>
+      )}
+      {store.isError && (
+        <p role="status" className="mb-5 rounded-xl bg-butter/15 p-4 text-sm">
+          {["PGRST202", "42883"].includes((store.error as { code?: string })?.code ?? "")
+            ? "Store preview. Wallet actions open when the database update goes live."
+            : "The wallet could not load. Refresh the page to try again."}
+        </p>
+      )}
+      {error && !selected && (
+        <p className="mb-4 text-sm text-tomato" role="alert">
+          {error}
+        </p>
+      )}
+      <section className="credit-wheel-panel">
+        <div className="credit-wheel-wrap" aria-hidden="true">
+          <div
+            className={`credit-wheel ${wheelRotation !== undefined ? "is-turning" : ""}`}
+            style={{ "--wheel-angle": `${wheelRotation ?? restingAngle}deg` } as CSSProperties}
+          >
+            <span className="credit-wheel-label credit-wheel-label--avatar">
+              <UserRound size={23} />
+            </span>
+            <span className="credit-wheel-label credit-wheel-label--ten">+10</span>
+            <span className="credit-wheel-label credit-wheel-label--twenty">+20</span>
+          </div>
+          <div className="credit-wheel-pointer" />
+          <div className="credit-wheel-hub">
+            <Gift size={22} />
+          </div>
+        </div>
+        <div>
+          <h2 className="font-display text-3xl font-semibold">Daily wheel</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            One free spin each day. Resets at midnight Cairo time.
+          </p>
+          <p className="mt-2 text-sm">
+            Equal odds of an avatar upgrade, 10 credits, or 20 credits. A repeat avatar upgrade
+            gives 10 credits.
+          </p>
+          {wheelResult ? (
+            <p className="mt-4 flex items-center gap-2 font-semibold text-moss" role="status">
+              <BadgeCheck size={19} /> Today’s reward · {rewardName(wheelResult.reward)}
+            </p>
+          ) : (
+            <button
+              type="button"
+              className="lab-button mt-4"
+              disabled={!status || Boolean(busy)}
+              onClick={() => void collect("wheel")}
+            >
+              {spinning ? "Spinning…" : "Free spin"}
+            </button>
+          )}
+        </div>
+      </section>
+
+      <section className="mt-8" aria-labelledby="crates-title">
+        <h2 className="font-display text-3xl font-semibold" id="crates-title">
+          Crates
+        </h2>
+        <div className="credit-crates mt-4">
+          {CRATES.map((crate) => {
+            const Icon = marks[crate.id];
+            return (
+              <article className={`credit-crate credit-crate--${crate.id}`} key={crate.id}>
+                <div className="credit-crate-mark">
+                  <Icon size={31} aria-hidden="true" />
+                </div>
+                <h3 className="mt-3 font-display text-2xl font-semibold">{crate.name} crate</h3>
+                <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold">
+                  <CreditToken className="size-5" />
+                  {crate.cost.toLocaleString()} credits
+                </p>
+                <dl className="mt-3 space-y-1 text-sm">
+                  {REWARD_TIERS.map(({ name }, index) => (
+                    <div key={name} className="flex justify-between gap-2">
+                      <dt>{name}</dt>
+                      <dd>{percent.format(crate.odds[index]! / 100)}%</dd>
+                    </div>
+                  ))}
+                </dl>
+                <button
+                  type="button"
+                  className="lab-button-secondary mt-4 w-full"
+                  onClick={() => {
+                    setReceipt(null);
+                    setError("");
+                    select(crate);
+                  }}
+                >
+                  View {crate.name.toLowerCase()} crate
+                </button>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="teacher-panel mt-8" aria-labelledby="store-inventory-title">
+        <h2 id="store-inventory-title" className="font-display text-2xl">
+          Your upgrades
+        </h2>
+        <div className="mt-3 flex items-center gap-3">
+          <span
+            className={`credit-store-avatar ${status?.avatar ? "is-upgraded" : ""}`}
+            style={{ "--avatar-color": AVATAR_COLORS[status?.color ?? "mint"] } as CSSProperties}
+          >
+            <UserRound size={23} aria-hidden="true" />
+          </span>
+          <span className="text-sm">
+            {status?.avatar ? "Circuit avatar equipped" : "Standard avatar"}
+          </span>
+        </div>
+        {status?.colorUnlocked && (
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Avatar color">
+            {(Object.keys(AVATAR_COLORS) as AvatarColor[]).map((color) => (
+              <button
+                key={color}
+                type="button"
+                className="credit-store-color"
+                aria-pressed={status.color === color}
+                style={{ "--avatar-color": AVATAR_COLORS[color] } as CSSProperties}
+                disabled={Boolean(busy)}
+                onClick={() => void changeColor(color)}
+              >
+                {color}
+              </button>
+            ))}
+          </div>
+        )}
+        <ul className="mt-4 grid gap-2 text-sm text-muted-foreground">
+          {status?.discount ? (
+            <li>{status.discount}% off Pro unlocked for when checkout opens.</li>
+          ) : null}
+          {status?.rankUpgrade && <li>One rank upgrade active.</li>}
+          {status && status.boost > 1 && status.boostUntil && (
+            <li>
+              {status.boost}× practice credits through{" "}
+              {new Date(status.boostUntil).toLocaleString("en-GB", { timeZone: "Africa/Cairo" })}{" "}
+              Cairo time.
+            </li>
+          )}
+          {!status?.discount && !status?.rankUpgrade && !(status && status.boost > 1) && (
+            <li>Earn upgrades from the wheel and crates.</li>
+          )}
+        </ul>
+      </section>
+
+      {selected && (
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open && !busy) select(null);
+          }}
+        >
+          <DialogContent
+            className={`credit-crate-dialog credit-crate--${selected.id} max-h-[90dvh] overflow-auto`}
+            onEscapeKeyDown={(event) => {
+              if (busy) event.preventDefault();
+            }}
+          >
+            <DialogTitle className="font-display text-2xl">{selected.name} crate</DialogTitle>
+            <DialogDescription>
+              {receipt
+                ? "Reward added to your account."
+                : busy
+                  ? "Opening your crate…"
+                  : `Opening costs ${selected.cost.toLocaleString()} credits.`}
+            </DialogDescription>
+            <div
+              className={`credit-crate-reveal ${busy === selected.id ? "is-opening" : ""} ${receipt ? "is-revealed" : ""}`}
+            >
+              {receipt ? (
+                <Gift size={48} aria-hidden="true" />
+              ) : (
+                <CrateIcon size={48} aria-hidden="true" />
+              )}
+            </div>
+            {receipt ? (
+              <div className="text-center" role="status">
+                <p className="font-display text-2xl font-bold">{rewardName(receipt.reward)}</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {REWARD_TIERS[receipt.tier]?.name} reward
+                </p>
+                <button type="button" className="lab-button mt-4" onClick={() => select(null)}>
+                  Done
+                </button>
+              </div>
+            ) : (
+              <>
+                {!busy && (
+                  <details className="rounded-xl border border-line p-3 text-sm">
+                    <summary className="cursor-pointer font-semibold">
+                      Rewards and individual odds
+                    </summary>
+                    <ul className="mt-3 space-y-3">
+                      {REWARD_TIERS.map(({ name, rewards }, index) => (
+                        <li key={name}>
+                          <strong>{name}</strong>
+                          <ul className="mt-1 space-y-1">
+                            {Object.values(rewards).map((label) => (
+                              <li className="flex justify-between gap-2" key={label}>
+                                <span>{label}</span>
+                                <span>
+                                  {percent.format(
+                                    selected.odds[index]! / 100 / Object.keys(rewards).length,
+                                  )}
+                                  %
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-3 text-xs text-muted-foreground">
+                      A duplicate upgrade or a weaker discount or boost converts to credits in the
+                      same tier. Practice boosts keep the rolling daily practice cap.
+                    </p>
+                  </details>
+                )}
+                {error && (
+                  <p role="alert" className="text-sm text-tomato">
+                    {error}
+                  </p>
+                )}
+                {!signedIn ? (
+                  <Link to="/auth" search={{ returnTo: "/credit-store" }} className="lab-button">
+                    Sign in to open
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    className="lab-button"
+                    disabled={
+                      !status || Boolean(busy) || (status.balance < selected.cost && !canRetry)
+                    }
+                    onClick={() => void collect(selected.id)}
+                  >
+                    {busy
+                      ? "Opening…"
+                      : status && status.balance < selected.cost && !canRetry
+                        ? "Not enough credits"
+                        : "Open crate"}
+                  </button>
+                )}
+              </>
+            )}
+          </DialogContent>
+        </Dialog>
+      )}
+    </PageShell>
+  );
+}

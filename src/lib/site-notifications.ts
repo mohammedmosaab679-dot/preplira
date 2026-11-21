@@ -29,9 +29,9 @@ const updates: SiteNotification[] = [
     to: "/competitive",
   },
   {
-    id: "lifetime-credit-discount-progress",
-    title: "Track your 20% Pro discount",
-    body: "Rewards now shows how close you are to 5,000 lifetime credits.",
+    id: "lifetime-credit-discount-progress-10000",
+    title: "Unlock 50% off Pro",
+    body: "Reach 10,000 lifetime credits or find the discount in a Credit Store crate.",
     kind: "Update",
     to: "/rewards",
   },

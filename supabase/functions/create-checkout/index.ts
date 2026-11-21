@@ -1,7 +1,7 @@
 // Deploy with: supabase functions deploy create-checkout
 import Stripe from "npm:stripe@17.7.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { earnedCreditDiscount, validCreditCoupon } from "../_shared/credit-discount.ts";
+import { bestCreditDiscount, validCreditCoupon } from "../_shared/credit-discount.ts";
 import { isProMonthlyPrice } from "../_shared/pro-price.ts";
 const site = Deno.env.get("PUBLIC_SITE_URL") ?? "https://thesatenglishlab.com";
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!);
@@ -29,12 +29,16 @@ async function handle(req: Request): Promise<Response> {
       throw new Error("Stripe price must be active, USD $7.99 per month");
     const profile = await admin
       .from("profiles")
-      .select("lifetime_credits")
+      .select("lifetime_credits,store_pro_discount")
       .eq("id", user.id)
       .single();
     if (profile.error) throw new Error("Could not verify earned-credit discount");
-    const eligible = earnedCreditDiscount(profile.data.lifetime_credits);
-    const couponId = Deno.env.get("STRIPE_CREDITS_COUPON_ID");
+    const percentage = bestCreditDiscount(
+      profile.data.lifetime_credits,
+      profile.data.store_pro_discount,
+    );
+    const eligible = percentage > 0;
+    const couponId = Deno.env.get(`STRIPE_CREDITS_COUPON_${percentage}_ID`);
     if (eligible) {
       if (!couponId)
         throw new Error(
@@ -45,9 +49,10 @@ async function handle(req: Request): Promise<Response> {
         !validCreditCoupon(
           coupon,
           typeof price.product === "string" ? price.product : price.product.id,
+          percentage,
         )
       )
-        throw new Error("The earned discount must be a valid ongoing 20% coupon for Pro.");
+        throw new Error("The earned discount must be a valid ongoing coupon for Pro.");
     }
     const { data: existing } = await admin
       .from("pro_subscriptions")

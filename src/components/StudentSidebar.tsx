@@ -83,6 +83,9 @@ export function StudentSidebar({ active }: { active: string }) {
         <Link to="/rewards">
           <Gift size={15} /> Redeem rewards <ArrowUpRight size={12} />
         </Link>
+        <Link to="/credit-store">
+          <Gift size={15} /> Credit Store <ArrowUpRight size={12} />
+        </Link>
         <Link to="/question-bank">
           <ListFilter size={15} /> Question bank <ArrowUpRight size={12} />
         </Link>

@@ -51,10 +51,12 @@ export function CompetitivePractice({
   roomId,
   invite,
   onOpenRoom,
+  onTour,
 }: {
   roomId?: string | undefined;
   invite?: string | undefined;
   onOpenRoom: (id: string) => void;
+  onTour?: () => void;
 }) {
   const { user, loading } = useAuth();
   const { role, roleLoading, roleError } = useAccountRole(user);
@@ -126,6 +128,10 @@ export function CompetitivePractice({
         </div>
       </section>
       <nav className="my-7 flex flex-wrap gap-2" aria-label="Competitive practice sections">
+        <Link to="/credit-store" className="lab-button-secondary">
+          <CreditToken className="size-5" /> Credit Store
+        </Link>
+        {onTour && <button type="button" onClick={onTour} className="lab-button-secondary">Arena tour</button>}
         <Link to="/competitive" search={{ classGame: "join" }} className="lab-button-secondary">
           Join a classroom game
         </Link>
@@ -366,7 +372,7 @@ export function RankLadder() {
         ))}
       </div>
       <div className="mt-5 rounded-xl bg-butter/15 p-5">
-        <strong className="text-sm">5,000-credit milestone: 20% off Pro.</strong>
+        <strong className="text-sm">Earn 10,000 lifetime credits to unlock 50% off Pro.</strong>
         <p className="mt-2 text-xs leading-6 text-muted-foreground">
           The discount uses lifetime earned credits, so redeeming rewards never removes your
           eligibility.

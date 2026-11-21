@@ -41,6 +41,47 @@ afterAll(async () => {
   await db?.close();
 });
 describe("Competitive credit security", () => {
+  it("charges a crate once and saves only one free wheel prize per Cairo day", async () => {
+    const student = "00000000-0000-4000-8000-000000009904";
+    const request = "00000000-0000-4000-8000-000000000020";
+    await user(t);
+    await expect(db.exec("SELECT draw_credit_store('wheel',gen_random_uuid())")).rejects.toThrow(
+      "Student accounts only",
+    );
+    await admin();
+    await db.exec(`INSERT INTO auth.users VALUES ('${student}','crate@example.test','{"account_type":"student"}');
+      UPDATE profiles SET credits=250 WHERE id='${student}'`);
+    await user(student);
+    await expect(
+      db.exec(`UPDATE profiles SET store_pro_discount=50 WHERE id='${student}'`),
+    ).rejects.toThrow();
+    await expect(db.exec("SELECT * FROM credit_store_draws")).rejects.toThrow();
+    await expect(db.exec("SELECT draw_credit_store('master',gen_random_uuid())")).rejects.toThrow(
+      "Not enough credits",
+    );
+    const draw = `SELECT draw_credit_store('common','${request}')`;
+    const first = await scalar(draw);
+    expect(await scalar(draw)).toEqual(first);
+    const spin = "SELECT draw_credit_store('wheel',gen_random_uuid())";
+    expect(await scalar(spin)).toMatchObject({ kind: "wheel", tier: 0 });
+    const daily = await scalar(spin);
+    expect(await scalar(spin)).toEqual(daily);
+    await admin();
+    expect(
+      await scalar(`SELECT count(*)::integer FROM credit_store_draws WHERE user_id='${student}'`),
+    ).toBe(2);
+    const balance = Number(await scalar(`SELECT credits FROM profiles WHERE id='${student}'`));
+    await db.exec(
+      `UPDATE profiles SET store_boost=4, store_boost_until=now()+interval '1 hour' WHERE id='${student}'`,
+    );
+    expect(await scalar(`SELECT award_practice_credits('${student}','practice:1',10)`)).toBe(
+      balance + 40,
+    );
+    expect(await scalar(`SELECT award_practice_credits('${student}','practice:2',40)`)).toBe(
+      balance + 100,
+    );
+  });
+
   it("blocks browser grading, secret papers and credit changes", async () => {
     await user(a);
     await expect(

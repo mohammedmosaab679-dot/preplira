@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ChallengesRouteImport } from './routes/challenges'
 import { Route as ClassroomRouteImport } from './routes/classroom'
 import { Route as CompetitiveRouteImport } from './routes/competitive'
+import { Route as CreditStoreRouteImport } from './routes/credit-store'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DecemberOutlookRouteImport } from './routes/december-outlook'
 import { Route as DiagnosticRouteImport } from './routes/diagnostic'
@@ -76,6 +77,11 @@ const ClassroomRoute = ClassroomRouteImport.update({
 const CompetitiveRoute = CompetitiveRouteImport.update({
   id: '/competitive',
   path: '/competitive',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CreditStoreRoute = CreditStoreRouteImport.update({
+  id: '/credit-store',
+  path: '/credit-store',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -246,6 +252,7 @@ export interface FileRoutesByFullPath {
   '/challenges': typeof ChallengesRoute
   '/classroom': typeof ClassroomRoute
   '/competitive': typeof CompetitiveRoute
+  '/credit-store': typeof CreditStoreRoute
   '/dashboard': typeof DashboardRoute
   '/december-outlook': typeof DecemberOutlookRoute
   '/diagnostic': typeof DiagnosticRoute
@@ -286,6 +293,7 @@ export interface FileRoutesByTo {
   '/challenges': typeof ChallengesRoute
   '/classroom': typeof ClassroomRoute
   '/competitive': typeof CompetitiveRoute
+  '/credit-store': typeof CreditStoreRoute
   '/dashboard': typeof DashboardRoute
   '/december-outlook': typeof DecemberOutlookRoute
   '/diagnostic': typeof DiagnosticRoute
@@ -327,6 +335,7 @@ export interface FileRoutesById {
   '/challenges': typeof ChallengesRoute
   '/classroom': typeof ClassroomRoute
   '/competitive': typeof CompetitiveRoute
+  '/credit-store': typeof CreditStoreRoute
   '/dashboard': typeof DashboardRoute
   '/december-outlook': typeof DecemberOutlookRoute
   '/diagnostic': typeof DiagnosticRoute
@@ -369,6 +378,7 @@ export interface FileRouteTypes {
     | '/challenges'
     | '/classroom'
     | '/competitive'
+    | '/credit-store'
     | '/dashboard'
     | '/december-outlook'
     | '/diagnostic'
@@ -409,6 +419,7 @@ export interface FileRouteTypes {
     | '/challenges'
     | '/classroom'
     | '/competitive'
+    | '/credit-store'
     | '/dashboard'
     | '/december-outlook'
     | '/diagnostic'
@@ -449,6 +460,7 @@ export interface FileRouteTypes {
     | '/challenges'
     | '/classroom'
     | '/competitive'
+    | '/credit-store'
     | '/dashboard'
     | '/december-outlook'
     | '/diagnostic'
@@ -490,6 +502,7 @@ export interface RootRouteChildren {
   ChallengesRoute: typeof ChallengesRoute
   ClassroomRoute: typeof ClassroomRoute
   CompetitiveRoute: typeof CompetitiveRoute
+  CreditStoreRoute: typeof CreditStoreRoute
   DashboardRoute: typeof DashboardRoute
   DecemberOutlookRoute: typeof DecemberOutlookRoute
   DiagnosticRoute: typeof DiagnosticRoute
@@ -565,6 +578,13 @@ declare module '@tanstack/react-router' {
       path: '/competitive'
       fullPath: '/competitive'
       preLoaderRoute: typeof CompetitiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/credit-store': {
+      id: '/credit-store'
+      path: '/credit-store'
+      fullPath: '/credit-store'
+      preLoaderRoute: typeof CreditStoreRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -813,6 +833,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChallengesRoute: ChallengesRoute,
   ClassroomRoute: ClassroomRoute,
   CompetitiveRoute: CompetitiveRoute,
+  CreditStoreRoute: CreditStoreRoute,
   DashboardRoute: DashboardRoute,
   DecemberOutlookRoute: DecemberOutlookRoute,
   DiagnosticRoute: DiagnosticRoute,

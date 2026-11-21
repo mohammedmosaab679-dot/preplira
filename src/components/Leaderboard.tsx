@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
+import type { CSSProperties } from "react";
+import { AVATAR_COLORS, type AvatarColor } from "@/lib/credit-store";
 import { Link } from "@tanstack/react-router";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { RefreshCw, Trophy } from "lucide-react";
@@ -13,6 +15,10 @@ type Row = {
   lifetime_credits: number;
   credits: number;
   profile_frame: string | null;
+  store_rank_upgrade?: boolean;
+  store_avatar_upgrade?: boolean;
+  store_avatar_color_unlocked?: boolean;
+  store_avatar_color?: AvatarColor;
 };
 export function Leaderboard() {
   const { user } = useAuth();
@@ -29,9 +35,9 @@ export function Leaderboard() {
       return;
     }
     try {
-      const result = await (supabase as unknown as SupabaseClient).rpc(
-        "student_credit_leaderboard",
-      );
+      const client = supabase as unknown as SupabaseClient;
+      let result = await client.rpc("student_credit_store_leaderboard");
+      if (result.error?.code === "PGRST202") result = await client.rpc("student_credit_leaderboard");
       if (result.error) throw result.error;
       setRows(result.data as Row[]);
     } catch {
@@ -94,7 +100,7 @@ export function Leaderboard() {
           </div>
         ) : (
           rows.map((row, index) => {
-            const rank = creditRank(row.lifetime_credits);
+            const rank = creditRank(row.lifetime_credits, row.store_rank_upgrade);
             return (
               <article
                 key={row.id}
@@ -104,7 +110,15 @@ export function Leaderboard() {
                   {index < 3 ? ["🥇", "🥈", "🥉"][index] : `#${index + 1}`}
                 </span>
                 <span
-                  className={`arena-avatar ${row.profile_frame === "champion-frame" ? "has-champion-frame" : ""}`}
+                  style={
+                    row.store_avatar_color_unlocked && row.store_avatar_color
+                      ? ({
+                          "--avatar-color": AVATAR_COLORS[row.store_avatar_color],
+                          "--avatar-ink": "#121719",
+                        } as CSSProperties)
+                      : undefined
+                  }
+                  className={`arena-avatar ${row.store_avatar_upgrade ? "store-avatar-upgraded" : ""} ${row.profile_frame === "champion-frame" ? "has-champion-frame" : ""}`}
                 >
                   {(row.display_name || "S").charAt(0).toUpperCase()}
                 </span>

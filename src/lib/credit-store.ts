@@ -1,0 +1,71 @@
+export const CRATES = [
+  { id: "common", name: "Common", cost: 250, odds: [7000, 2400, 500, 90, 10] },
+  { id: "rare", name: "Rare", cost: 500, odds: [4800, 3600, 1300, 275, 25] },
+  { id: "epic", name: "Epic", cost: 1000, odds: [2500, 4000, 2600, 750, 150] },
+  { id: "master", name: "Master", cost: 2500, odds: [1000, 2500, 4300, 1700, 500] },
+] as const;
+
+export const REWARD_TIERS = [
+  {
+    name: "Basic",
+    rewards: { avatar: "Avatar upgrade", credit10: "+10 credits", credit20: "+20 credits" },
+  },
+  {
+    name: "Mid",
+    rewards: { credit50: "+50 credits", color: "Custom avatar color", pro5: "5% off Pro" },
+  },
+  {
+    name: "Great",
+    rewards: { credit100: "+100 credits", credit200: "+200 credits", pro10: "10% off Pro" },
+  },
+  {
+    name: "Insane",
+    rewards: {
+      boost2: "2× practice credits for 24 hours",
+      credit300: "+300 credits",
+      rank: "One rank upgrade",
+      pro25: "25% off Pro",
+    },
+  },
+  {
+    name: "Jackpot",
+    rewards: {
+      credit500: "+500 credits",
+      pro50: "50% off Pro",
+      boost3: "3× practice credits for 24 hours",
+      boost4: "4× practice credits for 24 hours",
+    },
+  },
+] as const;
+
+export const WHEEL_REWARDS = ["avatar", "credit10", "credit20"] as const;
+export const AVATAR_COLORS = {
+  mint: "#77d9b5",
+  lavender: "#c3a8f4",
+  amber: "#f3ca79",
+  rose: "#f1a8b9",
+  blue: "#9acafa",
+} as const;
+export type AvatarColor = keyof typeof AVATAR_COLORS;
+export type StoreKind = (typeof CRATES)[number]["id"] | "wheel";
+export type StoreReceipt = { kind: StoreKind; reward: string; tier: number; rolledReward: string };
+export type StoreStatus = {
+  balance: number;
+  avatar: boolean;
+  colorUnlocked: boolean;
+  color: AvatarColor;
+  discount: number;
+  rankUpgrade: boolean;
+  boost: number;
+  boostUntil: string | null;
+  resetsAt: string;
+  spin: StoreReceipt | null;
+};
+
+export function rewardName(key: string) {
+  for (const tier of REWARD_TIERS) {
+    const name = (tier.rewards as Record<string, string>)[key];
+    if (name) return name;
+  }
+  return "Reward";
+}

@@ -46,6 +46,7 @@ export const AI_NAV_ITEMS = [
 export const NAV_ITEMS = [
   ...PRIMARY_NAV_ITEMS,
   ...AI_NAV_ITEMS,
+  { label: "Credit Store", to: "/credit-store", description: "Open reward crates and spin the free daily wheel" },
   {
     label: "Competitive practice",
     to: "/competitive",
@@ -130,6 +131,7 @@ export function navigationSection(path: string) {
       "/challenges",
       "/ranks",
       "/rewards",
+      "/credit-store",
     ].includes(path)
   )
     return "/dashboard";

@@ -355,10 +355,10 @@ describe("Numbered exams and competitive rules", () => {
     expect(arenaAward("rain", 100)).toBe(20);
     expect(arenaAward("full", 98)).toBe(75);
   });
-  it("only applies an ongoing twenty percent coupon at the earned milestone", () => {
-    const coupon = { valid: true, percent_off: 20, amount_off: null, duration: "forever" };
-    expect(earnedCreditDiscount(4999)).toBe(false);
-    expect(earnedCreditDiscount(5000)).toBe(true);
+  it("only applies an ongoing 50 percent coupon at the earned milestone", () => {
+    const coupon = { valid: true, percent_off: 50, amount_off: null, duration: "forever" };
+    expect(earnedCreditDiscount(9999)).toBe(false);
+    expect(earnedCreditDiscount(10000)).toBe(true);
     expect(validCreditCoupon(coupon, "pro")).toBe(true);
     expect(validCreditCoupon({ ...coupon, duration: "once" }, "pro")).toBe(false);
     expect(validCreditCoupon({ ...coupon, percent_off: 10 }, "pro")).toBe(false);

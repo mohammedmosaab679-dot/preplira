@@ -1,6 +1,10 @@
 import Stripe from "npm:stripe@17.7.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { earnedCreditDiscount, validCreditCoupon } from "../_shared/credit-discount.ts";
+import {
+  bestCreditDiscount,
+  STORE_PRO_DISCOUNTS,
+  validCreditCoupon,
+} from "../_shared/credit-discount.ts";
 import { isProMonthlyPrice } from "../_shared/pro-price.ts";
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -28,12 +32,15 @@ Deno.serve(async (req) => {
     );
     const profile = await admin
       .from("profiles")
-      .select("lifetime_credits")
+      .select("lifetime_credits,store_pro_discount")
       .eq("id", user.id)
       .single();
     if (profile.error) throw new Error("Could not check earned credits");
-    if (!earnedCreditDiscount(profile.data.lifetime_credits))
-      return json({ eligible: false, applied: false });
+    const percentage = bestCreditDiscount(
+      profile.data.lifetime_credits,
+      profile.data.store_pro_discount,
+    );
+    if (!percentage) return json({ eligible: false, applied: false });
     const record = await admin
       .from("pro_subscriptions")
       .select("stripe_subscription_id,status")
@@ -45,7 +52,7 @@ Deno.serve(async (req) => {
       !["active", "trialing"].includes(record.data.status)
     )
       return json({ eligible: true, applied: false });
-    const couponId = Deno.env.get("STRIPE_CREDITS_COUPON_ID"),
+    const couponId = Deno.env.get(`STRIPE_CREDITS_COUPON_${percentage}_ID`),
       priceId = Deno.env.get("STRIPE_PRO_PRICE_ID");
     if (!couponId || !priceId) throw new Error("Discounted billing is not configured yet");
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!);
@@ -56,9 +63,10 @@ Deno.serve(async (req) => {
       !validCreditCoupon(
         coupon,
         typeof price.product === "string" ? price.product : price.product.id,
+        percentage,
       )
     )
-      throw new Error("Pro needs a valid ongoing 20% coupon");
+      throw new Error("Pro needs a valid ongoing coupon");
     const subscription = await stripe.subscriptions.retrieve(record.data.stripe_subscription_id, {
       expand: ["discounts"],
     });
@@ -68,6 +76,10 @@ Deno.serve(async (req) => {
     )
       throw new Error("Subscription does not match this Pro account");
     const discounts = subscription.discounts ?? [];
+    const earnedCoupons = new Set([
+      Deno.env.get("STRIPE_CREDITS_COUPON_ID"),
+      ...STORE_PRO_DISCOUNTS.map((percent) => Deno.env.get(`STRIPE_CREDITS_COUPON_${percent}_ID`)),
+    ]);
     if (
       !discounts.some((discount) => typeof discount !== "string" && discount.coupon.id === couponId)
     ) {
@@ -75,14 +87,19 @@ Deno.serve(async (req) => {
         subscription.id,
         {
           discounts: [
-            ...discounts.map((discount) => ({
-              discount: typeof discount === "string" ? discount : discount.id,
-            })),
+            ...discounts
+              .filter(
+                (discount) =>
+                  typeof discount === "string" || !earnedCoupons.has(discount.coupon.id),
+              )
+              .map((discount) => ({
+                discount: typeof discount === "string" ? discount : discount.id,
+              })),
             { coupon: couponId },
           ],
           proration_behavior: "none",
         },
-        { idempotencyKey: `earned20:${user.id}:${subscription.id}` },
+        { idempotencyKey: `earned:${percentage}:${user.id}:${subscription.id}` },
       );
     }
     return json({ eligible: true, applied: true });

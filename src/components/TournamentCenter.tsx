@@ -93,8 +93,8 @@ export function TournamentCenter({ onOpenRoom }: { onOpenRoom: (id: string) => v
   const phase = event && now !== null ? tournamentPhase(event, now, details) : undefined;
   const multiplier = event ? tournamentPrizeMultiplier(event.startsAt) : 1;
   const teams = details && event ? Math.floor(details.registeredPlayers / event.teamSize) : null;
-  const rank = data ? creditRank(data.earned) : null;
-  const next = data ? nextCreditRank(data.earned) : null;
+  const rank = data ? creditRank(data.earned, data.rankUpgrade) : null;
+  const next = data ? nextCreditRank(data.earned, data.rankUpgrade) : null;
 
   async function register(startsAt: number) {
     setJoining(true);

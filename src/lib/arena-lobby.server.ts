@@ -209,7 +209,7 @@ export async function registerTournament(admin: SupabaseClient, userId: string, 
 export async function tournamentEntries(
   admin: SupabaseClient,
   userId: string,
-): Promise<{ entries: TournamentEntry[]; earned: number }> {
+): Promise<{ entries: TournamentEntry[]; earned: number; rankUpgrade: boolean }> {
   const observedAt = Date.now();
   const slots = tournamentCalendar(observedAt).flat();
   const [rooms, profile] = await Promise.all([
@@ -220,7 +220,7 @@ export async function tournamentEntries(
         "join_code",
         slots.map((slot) => slot.code),
       ),
-    admin.from("profiles").select("lifetime_credits").eq("id", userId).maybeSingle(),
+    admin.from("profiles").select("*").eq("id", userId).maybeSingle(),
   ]);
   const byCode = new Map((checkResult(rooms) ?? []).map((room) => [room.join_code, room]));
   const members = byCode.size
@@ -263,7 +263,12 @@ export async function tournamentEntries(
       };
     }),
   );
-  return { entries, earned: checkResult(profile)?.lifetime_credits ?? 0 };
+  const wallet = checkResult(profile);
+  return {
+    entries,
+    earned: wallet?.lifetime_credits ?? 0,
+    rankUpgrade: wallet?.store_rank_upgrade === true,
+  };
 }
 
 export async function ensureTournamentSeat(admin: SupabaseClient, room: Room, userId: string) {

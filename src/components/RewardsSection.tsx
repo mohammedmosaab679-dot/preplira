@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ArrowRight, Check, Download, Gift, LockKeyhole } from "lucide-react";
+import { useCreditStore } from "@/hooks/use-credit-store";
+import { useAccountRole } from "@/hooks/use-account-role";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase, isSupabaseConfigured } from "@/integrations/supabase/client";
 import { REWARDS, type Reward } from "@/lib/rewards";
@@ -15,6 +17,8 @@ const db = () => supabase as unknown as SupabaseClient;
 export function RewardsSection() {
   const { user } = useAuth();
   const userId = user?.id;
+  const { role } = useAccountRole(user);
+  const promoted = useCreditStore(role === "student" ? userId : undefined).data?.rankUpgrade;
   const [wallet, setWallet] = useState(0),
     [earned, setEarned] = useState(0),
     [owned, setOwned] = useState<string[]>([]),
@@ -108,10 +112,11 @@ export function RewardsSection() {
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  const rank = creditRank(earned),
-    next = nextCreditRank(earned);
+  const rank = creditRank(earned, promoted),
+    next = nextCreditRank(earned, promoted);
   return (
     <section id="rewards">
+      <Link to="/credit-store" className="lab-button-secondary mb-5"><Gift size={16} /> Credit Store & daily wheel</Link>
       <div className="flex items-start justify-between gap-4">
         <div>
           <span className="lab-eyebrow text-moss">Good practice deserves something useful</span>
