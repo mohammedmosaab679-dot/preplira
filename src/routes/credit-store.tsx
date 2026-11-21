@@ -142,6 +142,7 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
       canRetry = Boolean(sessionStorage.getItem(`preplira:credit-draw:${userId}:${selected.id}`));
     } catch {}
   }
+  const cutscene = selected !== null && (busy === selected.id || receipt !== null);
   const wheelResult = spinning ? null : status?.spin;
   const wheelIndex = WHEEL_REWARDS.findIndex((reward) => reward === wheelResult?.rolledReward);
   const restingAngle = wheelIndex < 0 ? 0 : 360 - (wheelIndex * 120 + 60);
@@ -328,21 +329,32 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
         >
           <DialogContent
             className={`credit-crate-dialog credit-crate--${selected.id} max-h-[90dvh] overflow-auto`}
+            data-cutscene={cutscene ? "" : undefined}
+            data-prize-tier={receipt?.tier}
             onEscapeKeyDown={(event) => {
               if (busy) event.preventDefault();
             }}
           >
-            <DialogTitle className="font-display text-2xl">{selected.name} crate</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className={cutscene ? "sr-only" : "font-display text-2xl"}>
+              {selected.name} crate
+            </DialogTitle>
+            <DialogDescription className={cutscene ? "sr-only" : undefined}>
               {receipt
-                ? "Reward added to your account."
+                ? `${rewardName(receipt.reward)} added to your account.`
                 : busy
                   ? "Opening your crate…"
                   : `Opening costs ${selected.cost.toLocaleString()} credits.`}
             </DialogDescription>
             <CrateOpening opening={busy === selected.id} receipt={receipt} />
+            <p className="sr-only" role="status">
+              {receipt
+                ? `${rewardName(receipt.reward)} added to your account.`
+                : cutscene
+                  ? "Opening your crate…"
+                  : ""}
+            </p>
             {receipt ? (
-              <div className="credit-crate-result text-center" role="status">
+              <div className="credit-crate-result text-center">
                 <p className="font-display text-2xl font-bold">{rewardName(receipt.reward)}</p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {REWARD_TIERS[receipt.tier]?.name} reward
@@ -351,7 +363,7 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
                   Done
                 </button>
               </div>
-            ) : (
+            ) : !cutscene ? (
               <>
                 {!busy && (
                   <details className="rounded-xl border border-line p-3 text-sm">
@@ -410,7 +422,7 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
                   </button>
                 )}
               </>
-            )}
+            ) : null}
           </DialogContent>
         </Dialog>
       )}
