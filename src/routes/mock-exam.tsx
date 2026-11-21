@@ -16,6 +16,8 @@ import {
   advanceExam,
   ADAPTIVE_TESTS,
   createFreeExam,
+  createFreshExam,
+  NEW_QUESTION_EXAMS,
   FREE_FULL_TESTS,
   FREE_SECTION_TESTS,
   isValidExam,
@@ -38,14 +40,21 @@ import { startProExam } from "@/lib/pro-exams.functions";
 import { useProAccess } from "@/hooks/use-pro-access";
 import { ProFeatureGate } from "@/components/ProFeatureGate";
 
+type ExamStyle = "standard" | "adaptive" | "fresh";
+
 export const Route = createFileRoute("/mock-exam")({
   validateSearch: (
     search: Record<string, unknown>,
-  ): { mode?: ExamMode; style?: "standard" | "adaptive"; paper?: number } => ({
+  ): { mode?: ExamMode; style?: ExamStyle; paper?: number } => ({
     ...(["full", "rw", "math"].includes(String(search["mode"]))
       ? { mode: search["mode"] as ExamMode }
       : {}),
-    style: search["style"] === "adaptive" ? "adaptive" : "standard",
+    style:
+      search["style"] === "adaptive"
+        ? "adaptive"
+        : search["style"] === "fresh"
+          ? "fresh"
+          : "standard",
     paper: Math.min(FREE_FULL_TESTS, Math.max(1, Math.floor(Number(search["paper"])) || 1)),
   }),
   head: () => ({
@@ -89,9 +98,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
   const [now, setNow] = useState(0);
   const [scoreSaved, setScoreSaved] = useState(false);
   const [mode, setMode] = useState<ExamMode>(Route.useSearch().mode ?? "full");
-  const [style, setStyle] = useState<"standard" | "adaptive">(
-    Route.useSearch().style ?? "standard",
-  );
+  const [style, setStyle] = useState<ExamStyle>(Route.useSearch().style ?? "standard");
   const [paper, setPaper] = useState(Route.useSearch().paper ?? 1);
   const [archive, setArchive] = useState<ExamState[]>([]);
   const resumable = resume && resumeWithPacketText(resume);
@@ -148,7 +155,13 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
     return () => clearInterval(timer);
   }, [exam?.stage, index, Boolean(exam)]);
   const testLimit =
-    style === "adaptive" ? ADAPTIVE_TESTS : mode === "full" ? FREE_FULL_TESTS : FREE_SECTION_TESTS;
+    style === "adaptive"
+      ? ADAPTIVE_TESTS
+      : style === "fresh"
+        ? NEW_QUESTION_EXAMS
+        : mode === "full"
+          ? FREE_FULL_TESTS
+          : FREE_SECTION_TESTS;
   const start = async () => {
     if ((style === "adaptive" && !hasPro) || starting) return;
     setStarting(true);
@@ -157,7 +170,9 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
       setExam(
         style === "adaptive"
           ? await startPaid({ data: { mode, paper: Math.min(ADAPTIVE_TESTS, paper) } })
-          : createFreeExam(mode, paper),
+          : style === "fresh"
+            ? createFreshExam(paper)
+            : createFreeExam(mode, paper),
       );
       setResume(null);
       setIndex(0);
@@ -262,7 +277,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
         <nav aria-label="Exam center sections" className="lab-exam-shortcuts">
           <a href="#exam-simulator">Take a mock exam</a>
 
-          <a href="#exam-library">800 free practice tests</a>
+          <a href="#exam-library">1,000 free practice tests</a>
           <a href="#test-day-rehearsal">Test-day rehearsal</a>
         </nav>
         {resume && (resume.adaptive === false || hasPro) && resume.stage < 5 && (
@@ -338,11 +353,22 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
             >
               Pro · Adaptive
             </button>
+            <button
+              className={style === "fresh" ? "lab-button" : "lab-button-secondary"}
+              onClick={() => {
+                setStyle("fresh");
+                setMode("full");
+              }}
+            >
+              Free · New Questions
+            </button>
           </div>
           <p className="mt-3 text-sm text-muted-foreground">
             {style === "standard"
               ? "Take a complete practice test for free. Module 2 is always hard, regardless of your Module 1 score. Everyone sees the same questions for each test number."
-              : "Module 2 adjusts to your performance in Module 1. An active Pro membership is required."}
+              : style === "fresh"
+                ? "Full-length exams with questions found in no other Preplira test. Module 2 has long Reading passages and multi-step Math, and is always hard."
+                : "Module 2 adjusts to your performance in Module 1. An active Pro membership is required."}
           </p>
           {style === "adaptive" && (
             <p className="mt-2 text-xs text-muted-foreground">
@@ -365,7 +391,12 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
               >
                 {Array.from({ length: testLimit }, (_, i) => (
                   <option key={i + 1} value={i + 1}>
-                    {style === "adaptive" ? "Adaptive" : "Practice"} Test {i + 1}
+                    {style === "adaptive"
+                      ? "Adaptive Test"
+                      : style === "fresh"
+                        ? "New Questions Exam"
+                        : "Practice Test"}{" "}
+                    {i + 1}
                   </option>
                 ))}
               </select>
@@ -466,7 +497,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
                 to="/real-exams"
                 className="mt-4 inline-block text-xs font-semibold text-butter"
               >
-                Browse all 800 free practice tests →
+                Browse all 1,000 free practice tests →
               </Link>
             </aside>
           </div>

@@ -15,7 +15,8 @@ export const PRIMARY_NAV_ITEMS = [
   {
     label: "Exams",
     to: "/real-exams",
-    description: "800 free non-adaptive tests and 200 Pro adaptive options",
+    description:
+      "1,000 free tests, including 200 New Questions exams, and 200 Pro adaptive options",
   },
   {
     label: "Student Hub",
@@ -46,7 +47,11 @@ export const AI_NAV_ITEMS = [
 export const NAV_ITEMS = [
   ...PRIMARY_NAV_ITEMS,
   ...AI_NAV_ITEMS,
-  { label: "Credit Store", to: "/credit-store", description: "Open reward crates and spin the free daily wheel" },
+  {
+    label: "Credit Store",
+    to: "/credit-store",
+    description: "Open reward crates and spin the free daily wheel",
+  },
   {
     label: "Competitive practice",
     to: "/competitive",

@@ -8,6 +8,7 @@ import {
   rotatePrivateStudentNotes,
 } from "./private-exam-rotation";
 import { blendDynamicEnglish, blendDynamicMath } from "./dynamic-exam";
+import { selectFreshModule } from "./fresh-exam";
 import { LONG_READING_QUESTIONS, NEW_LONG_READING_QUESTIONS } from "./long-reading";
 import { PUBLIC_DOMAIN_READING } from "./public-domain-reading";
 import { HARD_READING_QUESTIONS } from "./extended-reading";
@@ -764,6 +765,7 @@ export const PACKET_DYNAMIC_CONTENT = 18;
 export const LEGACY_DYNAMIC_EXAM_CONTENT = 11;
 export const DYNAMIC_EXAM_CONTENT = 12;
 export const REVIEWED_FREE_EXAM_CONTENT = 13;
+export const FRESH_EXAM_CONTENT = 19;
 export type ExamContentVersion =
   | 1
   | 2
@@ -782,7 +784,8 @@ export type ExamContentVersion =
   | typeof CURRENT_EXAM_CONTENT
   | typeof LEGACY_DYNAMIC_EXAM_CONTENT
   | typeof DYNAMIC_EXAM_CONTENT
-  | typeof REVIEWED_FREE_EXAM_CONTENT;
+  | typeof REVIEWED_FREE_EXAM_CONTENT
+  | typeof FRESH_EXAM_CONTENT;
 export const ADAPTIVE_HARD_CUTOFFS = {
   rw: { correct: 22, total: 27 },
   math: { correct: 18, total: 22 },
@@ -918,6 +921,11 @@ export function selectModule(
   route: number | "hard" = 0,
   contentVersion: ExamContentVersion = CURRENT_EXAM_CONTENT,
 ): ExamQuestion[] {
+  if (contentVersion === FRESH_EXAM_CONTENT) {
+    const route2 = moduleNumber === 2 ? "hard" : route;
+    const base = selectModule(section, moduleNumber, seed, takenIds, route2, BASE_EXAM_CONTENT);
+    return selectFreshModule(section, moduleNumber, seed, takenIds, base, englishQuestionOrder);
+  }
   if (contentVersion === PACKET_NUMBERED_CONTENT || contentVersion === PACKET_DYNAMIC_CONTENT) {
     const baseline =
       contentVersion === PACKET_DYNAMIC_CONTENT

@@ -3,6 +3,7 @@ import { textForSavedPacketQuestion } from "./exact-math-packet";
 import {
   CURRENT_EXAM_CONTENT,
   PACKET_DYNAMIC_CONTENT,
+  FRESH_EXAM_CONTENT,
   PACKET_NUMBERED_CONTENT,
   selectModule,
   isCorrect,
@@ -116,6 +117,12 @@ export function createFreeExam(mode: ExamMode, paper: number, now = Date.now()) 
   return number > ORIGINAL_FULL_TESTS
     ? createExam(mode, now, false, number * 104729, PACKET_DYNAMIC_CONTENT)
     : createExam(mode, now, false, number * 104729, PACKET_NUMBERED_CONTENT);
+}
+export const NEW_QUESTION_EXAMS = 200;
+const FRESH_FORM_OFFSET = 5000;
+export function createFreshExam(paper: number, now = Date.now()) {
+  const number = Math.min(NEW_QUESTION_EXAMS, Math.max(1, paper));
+  return createExam("full", now, false, (number + FRESH_FORM_OFFSET) * 104729, FRESH_EXAM_CONTENT);
 }
 export function createAdaptiveExam(mode: ExamMode, paper: number | undefined, now = Date.now()) {
   if (!paper) return createExam(mode, now, true, undefined, PACKET_NUMBERED_CONTENT);

@@ -15,6 +15,7 @@ import {
   DYNAMIC_EXAM_CONTENT,
   LEGACY_DYNAMIC_EXAM_CONTENT,
   REVIEWED_FREE_EXAM_CONTENT,
+  FRESH_EXAM_CONTENT,
 } from "./exam-bank";
 export const EXAM_CREDITS_PER_CORRECT = 1;
 export function examCreditLimit(mode: ExamMode) {
@@ -30,6 +31,7 @@ export function gradeCreditExam(input: {
   const ids = new Set(input.questionIds);
   const exams = (
     [
+      FRESH_EXAM_CONTENT,
       DYNAMIC_EXAM_CONTENT,
       LEGACY_DYNAMIC_EXAM_CONTENT,
       REVIEWED_FREE_EXAM_CONTENT,

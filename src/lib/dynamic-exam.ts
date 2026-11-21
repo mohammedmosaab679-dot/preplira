@@ -2048,7 +2048,7 @@ export function blendDynamicMath(
     .sort((a, b) => levels[a.difficulty] - levels[b.difficulty]);
 }
 
-type Study = {
+export type Study = {
   topic: string;
   group: string;
   noun: string;
@@ -2097,7 +2097,7 @@ const study = (
   a: f[12],
   b: f[13],
 });
-const STUDIES = [
+export const STUDIES = [
   study(
     "shifting tidal channels",
     "the Harbor Survey team",
