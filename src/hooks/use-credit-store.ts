@@ -6,12 +6,13 @@ import type { AvatarColor, StoreKind, StoreReceipt, StoreStatus } from "@/lib/cr
 export const creditStoreKey = (userId?: string) => ["credit-store", userId] as const;
 const db = supabase as unknown as SupabaseClient;
 
-export function useCreditStore(userId?: string) {
+export function useCreditStore(userId?: string, refetchInterval: number | false = false) {
   return useQuery({
     queryKey: creditStoreKey(userId),
     enabled: Boolean(userId),
     retry: false,
     staleTime: 10_000,
+    refetchInterval,
     queryFn: async () => {
       const { data, error } = await db.rpc("credit_store_status");
       if (error) throw error;

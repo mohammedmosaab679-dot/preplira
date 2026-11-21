@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { StudentAiGate } from "@/components/StudentAiGate";
+import { ProFeatureGate } from "@/components/ProFeatureGate";
 import { BANK, HARD_BANK, SKILLS, type Question } from "@/lib/question-bank";
 import { QuizRunner, type QuizResult } from "@/components/QuizRunner";
 import { PageShell } from "@/components/PageShell";
@@ -281,7 +281,7 @@ function WeakSpots({ used }: { used: Question[] }) {
       <h2 className="mt-1 font-display text-2xl font-bold">
         Find my weak spots & get follow-up practice
       </h2>
-      <StudentAiGate title="AI weak-spot analysis is included in Pro.">
+      <ProFeatureGate title="AI weak-spot analysis is included in Pro.">
         {!user ? (
           <p className="mt-2 text-sm">
             <Link
@@ -350,7 +350,7 @@ function WeakSpots({ used }: { used: Question[] }) {
         {error && (
           <p className="mt-3 rounded-lg bg-tomato/10 px-3 py-2 text-sm text-tomato">{error}</p>
         )}
-      </StudentAiGate>
+      </ProFeatureGate>
     </div>
   );
 }

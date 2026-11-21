@@ -1,3 +1,5 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { creditStoreKey } from "@/hooks/use-credit-store";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
@@ -7,6 +9,7 @@ import { CreditToken } from "./CreditToken";
 import { examQuestions, type ExamState } from "@/lib/exam-engine";
 export function ExamCreditReceipt({ exam }: { exam: ExamState }) {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const claim = useServerFn(claimExamCredits);
   const [receipt, setReceipt] = useState<number | null>(null),
     [error, setError] = useState(""),
@@ -27,6 +30,8 @@ export function ExamCreditReceipt({ exam }: { exam: ExamState }) {
       },
     })
       .then((result) => {
+        if (result.awarded > 0)
+          void queryClient.invalidateQueries({ queryKey: creditStoreKey(user.id) });
         if (active) setReceipt(result.awarded);
       })
       .catch(() => {

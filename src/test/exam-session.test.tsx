@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
@@ -30,6 +31,11 @@ vi.mock("@/components/PageShell", () => ({
 vi.mock("@/hooks/use-auth", () => ({ useAuth: () => ({ user: null }) }));
 vi.mock("@/components/DesmosGraph", () => ({ DesmosGraph: () => <div>Graphing workspace</div> }));
 const Session = Route.options.component as () => ReactNode;
+const renderSession = () => render(
+  <QueryClientProvider client={new QueryClient()}>
+    <Session />
+  </QueryClientProvider>,
+);
 const saved = () => JSON.parse(localStorage.getItem("sel:mock-exam:v1")!) as ExamState;
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 
@@ -46,7 +52,7 @@ afterEach(() => {
 
 describe("Exam sitting lifecycle", () => {
   it("enters the dedicated exam, saves answers, and resumes the exact question", async () => {
-    render(<Session />);
+    renderSession();
     await act(async () => {
       click("Start full SAT mock");
     });
@@ -85,7 +91,7 @@ describe("Exam sitting lifecycle", () => {
   it("automatically submits a timed-out module once and closes its open tool dialog", () => {
     const exam = { ...createExam("rw"), deadline: Date.now() + 1000 };
     localStorage.setItem("sel:mock-exam:v1", JSON.stringify(exam));
-    render(<Session />);
+    renderSession();
     click("Resume exam");
     click("Directions");
     act(() => {
@@ -106,7 +112,7 @@ describe("Exam sitting lifecycle", () => {
     expect(screen.getByRole("dialog")).toHaveTextContent("Only this module is available.");
   });
   it("keeps the deadline running after save-and-exit", async () => {
-    render(<Session />);
+    renderSession();
     await act(async () => {
       click("Start full SAT mock");
     });
@@ -126,7 +132,7 @@ describe("Exam sitting lifecycle", () => {
       "sel:mock-exam:v1",
       JSON.stringify({ ...exam, deadline: Date.now() + 1000 }),
     );
-    render(<Session />);
+    renderSession();
     click("Resume exam");
     expect(screen.getByRole("heading", { name: "Take a breath." })).toBeVisible();
     act(() => {
@@ -143,7 +149,7 @@ describe("Exam sitting lifecycle", () => {
       "sel:mock-exam:v1",
       JSON.stringify({ ...exam, deadline: Date.now() + 1000 }),
     );
-    render(<Session />);
+    renderSession();
     click("Resume exam");
     expect(document.body.style.overflow).toBe("hidden");
     act(() => {
@@ -172,7 +178,7 @@ describe("Exam sitting lifecycle", () => {
       "sel:mock-exam:v1",
       JSON.stringify({ ...exam, deadline: Date.now() + 1000 }),
     );
-    render(<Session />);
+    renderSession();
     click("Resume exam");
     act(() => {
       vi.advanceTimersByTime(1000);
@@ -212,7 +218,7 @@ describe("Exam sitting lifecycle", () => {
       "sel:mock-exam:v1",
       JSON.stringify({ ...started, deadline: Date.now() + 1000 }),
     );
-    render(<Session />);
+    renderSession();
     click("Resume exam");
     act(() => {
       vi.advanceTimersByTime(1000);
@@ -228,7 +234,7 @@ describe("Exam sitting lifecycle", () => {
     const exam = createExam("math");
     exam.modules[3]!.splice(0, 2, question, exponent);
     localStorage.setItem("sel:mock-exam:v1", JSON.stringify(exam));
-    const { container } = render(<Session />);
+    const { container } = renderSession();
     click("Resume exam");
     const figure = screen.getByRole("img", { name: /right triangle with an inscribed circle/i });
     expect(figure.querySelector("circle")).toBeInTheDocument();

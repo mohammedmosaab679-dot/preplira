@@ -187,8 +187,7 @@ function ProPage() {
             </button>
           )}
           <p className="mt-3 text-xs text-muted-foreground">
-            Paymob checkout is being prepared. Pro purchases are not open in this preview. No card
-            numbers are stored by Preplira.
+            Pro checkout will open once Paymob is ready.
           </p>
         </div>
       </div>

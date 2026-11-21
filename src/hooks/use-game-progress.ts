@@ -1,3 +1,5 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { creditStoreKey } from "@/hooks/use-credit-store";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
@@ -23,6 +25,7 @@ function makeAttemptId() {
 
 export function useGameProgress() {
   const { user, loading: authLoading } = useAuth();
+  const queryClient = useQueryClient();
   const claim = useServerFn(claimPracticeAttempt);
   const [credits, setCredits] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -70,6 +73,7 @@ export function useGameProgress() {
           }
           const newCredits = result.credits;
           setCredits(newCredits);
+          if (result.awarded > 0) void queryClient.invalidateQueries({ queryKey: creditStoreKey(user.id) });
           const newlyUnlocked = REWARDS.filter((reward) => reward.cost <= newCredits && !before.includes(reward.key)).map((reward) => reward.key);
           return { newCredits, newlyUnlocked, awarded: result.awarded, error: null };
         } catch {
@@ -87,7 +91,7 @@ export function useGameProgress() {
       const newlyUnlocked = REWARDS.filter((reward) => reward.cost <= newCredits && !before.includes(reward.key)).map((reward) => reward.key);
       return { newCredits, newlyUnlocked, awarded: localPoints, error: null };
     },
-    [claim, credits, unlocked, user],
+    [claim, credits, queryClient, unlocked, user],
   );
 
   return { credits, unlocked, loading, awardQuestions, isGuest: !user };

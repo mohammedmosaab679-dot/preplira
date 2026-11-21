@@ -1,15 +1,19 @@
-import { useQuery } from "@tanstack/react-query";
+import { creditStoreKey } from "@/hooks/use-credit-store";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Flame } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
 
 export function LoginStreak({ userId }: { userId: string }) {
+  const queryClient = useQueryClient();
   const { data, isError, refetch, isFetching } = useQuery({
     queryKey: ["student-check-in", userId],
     queryFn: async () => {
       const { data, error } = await supabase.rpc("check_in_student").single();
       if (error?.code === "PGRST202") return null;
       if (error) throw error;
+      if (data.credits_awarded > 0)
+        void queryClient.invalidateQueries({ queryKey: creditStoreKey(userId) });
       return data;
     },
     staleTime: 60_000,

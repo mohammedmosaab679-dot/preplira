@@ -2258,6 +2258,52 @@ summary {
   font-weight: 600;
   white-space: nowrap;
 }
+.lab-credit-balance {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.lab-credit-balance:hover {
+  border-color: var(--moss);
+}
+@media (max-width: 450px) {
+  .lab-site-header:has(.lab-credit-balance) a[href="/home"] > span {
+    display: none;
+  }
+  .lab-credit-balance {
+    padding-inline: 5px;
+  }
+  .lab-site-header:has(.lab-credit-balance) .lab-account-link {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 375px) {
+  .lab-site-header:has(.lab-credit-balance) > div:first-of-type {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .lab-header-actions:has(.lab-credit-balance),
+  .lab-header-actions:has(.lab-credit-balance) > div,
+  .lab-site-header:has(.lab-credit-balance) > div:first-of-type > div:first-child {
+    gap: 4px;
+  }
+  .lab-site-header:has(.lab-credit-balance) :is(img, button.size-9, .lab-menu-toggle) {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+  }
+}
 .lab-menu-toggle {
   width: 40px;
   height: 40px;

@@ -73,7 +73,7 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 md:gap-5 md:px-6">
         <div className="flex min-w-0 flex-none items-center gap-2 sm:gap-3">
           <SiteNotifications />
-          <Link to="/home" className="flex min-w-0 items-center gap-2.5">
+          <Link to="/home" className="flex min-w-0 items-center gap-2.5" aria-label="Preplira home">
             <img
               src="/preplira-logo.png"
               alt=""
@@ -115,7 +115,7 @@ export function SiteHeader() {
             </DropdownMenuContent>
           </DropdownMenu>
         </nav>
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="lab-header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
           <ThemeToggle />
           <LabSearch />
           <AccountMenu returnTo={pathname === "/home" ? "/dashboard" : pathname} />

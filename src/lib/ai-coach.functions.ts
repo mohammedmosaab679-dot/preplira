@@ -9,19 +9,11 @@ type Fail = { error: string };
 
 async function consumeAiQuota(userId: string, feature: string): Promise<string | null> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { isAiPreviewFree } = await import("./ai-preview.server");
-  if (!isAiPreviewFree()) {
-    const db = supabaseAdmin as unknown as SupabaseClient;
-    const role =
-      feature === "chat"
-        ? await db.from("account_roles").select("account_type").eq("user_id", userId).maybeSingle()
-        : null;
-    const { requirePro } = await import("./pro-access.server");
-    try {
-      if (role?.data?.account_type !== "teacher") await requirePro(db, userId);
-    } catch {
-      return "AI coaching is a Pro feature. Upgrade to use the AI tools.";
-    }
+  const { requirePro } = await import("./pro-access.server");
+  try {
+    await requirePro(supabaseAdmin as unknown as SupabaseClient, userId);
+  } catch {
+    return "AI coaching is a Pro feature. An active membership is required.";
   }
   const { data: allowed, error } = await supabaseAdmin.rpc("consume_ai_quota", {
     _user_id: userId,
@@ -34,11 +26,6 @@ async function consumeAiQuota(userId: string, feature: string): Promise<string |
     ? null
     : `You've reached the AI coach limit (${AI_DAILY_LIMIT} requests per 24 hours). Try again later.`;
 }
-
-export const getStudentAiPreview = createServerFn({ method: "GET" }).handler(async () => {
-  const { isAiPreviewFree } = await import("./ai-preview.server");
-  return isAiPreviewFree();
-});
 
 export type AiUsage = {
   used: number;

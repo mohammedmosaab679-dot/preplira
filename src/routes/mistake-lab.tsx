@@ -10,7 +10,7 @@ import { useAuth } from "@/hooks/use-auth";
 import type { Question } from "@/lib/question-bank";
 import { examQuestions, readExamArchive } from "@/lib/exam-engine";
 import { isCorrect, type ExamQuestion } from "@/lib/exam-bank";
-import { StudentAiGate } from "@/components/StudentAiGate";
+import { ProFeatureGate } from "@/components/ProFeatureGate";
 
 export const Route = createFileRoute("/mistake-lab")({
   beforeLoad: () => {
@@ -151,7 +151,6 @@ export function MistakeLab({
         <p className="mt-3 mb-5 text-sm text-muted-foreground">
           Paste a question from your own study session to generate a targeted drill.
         </p>
-        <AiUsageMeter refreshKey={busy} />
         {loading ? null : !user ? (
           <LoginGate
             what="use the AI Mistake Lab"
@@ -164,7 +163,8 @@ export function MistakeLab({
             }
           />
         ) : (
-          <StudentAiGate title="Targeted AI drills are included in Pro.">
+          <ProFeatureGate title="Targeted AI drills are included in Pro.">
+            <AiUsageMeter refreshKey={busy} />
             <div className="grid gap-6">
               <form
                 onSubmit={submit}
@@ -333,7 +333,7 @@ export function MistakeLab({
                 </>
               )}
             </div>
-          </StudentAiGate>
+          </ProFeatureGate>
         )}
       </details>
     </PageShell>

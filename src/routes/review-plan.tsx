@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { generateReviewPlan, type ReviewPlan } from "@/lib/ai-coach.functions";
 import { AiUsageMeter } from "@/components/AiUsageMeter";
-import { StudentAiGate } from "@/components/StudentAiGate";
+import { ProFeatureGate } from "@/components/ProFeatureGate";
 import { PageShell, LoginGate } from "@/components/PageShell";
 import { useAuth } from "@/hooks/use-auth";
 import { loadResults, type SavedResult } from "@/lib/last-results";
@@ -105,7 +105,7 @@ export function ReviewPlanPage({
           {loading ? null : !user ? (
             <LoginGate what="get your AI review plan" returnTo="/review-plan" />
           ) : (
-            <StudentAiGate title="Your personalized AI coaching plan is included in Pro.">
+            <ProFeatureGate title="Your personalized AI coaching plan is included in Pro.">
               <div className="grid gap-6">
                 <AiUsageMeter refreshKey={busy} />
                 <div className="grid gap-4 rounded-2xl bg-card p-6 outline-1 -outline-offset-1 outline-ink/10">
@@ -234,7 +234,7 @@ export function ReviewPlanPage({
                   </>
                 )}
               </div>
-            </StudentAiGate>
+            </ProFeatureGate>
           )}
         </div>
       </details>

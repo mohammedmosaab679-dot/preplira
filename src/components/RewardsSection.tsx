@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ArrowRight, Check, Download, Gift, LockKeyhole } from "lucide-react";
-import { useCreditStore } from "@/hooks/use-credit-store";
+import { useQueryClient } from "@tanstack/react-query";
+import { creditStoreKey, useCreditStore } from "@/hooks/use-credit-store";
 import { useAccountRole } from "@/hooks/use-account-role";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase, isSupabaseConfigured } from "@/integrations/supabase/client";
@@ -17,6 +18,7 @@ const db = () => supabase as unknown as SupabaseClient;
 export function RewardsSection() {
   const { user } = useAuth();
   const userId = user?.id;
+  const queryClient = useQueryClient();
   const { role } = useAccountRole(user);
   const promoted = useCreditStore(role === "student" ? userId : undefined).data?.rankUpgrade;
   const [wallet, setWallet] = useState(0),
@@ -92,6 +94,7 @@ export function RewardsSection() {
     try {
       const result = await db().rpc("redeem_credit_reward", { _key: selected.key });
       if (result.error) throw result.error;
+      if (userId) void queryClient.invalidateQueries({ queryKey: creditStoreKey(userId) });
       await refresh();
       const opened = await db().rpc("open_credit_reward", { _key: selected.key });
       if (opened.error) throw opened.error;

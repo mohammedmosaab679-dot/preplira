@@ -1,3 +1,5 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { creditStoreKey } from "@/hooks/use-credit-store";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -400,6 +402,12 @@ export function ArenaRoom({
     [drafts, setDrafts] = useState<Record<string, string>>({}),
     [calculator, setCalculator] = useState(false),
     [reference, setReference] = useState(false);
+  const queryClient = useQueryClient();
+  const playerId = state?.myId;
+  const awarded = state?.players.find((player) => player.userId === playerId)?.creditsAwarded;
+  useEffect(() => {
+    if (playerId && awarded) void queryClient.invalidateQueries({ queryKey: creditStoreKey(playerId) });
+  }, [playerId, awarded, roomId, queryClient]);
   const tournament = state?.joinCode.startsWith(TOURNAMENT_PREFIX) === true;
   const [focus, setFocus] = useState({ supported: false, fullscreen: false, visible: true });
   const ownsFullscreen = useRef(false);

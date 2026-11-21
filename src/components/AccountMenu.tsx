@@ -1,3 +1,5 @@
+import { CreditToken } from "@/components/CreditToken";
+import { useCreditStore } from "@/hooks/use-credit-store";
 import { LoginStreak } from "@/components/LoginStreak";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -16,6 +18,8 @@ import {
 export function AccountMenu({ returnTo }: { returnTo: string }) {
   const { user, loading } = useAuth();
   const { role } = useAccountRole(user);
+  const balance = useCreditStore(role === "student" ? user?.id : undefined, 30_000).data?.balance;
+  const formattedBalance = balance?.toLocaleString("en-US");
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -55,6 +59,17 @@ export function AccountMenu({ returnTo }: { returnTo: string }) {
   return (
     <div className="relative flex items-center gap-1.5 sm:gap-2">
       {role === "student" && user.id && <LoginStreak userId={user.id} />}
+      {formattedBalance !== undefined && (
+        <Link
+          to="/credit-store"
+          className="lab-credit-balance"
+          aria-label={`${formattedBalance} credits available. Open Credit Store`}
+          title={`${formattedBalance} credits available`}
+        >
+          <CreditToken className="size-5 shrink-0" />
+          <span>{formattedBalance}</span>
+        </Link>
+      )}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button className="lab-account-link" aria-label="My account" disabled={busy}>
