@@ -41,10 +41,12 @@ export function CrateOpening({
     >
       <div className="crate-stage-floor" />
       <div className="crate-stage-beam" />
+      <div className="crate-stage-wave" />
       <div className="crate-stage-halo" />
       <div className="crate-stage-center">
         <div className="crate-vault">
           <div className="crate-vault-base crate-vault-face" />
+          <div className="crate-vault-mouth crate-vault-face" />
           <div className="crate-vault-back crate-vault-face" />
           <div className="crate-vault-side crate-vault-side--left crate-vault-face" />
           <div className="crate-vault-side crate-vault-side--right crate-vault-face" />
@@ -55,6 +57,7 @@ export function CrateOpening({
           </div>
           <div className="crate-vault-lid">
             <div className="crate-vault-top crate-vault-face" />
+            <div className="crate-vault-inner-lid crate-vault-face" />
             <div className="crate-vault-rim crate-vault-face" />
           </div>
         </div>

@@ -328,7 +328,8 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
           }}
         >
           <DialogContent
-            className={`credit-crate-dialog credit-crate--${selected.id} max-h-[90dvh] overflow-auto`}
+            layout={cutscene ? "viewport" : "popup"}
+            className={`credit-crate-dialog credit-crate--${selected.id} ${cutscene ? "" : "max-h-[90dvh] overflow-auto"}`}
             data-cutscene={cutscene ? "" : undefined}
             data-prize-tier={receipt?.tier}
             onEscapeKeyDown={(event) => {
