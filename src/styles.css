@@ -4501,10 +4501,10 @@ html:not(.dark) .arcade-world .tournament-phase--canceled {
   background: #252947;
 }
 .credit-crates { display: grid; gap: 15px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)); }
-.credit-crate--common { --crate-glow: #a5e9d0; }
-.credit-crate--rare { --crate-glow: #9ecbff; }
-.credit-crate--epic { --crate-glow: #d6adff; }
-.credit-crate--master { --crate-glow: #f7ca72; }
+.credit-crate--common { --crate-glow: #c4cad6; }
+.credit-crate--rare { --crate-glow: #4fa3ff; }
+.credit-crate--epic { --crate-glow: #b26bff; }
+.credit-crate--master { --crate-glow: #ffc93c; }
 .credit-crate {
   padding: 18px;
   border: 1px solid var(--line);

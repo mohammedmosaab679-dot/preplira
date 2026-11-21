@@ -2,7 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { BadgeCheck, Box, Crown, Gem, Gift, Sparkles, UserRound } from "lucide-react";
-import { CrateOpening } from "@/components/CrateOpening";
+import { CrateOpening, REWARD_RARITY } from "@/components/CrateOpening";
+
+const SKIP_KEY = "preplira:skip-crate-animation";
 import { CreditToken } from "@/components/CreditToken";
 import { PageShell } from "@/components/PageShell";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -57,6 +59,13 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
   const [busy, setBusy] = useState<StoreKind | "color" | null>(null);
   const [error, setError] = useState("");
   const [receipt, setReceipt] = useState<StoreReceipt | null>(null);
+  const [skipped, setSkipped] = useState(false);
+  const [alwaysSkip, setAlwaysSkip] = useState(false);
+  useEffect(() => {
+    try {
+      setAlwaysSkip(localStorage.getItem(SKIP_KEY) === "1");
+    } catch {}
+  }, []);
   const [spinning, setSpinning] = useState(false);
   const [wheelRotation, setWheelRotation] = useState<number>();
   const timer = useRef<number | undefined>(undefined);
@@ -79,6 +88,7 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
     if (!userId || !status || opening.current) return;
     opening.current = true;
     setBusy(kind);
+    setSkipped(false);
     setError("");
     const storageKey = `preplira:credit-draw:${userId}:${kind}`;
     let requestId = pending.current[kind] ?? crypto.randomUUID();
@@ -335,6 +345,7 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
             className={`arcade-palette credit-crate-dialog credit-crate--${selected.id} ${cutscene ? "" : "max-h-[90dvh] overflow-auto"}`}
             data-cutscene={cutscene ? "" : undefined}
             data-prize-tier={receipt?.tier}
+            data-skip={receipt && (skipped || alwaysSkip) ? "" : undefined}
             onEscapeKeyDown={(event) => {
               if (busy) event.preventDefault();
             }}
@@ -350,6 +361,11 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
                   : `Opening costs ${selected.cost.toLocaleString()} credits.`}
             </DialogDescription>
             <CrateOpening opening={busy === selected.id} receipt={receipt} />
+            {receipt && !skipped && !alwaysSkip && (
+              <button type="button" className="credit-crate-skip" onClick={() => setSkipped(true)}>
+                Skip
+              </button>
+            )}
             <p className="sr-only" role="status">
               {receipt
                 ? `${rewardName(receipt.reward)} added to your account.`
@@ -361,7 +377,10 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
               <div className="credit-crate-result text-center">
                 <p className="font-display text-2xl font-bold">{rewardName(receipt.reward)}</p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {REWARD_TIERS[receipt.tier]?.name} reward
+                  <span style={{ color: REWARD_RARITY[receipt.tier]?.color }}>
+                    {REWARD_RARITY[receipt.tier]?.name}
+                  </span>{" "}
+                  · {REWARD_TIERS[receipt.tier]?.name} reward
                 </p>
                 <button type="button" className="lab-button mt-4" onClick={() => select(null)}>
                   Done
@@ -400,6 +419,20 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
                     </p>
                   </details>
                 )}
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={alwaysSkip}
+                    onChange={(event) => {
+                      const next = event.target.checked;
+                      setAlwaysSkip(next);
+                      try {
+                        localStorage.setItem(SKIP_KEY, next ? "1" : "0");
+                      } catch {}
+                    }}
+                  />
+                  Always skip the opening animation
+                </label>
                 {error && (
                   <p role="alert" className="text-sm text-tomato">
                     {error}
