@@ -38,11 +38,14 @@ function CreditStorePage() {
   const { user } = useAuth();
   const { role } = useAccountRole(user);
   return (
-    <Store
-      key={user?.id ?? "guest"}
-      userId={role === "student" ? user?.id : undefined}
-      signedIn={Boolean(user)}
-    />
+    <div className="arcade-world">
+      <div className="arcade-sparks" aria-hidden="true" />
+      <Store
+        key={user?.id ?? "guest"}
+        userId={role === "student" ? user?.id : undefined}
+        signedIn={Boolean(user)}
+      />
+    </div>
   );
 }
 
@@ -329,7 +332,7 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
         >
           <DialogContent
             layout={cutscene ? "viewport" : "popup"}
-            className={`credit-crate-dialog credit-crate--${selected.id} ${cutscene ? "" : "max-h-[90dvh] overflow-auto"}`}
+            className={`arcade-palette credit-crate-dialog credit-crate--${selected.id} ${cutscene ? "" : "max-h-[90dvh] overflow-auto"}`}
             data-cutscene={cutscene ? "" : undefined}
             data-prize-tier={receipt?.tier}
             onEscapeKeyDown={(event) => {

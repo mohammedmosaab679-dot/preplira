@@ -28,7 +28,7 @@
     transform: translateY(1.5%);
   }
 }
-.arcade-world {
+:is(.arcade-world, .arcade-palette) {
   --paper: #11152b;
   --ink: #f2f5ff;
   --card: #191f3b;
@@ -40,6 +40,8 @@
   --background: var(--paper);
   --foreground: var(--ink);
   --muted-foreground: #b9c5e9;
+}
+.arcade-world {
   position: relative;
   isolation: isolate;
   background: var(--paper);
@@ -2660,7 +2662,7 @@ summary {
     transform: translateY(calc(100dvh + 70px));
   }
 }
-.arcade-world .arena-hero {
+.arcade-world :is(.arena-hero, .credit-wheel-panel) {
   background:
     linear-gradient(90deg, #87ccff16 1px, transparent 1px) 0 0 / 24px 24px,
     linear-gradient(#87ccff16 1px, transparent 1px) 0 0 / 24px 24px,
@@ -4333,7 +4335,7 @@ summary {
   .tournament-dashboard { grid-template-columns: .9fr 1.1fr; }
 }
 
-html:not(.dark) .arcade-world {
+html:not(.dark) :is(.arcade-world, .arcade-palette) {
   --paper: #f6f5fc;
   --ink: #202947;
   --card: #ffffff;
@@ -4346,6 +4348,8 @@ html:not(.dark) .arcade-world {
   --muted-foreground: #555d78;
   --secondary: #eeecf8;
   --accent: #dceeea;
+}
+html:not(.dark) .arcade-world {
   background:
     radial-gradient(ellipse at 92% 15%, #dff4ed, transparent 40rem),
     radial-gradient(ellipse at 8% 50%, #eae3fb, transparent 36rem),
@@ -4369,7 +4373,7 @@ html:not(.dark) .background-rain--arcade span:nth-child(3n + 2) {
 html:not(.dark) .background-rain--arcade span:nth-child(3n) {
   color: #e0b574;
 }
-html:not(.dark) .arcade-world .arena-hero {
+html:not(.dark) .arcade-world :is(.arena-hero, .credit-wheel-panel) {
   color: var(--ink);
   background:
     linear-gradient(90deg, #6467ad18 1px, transparent 1px) 0 0 / 24px 24px,
@@ -4517,7 +4521,7 @@ html:not(.dark) .arcade-world .tournament-phase--canceled {
   background: linear-gradient(140deg, #fff9, transparent 52%), var(--crate-glow);
   box-shadow: 0 4px 0 #29345365;
 }
-.credit-crate-dialog { background: var(--card); }
+.credit-crate-dialog { background: var(--card); color: var(--ink); border-color: var(--line); }
 .credit-store-avatar {
   display: inline-grid;
   flex: none;
