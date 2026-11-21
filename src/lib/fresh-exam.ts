@@ -7,6 +7,7 @@ import {
   freshTransition,
   freshVocabulary,
 } from "./fresh-exam-parts";
+import { assumption, PASSAGE_FRAMES, type PassageInputs } from "./fresh-passages";
 
 /**
  * "New Questions" exams. Module 1 reuses the original generators on separate form
@@ -98,161 +99,6 @@ function toQuestion(
   };
 }
 
-// ---------- English Module 2: long passages ----------
-
-const RESEARCHERS = [
-  "Amara Okafor",
-  "Lucas Brandt",
-  "Hira Siddiqui",
-  "Mateo Varela",
-  "Ingrid Solberg",
-  "Kenji Arai",
-  "Zainab Haddad",
-  "Callum Reid",
-  "Priya Venkat",
-  "Elena Rusu",
-  "Omar Bakri",
-  "Freya Lund",
-];
-
-function longPassage(s: Study, form: number, slot: number, r: Random, index: number) {
-  const year = 1998 + ((form * 7 + slot) % 27);
-  const weeks = 6 + ((form + slot * 5) % 43);
-  const count = 30 + index * 2 + (slot % 2);
-  const low = 12 + ((form + slot * 3) % 30);
-  const high = low + 9 + ((form * 5 + slot) % 21);
-  const researcher = r.pick(RESEARCHERS);
-  const surname = researcher.split(" ")[1]!;
-  const extra = s.extra.replace(/^it /, `the ${s.noun} also `);
-  const sentences = [
-    `For years, accounts of ${s.topic} rested on scattered observations: a report here, an anecdote there, rarely enough to compare one season or site with another.`,
-    `Many observers assumed that conditions at ${s.a} and ${s.b} were essentially interchangeable, so that any difference between them would be too small to matter.`,
-    `In ${year}, ${s.group} set out to test that assumption, and over ${weeks} weeks its members ${s.past} ${count} ${s.item} ${s.place}, recording each case with the same procedure at both locations.`,
-    `The totals were not close: ${s.b} accounted for ${high} percent of the notable cases, while ${s.a} accounted for ${low} percent.`,
-    `More striking still, the work showed that ${s.finding}.`,
-    `The pattern was not uniform, however; ${s.contrast}, a detail that ${researcher}, who led the analysis, regards as the most revealing part of the study.`,
-    `${surname} cautions that a single study cannot show why conditions at the two sites differ.`,
-    `Partly for that reason, ${s.next}, and ${extra}.`,
-  ];
-  return { text: sentences.join(" "), sentences, researcher, surname, year, weeks, low, high };
-}
-
-function longQuestion(
-  s: Study,
-  form: number,
-  slot: number,
-  kind: number,
-  r: Random,
-  short: boolean,
-  index: number,
-): Draft {
-  const p = longPassage(s, form, slot, r, index);
-  const passage = short ? p.sentences.slice(0, 5).join(" ") : p.text;
-  switch (kind % 8) {
-    case 0:
-      return {
-        passage,
-        prompt: "Which choice best states the main idea of the text?",
-        answer: `A study challenged an assumption about ${s.a} and ${s.b} by finding a clear difference between them, though its cause remains uncertain.`,
-        wrong: [
-          `Researchers have concluded that ${s.a} and ${s.b} should no longer be studied.`,
-          `${p.researcher} believes the study's findings were caused by chance.`,
-          `Earlier observations of ${s.topic} were more reliable than the ${s.noun}'s new data.`,
-        ],
-        explanation:
-          "The text tests an assumption, finds a difference, and notes that its cause is not yet known.",
-      };
-    case 1:
-      return {
-        passage,
-        prompt:
-          'Which choice best describes the function of the sentence beginning "The pattern was not uniform" in the text as a whole?',
-        answer:
-          "It introduces a qualification to the main result that the lead researcher considers especially important.",
-        wrong: [
-          "It summarizes the assumption the study was designed to test.",
-          "It explains the procedure used to record each case.",
-          "It rejects the study's main result as unreliable.",
-        ],
-        explanation: `The sentence adds a complication and notes that ${p.researcher} values it highly.`,
-      };
-    case 2:
-      return {
-        passage,
-        prompt: `Based on the text, ${p.surname} would most likely agree with which statement?`,
-        answer:
-          "Additional research is needed to explain why the two sites produced different results.",
-        wrong: [
-          `The difference between ${s.a} and ${s.b} is too small to be meaningful.`,
-          "The study proves exactly which condition caused the difference.",
-          `Further work on ${s.topic} should stop until the old anecdotes are verified.`,
-        ],
-        explanation: `${p.surname} cautions that one study cannot show why conditions differ.`,
-      };
-    case 3:
-      return {
-        passage,
-        prompt: `According to the text, what assumption did ${s.group} set out to test?`,
-        answer: `That conditions at ${s.a} and ${s.b} were essentially interchangeable`,
-        wrong: [
-          `That ${s.next.replace(/^the \w+ /, "the group ")}`,
-          `That ${p.weeks} weeks would be enough time to finish the study`,
-          `That scattered observations were more accurate than recorded data`,
-        ],
-        explanation:
-          "The second and third sentences state the assumption and the decision to test it.",
-      };
-    case 4:
-      return {
-        passage,
-        prompt:
-          "Which choice best uses data from the text to challenge the assumption described in the text?",
-        answer: `${cap(s.b)} accounted for ${p.high} percent of the notable cases, compared with ${p.low} percent at ${s.a}.`,
-        wrong: [
-          `The study lasted ${p.weeks} weeks and began in ${p.year}.`,
-          `${cap(s.group)} used the same procedure at both locations.`,
-          `${cap(s.a)} accounted for ${p.low} percent of the notable cases.`,
-        ],
-        explanation: "Only this choice shows the large gap between the two sites.",
-      };
-    case 5:
-      return {
-        passage,
-        prompt: "Which choice best describes the overall structure of the text?",
-        answer:
-          "It presents a common assumption, reports a study that tested it, and then notes a qualification and a response.",
-        wrong: [
-          "It describes a study, criticizes its methods, and proposes a replacement.",
-          "It compares two competing theories and declares one of them correct.",
-          "It lists the history of a field in chronological order without evaluating it.",
-        ],
-        explanation: "The passage moves from assumption to study to complication to response.",
-      };
-    case 6:
-      return {
-        passage: `${p.sentences.slice(0, 6).join(" ")} Taken together, these results suggest that ___`,
-        prompt: "Which choice most logically completes the text?",
-        answer:
-          "the difference between the two sites is real, even if its causes have not yet been established.",
-        wrong: [
-          `${s.a} and ${s.b} are in fact interchangeable, as observers once believed.`,
-          "every site studied in the future will show exactly the same percentages.",
-          `the ${s.noun} recorded its cases using different procedures at each site.`,
-        ],
-        explanation:
-          "The large gap supports a real difference, while the complication leaves its cause open.",
-      };
-    default:
-      return {
-        passage,
-        prompt: 'As used in the text, what does the phrase "rested on" most nearly mean?',
-        answer: "depended on",
-        wrong: ["paused at", "slept beside", "leaned against"],
-        explanation: "Earlier accounts depended on scattered observations.",
-      };
-  }
-}
-
 // ---------- Math Module 2: multi-step questions ----------
 
 type MathFamily = {
@@ -271,6 +117,125 @@ const triples = [
 
 const MULTI_STEP: MathFamily[] = [];
 MULTI_STEP.push(
+  {
+    id: "exponent-substitution",
+    skill: "Advanced Math",
+    make: (r) => {
+      const u = r.int(0, 7),
+        v = u + r.int(1, 6),
+        ask = r.int(0, 2),
+        form = r.int(0, 1),
+        p = 2 ** u,
+        q = 2 ** v;
+      const lead = form ? "2^(2x)" : "4^x";
+      const question = [
+        "the sum of all solutions",
+        "the product of all solutions",
+        "the greatest solution",
+      ][ask]!;
+      const answer = [u + v, u * v, v][ask]!;
+      return {
+        prompt: `What is ${question} to the equation ${lead} − ${p + q}(2^x) + ${p * q} = 0?`,
+        answer,
+        wrong: [
+          ...new Set([p + q, u + v + 1, u * v + v, v + 1, p, q].filter((n) => n !== answer)),
+        ].slice(0, 3),
+        explanation: `Let w = 2^x, so ${lead} = w². Then w² − ${p + q}w + ${p * q} = (w − ${p})(w − ${q}) = 0, so 2^x = ${p} or ${q} and x = ${u} or ${v}. The requested value is ${answer}.`,
+      };
+    },
+  },
+  {
+    id: "tangent-triangle",
+    skill: "Advanced Math",
+    make: (r) => {
+      const half = r.int(1, 8),
+        m = 2 * half,
+        p = -(half * half + r.int(1, 60));
+      const c = p - half * half;
+      const area = (c * c) / (2 * m);
+      return {
+        prompt: `The line y = ${m}x + c, where c is a constant, is tangent to the parabola y = x² ${signed(p)}. What is the area of the triangle formed by this line and the two coordinate axes? (Round to the nearest hundredth if necessary.)`,
+        answer: round(area),
+        wrong: [round(area * 2), Math.abs(c), round((c * c) / m)],
+        explanation: `Setting x² ${signed(p)} = ${m}x + c gives x² − ${m}x + (${p} − c) = 0, which has one solution when ${m * m} − 4(${p} − c) = 0, so c = ${c}. The intercepts are (0, ${c}) and (${round(-c / m, 3)}, 0), so the area is ${round(area)}.`,
+      };
+    },
+  },
+  {
+    id: "chord-center-area",
+    skill: "Geometry and Trigonometry",
+    make: (r) => {
+      const [a, b, c] = r.pick(triples),
+        k = r.int(1, 4),
+        h = r.int(-8, 8),
+        v = r.int(-8, 8);
+      return {
+        prompt: `The circle (x ${signed(-h)})² + (y ${signed(-v)})² = ${(c * k) ** 2} is intersected by the line y = ${v - a * k} at points P and Q. Point C is the center of the circle. What is the area of triangle CPQ?`,
+        answer: a * b * k * k,
+        wrong: [2 * a * b * k * k, b * c * k * k, (a * c * k * k) / 2],
+        explanation: `The line is ${a * k} below the center, so PQ = 2√(${(c * k) ** 2} − ${(a * k) ** 2}) = ${2 * b * k}. Area = ½ × ${2 * b * k} × ${a * k}.`,
+      };
+    },
+  },
+  {
+    id: "two-investments",
+    skill: "Problem-Solving and Data Analysis",
+    make: (r) => {
+      const total = 1000 * r.int(4, 30),
+        low = r.pick([2, 3, 4] as const),
+        high = low + r.pick([2, 3, 4] as const);
+      const atLow = 500 * r.int(2, total / 500 - 2);
+      const interest = (atLow * low + (total - atLow) * high) / 100;
+      return {
+        prompt: `An investor splits $${total} between two accounts. One earns ${low}% simple interest per year and the other earns ${high}%. After one year, the total interest earned is $${interest}. How much, in dollars, was invested at ${low}%?`,
+        answer: atLow,
+        wrong: [total - atLow, round((interest * 100) / high), total / 2],
+        explanation: `${low / 100}x + ${high / 100}(${total} − x) = ${interest}, so x = ${atLow}.`,
+      };
+    },
+  },
+  {
+    id: "rebound-distance",
+    skill: "Advanced Math",
+    make: (r) => {
+      const h = 16 * r.int(2, 40),
+        bounces = r.int(3, 6),
+        peak = r.int(0, 1);
+      let distance = h;
+      for (let n = 1; n < bounces; n++) distance += 2 * h * 0.5 ** n;
+      if (peak) distance += h * 0.5 ** bounces;
+      const nth = ["", "", "", "third", "fourth", "fifth", "sixth"][bounces];
+      const moment = peak
+        ? `reaches the top of its rebound after hitting the ground for the ${nth} time`
+        : `hits the ground for the ${nth} time`;
+      return {
+        prompt: `A ball is dropped from a height of ${h} centimeters. Each time it hits the ground, it rebounds to half the height of its previous fall. What is the total vertical distance, in centimeters, the ball has traveled when it ${moment}?`,
+        answer: distance,
+        wrong: [
+          h * 2,
+          distance - h / 2 ** (bounces - 1),
+          h + h / 2 + h / 4 + (peak ? 0 : h / 8),
+        ].filter((n) => n !== distance),
+        explanation: `Add the first drop of ${h}, twice each completed rebound height${peak ? ", and the final rise of " + h * 0.5 ** bounces : ""}: ${distance}.`,
+      };
+    },
+  },
+  {
+    id: "infinite-system-sum",
+    skill: "Algebra",
+    make: (r) => {
+      const p = r.int(2, 9),
+        q = r.int(2, 9),
+        c = r.int(3, 40),
+        s = r.int(2, 7);
+      return {
+        prompt: `In the system ${p}x + ${q}y = ${c} and kx + ${q * s}y = m, k and m are constants. If the system has infinitely many solutions, what is the value of k + m?`,
+        answer: s * p + s * c,
+        wrong: [s * p, s * c, p + c],
+        explanation: `The second equation must be ${s} times the first, so k = ${s * p} and m = ${s * c}.`,
+      };
+    },
+  },
   {
     id: "system-expression",
     skill: "Algebra",
@@ -319,22 +284,6 @@ MULTI_STEP.push(
           Math.round(later * (1 + rate / 100)),
         ],
         explanation: `The original value was $${start}; multiply by ${(100 + rate) / 100} a total of ${t} times.`,
-      };
-    },
-  },
-  {
-    id: "plan-crossover",
-    skill: "Algebra",
-    make: (r) => {
-      const m = r.int(4, 20),
-        a = r.int(15, 60),
-        b = a - r.int(3, 9),
-        fee = (a - b) * m;
-      return {
-        prompt: `Plan A costs $${a} per month with no sign-up fee. Plan B costs $${b} per month plus a one-time sign-up fee of $${fee}. After some number of months, the total amounts paid under the two plans are equal. What is that total amount, in dollars?`,
-        answer: a * m,
-        wrong: [m, b * m, a * m + fee],
-        explanation: `${a}m = ${b}m + ${fee} gives m = ${m}; the total is ${a}(${m}) = ${a * m}.`,
       };
     },
   },
@@ -426,24 +375,6 @@ MULTI_STEP.push(
     },
   },
   {
-    id: "class-sizes",
-    skill: "Problem-Solving and Data Analysis",
-    make: (r) => {
-      const nA = r.int(5, 30),
-        nB = r.int(5, 20),
-        mA = r.int(80, 95),
-        overall = mA - nB,
-        mB = overall - nA,
-        gap = nA - nB;
-      return {
-        prompt: `Class A has ${nA} students with a mean test score of ${mA}. Class B has a mean score of ${mB}. When the two classes are combined, the mean score is ${overall}. How many students are in class B?`,
-        answer: nB,
-        wrong: [nA, nB + 2, Math.abs(gap) + nB + 1],
-        explanation: `${nA}(${mA} − ${overall}) = n(${overall} − ${mB}), so n = ${nB}.`,
-      };
-    },
-  },
-  {
     id: "pipes",
     skill: "Algebra",
     make: (r) => {
@@ -498,42 +429,6 @@ MULTI_STEP.push(
         answer: years,
         wrong: [years - 1, years + 1, Math.ceil((start - limit) / ((start * rate) / 100))],
         explanation: `Multiply by ${1 - rate / 100} each year until the value drops below $${limit}: that happens after year ${years}.`,
-      };
-    },
-  },
-  {
-    id: "fuel-cost",
-    skill: "Problem-Solving and Data Analysis",
-    make: (r) => {
-      const use = r.pick([5, 6, 8, 10] as const),
-        km = 50 * r.int(4, 30),
-        price = r.pick([1.2, 1.5, 1.8, 2] as const);
-      return {
-        prompt: `A car uses ${use} liters of fuel per 100 kilometers. Fuel costs $${price.toFixed(2)} per liter. What is the fuel cost, in dollars, of a ${km}-kilometer round trip (${km / 2} kilometers each way)?`,
-        answer: round((km / 100) * use * price),
-        wrong: [
-          round((km / 200) * use * price),
-          round((km * use * price) / 10),
-          round((km / 100) * use),
-        ],
-        explanation: `${km} km uses ${(km / 100) * use} liters, costing ${(km / 100) * use} × ${price}.`,
-      };
-    },
-  },
-  {
-    id: "integer-overlap",
-    skill: "Algebra",
-    make: (r) => {
-      const low = r.int(-6, 6),
-        high = low + r.int(3, 12),
-        a = r.int(2, 5),
-        b = r.int(1, 9),
-        c = r.int(1, 9);
-      return {
-        prompt: `How many integers x satisfy both ${a}x − ${b} > ${a * low - b} and 2x + ${c} ≤ ${2 * high + c}?`,
-        answer: high - low,
-        wrong: [high - low + 1, high - low - 1, high + low],
-        explanation: `The inequalities give x > ${low} and x ≤ ${high}.`,
       };
     },
   },
@@ -625,40 +520,6 @@ MULTI_STEP.push(
     },
   },
   {
-    id: "rate-inverse",
-    skill: "Algebra",
-    make: (r) => {
-      const m = r.int(3, 15),
-        b = r.int(20, 120),
-        t1 = r.int(2, 6),
-        t2 = t1 + r.int(2, 6),
-        target = m * r.int(10, 25) + b;
-      return {
-        prompt: `A tank's water level, in centimeters, rises at a constant rate. It reads ${m * t1 + b} cm after ${t1} hours and ${m * t2 + b} cm after ${t2} hours. After how many hours will it read ${target} cm?`,
-        answer: (target - b) / m,
-        wrong: [target / m, (target - b) / m + t1, round((target - m * t1) / m)],
-        explanation: `The rate is ${m} cm per hour and the starting level is ${b} cm.`,
-      };
-    },
-  },
-  {
-    id: "triangle-area-coordinates",
-    skill: "Geometry and Trigonometry",
-    make: (r) => {
-      const x1 = r.int(-6, 2),
-        y1 = r.int(-6, 2),
-        base = r.int(4, 14),
-        height = r.int(3, 12),
-        shift = r.int(-4, 8);
-      return {
-        prompt: `What is the area of the triangle with vertices (${x1}, ${y1}), (${x1 + base}, ${y1}), and (${x1 + shift}, ${y1 + height})?`,
-        answer: (base * height) / 2,
-        wrong: [base * height, ((base + shift) * height) / 2, (base + height) / 2],
-        explanation: `The base is ${base} and the height is ${height}.`,
-      };
-    },
-  },
-  {
     id: "equivalent-intercept",
     skill: "Advanced Math",
     make: (r) => {
@@ -722,13 +583,28 @@ export function selectFreshModule(
     if (category === 1) {
       const kinds = moduleNumber === 2 ? [0, 1, 2, 3, 4, 5, 6, 7] : [3, 4, 6, 7];
       const kind = kinds[(index + order) % kinds.length]!;
+      const frame = moduleNumber === 2 ? (index + order * 3) % 5 : 0;
+      const low = 12 + ((index + slot * 3) % 30);
+      const inputs: PassageInputs = {
+        s,
+        year: 1985 + ((index + slot) % 38),
+        weeks: 6 + ((index + slot * 5) % 43),
+        count: 30 + index * 2 + (slot % 2),
+        low,
+        high: low + 9 + ((index * 5 + slot) % 21),
+        pick: r.pick,
+      };
+      const { skill, ...draft } =
+        frame === 0
+          ? assumption(inputs, kind, moduleNumber === 1)
+          : PASSAGE_FRAMES[frame - 1]!(inputs, index + order);
       return toQuestion(
-        longQuestion(s, form, slot, kind, r, moduleNumber === 1, index),
+        draft,
         r,
         {
           id: moduleNumber === 2 ? `fresh-rw-long-f${form}-${slot}` : id,
           section: "rw",
-          skill: READING_SKILLS[kind]!,
+          skill,
         },
         false,
         moduleNumber === 2 ? "advanced" : question.difficulty,
@@ -751,16 +627,5 @@ export function selectFreshModule(
     );
   });
 }
-
-const READING_SKILLS = [
-  "Central Ideas and Details",
-  "Text Structure and Purpose",
-  "Inferences",
-  "Central Ideas and Details",
-  "Command of Evidence",
-  "Text Structure and Purpose",
-  "Inferences",
-  "Words in Context",
-] as const;
 
 export const FRESH_MATH_FAMILY_COUNT = () => MULTI_STEP.length;
