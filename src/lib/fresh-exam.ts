@@ -1,4 +1,4 @@
-import type { ExamQuestion } from "./exam-bank";
+import type { ExamFigure, ExamQuestion } from "./exam-bank";
 import { STUDIES, type Study } from "./dynamic-exam";
 import {
   FRESH_MATH_ONE,
@@ -55,6 +55,7 @@ const round = (n: number, places = 2) => Number(n.toFixed(places));
 
 type Draft = {
   passage?: string;
+  figure?: ExamFigure;
   prompt: string;
   answer: number | string;
   wrong: (number | string)[];
@@ -72,6 +73,7 @@ function toQuestion(
   const common = {
     ...base,
     passage: draft.passage ?? "",
+    ...(draft.figure && { figure: draft.figure }),
     prompt: draft.prompt,
     explanation: draft.explanation,
     difficulty,
@@ -135,7 +137,7 @@ MULTI_STEP.push(
       ][ask]!;
       const answer = [u + v, u * v, v][ask]!;
       return {
-        prompt: `What is ${question} to the equation ${lead} − ${p + q}(2^x) + ${p * q} = 0?`,
+        prompt: `For the equation ${lead} − ${p + q}(2^x) + ${p * q} = 0, what is ${question}?`,
         answer,
         wrong: [
           ...new Set([p + q, u + v + 1, u * v + v, v + 1, p, q].filter((n) => n !== answer)),
@@ -171,6 +173,12 @@ MULTI_STEP.push(
         v = r.int(-8, 8);
       return {
         prompt: `The circle (x ${signed(-h)})² + (y ${signed(-v)})² = ${(c * k) ** 2} is intersected by the line y = ${v - a * k} at points P and Q. Point C is the center of the circle. What is the area of triangle CPQ?`,
+        figure: {
+          kind: "chord-triangle",
+          centerBelowChord: false,
+          radius: String(c * k),
+          offsetRatio: a / c,
+        },
         answer: a * b * k * k,
         wrong: [2 * a * b * k * k, b * c * k * k, (a * c * k * k) / 2],
         explanation: `The line is ${a * k} below the center, so PQ = 2√(${(c * k) ** 2} − ${(a * k) ** 2}) = ${2 * b * k}. Area = ½ × ${2 * b * k} × ${a * k}.`,
@@ -297,6 +305,12 @@ MULTI_STEP.push(
         v = r.int(-9, 9);
       return {
         prompt: `A circle in the xy-plane has equation (x ${signed(-h)})² + (y ${signed(-v)})² = ${(c * k) ** 2}. The line y = ${v + a * k} intersects the circle at two points. What is the distance between those two points?`,
+        figure: {
+          kind: "chord-triangle",
+          centerBelowChord: true,
+          radius: String(c * k),
+          offsetRatio: a / c,
+        },
         answer: 2 * b * k,
         wrong: [b * k, 2 * c * k, 2 * a * k],
         explanation: `The line is ${a * k} units from the center, so half the chord is √(${(c * k) ** 2} − ${(a * k) ** 2}) = ${b * k}.`,
@@ -388,16 +402,16 @@ MULTI_STEP.push(
       ] as const);
       const scale = r.int(1, 6),
         liters = 100 * r.int(2, 40);
-      const together = 1 / (1 / (a * scale) + 1 / (b * scale) - 1 / (c * scale));
+      const together = fraction(a * b * c * scale, b * c + a * c - a * b);
       return {
         prompt: `Pump A can fill a ${liters}-liter tank in ${a * scale} hours and pump B can fill it in ${b * scale} hours. A drain can empty the full tank in ${c * scale} hours. If the tank starts empty and both pumps and the drain run together, how many hours will it take to fill the tank?`,
-        answer: round(together),
+        answer: together,
         wrong: [
           round(1 / (1 / (a * scale) + 1 / (b * scale))),
           (a + b) * scale,
-          round(together + scale),
+          fraction((a * b * c + b * c + a * c - a * b) * scale, b * c + a * c - a * b),
         ],
-        explanation: `The combined rate is 1/${a * scale} + 1/${b * scale} − 1/${c * scale}; its reciprocal is ${round(together)}.`,
+        explanation: `The combined rate is 1/${a * scale} + 1/${b * scale} − 1/${c * scale}; its reciprocal is ${together}.`,
       };
     },
   },
@@ -409,6 +423,7 @@ MULTI_STEP.push(
         k = r.int(2, 60);
       return {
         prompt: `In right triangle JKL, angle K is the right angle, sin(J) = ${a}/${c}, and the hypotenuse JL is ${c * k}. What is the perimeter of triangle JKL?`,
+        figure: { kind: "right-triangle", vertical: "?", base: "?", hypotenuse: String(c * k) },
         answer: (a + b + c) * k,
         wrong: [(a + c) * k, (a + b) * k, a + b + c],
         explanation: `The legs are ${a * k} and ${b * k}; add the hypotenuse ${c * k}.`,
@@ -456,11 +471,17 @@ MULTI_STEP.push(
         high = low + 10 * r.int(2, 5),
         target = low + 10,
         total = 10 * r.int(2, 40);
-      const heavy = (total * (target - low)) / (high - low);
+      const part = total * (target - low);
+      const difference = high - low;
+      const heavy = fraction(part, difference);
       return {
         prompt: `A chemist mixes a ${low}% acid solution with a ${high}% acid solution to make ${total} liters of a ${target}% solution. How many liters of the ${high}% solution are used?`,
-        answer: round(heavy),
-        wrong: [round(total - heavy), round(total / 2), round((total * target) / high)],
+        answer: heavy,
+        wrong: [
+          fraction(total * difference - part, difference),
+          total / 2,
+          fraction(total * target, high),
+        ],
         explanation: `${low}%(${total} − h) + ${high}%h = ${target}%(${total}); solve for h.`,
       };
     },
@@ -536,29 +557,246 @@ MULTI_STEP.push(
   },
 );
 
+const LEGACY_MULTI_STEP = MULTI_STEP.slice();
+MULTI_STEP.push(
+  {
+    id: "subscription-overlap",
+    skill: "Algebra",
+    make: (r) => {
+      const unit = r.int(2, 11);
+      const equalAt = r.int(9, 26);
+      const base = r.int(12, 69);
+      const savings = r.int(9, 24);
+      const premium = base + unit * equalAt;
+      return {
+        prompt: `One workshop charges a booking fee of $${base} and $${unit + 4} per participant. A second workshop charges a higher booking fee and $4 per participant. The quotes match for ${equalAt} participants. For how many participants will the second workshop cost exactly $${unit * savings} less than the first?`,
+        answer: equalAt + savings,
+        wrong: [savings, equalAt - 1, premium],
+        explanation: `At the break-even point the price difference is 0. Each additional participant saves another $${unit}, so ${savings} more participants are needed.`,
+      };
+    },
+  },
+  {
+    id: "ticket-bundle-expression",
+    skill: "Algebra",
+    make: (r) => {
+      const a = r.int(3, 12),
+        b = r.int(1, a - 1),
+        x = r.int(18, 70),
+        y = r.int(10, 42);
+      const left = a * x + b * y,
+        right = b * x + a * y;
+      return {
+        prompt: `At a museum, ${a} adult tickets and ${b} youth tickets cost $${left}. At the same prices, ${b} adult tickets and ${a} youth tickets cost $${right}. What is the cost in dollars of one adult ticket plus two youth tickets?`,
+        answer: x + 2 * y,
+        wrong: [2 * x + y, x + y, left - right],
+        explanation: `Adding the equations gives x + y = ${x + y}; subtracting gives x − y = ${x - y}. Thus adult and youth tickets cost $${x} and $${y}, respectively.`,
+      };
+    },
+  },
+  {
+    id: "weighted-constraint",
+    skill: "Algebra",
+    make: (r) => {
+      const small = r.int(3, 15),
+        delta = r.int(2, 11),
+        limit = r.int(85, 220),
+        index = r.int(5, 15);
+      const large = small + delta;
+      const cost = limit * small + delta * index;
+      return {
+        prompt: `A school must reserve exactly ${limit} seats. A standard seat costs $${small}, and a premium seat costs $${large}. A fixed booking fee of $${delta + 4} is included in the budget of $${cost + delta + 4}. What is the greatest number of premium seats the school can reserve?`,
+        answer: index,
+        wrong: [index + 1, limit - index, index - 1],
+        explanation: `The cost for x premium seats is ${delta + 4} + ${small}(${limit} − x) + ${large}x. Subtract the fixed fee and the cost of all standard seats, then divide the remaining $${delta * index} by $${delta}.`,
+      };
+    },
+  },
+  {
+    id: "combined-frequency-median",
+    skill: "Problem-Solving and Data Analysis",
+    make: (r) => {
+      const base = r.int(12, 55),
+        step = r.int(2, 9),
+        count = r.int(4, 16),
+        middle = r.int(2, 8);
+      return {
+        prompt: `The graph gives the frequencies of three commute times in a sample. A second sample adds ${count} commutes of ${base + 2 * step} minutes and one of ${base + step} minutes. What is the median commute time, in minutes, for the two samples combined?`,
+        figure: {
+          kind: "bars",
+          title: "Commute times in minutes",
+          bars: [
+            { label: String(base), value: count },
+            { label: String(base + step), value: middle },
+            { label: String(base + 2 * step), value: 2 },
+          ],
+        },
+        answer: base + step,
+        wrong: [base, base + 2 * step, base + 3 * step],
+        explanation: `The combined counts in order are ${count}, ${middle + 1}, and ${count + 2}. The middle observation or observations fall in the ${base + step}-minute group.`,
+      };
+    },
+  },
+  {
+    id: "biased-sample-proportion",
+    skill: "Problem-Solving and Data Analysis",
+    make: (r) => {
+      const rest = r.int(20, 89),
+        picked = r.int(3, 9),
+        yes = r.int(2, 10);
+      const first = picked * 5,
+        second = rest * 5,
+        positive = picked * 4 + rest * 2;
+      const added = 5 * yes;
+      return {
+        prompt: `In a survey, 80% of ${first} morning respondents and 40% of ${second} afternoon respondents answered yes. Later, ${added} evening respondents are added to the survey, and all answer no. What fraction of all respondents answered yes?`,
+        answer: fraction(positive, first + second + added),
+        wrong: [
+          fraction(positive, first + second),
+          fraction(3, 5),
+          fraction(positive + added, first + second + added),
+        ],
+        explanation: `There are ${positive} yes responses. The combined survey includes ${first + second + added} people.`,
+      };
+    },
+  },
+  {
+    id: "reciprocal-root-sum",
+    skill: "Advanced Math",
+    make: (r) => {
+      const p = r.int(2, 9),
+        q = p + r.int(1, 17),
+        k = r.int(2, 12);
+      return {
+        prompt: `The two distinct solutions of the equation ${k}x² − ${k * (p + q + 1)}x + ${k * p * (q + 1)} = 0 are r and s. What is the value of (1/r + 1/s) multiplied by ${p * (q + 1)}?`,
+        answer: p + q + 1,
+        wrong: [p * (q + 1), k * (p + q + 1), 2 * (p + q + 1)],
+        explanation: `The reciprocal sum is (r + s)/(rs). By the coefficients, r + s = ${p + q + 1} and rs = ${p * (q + 1)}, which cancels the factor in the question.`,
+      };
+    },
+  },
+  {
+    id: "quadratic-equal-outputs",
+    skill: "Advanced Math",
+    make: (r) => {
+      const left = r.int(2, 12),
+        gap = r.int(2, 10),
+        leading = r.int(2, 8),
+        level = r.int(18, 57);
+      const right = left + 2 * gap,
+        axis = left + gap,
+        min = level - leading * gap ** 2;
+      return {
+        prompt: `A quadratic function f has leading coefficient ${leading}. Its graph passes through (${left}, ${level}) and (${right}, ${level}). If f(t) is the minimum value of the function, what is t + f(t)?`,
+        answer: axis + min,
+        wrong: [axis + level, min, axis + level - leading * gap],
+        explanation: `Equal outputs give symmetry about x = ${axis}. The given points are ${gap} units from the axis, so the minimum is ${level} − ${leading}(${gap})² = ${min}.`,
+      };
+    },
+  },
+  {
+    id: "quadratic-root-separation",
+    skill: "Advanced Math",
+    make: (r) => {
+      const center = r.int(3, 12),
+        gap = r.int(2, 9),
+        a = r.int(2, 10),
+        line = r.int(11, 52);
+      const c = line - a * gap ** 2;
+      return {
+        prompt: `The parabola y = ${a}(x − ${center})² + c intersects the horizontal line y = ${line} at two points. The two points are ${2 * gap} units apart. What is the value of c?`,
+        answer: c,
+        wrong: [line + a * gap ** 2, line - a * (2 * gap) ** 2, line - a * gap],
+        explanation: `Each point lies ${gap} units from the axis of symmetry. Substitute that distance to get ${line} = ${a}(${gap})² + c.`,
+      };
+    },
+  },
+  {
+    id: "sector-percent-change",
+    skill: "Geometry and Trigonometry",
+    make: (r) => {
+      const radius = r.int(5, 32),
+        angle = 12 * r.int(2, 14),
+        ratio = r.int(2, 5);
+      const answer = 100 * (ratio - 1);
+      return {
+        prompt: `The diagram shows a sector with radius ${radius} and a central angle of ${angle} degrees. A second sector has a radius ${ratio} times as long and a central angle of ${fraction(angle, ratio)} degrees. By what percent is the area of the second sector greater than the area of the first?`,
+        figure: { kind: "sector", radius: String(radius), angle },
+        answer,
+        wrong: [100 * ratio, 100 * (ratio ** 2 - 1), 100 - 100 / ratio],
+        explanation: `Sector area is proportional to the central angle times the square of the radius. The scale factor is (1/${ratio})(${ratio})² = ${ratio}.`,
+      };
+    },
+  },
+);
+
+const CHALLENGE_FAMILIES = new Set([
+  "exponent-substitution",
+  "tangent-triangle",
+  "chord-center-area",
+  "rebound-distance",
+  "trapezoid-from-similarity",
+  "reciprocal-root-sum",
+  "quadratic-equal-outputs",
+  "quadratic-root-separation",
+  "composition-solve",
+  "single-solution-root",
+]);
+
+function freshMathOrder<T extends { id: string; skill: string }>(
+  families: T[],
+  form: number,
+  moduleNumber: 1 | 2,
+  legacy: boolean,
+) {
+  const order = [...families].sort(
+    (a, b) =>
+      mix(form, moduleNumber, families.indexOf(a), 3) -
+      mix(form, moduleNumber, families.indexOf(b), 3),
+  );
+  if (moduleNumber === 1 || legacy) return order;
+  const geometryCount = 3 + (form % 2);
+  const algebra = order.filter((family) => family.skill === "Algebra").slice(0, 5);
+  const data = order
+    .filter((family) => family.skill === "Problem-Solving and Data Analysis")
+    .slice(0, 4);
+  const geometry = order
+    .filter((family) => family.skill === "Geometry and Trigonometry")
+    .slice(0, geometryCount);
+  const advanced = order.filter((family) => family.skill === "Advanced Math");
+  const selected = new Set([
+    ...algebra,
+    ...data,
+    ...geometry,
+    ...advanced.slice(0, 13 - geometryCount),
+  ]);
+  return order
+    .filter((family) => selected.has(family))
+    .sort((a, b) => Number(CHALLENGE_FAMILIES.has(a.id)) - Number(CHALLENGE_FAMILIES.has(b.id)));
+}
+
 // ---------- Module assembly ----------
 
 export function selectFreshModule(
   section: "rw" | "math",
   moduleNumber: 1 | 2,
   seed: number,
-  _takenIds: string[],
   base: ExamQuestion[],
   categoryOf: (question: ExamQuestion) => number,
+  legacy: boolean,
 ): ExamQuestion[] {
   const form = freshForm(seed);
   const index =
     (((form - FRESH_FORM_OFFSET - 1) % FRESH_EXAM_COUNT) + FRESH_EXAM_COUNT) % FRESH_EXAM_COUNT;
   const spread = (index * 7919) % FRESH_EXAM_COUNT;
   if (section === "math") {
-    const families = moduleNumber === 1 ? FRESH_MATH_ONE : MULTI_STEP;
-    const order = [...families.keys()].sort(
-      (a, b) => mix(form, moduleNumber, a, 3) - mix(form, moduleNumber, b, 3),
-    );
+    const families = moduleNumber === 1 ? FRESH_MATH_ONE : legacy ? LEGACY_MULTI_STEP : MULTI_STEP;
+    const order = freshMathOrder(families, form, moduleNumber, legacy);
     return base.map((question, slot) => {
-      const family = families[order[slot % order.length]!]!;
-      return toQuestion(
-        family.make(radix(spread)),
+      const family = order[slot]!;
+      const draft = family.make(radix(spread));
+      const generated = toQuestion(
+        draft,
         random(mix(form, moduleNumber, slot, 89)),
         {
           id: `fresh-math-m${moduleNumber}-${family.id}-f${form}-${slot}`,
@@ -568,6 +806,15 @@ export function selectFreshModule(
         slot % 4 === 2,
         moduleNumber === 2 ? "advanced" : question.difficulty,
       );
+      if (
+        legacy &&
+        generated.input === "number" &&
+        (family.id === "pipes" || family.id === "alloy-mix")
+      ) {
+        const [top, bottom = 1] = generated.answer.split("/").map(Number);
+        return { ...generated, acceptedAnswers: [String(round(top! / bottom))] };
+      }
+      return generated;
     });
   }
   const seen = [0, 0, 0, 0, 0];
@@ -579,11 +826,13 @@ export function selectFreshModule(
     const n = 20 + index * 3 + (slot % 3);
     const year = 1990 + ((index + slot + moduleNumber) % 35);
     const turn = index + order * 5 + moduleNumber;
-    const id = `fresh-rw-m${moduleNumber}-${category}-f${form}-${slot}`;
+    const revision = legacy ? "" : "-rev";
+    const id = `fresh-rw${revision}-m${moduleNumber}-${category}-f${form}-${slot}`;
     if (category === 1) {
       const kinds = moduleNumber === 2 ? [0, 1, 2, 3, 4, 5, 6, 7] : [3, 4, 6, 7];
       const kind = kinds[(index + order) % kinds.length]!;
       const frame = moduleNumber === 2 ? (index + order * 3) % 5 : 0;
+      const reasoningKinds = [0, 1, 2, 3, 5, 5, 1];
       const low = 12 + ((index + slot * 3) % 30);
       const inputs: PassageInputs = {
         s,
@@ -596,13 +845,20 @@ export function selectFreshModule(
       };
       const { skill, ...draft } =
         frame === 0
-          ? assumption(inputs, kind, moduleNumber === 1)
-          : PASSAGE_FRAMES[frame - 1]!(inputs, index + order);
+          ? assumption(
+              inputs,
+              !legacy && moduleNumber === 2 && kind === 3 ? 5 : kind,
+              moduleNumber === 1,
+            )
+          : PASSAGE_FRAMES[frame - 1]!(
+              inputs,
+              legacy ? index + order : reasoningKinds[(index + order) % reasoningKinds.length]!,
+            );
       return toQuestion(
         draft,
         r,
         {
-          id: moduleNumber === 2 ? `fresh-rw-long-f${form}-${slot}` : id,
+          id: moduleNumber === 2 ? `fresh-rw-long${revision}-f${form}-${slot}` : id,
           section: "rw",
           skill,
         },
@@ -612,7 +868,7 @@ export function selectFreshModule(
     }
     const draft =
       category === 0
-        ? freshVocabulary(r, s, n, year, turn)
+        ? freshVocabulary(r, s, n, year, turn, legacy)
         : category === 2
           ? freshConvention(r, s, n, year, turn)
           : category === 3

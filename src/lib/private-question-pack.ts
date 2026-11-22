@@ -12,7 +12,6 @@ type Paper = {
 export type PrivateQuestionPack = {
   questions: ExamQuestion[];
   papers: Paper[];
-  mathPacket?: ExamQuestion[];
 };
 
 export const PRIVATE_QUESTIONS = pack.questions;

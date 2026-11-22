@@ -68,9 +68,9 @@ export function assumption(i: PassageInputs, kind: number, short: boolean): Pass
         prompt: "Which choice best states the main idea of the text?",
         answer: `A carefully controlled study challenged the long-held assumption that ${s.a} and ${s.b} are interchangeable by finding a clear difference between them, although the researchers acknowledge that the cause of that difference has not yet been established.`,
         wrong: [
-          `After comparing the two locations, researchers concluded that ${s.a} and ${s.b} no longer deserve scientific attention, because the differences between them turned out to be too small to influence any future work on ${s.topic}.`,
-          `${researcher} argues that the study's most important findings were produced largely by chance, which is why the team decided to discard its records and return to the older practice of collecting anecdotes.`,
-          `The text shows that earlier, informal observations of ${s.topic} were more reliable than the ${s.noun}'s new data, which suffered from inconsistent procedures at the two locations.`,
+          `By documenting a difference between ${s.a} and ${s.b}, the research team identified a pattern that it now treats as typical of the region beyond those two locations.`,
+          `The team found that the locations differed, and ${researcher} explains how the area's past records made it possible to separate the influence of each local condition.`,
+          `The study's most important contribution is to confirm that earlier informal records had already established the size of the difference between the two places.`,
         ],
         explanation:
           "The text tests an assumption, finds a real difference, and notes that its cause is not yet known.",
@@ -203,9 +203,9 @@ function debate(i: PassageInputs, kind: number): PassageDraft {
         answer:
           "To present two researchers' competing explanations for the same finding, showing where they disagree about its cause and where they nonetheless agree about what should be done next",
         wrong: [
-          "To argue that the study's measurements were collected so carelessly that neither researcher's explanation of the finding can be taken seriously",
-          `To explain in detail how ${s.group} chose the two sites it studied and why it rejected several other possible locations`,
-          "To show that the two researchers, after reviewing the same data, reached the same conclusion about the finding for the same reasons",
+          "To weigh two accounts of the same finding and explain why the researchers eventually favor one account as the basis for planning future work",
+          `To show how differing methods at ${s.a} and ${s.b} produced different findings and prompted both researchers to propose a common measurement procedure`,
+          "To trace how one researcher accepted the other's interpretation while continuing to disagree about which practical response would be best",
         ],
         explanation:
           "The text sets out one explanation, then a competing view, and notes where they agree.",
@@ -302,9 +302,9 @@ function archive(i: PassageInputs, kind: number): PassageDraft {
         answer:
           "An archival discovery suggests that a pattern researchers had treated as recent may in fact be long-standing, although the notebook's weaknesses mean the evidence must be used with care.",
         wrong: [
-          `${surname}'s discovery proves that modern records about ${s.topic} are unreliable and should be replaced by the observations in the donated notebook.`,
-          "The donated papers turned out to contain only receipts and schedules, so the archive has decided not to catalogue them at all.",
-          `Because of the notebook, ${s.group} has stopped collecting new observations and now relies entirely on historical documents.`,
+          `By comparing the notebook with modern records, ${surname} establishes how long the pattern has persisted and shows that it appeared consistently throughout that period.`,
+          "The gaps in the historical record suggest that the pattern was confined to unusually well-documented years, even though it is also visible in recent measurements.",
+          `The notebook gives ${s.group} a starting point for new research, chiefly by clarifying which procedure the original observer used at both locations.`,
         ],
         explanation: "The notebook points to an older pattern, and the archivist notes its limits.",
       };
@@ -402,9 +402,9 @@ function tradeoff(i: PassageInputs, kind: number): PassageDraft {
         answer:
           "A new sampling approach allowed a small team to detect an important pattern, but by concentrating on one site it may have distorted the comparison between the two locations.",
         wrong: [
-          `${cap(s.group)} abandoned its fieldwork entirely after discovering that it lacked enough members to visit every site it had planned to study.`,
-          "The older, evenly spread schedule proved more accurate in every respect, so the team has decided to return to it permanently.",
-          `When the team compared its results, ${s.a} and ${s.b} produced nearly identical totals, confirming that the new approach made no difference.`,
+          `The team found that concentrating on one site gave a more reliable comparison, since making more visits there outweighed any data lost at the other site.`,
+          "The team plans to rotate its attention because the new schedule confirmed a finding already visible in the older, evenly spaced records.",
+          `The new schedule clarified the pattern at ${s.b}, and the team's repeated visits there gave it enough information to estimate the true gap between the two sites.`,
         ],
         explanation: "The text weighs the approach's benefit against its cost.",
       };
@@ -525,9 +525,9 @@ function story(i: PassageInputs, kind: number): PassageDraft {
         prompt: "Which choice best states the main idea of the text?",
         answer: `A long-serving worker who outwardly accepts a decision to remove a cherished object quietly takes steps that may persuade others to keep it.`,
         wrong: [
-          `${name} and the director argue openly and at length about whether the ${place} should replace its older objects with new displays.`,
-          `${name} is eager for the ${place} to modernize and is relieved that the ${object} will finally be moved out of sight.`,
-          `Visitors to the ${place} organize a protest after learning that the ${object} is about to be sent to storage.`,
+          `An employee who values the ${object} accepts that it will be moved and writes a label to preserve its story for staff once it is out of public view.`,
+          `A worker agrees to a change at the ${place} and later prepares a new label to help the director complete the removal more smoothly.`,
+          `An employee rediscovers a neglected object and decides to draw visitors to the corner before making a recommendation about the new display.`,
         ],
         explanation: `${name} agrees aloud but acts to keep the ${object}.`,
       };
@@ -538,9 +538,9 @@ function story(i: PassageInputs, kind: number): PassageDraft {
         prompt: `Based on the text, ${name}'s reply "That seems sensible" most likely`,
         answer: `conceals ${name}'s reluctance to see the ${object} removed, a reluctance that becomes clear through what ${name} does that evening.`,
         wrong: [
-          `shows that ${name} has never cared about the ${object} and is glad to see the corner put to better use.`,
-          `expresses open anger at the director, which the director misunderstands as approval of the plan.`,
-          `reveals that ${name} has already decided to leave the ${place} once the new screen is installed.`,
+          `signals that ${name} is willing to let the ${object} go provided its history is documented before the move.`,
+          `shows that ${name} shares the director's view of how to use the space, even though the decision brings back personal memories.`,
+          `invites the director to reconsider right away by drawing attention to an objection that ${name} had already raised.`,
         ],
         explanation: `${name}'s later actions show that the calm reply hid real attachment.`,
       };

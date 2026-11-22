@@ -1,3 +1,4 @@
+import { rotateOlderCraftQuestions } from "./older-craft-questions";
 import { addExactMathPacket } from "./exact-math-packet";
 import { strengthenGeneratedMath, strengthenGeneratedReading } from "./generated-module-review";
 import { replacePunctuationOnlyChoice } from "./conventions-word-choices";
@@ -47,6 +48,7 @@ export type ExamFigure =
   | { kind: "rectangle"; length: string; width: string }
   | { kind: "sector"; radius: string; angle: number }
   | { kind: "circle"; radius: string }
+  | { kind: "chord-triangle"; centerBelowChord: boolean; radius: string; offsetRatio: number }
   | { kind: "triangle"; angles: [string, string, string] }
   | { kind: "parallel"; first: string; second: string };
 export type ExamQuestion = {
@@ -765,7 +767,10 @@ export const PACKET_DYNAMIC_CONTENT = 18;
 export const LEGACY_DYNAMIC_EXAM_CONTENT = 11;
 export const DYNAMIC_EXAM_CONTENT = 12;
 export const REVIEWED_FREE_EXAM_CONTENT = 13;
-export const FRESH_EXAM_CONTENT = 19;
+export const LEGACY_FRESH_EXAM_CONTENT = 19;
+export const FRESH_EXAM_CONTENT = 20;
+export const REVISED_NUMBERED_CONTENT = 21;
+export const REVISED_DYNAMIC_CONTENT = 22;
 export type ExamContentVersion =
   | 1
   | 2
@@ -785,7 +790,10 @@ export type ExamContentVersion =
   | typeof LEGACY_DYNAMIC_EXAM_CONTENT
   | typeof DYNAMIC_EXAM_CONTENT
   | typeof REVIEWED_FREE_EXAM_CONTENT
-  | typeof FRESH_EXAM_CONTENT;
+  | typeof LEGACY_FRESH_EXAM_CONTENT
+  | typeof FRESH_EXAM_CONTENT
+  | typeof REVISED_NUMBERED_CONTENT
+  | typeof REVISED_DYNAMIC_CONTENT;
 export const ADAPTIVE_HARD_CUTOFFS = {
   rw: { correct: 22, total: 27 },
   math: { correct: 18, total: 22 },
@@ -921,40 +929,53 @@ export function selectModule(
   route: number | "hard" = 0,
   contentVersion: ExamContentVersion = CURRENT_EXAM_CONTENT,
 ): ExamQuestion[] {
-  if (contentVersion === FRESH_EXAM_CONTENT) {
+  if (contentVersion === FRESH_EXAM_CONTENT || contentVersion === LEGACY_FRESH_EXAM_CONTENT) {
     const route2 = moduleNumber === 2 ? "hard" : route;
     const base = selectModule(section, moduleNumber, seed, takenIds, route2, BASE_EXAM_CONTENT);
-    return selectFreshModule(section, moduleNumber, seed, takenIds, base, englishQuestionOrder);
+    return selectFreshModule(
+      section,
+      moduleNumber,
+      seed,
+      base,
+      englishQuestionOrder,
+      contentVersion === LEGACY_FRESH_EXAM_CONTENT,
+    );
   }
-  if (contentVersion === PACKET_NUMBERED_CONTENT || contentVersion === PACKET_DYNAMIC_CONTENT) {
-    const baseline =
-      contentVersion === PACKET_DYNAMIC_CONTENT
-        ? WORD_CHOICE_DYNAMIC_CONTENT
-        : WORD_CHOICE_NUMBERED_CONTENT;
+  const revised =
+    contentVersion === REVISED_NUMBERED_CONTENT || contentVersion === REVISED_DYNAMIC_CONTENT;
+  const packetDynamic =
+    contentVersion === PACKET_DYNAMIC_CONTENT || contentVersion === REVISED_DYNAMIC_CONTENT;
+  if (contentVersion === PACKET_NUMBERED_CONTENT || packetDynamic || revised) {
+    const baseline = packetDynamic ? WORD_CHOICE_DYNAMIC_CONTENT : WORD_CHOICE_NUMBERED_CONTENT;
     const questions = selectModule(section, moduleNumber, seed, takenIds, route, baseline);
     if (section === "math") {
-      const reviewed =
-        contentVersion === PACKET_DYNAMIC_CONTENT
-          ? questions.map((q) => {
-              const prompt = q.prompt
-                .replace(/A app\b/g, "An app")
-                .replace(/([a-z])² \+ kx \+ m/g, "$1² + k$1 + m");
-              return prompt === q.prompt ? q : { ...q, prompt, id: q.id + "-clean" };
-            })
-          : questions;
-      return moduleNumber === 2 ? addExactMathPacket(reviewed, seed, route) : reviewed;
+      const reviewed = packetDynamic
+        ? questions.map((q) => {
+            const prompt = q.prompt
+              .replace(/A app\b/g, "An app")
+              .replace(/([a-z])² \+ kx \+ m/g, "$1² + k$1 + m");
+            return prompt === q.prompt ? q : { ...q, prompt, id: q.id + "-clean" };
+          })
+        : questions;
+      return moduleNumber === 2 ? addExactMathPacket(reviewed, seed, route, revised) : reviewed;
     }
-    if (contentVersion !== PACKET_DYNAMIC_CONTENT) return questions;
-    const taken = new Set(takenIds);
     const high = moduleNumber === 2 && (route === "hard" || route >= 22 / 27);
+    if (!packetDynamic)
+      return revised
+        ? rotateOlderCraftQuestions(questions, seed, moduleNumber, high, englishQuestionOrder)
+        : questions;
+    const taken = new Set(takenIds);
     const vocab = selectVocabulary(moduleNumber, seed, high, taken);
     const notes = selectStudentNotes(moduleNumber, seed, taken);
     let nextNote = 0;
-    return questions.map((q, index) => {
+    const reviewed = questions.map((q, index) => {
       const selected =
         index < 4 ? vocab[index] : englishQuestionOrder(q) === 4 ? notes[nextNote++] : undefined;
       return selected ? { ...selected, id: q.id + "-varied-reviewed" } : q;
     });
+    return revised
+      ? rotateOlderCraftQuestions(reviewed, seed, moduleNumber, high, englishQuestionOrder)
+      : reviewed;
   }
   if (
     contentVersion === CURRENT_EXAM_CONTENT ||

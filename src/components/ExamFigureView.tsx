@@ -33,6 +33,8 @@ function describe(figure: ExamFigure) {
       return `Circle with radius ${figure.radius} and a shaded sector with a central angle of ${figure.angle} degrees.`;
     case "circle":
       return `Circle with radius ${figure.radius}.`;
+    case "chord-triangle":
+      return `Circle with center C and radius ${figure.radius}. A horizontal chord PQ lies ${figure.centerBelowChord ? "above" : "below"} C. Segments CP and CQ form a triangle.`;
     case "triangle":
       return `Triangle with angles labeled ${figure.angles.join(", ")}.`;
     case "parallel":
@@ -180,6 +182,26 @@ function marks(figure: ExamFigure) {
           </Label>
         </>
       );
+    case "chord-triangle": {
+      const chordY = 87 + (figure.centerBelowChord ? -1 : 1) * 65 * figure.offsetRatio;
+      const dx = Math.sqrt(65 ** 2 - (chordY - 87) ** 2);
+      return (
+        <>
+          <circle cx="160" cy="87" r="65" />
+          <path d={`M${160 - dx} ${chordY}L160 87L${160 + dx} ${chordY}Z`} />
+          <circle cx="160" cy="87" r="2.5" fill="currentColor" />
+          <Label x={160} y={figure.centerBelowChord ? 106 : 77}>
+            C
+          </Label>
+          <Label x={143 - dx} y={chordY + 5}>
+            P
+          </Label>
+          <Label x={177 + dx} y={chordY + 5}>
+            Q
+          </Label>
+        </>
+      );
+    }
     case "triangle":
       return (
         <>

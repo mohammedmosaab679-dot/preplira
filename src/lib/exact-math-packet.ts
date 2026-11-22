@@ -1,11 +1,16 @@
-import pack from "virtual:preplira-private-pack";
 import type { ExamQuestion } from "./exam-bank";
-import { ORIGINAL_HARD_MATH } from "./original-hard-math";
+import {
+  LEGACY_ORIGINAL_HARD_MATH,
+  OLDER_EXAM_REFERENCE_MATH,
+  OLDER_EXAM_SIMILAR_SKILL_MATH,
+  ORIGINAL_HARD_MATH,
+} from "./original-hard-math";
 import { mathFormNumber } from "./varied-math";
 
-// Imported packets exist only in the private local preview; public builds use original questions.
-const privatePacket = pack.mathPacket ?? [];
-export const HARD_MATH_PACKET = privatePacket.length ? privatePacket : ORIGINAL_HARD_MATH;
+export const HARD_MATH_PACKET = ORIGINAL_HARD_MATH;
+const referenceIds = [OLDER_EXAM_REFERENCE_MATH, OLDER_EXAM_SIMILAR_SKILL_MATH].map(
+  (group) => new Set(group.map((question) => question.id)),
+);
 const packetById = new Map(HARD_MATH_PACKET.map((item) => [item.id, item]));
 
 export function textForSavedPacketQuestion(question: ExamQuestion): ExamQuestion | undefined {
@@ -29,11 +34,13 @@ export function addExactMathPacket(
   questions: ExamQuestion[],
   seed: number,
   route: number | "hard",
+  revised: boolean,
 ) {
   if (route !== "hard" && route < 20 / 22) return questions;
 
   const form = mathFormNumber(seed);
-  const pool = HARD_MATH_PACKET.filter((_, index) => index % 2 === form % 2);
+  const source = revised ? HARD_MATH_PACKET : LEGACY_ORIGINAL_HARD_MATH;
+  const pool = source.filter((_, index) => index % 2 === form % 2);
   const byFormat = [...questions];
   const slots = questions.flatMap((q, index) => (q.id.includes("-packet-") ? [index] : []));
   const topics = questions.map(packetTopic);
@@ -67,7 +74,12 @@ export function addExactMathPacket(
       .slice(start)
       .concat(pool.slice(0, start))
       .filter((q) => !used.has(q.id));
+    const reference = revised
+      ? ordered.filter((q) => referenceIds[offset]?.has(q.id) && q.input === current.input)
+      : [];
     const match =
+      reference.find((q) => q.skill === current.skill) ??
+      reference[0] ??
       ordered.find((q) => q.skill === current.skill && q.input === current.input) ??
       ordered.find((q) => q.input === current.input)!;
     used.add(match.id);

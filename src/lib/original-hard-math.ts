@@ -1,4 +1,4 @@
-import type { ExamQuestion } from "./exam-bank";
+import type { ExamFigure, ExamQuestion } from "./exam-bank";
 
 /**
  * Original hard Math questions for the two challenge slots in Math Module 2.
@@ -7,6 +7,7 @@ import type { ExamQuestion } from "./exam-bank";
  */
 type Draft = {
   prompt: string;
+  figure?: ExamFigure;
   answer: number | string;
   wrong: (number | string)[];
   explanation: string;
@@ -284,6 +285,173 @@ const FAMILIES: Family[] = [
   },
 ];
 
+const REFERENCE_FAMILY_START = FAMILIES.length;
+
+// These original problems use the reasoning patterns in the older Math practice material.
+FAMILIES.push(
+  {
+    skill: "Advanced Math",
+    make: (v) => {
+      const m = 5 + v;
+      const k = (v % 4) + 2;
+      const a = 2 + (v % 3);
+      const middle = k - a * m;
+      const constant = -m * k;
+      return {
+        prompt: `The polynomial ${a}x² ${signed(middle)}x ${signed(constant)} can be written as (x − m)(${a}x + c), where m and c are positive constants. What is the value of ${a}m − c + m?`,
+        answer: -middle + m,
+        wrong: [middle + m, -middle, a * m + k + m],
+        explanation: `The positive root is ${m}, and expansion gives c − ${a}m = ${middle}. Thus ${a}m − c + m = ${-middle} + ${m} = ${-middle + m}.`,
+      };
+    },
+  },
+  {
+    skill: "Geometry and Trigonometry",
+    make: (v) => {
+      const radius = 12 + v;
+      const angle = 45 + 3 * v;
+      const other = 180 - angle;
+      const answer = fraction((other - angle) * radius, 180);
+      return {
+        prompt: `Four points A, B, C, and D lie on a circle of radius ${radius} centimeters, in that order. AC and BD are diameters. The central angle subtending minor arc AB is ${angle}°. What is the positive difference between the lengths of minor arcs BC and AB, in centimeters?`,
+        figure: { kind: "sector", radius: String(radius), angle },
+        answer: `${answer}π`,
+        wrong: [
+          `${fraction(other * radius, 180)}π`,
+          `${fraction(angle * radius, 180)}π`,
+          `${radius}π`,
+        ],
+        explanation: `Minor arcs AB and BC make a semicircle, so BC subtends ${other}°. Their angle difference is ${other - angle}°. Multiply that fraction of 360° by the circumference.`,
+      };
+    },
+  },
+  {
+    skill: "Problem-Solving and Data Analysis",
+    make: (v) => {
+      const base = 70 + v * 5;
+      const rate = 20 + (v % 4) * 10;
+      const fractionOfRest = 25 + (v % 3) * 5;
+      const remaining = (base * (100 - rate)) / 100;
+      const value = (remaining * (100 - fractionOfRest)) / 100;
+      return {
+        prompt: `A library receives ${base} boxes of donated books. It reserves ${rate}% of the boxes for schools. Of the remaining boxes, ${fractionOfRest}% by volume goes to community centers and the rest goes to public branches. Assuming all original boxes are the same size, how many box-equivalents go to public branches?`,
+        answer: Number(value.toFixed(3)),
+        wrong: [
+          remaining,
+          Number(((base * (100 - fractionOfRest)) / 100).toFixed(3)),
+          Number(((remaining * fractionOfRest) / 100).toFixed(3)),
+        ],
+        explanation: `After the schools receive their share, ${remaining} box-equivalents remain. Branches receive ${100 - fractionOfRest}% of those, or ${value}.`,
+      };
+    },
+  },
+  {
+    skill: "Problem-Solving and Data Analysis",
+    make: (v) => {
+      const middle = 24 + v,
+        lo = 3 + v,
+        hi = lo + 3,
+        extra = (v % 3) + 1;
+      return {
+        prompt: `Two datasets have the same mean, ${middle}. Sample A consists of ${middle - lo}, ${middle}, and ${middle + lo}. Sample B consists of ${middle - hi}, ${middle}, and ${middle + hi}. A fourth value of ${middle} is added to A, and all values of B are increased by ${extra}. Which statement describes the resulting standard deviations?`,
+        answer: "B's standard deviation stays the same, and A's decreases.",
+        wrong: [
+          "Both standard deviations decrease.",
+          "A's standard deviation stays the same, and B's increases.",
+          "Both standard deviations stay the same.",
+        ],
+        explanation:
+          "Adding a value at the mean leaves the sum of squared deviations unchanged while increasing the count. A constant shift leaves every deviation from the mean unchanged.",
+      };
+    },
+  },
+  {
+    skill: "Advanced Math",
+    make: (v) => {
+      const u = v + 3,
+        jump = (v % 4) + 2,
+        d = (v % 5) + 2,
+        value = u + jump;
+      const c = d * u - v - 2;
+      return {
+        prompt: `For the linear equations ${d}x − ${d + 1}y = ${c} and y = (kx − ${c + d * jump})/(${d + 1}), k is a constant. When k = ${d}, the equations describe parallel lines. If k is changed so that the lines intersect at x = ${value}, what is the resulting value of k − ${d}?`,
+        answer: fraction(d * jump, value),
+        wrong: [fraction(-d * jump, value), fraction(d * jump, u), jump],
+        explanation: `Multiplying the second equation by ${d + 1} gives kx − ${d + 1}y = ${c + d * jump}. Subtract the first equation and use x = ${value}, giving (k − ${d}) × ${value} = ${d * jump}.`,
+      };
+    },
+  },
+);
+
+const SIMILAR_SKILL_START = FAMILIES.length;
+FAMILIES.push(
+  {
+    skill: "Geometry and Trigonometry",
+    make: (v) => {
+      const scale = 2 + (v % 3);
+      const area = 42 + 3 * v;
+      const capacity = 15 + 5 * v;
+      const drained = v % 2 === 0 ? 20 : 40;
+      const full = capacity * scale ** 3;
+      return {
+        prompt: `Two glass tanks are geometrically similar. The smaller tank has a surface area of ${area} square centimeters and a capacity of ${capacity} milliliters. The larger tank has a surface area of ${area * scale ** 2} square centimeters. After ${drained}% of the water is drained from the full larger tank, how many milliliters remain?`,
+        answer: (full * (100 - drained)) / 100,
+        wrong: [full, (capacity * scale ** 2 * (100 - drained)) / 100, (full * drained) / 100],
+        explanation: `The surface area ratio is ${scale ** 2}, so the length ratio is ${scale} and the volume ratio is ${scale ** 3}. The larger tank holds ${full} milliliters, of which ${100 - drained}% remain.`,
+      };
+    },
+  },
+  {
+    skill: "Problem-Solving and Data Analysis",
+    make: (v) => {
+      const scale = 2 + (v % 2);
+      const models = 3 + v;
+      const small = 375 + 25 * v;
+      const total = (small * models * scale ** 3) / 1000;
+      return {
+        prompt: `A museum orders ${models} identical display casts. Each cast is made from a model by multiplying every length by ${scale}. The casts require a total of ${total} liters of resin. Given that 1 liter equals 1,000 cubic centimeters, what is the volume of one original model, in cubic centimeters?`,
+        answer: small,
+        wrong: [small * models, small * scale, small * scale ** 2],
+        explanation: `Convert the resin volume to cubic centimeters, then divide by ${models} for one cast. Divide again by ${scale ** 3} because volumes scale by the cube of the length ratio.`,
+      };
+    },
+  },
+  {
+    skill: "Advanced Math",
+    make: (v) => {
+      const total = 480 + 20 * v;
+      const accepted = 32 + 3 * v;
+      const percent = 2 + v;
+      const growth = 1 + percent / 100;
+      return {
+        prompt: `Each shift, a plant sorts ${total} kilograms of recovered glass. In the first shift, ${accepted} kilograms pass inspection. For the first eight shifts, the amount passing inspection increases ${percent}% per shift. Which expression gives the number of kilograms failing inspection in shift n for 1 ≤ n ≤ 8?`,
+        answer: `${total} − ${accepted}(${growth})^(n − 1)`,
+        wrong: [
+          `${total} − ${accepted}(${growth})^n`,
+          `${total - accepted}(${growth})^(n − 1)`,
+          `${total} − ${accepted}(${(1 - percent / 100).toFixed(2)})^(n − 1)`,
+        ],
+        explanation: `Shift 1 has zero growth steps. The passing amount in shift n is therefore ${accepted}(${growth})^(n − 1), which is subtracted from the constant total of ${total} kilograms.`,
+      };
+    },
+  },
+  {
+    skill: "Advanced Math",
+    make: (v) => {
+      const interval = 2 + (v % 4);
+      const r = 2 + (v % 3);
+      const start = 7 + 2 * v;
+      const fixed = (v + 2) * 3;
+      return {
+        prompt: `A lab records ${start + fixed} milligrams of a solution at hour 0 and ${start * r ** 2 + fixed} milligrams at hour ${2 * interval}. The record includes a constant ${fixed} milligrams of inactive material. The active material grows by a fixed percentage every ${interval} hours. How many total milligrams does the lab record at hour ${3 * interval}?`,
+        answer: start * r ** 3 + fixed,
+        wrong: [start * r ** 3, start * r ** 2 + fixed, (start + fixed) * r ** 3],
+        explanation: `Remove the constant ${fixed} to find that active material grew by a factor of ${r ** 2} over two intervals. Over three intervals it grows by ${r ** 3}. Add ${fixed} back to obtain the total reading.`,
+      };
+    },
+  },
+);
+
 const VARIANTS = 12;
 const letterChoices = (draft: Draft, seed: number) => {
   const options = [String(draft.answer)];
@@ -311,6 +479,7 @@ export const ORIGINAL_HARD_MATH: ExamQuestion[] = FAMILIES.flatMap((family, fami
       skill: family.skill,
       passage: "",
       prompt: draft.prompt,
+      ...(draft.figure && { figure: draft.figure }),
       explanation: draft.explanation,
       difficulty: "advanced" as const,
     };
@@ -318,4 +487,15 @@ export const ORIGINAL_HARD_MATH: ExamQuestion[] = FAMILIES.flatMap((family, fami
       ? { ...base, choices: [], answer: String(draft.answer), input: "number" as const }
       : { ...base, ...letterChoices(draft, number), input: "choice" as const };
   }),
+);
+export const LEGACY_ORIGINAL_HARD_MATH = ORIGINAL_HARD_MATH.slice(
+  0,
+  REFERENCE_FAMILY_START * VARIANTS,
+);
+export const OLDER_EXAM_REFERENCE_MATH = ORIGINAL_HARD_MATH.slice(
+  REFERENCE_FAMILY_START * VARIANTS,
+  SIMILAR_SKILL_START * VARIANTS,
+);
+export const OLDER_EXAM_SIMILAR_SKILL_MATH = ORIGINAL_HARD_MATH.slice(
+  SIMILAR_SKILL_START * VARIANTS,
 );

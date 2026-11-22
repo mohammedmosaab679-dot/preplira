@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { cleanNumericAnswer, isCorrect, type ExamQuestion } from "@/lib/exam-bank";
+import {
+  cleanNumericAnswer,
+  isCorrect,
+  LEGACY_FRESH_EXAM_CONTENT,
+  type ExamQuestion,
+} from "@/lib/exam-bank";
 import { gradeCreditExam } from "@/lib/exam-credits";
+import { OLDER_EXAM_REFERENCE_MATH } from "@/lib/original-hard-math";
 import {
   advanceExam,
   createAdaptiveExam,
+  createExam,
   createFreeExam,
   createFreshExam,
   examQuestions,
@@ -58,6 +65,56 @@ describe("New Questions exams", { timeout: 120000 }, () => {
     }
   });
 
+  it("accepts exact fractional answers for pumps and mixtures without rounding", () => {
+    let nonTerminating = 0;
+    for (const exam of exams) {
+      for (const q of exam.modules[4]!) {
+        if (q.input !== "number" || (!q.id.includes("-pipes-") && !q.id.includes("-alloy-mix-")))
+          continue;
+        const n = [...q.prompt.matchAll(/\d+/g)].map((match) => Number(match[0]));
+        const pipes = q.id.includes("-pipes-");
+        const top = pipes ? n[1]! * n[2]! * n[3]! : n[2]! * (n[3]! - n[0]!);
+        const bottom = pipes ? n[2]! * n[3]! + n[1]! * n[3]! - n[1]! * n[2]! : n[1]! - n[0]!;
+        expect(
+          isCorrect(q, `${top}/${bottom}`),
+          `${q.id}: stored ${q.answer}, exact ${top}/${bottom}; ${q.prompt}`,
+        ).toBe(true);
+        if (Math.abs(top / bottom - Number((top / bottom).toFixed(2))) > 0.000001) nonTerminating++;
+      }
+    }
+    expect(nonTerminating).toBeGreaterThan(0);
+  });
+
+  it("varies the Math Module 2 family mix and keeps older source-inspired questions out", () => {
+    const lineups = new Set<string>();
+    const families = new Set<string>();
+    let figures = 0;
+    for (const exam of exams) {
+      const math = exam.modules[4]!;
+      const ids = math.map((q) => q.id.split("-f")[0]!);
+      for (const id of ids) families.add(id);
+      lineups.add([...ids].sort().join("|"));
+      figures += math.filter((q) => q.figure).length;
+      expect(
+        math.filter((q) => q.skill === "Geometry and Trigonometry").length,
+      ).toBeGreaterThanOrEqual(3);
+      expect(
+        math.filter((q) => q.skill === "Geometry and Trigonometry").length,
+      ).toBeLessThanOrEqual(4);
+      expect(math.some((q) => q.id.includes("original-hard-math"))).toBe(false);
+    }
+    expect(families.size).toBeGreaterThan(23);
+    expect(lineups.size).toBeGreaterThan(12);
+    expect(figures).toBeGreaterThan(200);
+
+    const older = finish(createFreeExam("full", 1, 1));
+    expect(
+      older.modules[4]!.some((q) =>
+        OLDER_EXAM_REFERENCE_MATH.some((source) => q.id.endsWith("-packet-" + source.id)),
+      ),
+    ).toBe(true);
+  });
+
   it("shows each question in at most 2 of the 200 exams", () => {
     const counts = new Map<string, number>();
     for (const exam of exams) {
@@ -83,6 +140,40 @@ describe("New Questions exams", { timeout: 120000 }, () => {
     }
     const shared = exams.flatMap((exam) => examQuestions(exam).filter((q) => others.has(key(q))));
     expect(shared.map((q) => q.id)).toEqual([]);
+  });
+
+  it("rotates original craft questions only in the older forms", () => {
+    const skills = new Set<string>();
+    for (const form of [1, 2, 3, 4, 5, 6, 301, 302, 400, 500]) {
+      const exam = finish(createFreeExam("full", form, 1));
+      const craft = examQuestions(exam).filter((q) => q.id.includes("-older-craft-"));
+      expect(craft).toHaveLength(2);
+      for (const q of craft) skills.add(q.skill);
+    }
+    expect(skills).toEqual(
+      new Set(["Words in Context", "Text Structure and Purpose", "Cross-Text Connections"]),
+    );
+    expect(
+      exams.some((exam) => examQuestions(exam).some((q) => q.id.includes("older-craft"))),
+    ).toBe(false);
+  });
+
+  it("keeps the legacy form verifiable and accepts the formerly rounded key", () => {
+    const exam = finish(createExam("full", 1, false, 5016 * 104729, LEGACY_FRESH_EXAM_CONTENT));
+    const questions = examQuestions(exam);
+    const q = exam.modules[4]![10]!;
+    expect(q.id).toBe("fresh-math-m2-pipes-f5016-10");
+    expect(isCorrect(q, "20/3")).toBe(true);
+    expect(isCorrect(q, "6.67")).toBe(true);
+    expect(
+      gradeCreditExam({
+        mode: "full",
+        seed: exam.seed,
+        adaptive: false,
+        answers: { [q.id]: "6.67" },
+        questionIds: questions.map((item) => item.id),
+      }).correct,
+    ).toBe(1);
   });
 
   it("can be verified for credits", () => {

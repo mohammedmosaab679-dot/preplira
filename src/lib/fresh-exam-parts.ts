@@ -404,7 +404,98 @@ const VOCAB: [string, number, (n: number, year: number) => string][] = [
     (n, y) => `of the ${n} reviewers in ${y}, most praised and doubted it in equal measure`,
   ],
   ["innovative", 11, (n, y) => `no earlier team had tried its ${n}-step design before ${y}`],
+  [
+    "corroborated",
+    12,
+    (n, y) => `in ${y}, ${n} independent logs recorded the same detail that the team had reported`,
+  ],
+  [
+    "anomalous",
+    13,
+    (n, y) =>
+      `only this result fell outside the range observed in the other ${n} trials conducted in ${y}`,
+  ],
+  [
+    "incremental",
+    14,
+    (n, y) =>
+      `the ${y} revision altered ${n} individual steps without replacing the underlying procedure`,
+  ],
+  [
+    "contingent",
+    15,
+    (n, y) =>
+      `the ${y} recommendation applied only if all ${n} sites retained their existing permits`,
+  ],
+  [
+    "equivocal",
+    16,
+    (n, y) =>
+      `the ${n} observations from ${y} could reasonably support either of two competing explanations`,
+  ],
+  [
+    "intractable",
+    17,
+    (n, y) => `even after ${n} attempts during ${y}, no available method could solve the problem`,
+  ],
+  [
+    "conspicuous",
+    18,
+    (n, y) =>
+      `in ${y}, observers could identify the marker from ${n} meters away without searching for it`,
+  ],
+  [
+    "provisional",
+    19,
+    (n, y) =>
+      `the ${y} classifications were assigned before review and were scheduled to be replaced after ${n} additional reports arrived`,
+  ],
+  [
+    "incongruous",
+    20,
+    (n, y) =>
+      `one label followed the ${y} system while all ${n} labels surrounding it followed a visibly incompatible convention`,
+  ],
+  [
+    "convergent",
+    21,
+    (n, y) =>
+      `methods that began with different assumptions led the ${n} teams to the same conclusion in ${y}`,
+  ],
+  [
+    "circumscribed",
+    22,
+    (n, y) => `the ${y} analysis deliberately covered only the ${n} entries with complete records`,
+  ],
+  [
+    "exhaustive",
+    23,
+    (n, y) =>
+      `the ${y} inventory covered all ${n} known cases, including the ones the earlier summaries had omitted`,
+  ],
+  [
+    "inadvertent",
+    24,
+    (n, y) => `the ${n} omissions in the ${y} report followed from an unnoticed export setting`,
+  ],
+  [
+    "deliberate",
+    25,
+    (n, y) => `the team had chosen and recorded all ${n} exclusions before the ${y} study began`,
+  ],
+  [
+    "counterproductive",
+    26,
+    (n, y) => `a plan meant to save time added ${n} hours to each work cycle in ${y}`,
+  ],
+  [
+    "durable",
+    27,
+    (n, y) => `the markings remained legible after ${n} wash cycles in the ${y} test`,
+  ],
 ];
+
+const LEGACY_VOCAB = VOCAB.slice(0, 12);
 
 export function freshVocabulary(
   r: FreshRandom,
@@ -412,11 +503,13 @@ export function freshVocabulary(
   n: number,
   year: number,
   turn: number,
+  legacy: boolean,
 ): FreshDraft {
-  const [word, sense, clue] = VOCAB[turn % VOCAB.length]!;
+  const words = legacy ? LEGACY_VOCAB : VOCAB;
+  const [word, sense, clue] = words[turn % words.length]!;
   const wrong: string[] = [];
   while (wrong.length < 3) {
-    const [other, otherSense] = r.pick(VOCAB);
+    const [other, otherSense] = r.pick(words);
     if (otherSense !== sense && !wrong.includes(other)) wrong.push(other);
   }
   return {

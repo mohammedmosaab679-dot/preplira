@@ -30,17 +30,13 @@ export default defineConfig({
       load(id) {
         if (id !== "\0" + privatePackId) return null;
         const file = resolve(privatePackDir, "local-data.json");
-        const packet = resolve(privatePackDir, "dsatuz-hard-math.json");
-        if (servePrivatePack && (existsSync(file) || existsSync(packet))) {
-          const local = existsSync(file)
-            ? JSON.parse(readFileSync(file, "utf8"))
-            : { questions: [], papers: [] };
-          if (existsSync(file)) this.addWatchFile(file);
-          if (existsSync(packet)) {
-            this.addWatchFile(packet);
-            local.mathPacket = JSON.parse(readFileSync(packet, "utf8"));
-          }
-          return "export default " + JSON.stringify(local);
+        if (servePrivatePack && existsSync(file)) {
+          const { questions, papers } = JSON.parse(readFileSync(file, "utf8"));
+          const retained = questions.filter(
+            ({ id }: { id: string }) => !id.startsWith("local-pdf-hard-"),
+          );
+          this.addWatchFile(file);
+          return "export default " + JSON.stringify({ questions: retained, papers });
         }
         return 'export default {"questions":[],"papers":[]}';
       },
@@ -51,7 +47,10 @@ export default defineConfig({
           const loopback = ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(
             req.socket.remoteAddress ?? "",
           );
-          const path = name && loopback ? resolve(privatePackDir, "assets", name) : "";
+          const path =
+            name && loopback && !name.startsWith("local-pdf-hard-")
+              ? resolve(privatePackDir, "assets", name)
+              : "";
           if (!path || !existsSync(path)) {
             res.statusCode = 404;
             res.end();
