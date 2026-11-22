@@ -226,21 +226,31 @@ function sketchFor(family: string, a: number, b: number): Sketch | undefined {
         </>,
       ];
     }
-    case "triangle-integer-perimeters":
-    case "sides-from-perimeter": {
-      const perimeter = family === "sides-from-perimeter";
-      const short = perimeter ? a + b : a + 3;
-      const second = perimeter ? short + 3 : short + b;
+    case "panel-area-difference": {
+      const width = 2 * a + b;
+      const height = b + 4;
+      const point = 40 + (220 * a) / width;
       return [
-        perimeter
-          ? `A triangle with sides ${short}, ${second}, and ${short + 5}, beside a similar triangle.`
-          : `Triangle with sides ${short}, ${second}, and unknown length x.`,
+        `Rectangle of width ${width} and height ${height}. A point ${a} units from the top left corner connects to both bottom corners.`,
         <>
-          <path d="M26 116L77 41L143 116Z" />
+          <rect x="40" y="34" width="220" height="92" />
+          <path d={`M40 126L${point} 34L260 126`} />
+          {label((40 + point) / 2, 24, a)}
+          {label(150, 146, width)}
+          {label(279, 83, height)}
+        </>,
+      ];
+    }
+    case "sides-from-perimeter": {
+      const short = a + b;
+      const second = short + 3;
+      return [
+        `A triangle with sides ${short}, ${second}, and ${short + 5}, beside a similar triangle.`,
+        <>
+          <path d="M26 116L77 41L143 116Z M175 116L226 41L292 116Z" />
           {label(42, 76, short)}
           {label(119, 73, second)}
-          {label(85, 139, perimeter ? short + 5 : "x")}
-          {perimeter && <path d="M175 116L226 41L292 116Z" />}
+          {label(85, 139, short + 5)}
         </>,
       ];
     }

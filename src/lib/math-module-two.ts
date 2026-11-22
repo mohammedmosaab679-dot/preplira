@@ -339,34 +339,38 @@ const families: Family[] = [
     },
   },
   {
-    id: "loop-pursuit",
+    id: "print-shop-break-even",
     level: "hard",
     skill: algebra,
     create: (a, b) => {
-      const slow = 12 + 2 * a + b,
-        fast = slow - 6;
-      const result = tenth((fast * slow) / 8);
+      const setup = 3 * b + 5;
+      const firstRate = a + 6;
+      const secondRate = a + 2;
+      const equalOrder = a + b + 5;
+      const smallerOrder = b + 5;
+      const secondSetup = setup + (firstRate - secondRate) * equalOrder;
+      const answer = secondSetup + secondRate * smallerOrder;
       return [
-        `On a circular course, Runner A takes ${fast} seconds per lap and Runner B takes ${slow} seconds per lap. Both run at constant speed in the same direction, with Runner A starting one-quarter lap ahead. How many seconds after the start does Runner A first pass Runner B? Round to the nearest tenth.`,
-        result,
-        [tenth((fast * slow) / 6), tenth((fast * slow) / 24), tenth(slow - fast)],
-        `Runner A needs to gain three-quarters of a lap. Divide that by the relative speed (1/${fast} − 1/${slow}) = 6/(${fast} × ${slow}). The result is ${result} seconds. Adapted from a relative-rate problem by Erik Jacobsen (CC BY-SA 3.0).`,
+        `A community center receives quotes from two print shops. The first charges a setup fee of ${setup} dollars and ${firstRate} dollars per poster. The second has a different setup fee and charges ${secondRate} dollars per poster. The quotes are equal for an order of ${equalOrder} posters. How much does the second shop charge for ${smallerOrder} posters?`,
+        answer,
+        [setup + secondRate * smallerOrder, secondSetup + firstRate * smallerOrder, answer + 4 * a],
+        `At ${equalOrder} posters the second shop saves 4 dollars per poster, so its setup fee is ${setup} + 4 × ${equalOrder} = ${secondSetup} dollars. Add ${secondRate} × ${smallerOrder} to get ${answer} dollars.`,
       ];
     },
   },
   {
-    id: "triangle-integer-perimeters",
+    id: "panel-area-difference",
     level: "hard",
     skill: geo,
     create: (a, b) => {
-      const short = a + 3,
-        long = short + b;
-      const maximum = short + long - 1;
+      const height = b + 4;
+      const width = 2 * a + b;
+      const answer = b * height;
       return [
-        `Two sides of a triangle have lengths ${short} and ${long}. The third side has a positive integer length, and the triangle’s perimeter is less than ${short + long + maximum - 2}. How many different lengths can the third side have?`,
-        maximum - b - 3,
-        [maximum - b - 2, maximum - b - 1, maximum - b + 1],
-        `The triangle inequality requires the third side to be greater than ${b}. The perimeter bound requires that side to be less than ${maximum - 2}. Count the integers from ${b + 1} through ${maximum - 3}, inclusive. Adapted from a triangle-inequality problem by Erik Jacobsen (CC BY-SA 3.0).`,
+        `A rectangular panel is ${width} centimeters wide and ${height} centimeters high. A point on its top edge is ${a} centimeters from the left corner. Segments join this point to both bottom corners, dividing the panel into three triangles. What is twice the positive difference, in square centimeters, between the areas of the two triangles whose bases lie along the top edge?`,
+        answer,
+        [answer / 2, width * height, (width - a) * height],
+        `The outer triangles have bases ${a} and ${width - a} along the top edge. Each has height ${height}. Twice the difference between their areas is (${width - a} − ${a}) × ${height} = ${answer}.`,
       ];
     },
   },

@@ -199,7 +199,11 @@ describe("Numbered exams and competitive rules", () => {
       }
       for (const q of traits) mathFamilies.add(q.id);
     }
-    for (const family of ["loop-pursuit", "triangle-integer-perimeters", "quadratic-regression"]) {
+    for (const family of [
+      "print-shop-break-even",
+      "panel-area-difference",
+      "quadratic-regression",
+    ]) {
       expect(mathFamilies.has(family)).toBe(true);
     }
     expect(mathFamilies.size).toBeGreaterThan(30);
@@ -276,8 +280,8 @@ describe("Numbered exams and competitive rules", () => {
     expect(seen).toEqual(new Set(PUBLIC_DOMAIN_READING.map((q) => q.id)));
   });
   it.each([
-    ["loop-pursuit", 30.875],
-    ["triangle-integer-perimeters", 6],
+    ["print-shop-break-even", 86],
+    ["panel-area-difference", 21],
     ["quadratic-regression", 76],
   ] as const)("checks the first %s answer against an independent calculation", (family, value) => {
     const question = MATH_MODULE_TWO_BANK.find((q) => q.id === `module-two-${family}-1`)!;
