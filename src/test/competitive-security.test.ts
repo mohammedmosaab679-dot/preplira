@@ -112,6 +112,72 @@ describe("Competitive credit security", () => {
     );
   });
 
+  it("saves or trades only duplicate discounts and multipliers, exactly once", async () => {
+    const student = "00000000-0000-4000-8000-000000009906";
+    await admin();
+    await db.exec(`INSERT INTO auth.users VALUES ('${student}','duplicates@example.test','{"account_type":"student"}');
+      UPDATE profiles SET credits=10000,store_pro_discount=50,store_boost=2,
+      store_boost_until=now()+interval '1 hour' WHERE id='${student}'`);
+    const oldExpiry = await scalar(`SELECT store_boost_until FROM profiles WHERE id='${student}'`);
+    await user(student);
+    // Choose deterministic rolls on the Master crate's normal odds table.
+    const draw = async (range: [number, number], prize: number, pool: number, id: string) => {
+      const found = await scalar(`SELECT i FROM generate_series(1,1000) AS i
+        CROSS JOIN LATERAL (SELECT setseed(i::float8/1000) AS reset) s
+        CROSS JOIN LATERAL (SELECT floor(random()*10000+i*0) AS tier_roll,
+          floor(random()*${pool}) AS prize_roll FROM (SELECT s.reset) AS seeded) r
+        WHERE tier_roll >= ${range[0]} AND tier_roll < ${range[1]} AND prize_roll = ${prize}
+        LIMIT 1`);
+      expect(found).toBeTruthy();
+      await db.exec(`SELECT setseed(${found}::float8/1000)`);
+      return scalar(`SELECT draw_credit_store('master','${id}')`);
+    };
+    const discount = "00000000-0000-4000-8000-000000000030";
+    const boost = "00000000-0000-4000-8000-000000000031";
+    const credits = "00000000-0000-4000-8000-000000000032";
+    const act = (id: string, action: string) =>
+      scalar(`SELECT resolve_credit_store_duplicate('${id}','${action}')`);
+
+    expect(await draw([9500, 10000], 1, 4, discount)).toMatchObject({
+      reward: "pro50",
+      duplicate: { id: discount, tradeCredits: 500 },
+      status: { balance: 7500 },
+    });
+    await user(b);
+    await expect(act(discount, "trade")).rejects.toThrow("Saved reward not found");
+    await user(student);
+    expect(await act(discount, "save")).toMatchObject({ savedRewards: [{ id: discount }] });
+    await expect(act(discount, "use")).rejects.toThrow("already have this discount");
+    expect(await act(discount, "trade")).toMatchObject({ balance: 8000, savedRewards: [] });
+    expect(await act(discount, "trade")).toMatchObject({ balance: 8000 });
+
+    expect(await draw([7800, 9500], 0, 4, boost)).toMatchObject({
+      reward: "boost2",
+      duplicate: { id: boost, tradeCredits: 300 },
+      status: { balance: 5500 },
+    });
+    expect(await scalar(`SELECT store_boost_until FROM profiles WHERE id='${student}'`)).toEqual(
+      oldExpiry,
+    );
+    await expect(act(boost, "use")).rejects.toThrow("active boost ends");
+    expect(await act(boost, "save")).toMatchObject({ savedRewards: [{ id: boost }] });
+
+    await admin();
+    await db.exec(
+      `UPDATE profiles SET store_boost_until = now()-interval '1 second' WHERE id='${student}'`,
+    );
+    await user(student);
+    expect(await act(boost, "use")).toMatchObject({ boost: 2, savedRewards: [] });
+    expect(await act(boost, "trade")).toMatchObject({ balance: 5500, boost: 2 });
+    expect(await draw([7800, 9500], 1, 4, credits)).toMatchObject({
+      reward: "credit300",
+      duplicate: null,
+      status: { balance: 3300, savedRewards: [] },
+    });
+    await admin();
+    await db.exec(`DELETE FROM auth.users WHERE id='${student}'`);
+  });
+
   it("blocks browser grading, secret papers and credit changes", async () => {
     await user(a);
     await expect(

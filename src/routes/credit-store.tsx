@@ -13,6 +13,7 @@ import { useAccountRole } from "@/hooks/use-account-role";
 import {
   creditStoreKey,
   drawStoreReward,
+  resolveStoreReward,
   saveStoreAvatarColor,
   useCreditStore,
 } from "@/hooks/use-credit-store";
@@ -25,6 +26,8 @@ import {
   type AvatarColor,
   type StoreKind,
   type StoreReceipt,
+  type SavedStoreReward,
+  type StoreRewardAction,
 } from "@/lib/credit-store";
 
 export const Route = createFileRoute("/credit-store")({
@@ -56,8 +59,9 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
   const store = useCreditStore(userId);
   const { data: status, refetch } = store;
   const [selected, select] = useState<Crate | null>(null);
-  const [busy, setBusy] = useState<StoreKind | "color" | null>(null);
+  const [busy, setBusy] = useState<StoreKind | "color" | "reward" | null>(null);
   const [error, setError] = useState("");
+  const [rewardMessage, setRewardMessage] = useState("");
   const [receipt, setReceipt] = useState<StoreReceipt | null>(null);
   const [skipped, setSkipped] = useState(false);
   const [alwaysSkip, setAlwaysSkip] = useState(false);
@@ -84,11 +88,21 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
     return () => window.clearTimeout(wake);
   }, [status?.resetsAt, refetch]);
 
+  useEffect(() => {
+    if (!status?.boostUntil || status.boost <= 1) return;
+    const wake = window.setTimeout(
+      () => void refetch(),
+      Math.max(1_000, Date.parse(status.boostUntil) - Date.now()),
+    );
+    return () => window.clearTimeout(wake);
+  }, [status?.boostUntil, status?.boost, refetch]);
+
   async function collect(kind: StoreKind) {
     if (!userId || !status || opening.current) return;
     opening.current = true;
     setBusy(kind);
     setSkipped(false);
+    setRewardMessage("");
     setError("");
     const storageKey = `preplira:credit-draw:${userId}:${kind}`;
     let requestId = pending.current[kind] ?? crypto.randomUUID();
@@ -149,6 +163,38 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
     }
   }
 
+  async function manageReward(reward: SavedStoreReward, action: StoreRewardAction) {
+    if (!userId || opening.current) return;
+    opening.current = true;
+    setBusy("reward");
+    setRewardMessage("");
+    setError("");
+    try {
+      const updated = await resolveStoreReward(reward.id, action);
+      queryClient.setQueryData(creditStoreKey(userId), updated);
+      const name = rewardName(reward.reward);
+      if (action === "trade") {
+        setRewardMessage(
+          updated.creatorMode
+            ? `${name} traded in test mode.`
+            : `${name} traded for ${reward.tradeCredits} credits.`,
+        );
+      } else {
+        setRewardMessage(action === "save" ? `${name} saved for later.` : `${name} activated.`);
+      }
+      if (receipt?.duplicate?.id === reward.id && selected) {
+        select(null);
+        setReceipt(null);
+      }
+    } catch (problem) {
+      const failure = problem as { message?: string };
+      setError(failure?.message || "The reward could not be updated. Try again.");
+    } finally {
+      opening.current = false;
+      setBusy(null);
+    }
+  }
+
   let canRetry = Boolean(selected && pending.current[selected.id]);
   if (selected && userId && !canRetry && typeof window !== "undefined") {
     try {
@@ -159,6 +205,12 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
     status && selected && (status.creatorMode || status.balance >= selected.cost || canRetry),
   );
   const cutscene = selected !== null && (busy === selected.id || receipt !== null);
+  const duplicate = receipt?.duplicate;
+  const receiptMessage = receipt
+    ? duplicate
+      ? `Duplicate reward. Trade it for ${duplicate.tradeCredits} credits or save it for later.`
+      : `${rewardName(receipt.reward)} added to your account.`
+    : "";
   const wheelResult = spinning ? null : status?.spin;
   const wheelIndex = WHEEL_REWARDS.findIndex((reward) => reward === wheelResult?.rolledReward);
   const restingAngle = wheelIndex < 0 ? 0 : 360 - (wheelIndex * 120 + 60);
@@ -289,6 +341,65 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
         </div>
       </section>
 
+      {status?.savedRewards !== undefined && (
+        <section className="teacher-panel mt-8" aria-labelledby="saved-store-rewards">
+          <h2 id="saved-store-rewards" className="font-display text-2xl">
+            Saved rewards
+          </h2>
+          <p role="status" className={rewardMessage ? "mt-2 text-sm" : "sr-only"}>
+            {rewardMessage}
+          </p>
+          {status.savedRewards.length ? (
+            <ul className="mt-3 grid gap-3">
+              {status.savedRewards.map((reward) => {
+                const useBlocked = reward.reward.startsWith("boost")
+                  ? status.boost > 1 && Date.parse(status.boostUntil ?? "") > Date.now()
+                  : (status.effectiveDiscount ?? status.discount) >= Number(reward.reward.slice(3));
+                return (
+                  <li
+                    key={reward.id}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line p-3"
+                  >
+                    <div>
+                      <p className="font-semibold">{rewardName(reward.reward)}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {REWARD_TIERS[reward.tier]?.name} reward
+                        {useBlocked &&
+                          (reward.reward.startsWith("boost")
+                            ? " · Use once your current boost ends"
+                            : " · You already have this discount or a better one")}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        className="lab-button-secondary"
+                        disabled={Boolean(busy)}
+                        onClick={() => void manageReward(reward, "trade")}
+                      >
+                        Trade for {reward.tradeCredits} credits
+                      </button>
+                      <button
+                        type="button"
+                        className="lab-button"
+                        disabled={Boolean(busy) || useBlocked}
+                        onClick={() => void manageReward(reward, "use")}
+                      >
+                        Activate
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="mt-2 text-sm text-muted-foreground">
+              Duplicate discounts and boosts you keep will appear here.
+            </p>
+          )}
+        </section>
+      )}
+
       <section className="teacher-panel mt-8" aria-labelledby="store-inventory-title">
         <h2 id="store-inventory-title" className="font-display text-2xl">
           Your upgrades
@@ -361,7 +472,7 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
             </DialogTitle>
             <DialogDescription className={cutscene ? "sr-only" : undefined}>
               {receipt
-                ? `${rewardName(receipt.reward)} added to your account.`
+                ? receiptMessage
                 : busy
                   ? "Opening your crate…"
                   : status?.creatorMode
@@ -375,11 +486,7 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
               </button>
             )}
             <p className="sr-only" role="status">
-              {receipt
-                ? `${rewardName(receipt.reward)} added to your account.`
-                : cutscene
-                  ? "Opening your crate…"
-                  : ""}
+              {receipt ? receiptMessage : cutscene ? "Opening your crate…" : ""}
             </p>
             {receipt ? (
               <div className="credit-crate-result text-center">
@@ -390,9 +497,40 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
                   </span>{" "}
                   · {REWARD_TIERS[receipt.tier]?.name} reward
                 </p>
-                <button type="button" className="lab-button mt-4" onClick={() => select(null)}>
-                  Done
-                </button>
+                {duplicate ? (
+                  <>
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      You already have this reward or a better one.
+                    </p>
+                    {error && (
+                      <p role="alert" className="mt-2 text-sm text-tomato">
+                        {error}
+                      </p>
+                    )}
+                    <div className="mt-4 flex flex-wrap justify-center gap-2">
+                      <button
+                        type="button"
+                        className="lab-button-secondary"
+                        disabled={Boolean(busy)}
+                        onClick={() => void manageReward(duplicate, "save")}
+                      >
+                        Save for later
+                      </button>
+                      <button
+                        type="button"
+                        className="lab-button"
+                        disabled={Boolean(busy)}
+                        onClick={() => void manageReward(duplicate, "trade")}
+                      >
+                        Trade for {duplicate.tradeCredits} credits
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <button type="button" className="lab-button mt-4" onClick={() => select(null)}>
+                    Done
+                  </button>
+                )}
               </div>
             ) : !cutscene ? (
               <>
@@ -422,8 +560,8 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
                       ))}
                     </ul>
                     <p className="mt-3 text-xs text-muted-foreground">
-                      A duplicate upgrade or a weaker discount or boost converts to credits in the
-                      same tier. Practice boosts keep the rolling daily practice cap.
+                      Duplicate discounts and credit multipliers can be traded for credits or saved
+                      for later. Practice boosts keep the rolling daily practice cap.
                     </p>
                   </details>
                 )}

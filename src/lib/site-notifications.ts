@@ -10,10 +10,31 @@ type SiteNotification = {
   title: string;
   body: string;
   kind: "Update" | "Event";
-  to: "/competitive" | "/rewards" | "/mock-exam" | "/tournaments";
+  to: "/competitive" | "/rewards" | "/mock-exam" | "/tournaments" | "/credit-store";
 };
 
 const updates: SiteNotification[] = [
+  {
+    id: "duplicate-crate-rewards",
+    title: "Keep or trade duplicate crate rewards",
+    body: "Save duplicate Pro discounts and credit multipliers for later, or trade them for 50–500 credits based on rarity.",
+    kind: "Update",
+    to: "/credit-store",
+  },
+  {
+    id: "crate-reveal-and-wheel",
+    title: "New crate looks and reward effects",
+    body: "Each crate tier has its own look, and Insane rewards now glow pink. The Credit Store also has a free daily wheel and shows your credit balance.",
+    kind: "Update",
+    to: "/credit-store",
+  },
+  {
+    id: "module-two-and-craft-revision",
+    title: "Harder Module 2 practice",
+    body: "The 200 New Questions exams have tougher reading choices, more varied math, and better fraction grading. Older forms now rotate new Craft and Structure and hard math questions.",
+    kind: "Update",
+    to: "/mock-exam",
+  },
   {
     id: "tournament-arena-and-rank-badges",
     title: "The tournament arena is open",

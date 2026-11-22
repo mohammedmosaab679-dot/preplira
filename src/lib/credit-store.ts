@@ -48,7 +48,15 @@ export const AVATAR_COLORS = {
 } as const;
 export type AvatarColor = keyof typeof AVATAR_COLORS;
 export type StoreKind = (typeof CRATES)[number]["id"] | "wheel";
-export type StoreReceipt = { kind: StoreKind; reward: string; tier: number; rolledReward: string };
+export type SavedStoreReward = { id: string; reward: string; tier: number; tradeCredits: number };
+export type StoreRewardAction = "save" | "trade" | "use";
+export type StoreReceipt = {
+  kind: StoreKind;
+  reward: string;
+  tier: number;
+  rolledReward: string;
+  duplicate?: SavedStoreReward | null;
+};
 export type StoreStatus = {
   balance: number;
   creatorMode?: boolean;
@@ -56,6 +64,8 @@ export type StoreStatus = {
   colorUnlocked: boolean;
   color: AvatarColor;
   discount: number;
+  effectiveDiscount?: number;
+  savedRewards?: SavedStoreReward[];
   rankUpgrade: boolean;
   boost: number;
   boostUntil: string | null;

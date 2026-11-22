@@ -1,7 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import type { AvatarColor, StoreKind, StoreReceipt, StoreStatus } from "@/lib/credit-store";
+import type {
+  AvatarColor,
+  StoreKind,
+  StoreReceipt,
+  StoreRewardAction,
+  StoreStatus,
+} from "@/lib/credit-store";
 
 export const creditStoreKey = (userId?: string) => ["credit-store", userId] as const;
 const db = supabase as unknown as SupabaseClient;
@@ -28,6 +34,15 @@ export async function drawStoreReward(kind: StoreKind, requestId: string) {
   });
   if (error) throw error;
   return data as StoreReceipt & { status: StoreStatus };
+}
+
+export async function resolveStoreReward(id: string, action: StoreRewardAction) {
+  const { data, error } = await db.rpc("resolve_credit_store_duplicate", {
+    _request_id: id,
+    _action: action,
+  });
+  if (error) throw error;
+  return data as StoreStatus;
 }
 
 export async function saveStoreAvatarColor(color: AvatarColor) {
