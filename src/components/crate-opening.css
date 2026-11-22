@@ -779,6 +779,7 @@
   mask-image: radial-gradient(circle at 50% 55%, #000 8%, transparent 52%);
 }
 .crate-stage[data-phase="open"][data-rarity="epic"] .crate-stage-rays,
+.crate-stage[data-phase="open"][data-rarity="legendary"] .crate-stage-rays,
 .crate-stage[data-phase="open"][data-rarity="master"] .crate-stage-rays {
   animation:
     crate-rays-in var(--stage-time) ease-out both,
@@ -852,7 +853,7 @@
   --flash-strength: 0.85;
   --rays-strength: 0.75;
 }
-.credit-crate-dialog[data-prize-tier="3"] .crate-stage {
+.crate-stage[data-rarity="legendary"] {
   --flash-strength: 0.7;
   --rays-strength: 0.6;
 }
@@ -995,6 +996,23 @@
     repeating-linear-gradient(45deg, transparent 0 13px, #e3c9ff26 13px 14px),
     repeating-linear-gradient(-45deg, transparent 0 13px, #e3c9ff26 13px 14px),
     radial-gradient(ellipse at 50% 35%, #c77dff33, transparent 70%);
+}
+.credit-crate--legendary .crate-vault-face {
+  --wood-light: #ed72b5;
+  --wood: #b42c7b;
+  --wood-dark: #55103e;
+  --iron: #ffc6e7;
+  --rivet: #fff1fa;
+  --inlay:
+    repeating-linear-gradient(60deg, transparent 0 15px, #ffd5ee33 15px 16px),
+    linear-gradient(125deg, transparent 25%, #ffb5e054 48%, transparent 68%);
+  border-color: #ffa8d9;
+}
+.credit-crate--legendary .crate-vault-lock {
+  background: linear-gradient(160deg, #932c69, #421031 70%);
+}
+.credit-crate--legendary .crate-vault-shackle {
+  border-color: #ffd5ed;
 }
 .credit-crate--master .crate-vault-face {
   /* Gold-leaf crate with heavy gold plating, filigree and a bright highlight. */

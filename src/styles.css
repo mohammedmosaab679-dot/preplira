@@ -4504,6 +4504,7 @@ html:not(.dark) .arcade-world .tournament-phase--canceled {
 .credit-crate--common { --crate-glow: #c4cad6; }
 .credit-crate--rare { --crate-glow: #4fa3ff; }
 .credit-crate--epic { --crate-glow: #b26bff; }
+.credit-crate--legendary { --crate-glow: #ff63bf; }
 .credit-crate--master { --crate-glow: #ffc93c; }
 .credit-crate {
   padding: 18px;

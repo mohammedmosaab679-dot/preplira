@@ -134,6 +134,13 @@
       "when": 1794845400000,
       "tag": "0018_saved_credit_store_rewards",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1794845460000,
+      "tag": "0019_legendary_credit_crate",
+      "breakpoints": true
     }
   ]
 }

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { BadgeCheck, Box, Crown, Gem, Gift, Sparkles, UserRound } from "lucide-react";
+import { BadgeCheck, Box, Crown, Gem, Gift, Sparkles, Star, UserRound } from "lucide-react";
 import { CrateOpening, REWARD_RARITY } from "@/components/CrateOpening";
 
 const SKIP_KEY = "preplira:skip-crate-animation";
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/credit-store")({
   head: () => ({ meta: [{ title: "Credit Store & Daily Wheel | Preplira" }] }),
 });
 
-const marks = { common: Box, rare: Gem, epic: Sparkles, master: Crown };
+const marks = { common: Box, rare: Gem, epic: Sparkles, legendary: Star, master: Crown };
 type Crate = (typeof CRATES)[number];
 const percent = new Intl.NumberFormat("en", { maximumFractionDigits: 4 });
 
@@ -494,8 +494,9 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
                 <p className="mt-1 text-sm text-muted-foreground">
                   <span style={{ color: REWARD_RARITY[receipt.tier]?.color }}>
                     {REWARD_RARITY[receipt.tier]?.name}
-                  </span>{" "}
-                  · {REWARD_TIERS[receipt.tier]?.name} reward
+                  </span>
+                  {REWARD_RARITY[receipt.tier]?.name !== REWARD_TIERS[receipt.tier]?.name &&
+                    ` · ${REWARD_TIERS[receipt.tier]?.name} reward`}
                 </p>
                 {duplicate ? (
                   <>

@@ -9,7 +9,7 @@ export const REWARD_RARITY = [
   { name: "Basic", color: "#c4cad6", locks: 1 },
   { name: "Rare", color: "#4fa3ff", locks: 2 },
   { name: "Epic", color: "#b26bff", locks: 3 },
-  { name: "Epic", color: "#ff63bf", locks: 3 },
+  { name: "Legendary", color: "#ff63bf", locks: 3 },
   { name: "Master", color: "#ffc93c", locks: 4 },
 ] as const;
 

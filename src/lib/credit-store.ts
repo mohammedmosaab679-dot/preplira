@@ -2,7 +2,8 @@ export const CRATES = [
   { id: "common", name: "Common", cost: 250, odds: [7000, 2400, 500, 90, 10] },
   { id: "rare", name: "Rare", cost: 500, odds: [4800, 3600, 1300, 275, 25] },
   { id: "epic", name: "Epic", cost: 1000, odds: [2500, 4000, 2600, 750, 150] },
-  { id: "master", name: "Master", cost: 2500, odds: [1000, 2500, 4300, 1700, 500] },
+  { id: "legendary", name: "Legendary", cost: 2000, odds: [1800, 3200, 3600, 1140, 260] },
+  { id: "master", name: "Master", cost: 3000, odds: [1000, 2500, 4300, 1700, 500] },
 ] as const;
 
 export const REWARD_TIERS = [
@@ -19,7 +20,7 @@ export const REWARD_TIERS = [
     rewards: { credit100: "+100 credits", credit200: "+200 credits", pro10: "10% off Pro" },
   },
   {
-    name: "Insane",
+    name: "Legendary",
     rewards: {
       boost2: "2× practice credits for 24 hours",
       credit300: "+300 credits",

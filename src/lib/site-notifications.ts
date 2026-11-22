@@ -15,6 +15,13 @@ type SiteNotification = {
 
 const updates: SiteNotification[] = [
   {
+    id: "legendary-pink-crate",
+    title: "The pink Legendary crate is here",
+    body: "Legendary costs 2,000 credits and offers better odds than Epic. Master costs 3,000 credits and still has the best odds. Pink reveals now say Legendary.",
+    kind: "Update",
+    to: "/credit-store",
+  },
+  {
     id: "duplicate-crate-rewards",
     title: "Keep or trade duplicate crate rewards",
     body: "Save duplicate Pro discounts and credit multipliers for later, or trade them for 50–500 credits based on rarity.",
@@ -24,7 +31,7 @@ const updates: SiteNotification[] = [
   {
     id: "crate-reveal-and-wheel",
     title: "New crate looks and reward effects",
-    body: "Each crate tier has its own look, and Insane rewards now glow pink. The Credit Store also has a free daily wheel and shows your credit balance.",
+    body: "Each crate tier has its own look, and Legendary rewards glow pink. The Credit Store also has a free daily wheel and shows your credit balance.",
     kind: "Update",
     to: "/credit-store",
   },

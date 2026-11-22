@@ -120,8 +120,14 @@ describe("Competitive credit security", () => {
       store_boost_until=now()+interval '1 hour' WHERE id='${student}'`);
     const oldExpiry = await scalar(`SELECT store_boost_until FROM profiles WHERE id='${student}'`);
     await user(student);
-    // Choose deterministic rolls on the Master crate's normal odds table.
-    const draw = async (range: [number, number], prize: number, pool: number, id: string) => {
+    // Choose deterministic rolls on the normal crate odds tables.
+    const draw = async (
+      range: [number, number],
+      prize: number,
+      pool: number,
+      id: string,
+      kind = "master",
+    ) => {
       const found = await scalar(`SELECT i FROM generate_series(1,1000) AS i
         CROSS JOIN LATERAL (SELECT setseed(i::float8/1000) AS reset) s
         CROSS JOIN LATERAL (SELECT floor(random()*10000+i*0) AS tier_roll,
@@ -130,7 +136,7 @@ describe("Competitive credit security", () => {
         LIMIT 1`);
       expect(found).toBeTruthy();
       await db.exec(`SELECT setseed(${found}::float8/1000)`);
-      return scalar(`SELECT draw_credit_store('master','${id}')`);
+      return scalar(`SELECT draw_credit_store('${kind}','${id}')`);
     };
     const discount = "00000000-0000-4000-8000-000000000030";
     const boost = "00000000-0000-4000-8000-000000000031";
@@ -141,20 +147,20 @@ describe("Competitive credit security", () => {
     expect(await draw([9500, 10000], 1, 4, discount)).toMatchObject({
       reward: "pro50",
       duplicate: { id: discount, tradeCredits: 500 },
-      status: { balance: 7500 },
+      status: { balance: 7000 },
     });
     await user(b);
     await expect(act(discount, "trade")).rejects.toThrow("Saved reward not found");
     await user(student);
     expect(await act(discount, "save")).toMatchObject({ savedRewards: [{ id: discount }] });
     await expect(act(discount, "use")).rejects.toThrow("already have this discount");
-    expect(await act(discount, "trade")).toMatchObject({ balance: 8000, savedRewards: [] });
-    expect(await act(discount, "trade")).toMatchObject({ balance: 8000 });
+    expect(await act(discount, "trade")).toMatchObject({ balance: 7500, savedRewards: [] });
+    expect(await act(discount, "trade")).toMatchObject({ balance: 7500 });
 
     expect(await draw([7800, 9500], 0, 4, boost)).toMatchObject({
       reward: "boost2",
       duplicate: { id: boost, tradeCredits: 300 },
-      status: { balance: 5500 },
+      status: { balance: 4500 },
     });
     expect(await scalar(`SELECT store_boost_until FROM profiles WHERE id='${student}'`)).toEqual(
       oldExpiry,
@@ -168,11 +174,24 @@ describe("Competitive credit security", () => {
     );
     await user(student);
     expect(await act(boost, "use")).toMatchObject({ boost: 2, savedRewards: [] });
-    expect(await act(boost, "trade")).toMatchObject({ balance: 5500, boost: 2 });
+    expect(await act(boost, "trade")).toMatchObject({ balance: 4500, boost: 2 });
     expect(await draw([7800, 9500], 1, 4, credits)).toMatchObject({
       reward: "credit300",
       duplicate: null,
-      status: { balance: 3300, savedRewards: [] },
+      status: { balance: 1800, savedRewards: [] },
+    });
+    const legendary = "00000000-0000-4000-8000-000000000033";
+    await expect(db.exec(`SELECT draw_credit_store('legendary','${legendary}')`)).rejects.toThrow(
+      "Not enough credits",
+    );
+    await admin();
+    await db.exec(`UPDATE profiles SET credits=2000 WHERE id='${student}'`);
+    await user(student);
+    expect(await draw([9740, 9850], 0, 4, legendary, "legendary")).toMatchObject({
+      kind: "legendary",
+      tier: 4,
+      reward: "credit500",
+      status: { balance: 500 },
     });
     await admin();
     await db.exec(`DELETE FROM auth.users WHERE id='${student}'`);
