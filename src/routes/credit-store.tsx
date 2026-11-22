@@ -155,6 +155,9 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
       canRetry = Boolean(sessionStorage.getItem(`preplira:credit-draw:${userId}:${selected.id}`));
     } catch {}
   }
+  const canOpen = Boolean(
+    status && selected && (status.creatorMode || status.balance >= selected.cost || canRetry),
+  );
   const cutscene = selected !== null && (busy === selected.id || receipt !== null);
   const wheelResult = spinning ? null : status?.spin;
   const wheelIndex = WHEEL_REWARDS.findIndex((reward) => reward === wheelResult?.rolledReward);
@@ -172,7 +175,10 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
         </Link>
         {status && (
           <div className="inline-flex items-center gap-2 font-semibold">
-            <CreditToken /> {status.balance.toLocaleString()} credits available
+            <CreditToken />{" "}
+            {status.creatorMode
+              ? "Unlimited test credits"
+              : `${status.balance.toLocaleString()} credits available`}
           </div>
         )}
         {!signedIn && (
@@ -358,7 +364,9 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
                 ? `${rewardName(receipt.reward)} added to your account.`
                 : busy
                   ? "Opening your crate…"
-                  : `Opening costs ${selected.cost.toLocaleString()} credits.`}
+                  : status?.creatorMode
+                    ? "Open with your Creator test credits."
+                    : `Opening costs ${selected.cost.toLocaleString()} credits.`}
             </DialogDescription>
             <CrateOpening opening={busy === selected.id} receipt={receipt} />
             {receipt && !skipped && !alwaysSkip && (
@@ -446,16 +454,10 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
                   <button
                     type="button"
                     className="lab-button"
-                    disabled={
-                      !status || Boolean(busy) || (status.balance < selected.cost && !canRetry)
-                    }
+                    disabled={Boolean(busy) || !canOpen}
                     onClick={() => void collect(selected.id)}
                   >
-                    {busy
-                      ? "Opening…"
-                      : status && status.balance < selected.cost && !canRetry
-                        ? "Not enough credits"
-                        : "Open crate"}
+                    {busy ? "Opening…" : status && !canOpen ? "Not enough credits" : "Open crate"}
                   </button>
                 )}
               </>

@@ -18,8 +18,11 @@ import {
 export function AccountMenu({ returnTo }: { returnTo: string }) {
   const { user, loading } = useAuth();
   const { role } = useAccountRole(user);
-  const balance = useCreditStore(role === "student" ? user?.id : undefined, 30_000).data?.balance;
-  const formattedBalance = balance?.toLocaleString("en-US");
+  const wallet = useCreditStore(role === "student" ? user?.id : undefined, 30_000).data;
+  const formattedBalance = wallet?.creatorMode ? "∞" : wallet?.balance.toLocaleString("en-US");
+  const balanceLabel = wallet?.creatorMode
+    ? "Unlimited test credits"
+    : `${formattedBalance} credits available`;
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -63,8 +66,8 @@ export function AccountMenu({ returnTo }: { returnTo: string }) {
         <Link
           to="/credit-store"
           className="lab-credit-balance"
-          aria-label={`${formattedBalance} credits available. Open Credit Store`}
-          title={`${formattedBalance} credits available`}
+          aria-label={`${balanceLabel}. Open Credit Store`}
+          title={balanceLabel}
         >
           <CreditToken className="size-5 shrink-0" />
           <span>{formattedBalance}</span>

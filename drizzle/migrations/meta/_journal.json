@@ -120,6 +120,13 @@
       "when": 1794845280000,
       "tag": "0016_credit_store",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1794845340000,
+      "tag": "0017_creator_credit_wallet",
+      "breakpoints": true
     }
   ]
 }

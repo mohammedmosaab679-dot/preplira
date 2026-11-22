@@ -51,6 +51,7 @@ export type StoreKind = (typeof CRATES)[number]["id"] | "wheel";
 export type StoreReceipt = { kind: StoreKind; reward: string; tier: number; rolledReward: string };
 export type StoreStatus = {
   balance: number;
+  creatorMode?: boolean;
   avatar: boolean;
   colorUnlocked: boolean;
   color: AvatarColor;

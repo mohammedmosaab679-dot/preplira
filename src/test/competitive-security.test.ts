@@ -41,6 +41,36 @@ afterAll(async () => {
   await db?.close();
 });
 describe("Competitive credit security", () => {
+  it("keeps Creator test spending outside student balances and rankings", async () => {
+    const creator = "00000000-0000-4000-8000-000000009905";
+    await admin();
+    await db.exec(
+      `INSERT INTO auth.users VALUES ('${creator}','creator@example.test','{"account_type":"student"}')`,
+    );
+    await user(creator);
+    await expect(
+      db.exec(`UPDATE profiles SET creator_mode=true WHERE id='${creator}'`),
+    ).rejects.toThrow();
+    await expect(db.exec("SELECT draw_credit_store('master',gen_random_uuid())")).rejects.toThrow(
+      "Not enough credits",
+    );
+    await admin();
+    await db.exec(`UPDATE profiles SET creator_mode=true WHERE id='${creator}'`);
+    await user(creator);
+    expect(await scalar("SELECT credit_store_status()->>'creatorMode'")).toBe("true");
+    expect(
+      await scalar("SELECT draw_credit_store('master',gen_random_uuid())->'status'->>'balance'"),
+    ).toBe("0");
+    expect(await scalar("SELECT redeem_credit_reward('grammar-rescue')")).toBe(0);
+    expect(await scalar("SELECT redeem_credit_reward('grammar-rescue')")).toBe(0);
+    expect(await scalar(`SELECT lifetime_credits FROM profiles WHERE id='${creator}'`)).toBe(0);
+    expect(
+      await scalar("SELECT creator_mode FROM student_credit_leaderboard_with_creator() LIMIT 1"),
+    ).toBe(true);
+    await user(b);
+    expect(await scalar("SELECT credit_store_status()->>'creatorMode'")).toBe("false");
+  });
+
   it("charges a crate once and saves only one free wheel prize per Cairo day", async () => {
     const student = "00000000-0000-4000-8000-000000009904";
     const request = "00000000-0000-4000-8000-000000000020";

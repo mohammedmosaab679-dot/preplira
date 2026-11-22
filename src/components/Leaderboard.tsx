@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { AVATAR_COLORS, type AvatarColor } from "@/lib/credit-store";
 import { Link } from "@tanstack/react-router";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { RefreshCw, Trophy } from "lucide-react";
+import { Crown, RefreshCw, Trophy } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { creditRank } from "@/lib/competitive";
@@ -12,6 +12,7 @@ type Row = {
   id: string;
   display_name: string | null;
   country: string | null;
+  creator_mode?: boolean;
   lifetime_credits: number;
   credits: number;
   profile_frame: string | null;
@@ -36,8 +37,11 @@ export function Leaderboard() {
     }
     try {
       const client = supabase as unknown as SupabaseClient;
-      let result = await client.rpc("student_credit_store_leaderboard");
-      if (result.error?.code === "PGRST202") result = await client.rpc("student_credit_leaderboard");
+      let result = await client.rpc("student_credit_leaderboard_with_creator");
+      if (result.error?.code === "PGRST202")
+        result = await client.rpc("student_credit_store_leaderboard");
+      if (result.error?.code === "PGRST202")
+        result = await client.rpc("student_credit_leaderboard");
       if (result.error) throw result.error;
       setRows(result.data as Row[]);
     } catch {
@@ -51,6 +55,7 @@ export function Leaderboard() {
   useEffect(() => {
     void load();
   }, [load]);
+  let place = 0;
   return (
     <section id="ranks">
       <div className="flex items-start justify-between gap-4">
@@ -99,7 +104,8 @@ export function Leaderboard() {
             </p>
           </div>
         ) : (
-          rows.map((row, index) => {
+          rows.map((row) => {
+            const index = row.creator_mode ? null : place++;
             const rank = creditRank(row.lifetime_credits, row.store_rank_upgrade);
             return (
               <article
@@ -107,7 +113,13 @@ export function Leaderboard() {
                 className={`flex flex-wrap items-center gap-4 border-b border-line px-5 py-4 last:border-b-0 ${row.id === userId ? "bg-butter/15" : ""}`}
               >
                 <span className="w-8 font-mono text-sm text-muted-foreground">
-                  {index < 3 ? ["🥇", "🥈", "🥉"][index] : `#${index + 1}`}
+                  {index === null ? (
+                    <Crown size={19} className="text-moss" aria-hidden="true" />
+                  ) : index < 3 ? (
+                    ["🥇", "🥈", "🥉"][index]
+                  ) : (
+                    `#${index + 1}`
+                  )}
                 </span>
                 <span
                   style={
@@ -123,9 +135,16 @@ export function Leaderboard() {
                   {(row.display_name || "S").charAt(0).toUpperCase()}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-sm font-semibold">
-                    {row.display_name || "Student"}
-                    {row.id === userId ? " · you" : ""}
+                  <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                    <span className="min-w-0 truncate">
+                      {row.display_name || "Student"}
+                      {row.id === userId ? " · you" : ""}
+                    </span>
+                    {row.creator_mode && (
+                      <span className="rounded-full border border-moss/30 bg-moss/10 px-2 py-0.5 text-xs font-semibold text-moss">
+                        Creator
+                      </span>
+                    )}
                   </h3>
                   <span className="mt-1 inline-flex items-center gap-2 text-xs font-medium">
                     <RankBadge rank={rank} decorative />
@@ -143,7 +162,9 @@ export function Leaderboard() {
                     earned cr
                   </small>
                   <p className="mt-1 text-[10px] text-muted-foreground">
-                    {row.credits.toLocaleString()} available to spend
+                    {row.creator_mode
+                      ? "Unlimited test credits"
+                      : `${row.credits.toLocaleString()} available to spend`}
                   </p>
                 </div>
               </article>

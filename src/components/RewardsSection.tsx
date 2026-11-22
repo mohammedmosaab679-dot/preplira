@@ -20,7 +20,9 @@ export function RewardsSection() {
   const userId = user?.id;
   const queryClient = useQueryClient();
   const { role } = useAccountRole(user);
-  const promoted = useCreditStore(role === "student" ? userId : undefined).data?.rankUpgrade;
+  const store = useCreditStore(role === "student" ? userId : undefined).data;
+  const promoted = store?.rankUpgrade;
+  const creatorMode = store?.creatorMode === true;
   const [wallet, setWallet] = useState(0),
     [earned, setEarned] = useState(0),
     [owned, setOwned] = useState<string[]>([]),
@@ -119,7 +121,9 @@ export function RewardsSection() {
     next = nextCreditRank(earned, promoted);
   return (
     <section id="rewards">
-      <Link to="/credit-store" className="lab-button-secondary mb-5"><Gift size={16} /> Credit Store & daily wheel</Link>
+      <Link to="/credit-store" className="lab-button-secondary mb-5">
+        <Gift size={16} /> Credit Store & daily wheel
+      </Link>
       <div className="flex items-start justify-between gap-4">
         <div>
           <span className="lab-eyebrow text-moss">Good practice deserves something useful</span>
@@ -134,7 +138,11 @@ export function RewardsSection() {
       <CreditDiscountNotice earned={earned} showProgress />
       <div className="my-6 grid gap-4 md:grid-cols-3">
         {[
-          ["Spendable balance", wallet.toLocaleString(), "Use these credits to redeem rewards."],
+          [
+            "Spendable balance",
+            creatorMode ? "Unlimited" : wallet.toLocaleString(),
+            "Use these credits to redeem rewards.",
+          ],
           ["Lifetime earned", earned.toLocaleString(), "Your rank and discount use this total."],
           [
             rank.name,
@@ -186,7 +194,9 @@ export function RewardsSection() {
                 {reward.description}
               </p>
               <button
-                disabled={loading || busy || !user || (!redeemed && wallet < reward.cost)}
+                disabled={
+                  loading || busy || !user || (!redeemed && !creatorMode && wallet < reward.cost)
+                }
                 className="lab-button-secondary mt-5 w-full justify-center disabled:opacity-40"
                 onClick={() => void open(reward)}
               >
@@ -195,7 +205,7 @@ export function RewardsSection() {
                     <Check size={14} />
                     Open reward
                   </>
-                ) : wallet >= reward.cost ? (
+                ) : creatorMode || wallet >= reward.cost ? (
                   <>
                     <Gift size={14} />
                     Review redemption
@@ -237,7 +247,9 @@ export function RewardsSection() {
             <DialogDescription>
               {content
                 ? "Your redeemed reward is saved to your account."
-                : `Redeem this reward for ${selected.cost.toLocaleString()} credits. Your rank and lifetime total stay unchanged.`}
+                : creatorMode
+                  ? "Redeem this reward with your Creator test credits."
+                  : `Redeem this reward for ${selected.cost.toLocaleString()} credits. Your rank and lifetime total stay unchanged.`}
             </DialogDescription>
             {content ? (
               <>
@@ -276,15 +288,20 @@ export function RewardsSection() {
               <div className="rounded-xl bg-butter/15 p-5">
                 <p className="text-sm leading-7">{selected.description}</p>
                 <p className="mt-3 text-xs">
-                  Balance after redemption: {Math.max(0, wallet - selected.cost).toLocaleString()}{" "}
-                  credits
+                  {creatorMode
+                    ? "Unlimited test credits"
+                    : `Balance after redemption: ${Math.max(0, wallet - selected.cost).toLocaleString()} credits`}
                 </p>
                 <button
-                  disabled={busy || wallet < selected.cost}
+                  disabled={busy || (!creatorMode && wallet < selected.cost)}
                   className="lab-button mt-4 w-full justify-center disabled:opacity-40"
                   onClick={() => void redeem()}
                 >
-                  {busy ? "Redeeming…" : `Redeem for ${selected.cost.toLocaleString()} credits`}
+                  {busy
+                    ? "Redeeming…"
+                    : creatorMode
+                      ? "Redeem reward"
+                      : `Redeem for ${selected.cost.toLocaleString()} credits`}
                   <Gift size={15} />
                 </button>
               </div>
