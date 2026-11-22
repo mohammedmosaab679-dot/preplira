@@ -4,12 +4,12 @@ import { CreditToken } from "@/components/CreditToken";
 import type { StoreReceipt } from "@/lib/credit-store";
 import "./crate-opening.css";
 
-/** Reward tiers 0–4 shown as rarities: Basic grey, Rare blue, Epic purple, Master gold. */
+/** Reveal colors and lock counts in reward tier order. */
 export const REWARD_RARITY = [
   { name: "Basic", color: "#c4cad6", locks: 1 },
   { name: "Rare", color: "#4fa3ff", locks: 2 },
   { name: "Epic", color: "#b26bff", locks: 3 },
-  { name: "Epic", color: "#c77dff", locks: 3 },
+  { name: "Epic", color: "#ff63bf", locks: 3 },
   { name: "Master", color: "#ffc93c", locks: 4 },
 ] as const;
 
