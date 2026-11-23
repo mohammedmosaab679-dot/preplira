@@ -1,20 +1,27 @@
-import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { PageShell } from "@/components/PageShell";
 import { HubTabs } from "@/components/HubTabs";
 import { TrainingRoom } from "@/routes/training";
 import { QuestionBank } from "@/routes/question-bank";
+import type { ExamSection } from "@/lib/exam-bank";
 
 export const Route = createFileRoute("/practice")({
   component: PracticePage,
-  validateSearch: (search: Record<string, unknown>): { view?: string; ids?: string } => ({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { view?: string; ids?: string; subject?: ExamSection } => ({
     ...(search["view"] === "bank" ? { view: "bank" } : {}),
+    ...(search["subject"] === "rw" || search["subject"] === "math"
+      ? { subject: search["subject"] }
+      : {}),
     ...(typeof search["ids"] === "string" ? { ids: search["ids"].slice(0, 2500) } : {}),
   }),
   head: () => ({ meta: [{ title: "Practice Studio | Preplira" }] }),
 });
 function PracticePage() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { view = "daily", ids } = Route.useSearch();
+  const { view = "daily", ids, subject } = Route.useSearch();
+  const navigate = useNavigate({ from: "/practice" });
   if (pathname.replace(/\/$/, "") !== "/practice") return <Outlet />;
   return (
     <PageShell
@@ -32,7 +39,15 @@ function PracticePage() {
         ]}
       />
       {view === "bank" ? (
-        <QuestionBank key="bank" embedded initialIds={ids} />
+        <QuestionBank
+          key="bank"
+          embedded
+          initialIds={ids}
+          activeSection={subject}
+          onSectionChange={(next) =>
+            void navigate({ search: (previous) => ({ ...previous, subject: next }) })
+          }
+        />
       ) : (
         <TrainingRoom key="daily" embedded />
       )}

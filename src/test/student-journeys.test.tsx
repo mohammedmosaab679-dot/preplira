@@ -61,7 +61,11 @@ describe("Student journeys", () => {
     render(<QuestionBank />);
     const q = ALL_EXAM_QUESTIONS[0]!;
     click(`Add ${q.id} to drill`);
-    fireEvent.change(screen.getByLabelText("Section"), { target: { value: "math" } });
+    click(/^Math question bank/);
+    expect(screen.getByRole("button", { name: /^Math question bank/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     expect(screen.getByText("1 question selected")).toBeVisible();
     fireEvent.change(screen.getByLabelText("Search questions"), {
       target: { value: "unfindablexyz" },

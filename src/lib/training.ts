@@ -1,4 +1,5 @@
 import { ALL_EXAM_QUESTIONS, cleanNumericAnswer, isCorrect, type ExamQuestion } from "./exam-bank";
+import { getPracticeQuestion } from "./practice-bank";
 import { recordAttempt, type StudyAttempt, type StudyItem } from "./study-history";
 import { questionKey } from "./question-bank";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
@@ -73,11 +74,11 @@ export function readReviewProgress(): ReviewProgress {
 }
 export function questionFromItem(item: StudyItem): ExamQuestion | undefined {
   if (item.examDetail) {
-    const q = ALL_EXAM_QUESTIONS.find((q) => q.id === item.examDetail?.id);
+    const q = getPracticeQuestion(item.examDetail.id);
     if (q) return q;
   }
   if (item.questionId) {
-    const q = ALL_EXAM_QUESTIONS.find((q) => q.id === item.questionId);
+    const q = getPracticeQuestion(item.questionId);
     if (q) return q;
   }
   if (item.detail) {

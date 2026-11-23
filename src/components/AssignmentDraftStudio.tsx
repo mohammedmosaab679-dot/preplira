@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ALL_QUESTIONS, questionKey, type Question } from "@/lib/question-bank";
-import { ALL_EXAM_QUESTIONS } from "@/lib/exam-bank";
+import { getPracticeQuestion } from "@/lib/practice-bank";
 import { FileText, Plus, Check, Eye, Trash2, Save, ArrowRight } from "lucide-react";
 type Draft = {
   id: string;
@@ -98,7 +98,7 @@ export function AssignmentDraftStudio({ onUse }: { onUse?: ((draft: Draft) => vo
   function practiceLink(draft: Draft) {
     const ids = draft.questions
       .map((key) => `rw-${key}`)
-      .filter((id) => ALL_EXAM_QUESTIONS.some((q) => q.id === id));
+      .filter((id) => getPracticeQuestion(id) !== undefined);
     if (!ids.length) {
       setNotice("Add at least one original bank question to create a practice link.");
       return;

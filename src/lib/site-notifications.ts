@@ -10,10 +10,23 @@ type SiteNotification = {
   title: string;
   body: string;
   kind: "Update" | "Event";
-  to: "/competitive" | "/rewards" | "/mock-exam" | "/tournaments" | "/credit-store";
+  to:
+    | "/competitive"
+    | "/rewards"
+    | "/mock-exam"
+    | "/tournaments"
+    | "/credit-store"
+    | "/question-bank";
 };
 
 const updates: SiteNotification[] = [
+  {
+    id: "two-expanded-question-banks",
+    title: "6,000+ questions in each subject bank",
+    body: "Choose the English or Math bank, then filter by Easy, Medium, or Hard and build a custom drill.",
+    kind: "Update",
+    to: "/question-bank",
+  },
   {
     id: "prep-and-competitive-navigation",
     title: "Find study tools and games faster",

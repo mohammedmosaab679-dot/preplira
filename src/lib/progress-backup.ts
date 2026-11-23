@@ -2,7 +2,7 @@ import { progressStorageKey } from "./study-history";
 import { z } from "zod";
 import { validStudyAttempt, type StudyAttempt } from "./study-history";
 import { LESSONS } from "./lessons";
-import { ALL_EXAM_QUESTIONS } from "./exam-bank";
+import { getPracticeQuestion } from "./practice-bank";
 import { CONTEXT_WORDS, validWordReview } from "./vocabulary";
 import { LAB_EVENT } from "./training";
 
@@ -26,7 +26,7 @@ const knownLesson = z.string().refine((id) => LESSONS.some((l) => l.slug === id)
 const knownQuestion = z
   .string()
   .max(150)
-  .refine((id) => ALL_EXAM_QUESTIONS.some((q) => q.id === id));
+  .refine((id) => getPracticeQuestion(id) !== undefined);
 const review = z.object({
   reviewedAt: date,
   dueAt: date,
