@@ -906,9 +906,6 @@ button:disabled {
   font-weight: 600;
 }
 .lab-drill-builder {
-  position: sticky;
-  top: 105px;
-  z-index: 20;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -2250,6 +2247,17 @@ summary {
 .lab-primary-link.is-active {
   color: var(--tomato);
   background: color-mix(in oklch, var(--tomato) 7%, transparent);
+}
+.lab-primary-link.lab-pro-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid color-mix(in srgb, var(--tomato) 45%, var(--line));
+  color: var(--tomato);
+  background: color-mix(in srgb, var(--tomato) 10%, var(--paper));
+}
+.lab-primary-link.lab-pro-link:is(:hover, [aria-current="page"]) {
+  background: color-mix(in srgb, var(--tomato) 19%, var(--paper));
 }
 .lab-account-link {
   background: var(--ink);

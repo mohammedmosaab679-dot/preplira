@@ -1,9 +1,10 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, BookOpen, ChevronDown, Menu, X } from "lucide-react";
+import { ArrowUpRight, BookOpen, ChevronDown, Crown, Menu, X } from "lucide-react";
 import {
   AI_NAV_ITEMS,
   PRIMARY_NAV_ITEMS,
+  QUESTION_BANK_NAV_ITEM,
   competitiveDestination,
   navigationSection,
 } from "@/lib/navigation";
@@ -19,16 +20,28 @@ import { ThemeToggle } from "./ThemeToggle";
 import { SiteNotifications } from "./SiteNotifications";
 import { CompetitiveNavigation } from "./CompetitiveNavigation";
 
-const prepLinks = [...PRIMARY_NAV_ITEMS, ...AI_NAV_ITEMS];
+type PrepDestination = (typeof PRIMARY_NAV_ITEMS)[number] | typeof QUESTION_BANK_NAV_ITEM;
+
+const prepLinks = [
+  ...PRIMARY_NAV_ITEMS.flatMap<PrepDestination>((item) =>
+    item.to === "/practice" ? [item, QUESTION_BANK_NAV_ITEM] : [item],
+  ),
+  ...AI_NAV_ITEMS,
+];
+
+function activePrepLink(pathname: string, search: { view?: unknown }) {
+  if (pathname === "/practice" && search.view === "bank") return QUESTION_BANK_NAV_ITEM.to;
+  return navigationSection(pathname);
+}
 
 export function LabNavigation({ onNavigate }: { onNavigate?: () => void }) {
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { pathname, search } = useRouterState({ select: (s) => s.location });
+  const current = activePrepLink(pathname, search);
   return (
     <nav aria-label="Mobile navigation" className="grid gap-1">
-      <CompetitiveNavigation layout="section" onNavigate={onNavigate} />
       <details
         className="prep-nav-section"
-        open={Boolean(navigationSection(pathname) && !competitiveDestination(pathname))}
+        open={Boolean(current && !competitiveDestination(pathname))}
       >
         <summary>
           <BookOpen size={17} aria-hidden="true" />
@@ -40,11 +53,8 @@ export function LabNavigation({ onNavigate }: { onNavigate?: () => void }) {
             key={item.to}
             to={item.to}
             onClick={onNavigate}
-            aria-current={navigationSection(pathname) === item.to ? "page" : undefined}
-            className={
-              "lab-mobile-destination " +
-              (navigationSection(pathname) === item.to ? "is-active" : "")
-            }
+            aria-current={current === item.to ? "page" : undefined}
+            className={"lab-mobile-destination " + (current === item.to ? "is-active" : "")}
           >
             <span>
               <strong>{item.label}</strong>
@@ -54,12 +64,19 @@ export function LabNavigation({ onNavigate }: { onNavigate?: () => void }) {
           </Link>
         ))}
       </details>
-      <div className="mt-3 flex items-center justify-between gap-4 border-t border-line pt-4 text-xs">
+      <CompetitiveNavigation layout="section" onNavigate={onNavigate} />
+      <Link
+        to="/pro"
+        onClick={onNavigate}
+        aria-current={pathname === "/pro" ? "page" : undefined}
+        className="lab-primary-link lab-pro-link"
+      >
+        <Crown size={17} aria-hidden="true" />
+        Pro subscription
+      </Link>
+      <div className="mt-3 border-t border-line pt-4 text-xs">
         <Link to="/home" onClick={onNavigate} className="font-semibold">
           Home
-        </Link>
-        <Link to="/pro" onClick={onNavigate} className="font-semibold text-tomato">
-          Pro · $7.99/month
         </Link>
       </div>
     </nav>
@@ -68,7 +85,8 @@ export function LabNavigation({ onNavigate }: { onNavigate?: () => void }) {
 
 export function SiteHeader() {
   const [mobile, setMobile] = useState(false);
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { pathname, search } = useRouterState({ select: (s) => s.location });
+  const current = activePrepLink(pathname, search);
   const toggleRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     setMobile(false);
@@ -112,7 +130,7 @@ export function SiteHeader() {
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className={`lab-primary-link inline-flex items-center gap-2${navigationSection(pathname) && !competitiveDestination(pathname) ? " is-active" : ""}`}
+                className={`lab-primary-link inline-flex items-center gap-2${current && !competitiveDestination(pathname) ? " is-active" : ""}`}
               >
                 <BookOpen size={17} aria-hidden="true" />
                 Prep <ChevronDown size={14} aria-hidden="true" />
@@ -126,7 +144,11 @@ export function SiteHeader() {
                 <DropdownMenuItem key={item.to} asChild>
                   <Link
                     to={item.to}
-                    aria-current={pathname === item.to ? "page" : undefined}
+                    aria-current={
+                      current === item.to || (pathname === item.to && item.to !== "/practice")
+                        ? "page"
+                        : undefined
+                    }
                     className="flex-col items-start gap-1 px-3 py-2"
                   >
                     <strong>{item.label}</strong>
@@ -137,6 +159,14 @@ export function SiteHeader() {
             </DropdownMenuContent>
           </DropdownMenu>
           <CompetitiveNavigation layout="menu" />
+          <Link
+            to="/pro"
+            aria-current={pathname === "/pro" ? "page" : undefined}
+            className="lab-primary-link lab-pro-link"
+          >
+            <Crown size={17} aria-hidden="true" />
+            Pro
+          </Link>
         </nav>
         <div className="lab-header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
           <ThemeToggle />

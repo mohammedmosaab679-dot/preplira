@@ -508,7 +508,7 @@ export function QuestionBank({
               Difficulty labels reflect the intended challenge for Preplira practice.
             </p>
           </section>
-          <div className="lab-drill-builder">
+          <div id="custom-drill" className="lab-drill-builder scroll-mt-24">
             <div>
               <span className="lab-eyebrow text-tomato">Custom drill</span>
               <strong className="mt-1 block text-sm">
@@ -729,6 +729,13 @@ export function QuestionBank({
                 Next
               </button>
             </nav>
+          )}
+          {selected.length > 0 && (
+            <div className="mt-4 text-center">
+              <a href="#custom-drill" className="text-sm font-semibold text-tomato underline">
+                Back to your custom drill ({selected.length})
+              </a>
+            </div>
           )}
           <p role="status" className="mt-3 break-all text-xs text-moss">
             {message}

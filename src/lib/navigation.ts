@@ -121,6 +121,12 @@ export function competitiveDestination(
   return COMPETITIVE_NAV_ITEMS.find((item) => item.to === path)?.id;
 }
 
+export const QUESTION_BANK_NAV_ITEM = {
+  label: "Question Bank",
+  to: "/question-bank",
+  description: "English and Math banks with over 6,000 questions each",
+} as const;
+
 // Detailed tools are also available in search.
 export const NAV_ITEMS = [
   ...PRIMARY_NAV_ITEMS,
@@ -155,11 +161,7 @@ export const NAV_ITEMS = [
     to: "/training",
     description: "Personalized drills and confidence checks",
   },
-  {
-    label: "Question bank",
-    to: "/question-bank",
-    description: "Search questions, save bookmarks and build a custom drill",
-  },
+  QUESTION_BANK_NAV_ITEM,
   {
     label: "Revision",
     to: "/revision",
@@ -196,7 +198,7 @@ export function navigationSection(path: string) {
     return "/dashboard";
   if (
     path.startsWith("/lesson/") ||
-    ["/learn", "/rule-lab", "/math-lab", "/videos", "/tips", "/exams", "/pro"].includes(path)
+    ["/learn", "/rule-lab", "/math-lab", "/videos", "/tips", "/exams"].includes(path)
   )
     return path === "/math-lab" || path === "/math" ? "/math" : "/english";
   if (path.startsWith("/practice") || ["/training", "/question-bank"].includes(path))

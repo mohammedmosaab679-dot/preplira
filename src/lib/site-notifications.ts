@@ -21,6 +21,13 @@ type SiteNotification = {
 
 const updates: SiteNotification[] = [
   {
+    id: "question-bank-and-pro-shortcuts",
+    title: "Question Bank and Pro shortcuts",
+    body: "Find Question Bank in Prep and Pro next to Competitive. The custom drill controls now scroll with the question list.",
+    kind: "Update",
+    to: "/question-bank",
+  },
+  {
     id: "two-expanded-question-banks",
     title: "6,000+ questions in each subject bank",
     body: "Choose the English or Math bank, then filter by Easy, Medium, or Hard and build a custom drill.",

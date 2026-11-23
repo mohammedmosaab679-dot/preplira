@@ -31,53 +31,57 @@ type LibraryItem = {
 };
 function ProPage() {
   const { user, loading } = useAuth();
-  const [pro, setPro] = useState(false);
-  const [period, setPeriod] = useState<string | null>(null);
+  const [access, setAccess] = useState<{ userId: string; period: string; billed: boolean } | null>(
+    null,
+  );
+  const userId = user?.id;
+  const pro = access !== null && access.userId === userId;
+  const billed = pro && access.billed;
   const [library, setLibrary] = useState<LibraryItem[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [checked, setChecked] = useState(false);
   useEffect(() => {
     if (loading) return undefined;
-    if (!user || !isSupabaseConfigured()) {
-      setPro(false);
-      setChecked(true);
-      return undefined;
-    }
+    if (!userId || !isSupabaseConfigured()) return undefined;
+    const id = userId;
     let mounted = true;
     async function load() {
       const { data, error } = await db
         .from("pro_subscriptions")
-        .select("status,current_period_end")
-        .eq("user_id", user!.id)
+        .select("status,current_period_end,stripe_customer_id")
+        .eq("user_id", id)
         .maybeSingle();
       if (!mounted) return;
       if (error) setError(error.message);
-      const active = Boolean(
-        data &&
-        ["active", "trialing"].includes(data.status) &&
-        data.current_period_end &&
-        new Date(data.current_period_end).getTime() > Date.now(),
-      );
-      setPro(active);
-      if (data?.current_period_end) setPeriod(data.current_period_end);
-      if (active) {
-        const response = await db
-          .from("pro_library")
-          .select("id,title,kind,summary,body,source_url")
-          .order("title");
-        if (mounted) {
-          setLibrary((response.data ?? []) as LibraryItem[]);
-          if (response.error) setError(response.error.message);
-        }
+      setLibrary([]);
+      if (
+        error ||
+        !data?.current_period_end ||
+        !["active", "trialing"].includes(data.status) ||
+        !(Date.parse(data.current_period_end) > Date.now())
+      ) {
+        setAccess(null);
+        return;
       }
-      if (mounted) setChecked(true);
+      setAccess({
+        userId: id,
+        period: data.current_period_end,
+        billed: Boolean(data.stripe_customer_id),
+      });
+      const response = await db
+        .from("pro_library")
+        .select("id,title,kind,summary,body,source_url")
+        .order("title");
+      if (mounted) {
+        setLibrary((response.data ?? []) as LibraryItem[]);
+        if (response.error) setError(response.error.message);
+      }
     }
     void load();
     return () => {
       mounted = false;
     };
-  }, [loading, user?.id]);
+  }, [loading, userId]);
   async function call(name: string) {
     if (!user) {
       window.location.assign("/auth?returnTo=%2Fpro");
@@ -163,15 +167,20 @@ function ProPage() {
           {pro ? (
             <>
               <div className="mt-6 rounded-xl bg-moss/15 p-3 text-sm font-bold text-moss">
-                ✓ Pro is active{period ? ` through ${new Date(period).toLocaleDateString()}` : ""}.
+                ✓{" "}
+                {billed
+                  ? `Pro is active through ${new Date(access.period).toLocaleDateString()}.`
+                  : "Complimentary Pro access is active."}
               </div>
-              <button
-                disabled={busy}
-                onClick={() => void call("create-billing-portal")}
-                className="mt-4 rounded-full bg-ink px-6 py-3 font-bold text-paper"
-              >
-                Manage subscription ↗
-              </button>
+              {billed && (
+                <button
+                  disabled={busy}
+                  onClick={() => void call("create-billing-portal")}
+                  className="mt-4 rounded-full bg-ink px-6 py-3 font-bold text-paper"
+                >
+                  Manage subscription ↗
+                </button>
+              )}
             </>
           ) : (
             <button
@@ -203,8 +212,7 @@ function ProPage() {
         <section className="mt-10">
           <h2 className="font-display text-3xl font-bold">Your Pro library</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Private lesson content is delivered by the database only when your paid account is
-            active.
+            Read the study guides included in your Pro membership.
           </p>
           <div className="mt-5 grid gap-4 md:grid-cols-2">
             {library.map((item) => (

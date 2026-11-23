@@ -192,9 +192,13 @@ describe("App routing", () => {
     const { router } = await renderAt("/home");
     const primary = within(screen.getByRole("navigation", { name: "Primary" }));
     const prep = primary.getByRole("button", { name: "Prep" });
+    const competitiveButton = primary.getByRole("button", { name: "Competitive" });
+    const pro = primary.getByRole("link", { name: "Pro" });
+    expect(competitiveButton.nextElementSibling).toBe(pro);
+    expect(pro).toHaveAttribute("href", "/pro");
     fireEvent.keyDown(prep, { key: "Enter" });
     const prepMenu = within(await screen.findByRole("menu"));
-    for (const label of ["English", "Math", "Vocab", "Exams", "AI Chatbot"]) {
+    for (const label of ["English", "Math", "Vocab", "Exams", "AI Chatbot", "Question Bank"]) {
       expect(prepMenu.getByRole("menuitem", { name: new RegExp(`^${label}`) })).toBeVisible();
     }
     fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
