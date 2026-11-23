@@ -163,6 +163,7 @@ it.each([
   }
   expect(seen).toContain("Build your skills");
   expect(seen).toContain(heading);
+  if (role === "student") expect(seen).toContain("Unlock a Pro discount");
   expect(screen.queryByRole("button", { name: "Pause tour" })).toBeNull();
 
   fireEvent.keyDown(tour, { key: "ArrowLeft" });
@@ -176,7 +177,11 @@ it.each([
   fireEvent.click(screen.getByRole("button", { name: "Save and enter Preplira" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Couldn’t save your focus");
   expect(auth.updateUser).toHaveBeenCalledWith({
-    data: { preplira_welcome_done: true, preplira_study_focus: "math" },
+    data: {
+      preplira_welcome_done: true,
+      preplira_section_tours: true,
+      preplira_study_focus: "math",
+    },
   });
 });
 it("does not auto-play the slideshow for reduced-motion users", async () => {

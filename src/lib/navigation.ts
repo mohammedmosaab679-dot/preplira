@@ -43,20 +43,88 @@ export const AI_NAV_ITEMS = [
   },
 ] as const;
 
+export const COMPETITIVE_NAV_ITEMS = [
+  {
+    id: "arena",
+    label: "Arena overview",
+    to: "/competitive",
+    search: {},
+    description: "See every way to play and earn rewards",
+  },
+  {
+    id: "rain",
+    label: "Question Rain",
+    to: "/competitive",
+    search: { mode: "rain" },
+    description: "Race the timer solo or with a group",
+  },
+  {
+    id: "full",
+    label: "Full-length Face-off",
+    to: "/competitive",
+    search: { mode: "full" },
+    description: "Take the same timed SAT practice exam",
+  },
+  {
+    id: "tournaments",
+    label: "Tournaments",
+    to: "/tournaments",
+    search: {},
+    description: "Join a scheduled team Question Rain event",
+  },
+  {
+    id: "classroom",
+    label: "Classroom Games",
+    to: "/competitive",
+    search: { classGame: "join" },
+    description: "Join a live game with your teacher’s code",
+  },
+  {
+    id: "challenges",
+    label: "Friend Challenges",
+    to: "/challenges",
+    search: {},
+    description: "Send a friend a test and compare scores",
+  },
+  {
+    id: "ranks",
+    label: "Rankings & Ranks",
+    to: "/ranks",
+    search: {},
+    description: "See global standings and the rank ladder",
+  },
+  {
+    id: "rewards",
+    label: "Rewards",
+    to: "/rewards",
+    search: {},
+    description: "Redeem fixed-price rewards and track your Pro discount",
+  },
+  {
+    id: "store",
+    label: "Credit Store",
+    to: "/credit-store",
+    search: {},
+    description: "Open crates, spin the daily wheel, and manage saved rewards",
+  },
+] as const;
+
+export function competitiveDestination(
+  path: string,
+  search: { mode?: unknown; classGame?: unknown } = {},
+) {
+  if (path.startsWith("/challenge/") || path.startsWith("/compete/")) return "challenges";
+  if (path === "/competitive") {
+    if (search.classGame) return "classroom";
+    return search.mode === "rain" || search.mode === "full" ? search.mode : "arena";
+  }
+  return COMPETITIVE_NAV_ITEMS.find((item) => item.to === path)?.id;
+}
+
 // Detailed tools are also available in search.
 export const NAV_ITEMS = [
   ...PRIMARY_NAV_ITEMS,
   ...AI_NAV_ITEMS,
-  {
-    label: "Credit Store",
-    to: "/credit-store",
-    description: "Open reward crates and spin the free daily wheel",
-  },
-  {
-    label: "Competitive practice",
-    to: "/competitive",
-    description: "Shared full-length mocks, solo play, and timed Question Rain",
-  },
   {
     label: "Learning library",
     to: "/learn",
@@ -115,9 +183,6 @@ export const NAV_ITEMS = [
   },
   { label: "SAT resources", to: "/exams", description: "Official study resources and test dates" },
   { label: "Strategies", to: "/tips", description: "Practical SAT pacing and test-day tips" },
-  { label: "Challenges", to: "/challenges", description: "Compete with friends on matched tests" },
-  { label: "Ranks", to: "/ranks", description: "Verified competition standings" },
-  { label: "Rewards", to: "/rewards", description: "Achievements and earned credits" },
   {
     label: "Pro library",
     to: "/pro",
@@ -126,19 +191,8 @@ export const NAV_ITEMS = [
 ] as const;
 
 export function navigationSection(path: string) {
-  if (
-    [
-      "/dashboard",
-      "/revision",
-      "/mistake-lab",
-      "/review-plan",
-      "/ai-chat",
-      "/challenges",
-      "/ranks",
-      "/rewards",
-      "/credit-store",
-    ].includes(path)
-  )
+  if (competitiveDestination(path)) return "/competitive";
+  if (["/dashboard", "/revision", "/mistake-lab", "/review-plan", "/ai-chat"].includes(path))
     return "/dashboard";
   if (
     path.startsWith("/lesson/") ||
@@ -148,15 +202,7 @@ export function navigationSection(path: string) {
   if (path.startsWith("/practice") || ["/training", "/question-bank"].includes(path))
     return "/practice";
   if (
-    [
-      "/mock-exam",
-      "/diagnostic",
-      "/full-test",
-      "/real-exams",
-      "/december-outlook",
-      "/competitive",
-      "/tournaments",
-    ].includes(path)
+    ["/mock-exam", "/diagnostic", "/full-test", "/real-exams", "/december-outlook"].includes(path)
   )
     return "/real-exams";
   if (path === "/english" || path === "/math" || path === "/vocab") return path;

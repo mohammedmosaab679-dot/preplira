@@ -1,7 +1,12 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
-import { AI_NAV_ITEMS, PRIMARY_NAV_ITEMS, navigationSection } from "@/lib/navigation";
+import { ArrowUpRight, BookOpen, ChevronDown, Menu, X } from "lucide-react";
+import {
+  AI_NAV_ITEMS,
+  PRIMARY_NAV_ITEMS,
+  competitiveDestination,
+  navigationSection,
+} from "@/lib/navigation";
 import { LabSearch } from "@/components/LabSearch";
 import { AccountMenu } from "@/components/AccountMenu";
 import {
@@ -12,28 +17,43 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ThemeToggle } from "./ThemeToggle";
 import { SiteNotifications } from "./SiteNotifications";
+import { CompetitiveNavigation } from "./CompetitiveNavigation";
+
+const prepLinks = [...PRIMARY_NAV_ITEMS, ...AI_NAV_ITEMS];
 
 export function LabNavigation({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
     <nav aria-label="Mobile navigation" className="grid gap-1">
-      {[...PRIMARY_NAV_ITEMS, ...AI_NAV_ITEMS].map((item) => (
-        <Link
-          key={item.to}
-          to={item.to}
-          onClick={onNavigate}
-          aria-current={navigationSection(pathname) === item.to ? "page" : undefined}
-          className={
-            "lab-mobile-destination " + (navigationSection(pathname) === item.to ? "is-active" : "")
-          }
-        >
-          <span>
-            <strong>{item.label}</strong>
-            <span>{item.description}</span>
-          </span>
-          <ArrowUpRight size={17} />
-        </Link>
-      ))}
+      <CompetitiveNavigation layout="section" onNavigate={onNavigate} />
+      <details
+        className="prep-nav-section"
+        open={Boolean(navigationSection(pathname) && !competitiveDestination(pathname))}
+      >
+        <summary>
+          <BookOpen size={17} aria-hidden="true" />
+          <span>Prep</span>
+          <ChevronDown size={14} aria-hidden="true" />
+        </summary>
+        {prepLinks.map((item) => (
+          <Link
+            key={item.to}
+            to={item.to}
+            onClick={onNavigate}
+            aria-current={navigationSection(pathname) === item.to ? "page" : undefined}
+            className={
+              "lab-mobile-destination " +
+              (navigationSection(pathname) === item.to ? "is-active" : "")
+            }
+          >
+            <span>
+              <strong>{item.label}</strong>
+              <span>{item.description}</span>
+            </span>
+            <ArrowUpRight size={17} />
+          </Link>
+        ))}
+      </details>
       <div className="mt-3 flex items-center justify-between gap-4 border-t border-line pt-4 text-xs">
         <Link to="/home" onClick={onNavigate} className="font-semibold">
           Home
@@ -88,32 +108,35 @@ export function SiteHeader() {
           </Link>
         </div>
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
-          {PRIMARY_NAV_ITEMS.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              aria-current={navigationSection(pathname) === item.to ? "page" : undefined}
-              className={
-                "lab-primary-link " + (navigationSection(pathname) === item.to ? "is-active" : "")
-              }
-            >
-              {item.label}
-            </Link>
-          ))}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="lab-primary-link inline-flex items-center gap-1">
-                AI tools <ChevronDown size={13} aria-hidden="true" />
+              <button
+                type="button"
+                className={`lab-primary-link inline-flex items-center gap-2${navigationSection(pathname) && !competitiveDestination(pathname) ? " is-active" : ""}`}
+              >
+                <BookOpen size={17} aria-hidden="true" />
+                Prep <ChevronDown size={14} aria-hidden="true" />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-44 border-line bg-paper p-1.5">
-              {AI_NAV_ITEMS.map((item) => (
+            <DropdownMenuContent
+              align="start"
+              className="w-[min(22rem,calc(100vw-2rem))] border-line bg-paper p-1.5 text-ink"
+            >
+              {prepLinks.map((item) => (
                 <DropdownMenuItem key={item.to} asChild>
-                  <Link to={item.to}>{item.label}</Link>
+                  <Link
+                    to={item.to}
+                    aria-current={pathname === item.to ? "page" : undefined}
+                    className="flex-col items-start gap-1 px-3 py-2"
+                  >
+                    <strong>{item.label}</strong>
+                    <small className="text-muted-foreground">{item.description}</small>
+                  </Link>
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
+          <CompetitiveNavigation layout="menu" />
         </nav>
         <div className="lab-header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
           <ThemeToggle />

@@ -15,6 +15,13 @@ type SiteNotification = {
 
 const updates: SiteNotification[] = [
   {
+    id: "prep-and-competitive-navigation",
+    title: "Find study tools and games faster",
+    body: "Open Prep for study tools or Competitive for games, tournaments, and rewards. New accounts get separate Welcome, Prep, and Competitive tours. The Welcome and Competitive tours explain how to unlock a Pro discount.",
+    kind: "Update",
+    to: "/competitive",
+  },
+  {
     id: "legendary-pink-crate",
     title: "The pink Legendary crate is here",
     body: "Legendary costs 2,000 credits and offers better odds than Epic. Master costs 3,000 credits and still has the best odds. Pink reveals now say Legendary.",

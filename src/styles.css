@@ -2776,7 +2776,8 @@ summary {
   --c: #4a1a0e;
 }
 .cinema-scene--hub,
-.cinema-scene--classroom {
+.cinema-scene--classroom,
+.cinema-scene--discount {
   --a: #f6b8ff;
   --b: #a44be0;
   --c: #2c1650;
@@ -4555,4 +4556,132 @@ html:not(.dark) .arcade-world .tournament-phase--canceled {
   position: absolute;
   font-size: 0;
   white-space: pre;
+}
+
+/* The arcade is recognizable in every navigation layout. */
+:is(.competitive-nav-trigger, .competitive-nav-menu, .competitive-nav-section, .competitive-nav-cards) {
+  --competitive-accent: #5935a7;
+  --competitive-tint: #8b5cf61a;
+  --competitive-edge: #7952cc66;
+}
+:is(.dark, .arcade-world) :is(.competitive-nav-trigger, .competitive-nav-menu, .competitive-nav-section, .competitive-nav-cards) {
+  --competitive-accent: #d6beff;
+  --competitive-tint: #a47bff21;
+  --competitive-edge: #b896ff7a;
+}
+html:not(.dark) .arcade-world :is(.competitive-nav-trigger, .competitive-nav-section, .competitive-nav-cards) {
+  --competitive-accent: #5935a7;
+  --competitive-tint: #8b5cf61a;
+  --competitive-edge: #7952cc66;
+}
+.lab-primary-link.competitive-nav-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--competitive-edge);
+  color: var(--competitive-accent);
+  background: var(--competitive-tint);
+}
+.lab-primary-link.competitive-nav-trigger:is(:hover, .is-active, [data-state="open"]) {
+  background: color-mix(in srgb, var(--competitive-accent) 18%, transparent);
+}
+.competitive-nav-menu {
+  width: min(23rem, calc(100vw - 2rem));
+  border-color: var(--competitive-edge);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 6px;
+}
+.competitive-nav-section {
+  border: 1px solid var(--competitive-edge);
+  border-radius: 12px;
+  background: var(--competitive-tint);
+}
+:is(.competitive-nav-section, .prep-nav-section) > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 10px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+:is(.competitive-nav-section, .prep-nav-section) > summary::-webkit-details-marker {
+  display: none;
+}
+:is(.competitive-nav-section, .prep-nav-section) > summary > svg:last-child {
+  margin-left: auto;
+}
+:is(.competitive-nav-section, .prep-nav-section)[open] > summary > svg:last-child {
+  rotate: 180deg;
+}
+.competitive-nav-section > summary {
+  color: var(--competitive-accent);
+}
+.competitive-nav-section-links {
+  display: grid;
+  gap: 2px;
+  padding: 0 4px 4px;
+}
+:is(.competitive-nav-menu, .competitive-nav-section, .competitive-nav-cards) .competitive-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px;
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: none;
+}
+:is(.competitive-nav-menu, .competitive-nav-section, .competitive-nav-cards) .competitive-nav-link:is(:hover, :focus-visible, [data-highlighted], .is-active) {
+  background: color-mix(in srgb, var(--competitive-accent) 17%, var(--paper));
+  color: var(--competitive-accent);
+}
+.competitive-nav-text {
+  display: grid;
+  gap: 3px;
+  line-height: 1.35;
+}
+.competitive-nav-text strong {
+  font-size: 13px;
+}
+.competitive-nav-text small {
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.competitive-nav-icon {
+  display: grid;
+  flex: none;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--competitive-tint);
+  color: var(--competitive-accent);
+}
+.lab-global-sidebar .competitive-nav-section .competitive-nav-text small {
+  display: none;
+}
+.lab-global-sidebar .competitive-nav-section .competitive-nav-link {
+  padding: 6px;
+  gap: 6px;
+}
+.lab-global-sidebar .competitive-nav-text strong {
+  font-size: 11px;
+}
+.lab-global-sidebar .competitive-nav-icon {
+  width: 24px;
+  height: 24px;
+}
+.competitive-nav-cards {
+  display: grid;
+  gap: 9px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+.competitive-nav-cards .competitive-nav-link {
+  min-height: 72px;
+  border: 1px solid var(--competitive-edge);
+  padding: 13px;
+  background: var(--card);
 }

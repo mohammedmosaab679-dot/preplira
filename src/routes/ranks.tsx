@@ -8,18 +8,21 @@ export const Route = createFileRoute("/ranks")({
 });
 function Ranks() {
   return (
-    <PageShell
-      kicker="The global arena"
-      title="Earn your place. Keep improving."
-      intro="Global standings use lifetime earned credits. Redeeming a reward reduces your wallet, while your rank stays with you. Rank titles are practice milestones, not SAT scores."
-    >
-      <Link to="/competitive" className="lab-button mb-7">
-        Compete in full-length practice or Question Rain →
-      </Link>
-      <Leaderboard />
-      <div className="mt-10">
-        <RankLadder />
-      </div>
-    </PageShell>
+    <div className="arcade-world">
+      <div className="arcade-sparks" aria-hidden="true" />
+      <PageShell
+        kicker="Competitive"
+        title="Rankings & Ranks"
+        intro="Global standings use lifetime earned credits. Redeeming a reward reduces your wallet, while your rank stays with you. Rank titles are practice milestones, not SAT scores."
+      >
+        <Link to="/competitive" className="lab-button mb-7">
+          Compete in full-length practice or Question Rain →
+        </Link>
+        <Leaderboard />
+        <div className="mt-10">
+          <RankLadder />
+        </div>
+      </PageShell>
+    </div>
   );
 }

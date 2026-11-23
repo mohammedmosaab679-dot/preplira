@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Search, ArrowUpRight } from "lucide-react";
-import { NAV_ITEMS, PRIMARY_NAV_ITEMS } from "@/lib/navigation";
+import { COMPETITIVE_NAV_ITEMS, NAV_ITEMS, PRIMARY_NAV_ITEMS } from "@/lib/navigation";
 import { LESSONS } from "@/lib/lessons";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
 import {
@@ -58,12 +58,33 @@ export function LabSearch() {
             />
             <CommandList className="max-h-[55dvh] p-3">
               <CommandEmpty>No matches. Try a skill name or tool.</CommandEmpty>
-              <CommandGroup heading="Spaces & tools">
+              <CommandGroup heading="Prep">
                 {(query.trim() ? NAV_ITEMS : PRIMARY_NAV_ITEMS).map((item) => (
                   <CommandItem
                     key={item.to}
                     value={`${item.label} ${item.description}`}
                     onSelect={() => go(item.to)}
+                    className="cursor-pointer rounded-xl p-3"
+                  >
+                    <span className="flex-1">
+                      <strong className="block text-sm">{item.label}</strong>
+                      <span className="block text-xs leading-6 text-muted-foreground">
+                        {item.description}
+                      </span>
+                    </span>
+                    <ArrowUpRight size={15} />
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+              <CommandGroup heading="Competitive">
+                {COMPETITIVE_NAV_ITEMS.map((item) => (
+                  <CommandItem
+                    key={item.id}
+                    value={`Competitive ${item.label} ${item.description}`}
+                    onSelect={() => {
+                      setOpen(false);
+                      void navigate({ to: item.to, search: item.search });
+                    }}
                     className="cursor-pointer rounded-xl p-3"
                   >
                     <span className="flex-1">

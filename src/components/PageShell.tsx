@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { SiteHeader } from "@/components/LabNavigation";
-import { PRIMARY_NAV_ITEMS, navigationSection } from "@/lib/navigation";
+import { PRIMARY_NAV_ITEMS, competitiveDestination, navigationSection } from "@/lib/navigation";
 import { SiteSidebar } from "./SiteSidebar";
 export function PageShell({
   kicker,
@@ -16,8 +16,11 @@ export function PageShell({
   children: ReactNode;
   embedded?: boolean;
 }) {
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const parent = PRIMARY_NAV_ITEMS.find((item) => item.to === navigationSection(pathname));
+  const { pathname, search } = useRouterState({ select: (state) => state.location });
+  const competitive = competitiveDestination(pathname, search);
+  const parent = competitive
+    ? { to: "/competitive" as const, label: "Competitive" }
+    : PRIMARY_NAV_ITEMS.find((item) => item.to === navigationSection(pathname));
   if (embedded) return <div className="lab-embedded-tool">{children}</div>;
   return (
     <div className="min-h-screen bg-paper font-body text-ink">
@@ -28,9 +31,10 @@ export function PageShell({
       >
         {pathname !== "/dashboard" && <SiteSidebar />}
         <div className="min-w-0">
-          {parent && pathname !== parent.to && (
+          {parent && (pathname !== parent.to || (competitive && competitive !== "arena")) && (
             <Link
               to={parent.to}
+              search={{}}
               className="mb-6 inline-block text-xs font-semibold text-muted-foreground hover:text-tomato"
             >
               ← {parent.label}

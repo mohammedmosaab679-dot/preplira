@@ -12,6 +12,8 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { BackgroundRain } from "@/components/WelcomeTour";
+import { FirstVisitTours } from "@/components/FirstVisitTours";
+import { competitiveDestination } from "@/lib/navigation";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
@@ -173,10 +175,9 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <BackgroundRain
-        arcade={["/competitive", "/tournaments", "/credit-store"].includes(pathname)}
-      />
+      <BackgroundRain arcade={Boolean(competitiveDestination(pathname))} />
       <Outlet />
+      <FirstVisitTours />
     </QueryClientProvider>
   );
 }

@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
   ArrowRight,
+  BadgePercent,
   BookOpen,
   Calculator,
   Check,
@@ -53,7 +54,16 @@ export function BackgroundRain({ arcade }: { arcade: boolean }) {
 }
 
 type SceneId =
-  "intro" | "skills" | "exam" | "insight" | "arcade" | "streak" | "hub" | "classroom" | "focus";
+  | "intro"
+  | "skills"
+  | "exam"
+  | "insight"
+  | "arcade"
+  | "discount"
+  | "streak"
+  | "hub"
+  | "classroom"
+  | "focus";
 type Scene = { id: SceneId; kicker: string; title: string; body: string };
 
 const SCENE_MS = 7000;
@@ -72,7 +82,7 @@ function scenesFor(teacher: boolean): Scene[] {
       id: "skills",
       kicker: "Chapter one · Learn",
       title: "Build your skills",
-      body: "Find Reading & Writing drills, vocabulary, and Math practice in their hubs. Use the Question Bank to work on one topic at a time.",
+      body: "Open Prep for Reading & Writing, Vocabulary, and Math. Use the Question Bank to work on one topic at a time.",
     },
     {
       id: "exam",
@@ -100,7 +110,13 @@ function scenesFor(teacher: boolean): Scene[] {
             id: "arcade",
             kicker: "Chapter four · Compete",
             title: "Enter the arcade",
-            body: "Try Question Rain solo, invite friends, or play scheduled team tournaments. Earn credits, climb the ranks, and redeem rewards.",
+            body: "Open Competitive to play Question Rain, invite friends, or join team tournaments. Earn credits, climb the ranks, and redeem rewards.",
+          },
+          {
+            id: "discount",
+            kicker: "Competitive rewards",
+            title: "Unlock a Pro discount",
+            body: "Tournament credits count toward 10,000 lifetime credits for 50% off Pro. Credit Store crates can also drop Pro discounts directly.",
           },
           {
             id: "streak",
@@ -290,11 +306,17 @@ function SceneVisual({ id }: { id: SceneId }) {
           [ClipboardCheck, "Assign homework", "Ready for students"],
           [Gamepad2, "Host a live game", "Your class is invited"],
         ] as const)
-      : ([
-          [Megaphone, "New announcement", "From your teacher"],
-          [ClipboardCheck, "Homework", "Ready to turn in"],
-          [Users, "Class questions", "Ask and get answers"],
-        ] as const);
+      : id === "discount"
+        ? ([
+            [Trophy, "Tournament events", "Earn credits toward your goal"],
+            [Gamepad2, "Credit Store crates", "Find Pro discounts in drops"],
+            [BadgePercent, "10,000 lifetime credits", "Unlock 50% off Pro"],
+          ] as const)
+        : ([
+            [Megaphone, "New announcement", "From your teacher"],
+            [ClipboardCheck, "Homework", "Ready to turn in"],
+            [Users, "Class questions", "Ask and get answers"],
+          ] as const);
   return (
     <div className="cv-feed">
       {items.map(([Icon, title, detail], i) => (
@@ -359,13 +381,17 @@ export function WelcomeTour({ teacher, onDone }: { teacher: boolean; onDone: () 
     setError("");
   }
 
-  async function finish(focus?: Track) {
+  async function finish(focus?: Track, skipAll = false) {
     if (busy) return;
     setBusy(true);
     setError("");
     try {
       const { error: saveError } = await supabase.auth.updateUser({
-        data: { preplira_welcome_done: true, ...(focus && { preplira_study_focus: focus }) },
+        data: {
+          preplira_welcome_done: true,
+          preplira_section_tours: !skipAll,
+          ...(focus && { preplira_study_focus: focus }),
+        },
       });
       if (saveError && focus) throw saveError;
       onDone();
@@ -500,14 +526,24 @@ export function WelcomeTour({ teacher, onDone }: { teacher: boolean; onDone: () 
         <i className="cinema-bar cinema-bar--bottom" aria-hidden="true" />
 
         <footer className="cinema-controls">
-          <button
-            type="button"
-            className="cinema-skip"
-            disabled={busy}
-            onClick={() => void finish()}
-          >
-            Skip tour
-          </button>
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
+            <button
+              type="button"
+              className="cinema-skip"
+              disabled={busy}
+              onClick={() => void finish()}
+            >
+              Skip tour
+            </button>
+            <button
+              type="button"
+              className="cinema-skip"
+              disabled={busy}
+              onClick={() => void finish(undefined, true)}
+            >
+              Skip all tours
+            </button>
+          </div>
           <span className="cinema-count" aria-hidden="true">
             {String(index + 1).padStart(2, "0")} / {String(scenes.length).padStart(2, "0")}
           </span>

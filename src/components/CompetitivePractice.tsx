@@ -38,8 +38,7 @@ import {
   type RainDuration,
 } from "@/lib/competitive";
 import { PageShell, LoginGate } from "./PageShell";
-import { Leaderboard } from "./Leaderboard";
-import { RewardsSection } from "./RewardsSection";
+import { CompetitiveNavigation } from "./CompetitiveNavigation";
 import { FormulaReference } from "@/components/ExamCalculator";
 import { CalculatorDock } from "./CalculatorDock";
 import { GeometryDiagram } from "./GeometryDiagram";
@@ -50,21 +49,23 @@ import { TOURNAMENT_PREFIX } from "@/lib/arena-tournaments";
 import { formatMathNotation } from "./MathNotation";
 import { ExamBreak, ExamWorkspace, examTime, type WorkspaceState } from "./ExamWorkspace";
 export function CompetitivePractice({
+  mode: selectedMode,
   roomId,
   invite,
+  onSelectMode,
   onOpenRoom,
-  onTour,
 }: {
+  mode: ArenaMode | undefined;
   roomId?: string | undefined;
   invite?: string | undefined;
+  onSelectMode: (mode: ArenaMode) => void;
   onOpenRoom: (id: string) => void;
-  onTour?: () => void;
 }) {
   const { user, loading } = useAuth();
   const { role, roleLoading, roleError } = useAccountRole(user);
-  const [view, setView] = useState("arena"),
-    [mode, setMode] = useState<ArenaMode>("rain"),
-    [rainDuration, setRainDuration] = useState<RainDuration>(ARENA_SECONDS.rain),
+  const mode = selectedMode ?? "rain";
+  const playing = Boolean(selectedMode || invite || roomId);
+  const [rainDuration, setRainDuration] = useState<RainDuration>(ARENA_SECONDS.rain),
     [code, setCode] = useState(invite ?? ""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -103,62 +104,41 @@ export function CompetitivePractice({
   if (roomId && user && role === "student") return <ArenaRoom key={roomId} roomId={roomId} />;
   return (
     <PageShell
-      kicker="Competitive practice"
-      title="A little rivalry. A lot of progress."
-      intro="Play solo, invite a group, or join a scheduled tournament."
+      kicker={playing ? "Competitive" : "Preplira"}
+      title={
+        playing ? (mode === "rain" ? "Question Rain" : "Full-length Face-off") : "Competitive arena"
+      }
+      {...(!playing && { intro: "Choose a game, join a tournament, or see what you’ve earned." })}
     >
-      <section className="arena-hero">
-        <div>
-          <span className="lab-eyebrow text-butter">Your next personal best starts here</span>
-          <h2 className="mt-4 font-display text-4xl leading-tight">
-            Make practice
-            <br />
-            <em className="text-butter">a shared challenge.</em>
-          </h2>
-          <p className="mt-4 max-w-md text-sm leading-7 text-paper/65">
-            Same paper. Same starting line. Credits for correct answers—and a little extra for a
-            friendly win.
-          </p>
-          <Link id="question-rain-tournaments" to="/tournaments" className="lab-button mt-5">
-            <Trophy size={16} /> Open tournament arena <ArrowRight size={15} />
-          </Link>
-        </div>
-        <div className="arena-hero-mark" aria-hidden="true">
-          <CloudRain size={70} />
-          <span>{examTime(rainDuration)}</span>
-          <small>QUESTION RAIN</small>
-        </div>
-      </section>
-      <nav className="my-7 flex flex-wrap gap-2" aria-label="Competitive practice sections">
-        <Link to="/credit-store" className="lab-button-secondary">
-          <CreditToken className="size-5" /> Credit Store
-        </Link>
-        {onTour && <button type="button" onClick={onTour} className="lab-button-secondary">Arena tour</button>}
-        <Link to="/competitive" search={{ classGame: "join" }} className="lab-button-secondary">
-          Join a classroom game
-        </Link>
-        {[
-          ["arena", "Play"],
-          ["rankings", "Global rankings"],
-          ["ranks", "Rank ladder"],
-          ["rewards", "Rewards"],
-        ].map(([value, label]) => (
-          <button
-            key={value}
-            aria-pressed={view === value}
-            onClick={() => setView(value!)}
-            className={view === value ? "lab-button" : "lab-button-secondary"}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
-      {view === "rankings" ? (
-        <Leaderboard />
-      ) : view === "ranks" ? (
-        <RankLadder />
-      ) : view === "rewards" ? (
-        <RewardsSection />
+      {!playing ? (
+        <>
+          <section className="arena-hero">
+            <div>
+              <span className="lab-eyebrow text-butter">Your next personal best starts here</span>
+              <h2 className="mt-4 font-display text-4xl leading-tight">
+                Make practice
+                <br />
+                <em className="text-butter">a shared challenge.</em>
+              </h2>
+              <p className="mt-4 max-w-md text-sm leading-7 text-paper/65">
+                Same paper. Same starting line. Credits for correct answers—and a little extra for a
+                friendly win.
+              </p>
+              <Link id="question-rain-tournaments" to="/tournaments" className="lab-button mt-5">
+                <Trophy size={16} /> Open tournament arena <ArrowRight size={15} />
+              </Link>
+            </div>
+            <div className="arena-hero-mark" aria-hidden="true">
+              <CloudRain size={70} />
+              <span>{examTime(rainDuration)}</span>
+              <small>QUESTION RAIN</small>
+            </div>
+          </section>
+          <div className="mt-7">
+            <h2 className="mb-3 font-display text-2xl">Choose a subsection</h2>
+            <CompetitiveNavigation layout="cards" />
+          </div>
+        </>
       ) : (
         <>
           <div className="grid gap-5 md:grid-cols-2">
@@ -187,7 +167,7 @@ export function CompetitivePractice({
               <button
                 key={item.value}
                 aria-pressed={mode === item.value}
-                onClick={() => setMode(item.value)}
+                onClick={() => onSelectMode(item.value)}
                 className={`arena-mode-card ${mode === item.value ? "is-active" : ""}`}
               >
                 <div className="flex items-center justify-between">
@@ -246,7 +226,7 @@ export function CompetitivePractice({
                       ? `/competitive?room=${encodeURIComponent(roomId)}`
                       : invite
                         ? `/competitive?invite=${encodeURIComponent(invite)}`
-                        : "/competitive",
+                        : `/competitive?mode=${mode}`,
                   }}
                   className="lab-button"
                 >
@@ -406,7 +386,8 @@ export function ArenaRoom({
   const playerId = state?.myId;
   const awarded = state?.players.find((player) => player.userId === playerId)?.creditsAwarded;
   useEffect(() => {
-    if (playerId && awarded) void queryClient.invalidateQueries({ queryKey: creditStoreKey(playerId) });
+    if (playerId && awarded)
+      void queryClient.invalidateQueries({ queryKey: creditStoreKey(playerId) });
   }, [playerId, awarded, roomId, queryClient]);
   const tournament = state?.joinCode.startsWith(TOURNAMENT_PREFIX) === true;
   const [focus, setFocus] = useState({ supported: false, fullscreen: false, visible: true });

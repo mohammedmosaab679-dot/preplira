@@ -8,10 +8,8 @@ import {
   FileText,
   Users,
   Sparkles,
-  Swords,
-  Trophy,
-  Gift,
 } from "lucide-react";
+import { CompetitiveNavigation } from "./CompetitiveNavigation";
 import { AI_NAV_ITEMS } from "@/lib/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { useAccountRole } from "@/hooks/use-account-role";
@@ -37,11 +35,6 @@ export function SiteSidebar() {
     { to: "/math", label: "Math Hub", icon: PencilRuler },
     { to: "/practice", label: "Daily practice", icon: PencilRuler },
     { to: "/question-bank", label: "Question bank", icon: ListFilter },
-    { to: "/competitive", label: "Competitive practice", icon: Swords },
-    { to: "/tournaments", label: "Tournaments", icon: Trophy },
-    { to: "/ranks", label: "Global credit rankings", icon: Trophy },
-    { to: "/rewards", label: "Redeem rewards", icon: Gift },
-    { to: "/credit-store", label: "Credit Store", icon: Gift },
     { to: "/mock-exam", label: "Exam simulator · Free / Pro", icon: FileText },
     { to: "/real-exams", label: "Practice exams & papers", icon: FileText },
     { to: "/december-outlook", label: "December outlook · Free", icon: Sparkles },
@@ -57,18 +50,22 @@ export function SiteSidebar() {
     <aside className="lab-global-sidebar">
       <details open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)}>
         <summary className="lab-eyebrow">Preplira · Sections</summary>
-        <nav aria-label="Site sections" className="mt-4 grid gap-1">
-          {links.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              aria-current={pathname === item.to ? "page" : undefined}
-              className={pathname === item.to ? "is-active" : ""}
-            >
-              <item.icon size={16} />
-              <span>{item.label}</span>
-            </Link>
-          ))}
+        <nav aria-label="Site sections" className="mt-4 grid gap-3">
+          <CompetitiveNavigation layout="section" />
+          <div className="grid gap-1" role="group" aria-label="Prep">
+            <p className="lab-eyebrow px-2.5 text-muted-foreground">Prep</p>
+            {links.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                aria-current={pathname === item.to ? "page" : undefined}
+                className={pathname === item.to ? "is-active" : ""}
+              >
+                <item.icon size={16} />
+                <span>{item.label}</span>
+              </Link>
+            ))}
+          </div>
         </nav>
         <div className="mt-6 border-t border-line pt-5">
           <p className="font-display text-lg text-moss">
