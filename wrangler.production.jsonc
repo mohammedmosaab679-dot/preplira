@@ -1,0 +1,19 @@
+// Production Cloudflare Worker for preplira.fyi. Deploy with `npm run deploy` (see CLOUDFLARE-DEPLOY.md).
+// It ships the same `dist/` artifact the Sites build produces, so both hosts run identical code.
+// Named wrangler.production.jsonc (not wrangler.jsonc) so the Nitro build does not pick it up.
+// Secrets are set in Cloudflare (Workers > preplira > Settings > Variables and Secrets), never here.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "preplira",
+  "main": "dist/server/index.js",
+  // Pinned to a date the installed local runtime supports, so `wrangler dev` matches production.
+  "compatibility_date": "2026-10-13",
+  "compatibility_flags": ["nodejs_compat"],
+  "no_bundle": true,
+  "rules": [{ "type": "ESModule", "globs": ["**/*.mjs", "**/*.js"] }],
+  "assets": { "directory": "dist/client", "binding": "ASSETS" },
+  "routes": [{ "pattern": "preplira.fyi", "custom_domain": true }],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+}

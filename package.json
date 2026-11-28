@@ -8,6 +8,7 @@
     "build": "vite build && node scripts/prepare-sites-build.mjs",
     "build:dev": "vite build --mode development",
     "preview": "nitro preview",
+    "deploy": "node scripts/deploy-cloudflare.mjs",
     "deploy:preview": "npm run build && wrangler deploy --config .output/server/wrangler.json",
     "lint": "eslint .",
     "format": "prettier --write .",
