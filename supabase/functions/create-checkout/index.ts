@@ -26,7 +26,7 @@ async function handle(req: Request): Promise<Response> {
   try {
     const price = await stripe.prices.retrieve(priceId);
     if (!isProMonthlyPrice(price))
-      throw new Error("Stripe price must be active, USD $7.99 per month");
+      throw new Error("Stripe price must be active, USD $9.99 per month");
     const profile = await admin
       .from("profiles")
       .select("lifetime_credits,store_pro_discount")

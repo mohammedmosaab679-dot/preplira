@@ -39,7 +39,12 @@ export const REWARD_TIERS = [
   },
 ] as const;
 
-export const WHEEL_REWARDS = ["avatar", "credit10", "credit20"] as const;
+export type WheelPrize = { reward: string; weight: number };
+export const WHEEL_REWARDS: readonly WheelPrize[] = [
+  { reward: "avatar", weight: 1 },
+  { reward: "credit10", weight: 1 },
+  { reward: "credit20", weight: 1 },
+];
 export const AVATAR_COLORS = {
   mint: "#77d9b5",
   lavender: "#c3a8f4",
@@ -71,6 +76,7 @@ export type StoreStatus = {
   boost: number;
   boostUntil: string | null;
   resetsAt: string;
+  wheelRewards?: WheelPrize[];
   spin: StoreReceipt | null;
 };
 

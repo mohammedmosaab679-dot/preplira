@@ -141,6 +141,20 @@
       "when": 1794845460000,
       "tag": "0019_legendary_credit_crate",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795539300000,
+      "tag": "0020_restrict_profile_reads",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1795540200000,
+      "tag": "0021_daily_wheel_rewards",
+      "breakpoints": true
     }
   ]
 }

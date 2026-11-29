@@ -118,7 +118,7 @@ const VARIABLES = ["x", "n", "t", "u", "w", "z", "m", "h"];
 
 /** Renames the unknown so the same algebra does not read identically on another form. */
 function renameUnknown(built: Built, form: number, slot: number): Built {
-  const unknown = /(?<![A-Za-z])x(?=y(?![A-Za-z])|(?![A-Za-z-]))/g;
+  const unknown = /(?:(?<![A-Za-z])x(?=y(?![A-Za-z])|(?![A-Za-z-]))|(?<=\bk)x\b)/g;
   const text = [built.prompt, built.explanation, ...built.choices].join(" ");
   if (!text.match(unknown) || /(?<![A-Za-z])x-/.test(text)) return built;
   const free = VARIABLES.filter(

@@ -14,7 +14,13 @@ import {
   List,
   Upload,
 } from "lucide-react";
+import { ConfidenceCheck } from "@/components/ConfidenceCheck";
+import { QuestionReviewActions } from "@/components/QuestionReviewActions";
+import type { Confidence } from "@/lib/confidence";
 import { PageShell } from "@/components/PageShell";
+import { OpenTopicDrill } from "@/components/OpenTopicDrill";
+import { SatScoreEstimate } from "@/components/SatScoreEstimate";
+import { TopicDrillBuilder } from "@/components/TopicDrillBuilder";
 import { DrillPlayer, DrillReport, QuestionAttempt } from "@/components/DrillPlayer";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { ExamQuestion, ExamSection } from "@/lib/exam-bank";
@@ -30,7 +36,16 @@ import { answerIsValid, questionObservations, saveDrill, type DrillAnswer } from
 import { useStudyHistory } from "@/hooks/use-study-history";
 import { useBookmarks } from "@/hooks/use-lab-state";
 import { parseQuestionImport, IMPORT_EXAMPLE, type ImportedQuestion } from "@/lib/question-import";
+import { isLongBankPassage } from "@/lib/focused-english-questions";
+import { isPackGeometryQuestion } from "@/lib/geometry-practice-questions";
+import { isSolidGeometryQuestion } from "@/lib/solid-geometry-questions";
+import { isReviewedPractice, isSourceAdaptation } from "@/lib/reviewed-practice";
 import { PRIVATE_QUESTIONS } from "@/lib/private-question-pack";
+import {
+  distinctPracticeQuestions,
+  isPracticeVariant,
+  rotatePracticeQuestions,
+} from "@/lib/practice-variety";
 
 export const Route = createFileRoute("/question-bank")({
   component: () => (
@@ -50,6 +65,62 @@ export const Route = createFileRoute("/question-bank")({
   }),
   head: () => ({ meta: [{ title: "Question Bank & Custom Drills | Preplira" }] }),
 });
+const englishFocuses = [
+  ["long", "Long passages"],
+  ["underlined", "Underlined text"],
+  ["modifiers", "Modifiers"],
+];
+const mathFocuses = [
+  ["solids", "3D geometry and volume"],
+  ["geometry-set", "New geometry problems"],
+];
+
+function matchesFocus(question: ExamQuestion, focus: string) {
+  switch (focus) {
+    case "long":
+      return isLongBankPassage(question);
+    case "underlined":
+      return Boolean(question.underlinedText && question.passage.includes(question.underlinedText));
+    case "modifiers":
+      return question.skill === "Modifiers";
+    case "geometry-set":
+      return isPackGeometryQuestion(question.id);
+    case "solids":
+      return isSolidGeometryQuestion(question.id);
+    default:
+      return true;
+  }
+}
+
+function matchesSource(q: ExamQuestion, source: string) {
+  switch (source) {
+    case "adapted":
+      return isSourceAdaptation(q);
+    case "reviewed":
+      return isReviewedPractice(q);
+    case "variants":
+      return isPracticeVariant(q);
+    case "imported":
+      return q.id.startsWith("import:");
+    case "private-pdf":
+      return q.id.startsWith("local-pdf-");
+    case "original":
+      return !isPracticeVariant(q) && !q.id.startsWith("import:") && !q.id.startsWith("local-pdf-");
+    default:
+      return true;
+  }
+}
+
+function bankQuestionSource(q: ExamQuestion) {
+  if (q.id.startsWith("public-rw-")) return "Public-domain passage";
+  if (q.id.startsWith("local-pdf-")) return "Local PDF question";
+  if (q.id.startsWith("import:")) return "Your imported practice";
+  if (isSourceAdaptation(q) && q.section === "math") return "Source-based Math variant";
+  if (q.sourceReferences?.length) return "Source-based practice";
+  if (isReviewedPractice(q)) return "New original question";
+  return isPracticeVariant(q) ? "Template-based practice" : "Preplira original";
+}
+
 function QuestionPreview({
   question: q,
   onClose,
@@ -66,7 +137,7 @@ function QuestionPreview({
   const { user } = useAuth();
   const [value, setValue] = useState(""),
     [revealed, setRevealed] = useState(false),
-    [guess, setGuess] = useState(false),
+    [confidence, setConfidence] = useState<Confidence>(),
     [openedAt] = useState(Date.now);
   return (
     <Dialog
@@ -78,32 +149,28 @@ function QuestionPreview({
       <DialogContent className="max-h-[90dvh] overflow-y-auto border-line bg-paper sm:max-w-4xl">
         <DialogTitle className="pr-8 font-display text-2xl">{practiceSkill(q.skill)}</DialogTitle>
         <DialogDescription>
-          {q.artwork
-            ? q.source
-            : q.id.startsWith("import:")
-              ? "Your imported practice"
-              : q.source
-                ? "Public-domain passage"
-                : "Preplira original practice"}{" "}
-          · {q.section === "rw" ? "Reading & Writing" : "Math"} ·{" "}
+          {bankQuestionSource(q)} · {q.section === "rw" ? "Reading & Writing" : "Math"} ·{" "}
           {PRACTICE_DIFFICULTY_LABELS[q.difficulty]}
         </DialogDescription>
+        {q.sourceReferences?.length ? (
+          <ul className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+            {q.sourceReferences.map(({ url, label }) => (
+              <li key={url}>
+                <a className="underline" href={url} target="_blank" rel="noreferrer">
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <QuestionAttempt question={q} value={value} onAnswer={setValue} revealed={revealed} />
+        {!revealed && q.answer && <ConfidenceCheck value={confidence} onSelect={setConfidence} />}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
           <button className="lab-button-secondary" aria-pressed={saved} onClick={onBookmark}>
             <Bookmark size={14} fill={saved ? "currentColor" : "none"} />
             {saved ? "Saved" : "Save question"}
           </button>
           <div className="flex flex-wrap gap-2">
-            {!revealed && (
-              <button
-                className="lab-button-secondary"
-                aria-pressed={guess}
-                onClick={() => setGuess((g) => !g)}
-              >
-                {guess ? "I’m guessing" : "I know why"}
-              </button>
-            )}
             {q.answer ? (
               <button className="lab-button-secondary" onClick={onAdd}>
                 <Plus size={14} />
@@ -124,7 +191,7 @@ function QuestionPreview({
                     [
                       {
                         value,
-                        confidence: guess ? "unsure" : "sure",
+                        confidence,
                         seconds: Math.round((Date.now() - openedAt) / 1000),
                       },
                     ],
@@ -139,6 +206,11 @@ function QuestionPreview({
             )}
           </div>
         </div>
+        {revealed &&
+          !q.id.startsWith("import:") &&
+          !PRIVATE_QUESTIONS.some((privateQuestion) => privateQuestion.id === q.id) && (
+            <QuestionReviewActions question={q} userId={user?.id} location="Question Bank" />
+          )}
       </DialogContent>
     </Dialog>
   );
@@ -146,12 +218,14 @@ function QuestionPreview({
 export function QuestionBank({
   embedded = false,
   initialIds = "",
+  initialSource,
   initialSection,
   activeSection,
   onSectionChange,
 }: {
   embedded?: boolean;
   initialIds?: string | undefined;
+  initialSource?: "adapted" | undefined;
   initialSection?: ExamSection;
   activeSection?: ExamSection | undefined;
   onSectionChange?: (section: ExamSection) => void;
@@ -160,11 +234,13 @@ export function QuestionBank({
   const ids = initialIds;
   const [imported, setImported] = useState<ImportedQuestion[]>([]),
     [layout, setLayout] = useState<"list" | "grid">("list"),
-    [source, setSource] = useState("all"),
+    [source, setSource] = useState<string>(initialSource ?? "all"),
+    [focus, setFocus] = useState("all"),
     [order, setOrder] = useState("default");
   const [selectedSubject, setSelectedSubject] = useState<ExamSection>(
     () => ids.split(",").map(getPracticeQuestion).find(Boolean)?.section ?? "rw",
   );
+  useEffect(() => setSource(initialSource ?? "all"), [initialSource]);
   const section = initialSection ?? activeSection ?? selectedSubject;
   const subject = PRACTICE_SUBJECTS.find((item) => item.id === section)!;
   const bank = subjectPracticeBank(section);
@@ -217,6 +293,7 @@ export function QuestionBank({
     [selected, setSelected] = useState<string[]>([]),
     [preview, setPreview] = useState<ExamQuestion | null>(null),
     [running, setRunning] = useState(false),
+    [topicDrill, setTopicDrill] = useState<ExamQuestion[] | null>(null),
     [timed, setTimed] = useState(false),
     [result, setResult] = useState<DrillAnswer[] | null>(null),
     [message, setMessage] = useState("");
@@ -231,60 +308,58 @@ export function QuestionBank({
   const legacyHistoryQuestions = useMemo(() => {
     const referenced = status === "Saved" ? savedIds : observations.keys();
     if (!["Saved", "Attempted", "Missed"].includes(status)) return [];
+    const visibleIds = new Set(allQuestions.map((question) => question.id));
     return [...referenced].flatMap((id) => {
-      if (bank.byId.has(id) || localById.has(id)) return [];
+      if (visibleIds.has(id)) return [];
       const question = getPracticeQuestion(id);
       return question?.section === section ? [question] : [];
     });
-  }, [bank, localById, observations, savedIds, section, status]);
-  const shown = useMemo(
+  }, [allQuestions, observations, savedIds, section, status]);
+  const filtered = useMemo(
     () =>
-      [...allQuestions, ...legacyHistoryQuestions]
-        .filter(
-          (q) =>
-            (skill === "All skills" || practiceSkill(q.skill) === skill) &&
-            (difficulty === "All levels" || q.difficulty === difficulty) &&
-            (source === "all" ||
-              (source === "variants"
-                ? q.id.startsWith("variant-math-")
-                : source === "imported"
-                  ? q.id.startsWith("import:")
-                  : source === "private-pdf"
-                    ? q.id.startsWith("local-pdf-")
-                    : !q.id.startsWith("import:") && !q.id.startsWith("local-pdf-"))) &&
-            (status === "All questions" || status === "Saved"
-              ? status === "All questions" || savedIds.has(q.id)
-              : status === "Unseen"
-                ? !observations.has(q.id)
-                : status === "Missed"
-                  ? !observations.get(q.id)?.latestCorrect && observations.has(q.id)
-                  : observations.has(q.id)) &&
-            (!filterQuery ||
-              `${q.skill} ${q.source ?? ""} ${q.passage} ${q.prompt}`
-                .toLowerCase()
-                .includes(filterQuery)),
-        )
-        .sort((a, b) =>
-          order === "skill"
-            ? practiceSkill(a.skill).localeCompare(practiceSkill(b.skill))
-            : order === "difficulty"
-              ? PRACTICE_DIFFICULTIES.indexOf(a.difficulty) -
-                PRACTICE_DIFFICULTIES.indexOf(b.difficulty)
-              : 0,
-        ),
+      [...allQuestions, ...legacyHistoryQuestions].filter(
+        (q) =>
+          (skill === "All skills" || practiceSkill(q.skill) === skill) &&
+          (difficulty === "All levels" || q.difficulty === difficulty) &&
+          matchesSource(q, source) &&
+          matchesFocus(q, focus) &&
+          (status === "All questions" || status === "Saved"
+            ? status === "All questions" || savedIds.has(q.id)
+            : status === "Unseen"
+              ? !observations.has(q.id)
+              : status === "Missed"
+                ? !observations.get(q.id)?.latestCorrect && observations.has(q.id)
+                : observations.has(q.id)) &&
+          (!filterQuery ||
+            `${q.skill} ${q.source ?? ""} ${q.passage} ${q.prompt}`
+              .toLowerCase()
+              .includes(filterQuery)),
+      ),
     [
       allQuestions,
       difficulty,
       filterQuery,
+      focus,
       legacyHistoryQuestions,
       observations,
-      order,
       savedIds,
       skill,
       source,
       status,
     ],
   );
+  const shown = useMemo(() => {
+    if (order === "default") return rotatePracticeQuestions(filtered);
+    const buckets = new Map<string, ExamQuestion[]>();
+    for (const question of distinctPracticeQuestions(filtered)) {
+      const key = order === "skill" ? practiceSkill(question.skill) : question.difficulty;
+      const bucket = buckets.get(key) ?? [];
+      bucket.push(question);
+      buckets.set(key, bucket);
+    }
+    const keys = order === "skill" ? [...buckets.keys()].sort() : PRACTICE_DIFFICULTIES;
+    return keys.flatMap((key) => rotatePracticeQuestions(buckets.get(key) ?? []));
+  }, [filtered, order]);
   const questions = selected
     .map((id) => localById.get(id) ?? getPracticeQuestion(id))
     .filter((q): q is ExamQuestion => Boolean(q?.answer));
@@ -310,9 +385,12 @@ export function QuestionBank({
   }, [ids, localById]);
   useEffect(() => {
     setSkill("All skills");
-    setSource((previous) => (section === "rw" && previous === "variants" ? "all" : previous));
+    setFocus("all");
   }, [section]);
-  useEffect(() => setPage(1), [section, skill, difficulty, status, filterQuery, source, order]);
+  useEffect(
+    () => setPage(1),
+    [section, skill, difficulty, status, filterQuery, source, order, focus],
+  );
   const select = (id: string) =>
     setSelected((current) =>
       current.includes(id)
@@ -340,7 +418,15 @@ export function QuestionBank({
       title={`${subject.name} question bank`}
       intro="Filter by skill and difficulty, save questions, or build a custom drill."
     >
-      {running ? (
+      {topicDrill ? (
+        <OpenTopicDrill
+          key={user?.id ?? "guest"}
+          questions={topicDrill}
+          userId={user?.id}
+          history={history}
+          onExit={() => setTopicDrill(null)}
+        />
+      ) : running ? (
         <DrillPlayer
           questions={questions}
           title="Your custom drill"
@@ -353,15 +439,18 @@ export function QuestionBank({
           }}
         />
       ) : result ? (
-        <DrillReport
-          title="Your custom drill"
-          questions={questions}
-          answers={result}
-          onRetry={() => {
-            setResult(null);
-            setSelected([]);
-          }}
-        />
+        <>
+          <DrillReport
+            title="Your custom drill"
+            questions={questions}
+            answers={result}
+            onRetry={() => {
+              setResult(null);
+              setSelected([]);
+            }}
+          />
+          <SatScoreEstimate history={history} />
+        </>
       ) : (
         <>
           {!initialSection && (
@@ -408,6 +497,22 @@ export function QuestionBank({
               <ArrowRight size={14} />
             </Link>
           </div>
+          <p className="mb-4 text-sm text-muted-foreground">
+            These SAT-style banks include source adaptations, original questions, and template
+            variants.
+          </p>
+          <SatScoreEstimate history={history} />
+          <TopicDrillBuilder
+            initialSection={initialSection ?? (source === "adapted" ? section : undefined)}
+            adaptedOnly={source === "adapted"}
+            focusFilter={
+              focus === "all"
+                ? undefined
+                : (question) => question.section === section && matchesFocus(question, focus)
+            }
+            localQuestions={imported}
+            onStart={setTopicDrill}
+          />
           <details className="lab-card mb-5 p-5">
             <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
               <Upload size={16} />
@@ -504,6 +609,22 @@ export function QuestionBank({
                 </label>
               ))}
             </div>
+            <label className="mt-3 block max-w-xs text-[11px] font-semibold text-muted-foreground">
+              Practice focus
+              <select
+                aria-label="Practice focus"
+                className="lab-input mt-1"
+                value={focus}
+                onChange={(event) => setFocus(event.target.value)}
+              >
+                <option value="all">All question types</option>
+                {(section === "rw" ? englishFocuses : mathFocuses).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
             <p className="mt-3 text-[11px] leading-6 text-muted-foreground">
               Difficulty labels reflect the intended challenge for Preplira practice.
             </p>
@@ -591,8 +712,10 @@ export function QuestionBank({
                 onChange={(event) => setSource(event.target.value)}
               >
                 <option value="all">All sources</option>
-                <option value="original">Preplira questions</option>
-                {section === "math" && <option value="variants">Math practice variants</option>}
+                <option value="reviewed">New questions</option>
+                <option value="adapted">Source adaptations</option>
+                <option value="original">Original and source-based questions</option>
+                <option value="variants">Template-based practice</option>
                 <option value="imported">My imported pack</option>
                 {PRIVATE_QUESTIONS.length > 0 && (
                   <option value="private-pdf">Local PDF questions</option>
@@ -604,7 +727,7 @@ export function QuestionBank({
                 value={order}
                 onChange={(event) => setOrder(event.target.value)}
               >
-                <option value="default">Default order</option>
+                <option value="default">Varied order</option>
                 <option value="skill">By skill</option>
                 <option value="difficulty">By difficulty</option>
               </select>
@@ -630,6 +753,7 @@ export function QuestionBank({
               onClick={() => {
                 setQuery("");
                 setSkill("All skills");
+                setFocus("all");
                 setDifficulty("All levels");
                 setStatus("All questions");
                 setSource("all");
@@ -669,9 +793,7 @@ export function QuestionBank({
                     <small className="mt-1 block text-[9px] font-normal text-muted-foreground">
                       {q.id.startsWith("import:")
                         ? imported.find((question) => question.id === q.id)?.sourceName
-                        : q.id.startsWith("variant-math-")
-                          ? "Math practice variant"
-                          : "Preplira original"}
+                        : bankQuestionSource(q)}
                     </small>
                   </h2>
                   <p className="question-bank-passage mt-3 line-clamp-3 min-h-20 text-sm leading-7 text-muted-foreground">

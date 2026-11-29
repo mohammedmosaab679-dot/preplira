@@ -1,6 +1,41 @@
-import {cp,mkdir,writeFile,realpath,rm} from 'node:fs/promises';
+import {cp,mkdir,writeFile,realpath,rm,readFile,readdir} from 'node:fs/promises';
 import {resolve} from 'node:path';
 
+const privateFile = /(?:^|\/)(?:\.env(?:\.[^/]*)?|\.git|node_modules|\.openai|src|supabase|drizzle|scripts|\.preview|\.output)(?:\/|$)|\.(?:map|pdf|ts|tsx|jsx|mts|cts|pem|pfx|key|sql|zip|tar|gz)$/i;
+const secretPattern = /sk-(?:proj-)?[a-zA-Z0-9_-]{30,}|sb_secret_[a-zA-Z0-9_-]{12,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/;
+const jwtPattern = /\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g;
+
+async function auditPublicFiles(path, prefix = '') {
+  for (const entry of await readdir(path, {withFileTypes: true})) {
+    const name = prefix + entry.name;
+    if (entry.isSymbolicLink() || privateFile.test(name)) {
+      throw new Error(`Refusing to publish a private file or link: ${name}`);
+    }
+    const file = resolve(path, entry.name);
+    if (entry.isDirectory()) {
+      await auditPublicFiles(file, `${name}/`);
+      continue;
+    }
+    if (!/\.(?:html|js|mjs|css|json|txt|svg)$/i.test(name)) continue;
+    const content = await readFile(file, 'utf8');
+    if (/sourceMappingURL\s*=\s*data:/i.test(content)) {
+      throw new Error(`Refusing to publish an embedded source map in ${name}`);
+    }
+    const privilegedJwt = [...content.matchAll(jwtPattern)].some(([token]) => {
+      try {
+        const payload = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8'));
+        return ['service_role', 'supabase_admin'].includes(payload.role);
+      } catch {
+        return false;
+      }
+    });
+    if (secretPattern.test(content) || privilegedJwt) {
+      throw new Error(`Refusing to publish a possible server credential in ${name}`);
+    }
+  }
+}
+
+await auditPublicFiles('.output/public');
 const workspace = await realpath('.');
 for (const directory of ['dist/client', 'dist/server']) {
   const target = resolve(workspace, directory);

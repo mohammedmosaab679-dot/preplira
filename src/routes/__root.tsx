@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ComplimentaryTrialNotice } from "@/components/ComplimentaryTrialNotice";
 import {
   Outlet,
   Link,
@@ -128,10 +129,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const nonce = useRouter().options.ssr?.nonce;
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
         <script
+          nonce={nonce}
           dangerouslySetInnerHTML={{
             __html: `try{var t=localStorage.getItem('sel:theme');var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';}catch(e){}`,
           }}
@@ -178,6 +181,7 @@ function RootComponent() {
       <BackgroundRain arcade={Boolean(competitiveDestination(pathname))} />
       <Outlet />
       <FirstVisitTours />
+      <ComplimentaryTrialNotice />
     </QueryClientProvider>
   );
 }

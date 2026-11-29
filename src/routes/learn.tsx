@@ -212,7 +212,7 @@ function LearnHub() {
               Looking for the Pro study library?
             </span>
             <Link to="/pro" className="text-xs font-semibold text-tomato">
-              Explore Pro · $7.99/month →
+              Explore Pro · $9.99/month →
             </Link>
           </div>
         </div>

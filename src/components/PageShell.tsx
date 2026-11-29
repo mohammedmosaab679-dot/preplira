@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { SiteHeader } from "@/components/LabNavigation";
 import { PRIMARY_NAV_ITEMS, competitiveDestination, navigationSection } from "@/lib/navigation";
 import { SiteSidebar } from "./SiteSidebar";
+import { PolicyLinks } from "./PolicyLinks";
 export function PageShell({
   kicker,
   title,
@@ -64,6 +65,9 @@ export function PageShell({
           <Link to="/pro" className="font-semibold text-tomato">
             Explore Pro →
           </Link>
+          <div className="w-full">
+            <PolicyLinks />
+          </div>
         </div>
       </footer>
     </div>

@@ -10,6 +10,8 @@ import { AssignmentDraftStudio } from "./AssignmentDraftStudio";
 import { hubDb, checkHub, openHubFile } from "@/hooks/use-teacher-workspace";
 import type { HubCourse, HubFile, HubAssignment, HubAnnouncement } from "@/lib/teacher-hub";
 import { CourseQuestions } from "./CourseQuestions";
+import { AssignedSkillDrill } from "./AssignedSkillDrill";
+import { classDrillResponseLabel, readClassDrill } from "@/lib/class-skill-report";
 
 type Submission = {
   id: string;
@@ -161,13 +163,13 @@ export function StudentClassroom() {
       setBusy(false);
     }
   }
-  async function submit(assignmentId: string) {
-    if (!user) return;
+  async function submit(assignmentId: string, drillBody?: string) {
+    if (!user) return false;
     const existing = submissions.find((item) => item.assignment_id === assignmentId),
-      body = drafts[assignmentId]?.trim();
+      body = drillBody ?? drafts[assignmentId]?.trim();
     if (!body) {
       setNotice("Write your response before submitting.");
-      return;
+      return false;
     }
     setBusy(true);
     setNotice("");
@@ -183,8 +185,10 @@ export function StudentClassroom() {
       checkHub(result.error);
       setTick((old) => old + 1);
       setNotice("Homework submitted. Your teacher can now review it.");
+      return true;
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not submit homework.");
+      return false;
     } finally {
       setBusy(false);
     }
@@ -416,6 +420,7 @@ export function StudentClassroom() {
                           (item) => item.assignment_id === assignment.id,
                         ),
                         file = files.find((item) => item.id === assignment.material_id);
+                      const drill = readClassDrill(assignment.instructions);
                       return (
                         <article key={assignment.id} className="rounded-xl border border-line p-5">
                           <div className="flex flex-wrap justify-between gap-3">
@@ -435,7 +440,9 @@ export function StudentClassroom() {
                             · {assignment.points} points
                           </p>
                           <p className="mt-4 whitespace-pre-wrap text-sm leading-7">
-                            {assignment.instructions}
+                            {drill.length
+                              ? "Complete the questions in this follow-up drill, then submit your answers."
+                              : assignment.instructions}
                           </p>
                           {file && (
                             <button
@@ -454,9 +461,19 @@ export function StudentClassroom() {
                               </p>
                               <details className="mt-3">
                                 <summary>Your response</summary>
-                                <p className="mt-2 whitespace-pre-wrap">{submission.body}</p>
+                                <p className="mt-2 whitespace-pre-wrap">
+                                  {drill.length
+                                    ? classDrillResponseLabel(drill, submission.body)
+                                    : submission.body}
+                                </p>
                               </details>
                             </div>
+                          ) : drill.length ? (
+                            <AssignedSkillDrill
+                              questions={drill}
+                              body={submission?.body}
+                              onSubmit={(body) => submit(assignment.id, body)}
+                            />
                           ) : (
                             <form
                               onSubmit={(event) => {

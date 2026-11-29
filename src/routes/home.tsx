@@ -249,7 +249,7 @@ function Index() {
               Resources
             </Link>
             <Link to="/pro" className="text-tomato">
-              Pro · $7.99/month
+              Pro · $9.99/month
             </Link>
           </div>
         </div>

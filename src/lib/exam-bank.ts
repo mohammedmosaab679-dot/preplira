@@ -44,7 +44,11 @@ export type ExamFigure =
       slope: number;
       intercept: number;
     }
-  | { kind: "right-triangle"; vertical: string; base: string; hypotenuse: string }
+  | { kind: "right-triangle"; vertical: string; base: string; hypotenuse: string; incircle?: true }
+  | { kind: "inscribed-square"; vertical: number; base: number }
+  | { kind: "cone"; radius: string; height: string; slant: string }
+  | { kind: "square-pyramid"; side: string; slant: string }
+  | { kind: "right-tetrahedron"; legs: [string, string]; height: string }
   | { kind: "rectangle"; length: string; width: string }
   | { kind: "sector"; radius: string; angle: number }
   | { kind: "circle"; radius: string }
@@ -52,8 +56,10 @@ export type ExamFigure =
   | { kind: "triangle"; angles: [string, string, string] }
   | { kind: "parallel"; first: string; second: string };
 export type ExamQuestion = {
+  diagramSourceId?: string;
   id: string;
   source?: string;
+  sourceReferences?: { label: string; url: string }[];
   artwork?: string;
   figure?: ExamFigure;
   acceptedAnswers?: string[];
@@ -61,6 +67,7 @@ export type ExamQuestion = {
   skill: string;
   passage: string;
   prompt: string;
+  underlinedText?: string;
   choices: string[];
   answer: string; // MC: a choice index; SPR: normalized numeric response
   explanation: string;

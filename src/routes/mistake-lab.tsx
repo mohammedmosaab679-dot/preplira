@@ -1,5 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { RevisionRoom as MistakeReview } from "@/components/RevisionRoom";
+import { takeQuestionHandoff, type QuestionAssistantHandoff } from "@/lib/question-assistant";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { generateDrill } from "@/lib/ai-coach.functions";
@@ -11,6 +12,9 @@ import type { Question } from "@/lib/question-bank";
 import { examQuestions, readExamArchive } from "@/lib/exam-engine";
 import { isCorrect, type ExamQuestion } from "@/lib/exam-bank";
 import { ProFeatureGate } from "@/components/ProFeatureGate";
+import { pacingReplay } from "@/lib/exam-pacing";
+import { formatMathNotation } from "@/components/MathNotation";
+import { GeometryDiagram } from "@/components/GeometryDiagram";
 
 export const Route = createFileRoute("/mistake-lab")({
   beforeLoad: () => {
@@ -43,13 +47,19 @@ export const Route = createFileRoute("/mistake-lab")({
 const input =
   "w-full rounded-xl border-2 border-line bg-paper p-3 text-sm focus:border-ink focus:outline-none";
 
-type ExamMistake = { question: ExamQuestion; number: number; picked: string };
+type ExamMistake = { question: ExamQuestion; number: number; picked: string; reason?: string };
 
 export function MistakeLab({
   embedded = false,
   showAi = false,
   examStartedAt,
-}: { embedded?: boolean; showAi?: boolean; examStartedAt?: string | undefined } = {}) {
+  pacing = false,
+}: {
+  embedded?: boolean;
+  showAi?: boolean;
+  examStartedAt?: string | undefined;
+  pacing?: boolean;
+} = {}) {
   const { user, loading } = useAuth();
   const gen = useServerFn(generateDrill);
   const [examMistakes, setExamMistakes] = useState<ExamMistake[]>([]);
@@ -58,6 +68,8 @@ export function MistakeLab({
   const [question, setQuestion] = useState("");
   const [choices, setChoices] = useState(["", "", "", ""]);
   const [mine, setMine] = useState(0);
+  const [imported, setImported] = useState<{ user: string; value: QuestionAssistantHandoff }>();
+  const [importedPick, setImportedPick] = useState("");
   const [right, setRight] = useState(1);
   const [count, setCount] = useState(3);
   const [busy, setBusy] = useState(false);
@@ -76,23 +88,50 @@ export function MistakeLab({
             (item) => item.startedAt === examStartedAt && item.stage === 5,
           )
         : undefined;
-    const mistakes = exam
-      ? examQuestions(exam).flatMap((question, index) => {
-          const picked = exam.answers[question.id] ?? "";
-          return isCorrect(question, picked) ? [] : [{ question, number: index + 1, picked }];
-        })
-      : [];
+    const mistakes =
+      exam && pacing
+        ? pacingReplay(exam)
+            .focus.slice(0, 5)
+            .map((item) => ({
+              question: item.question,
+              number:
+                examQuestions(exam).findIndex((question) => question.id === item.question.id) + 1,
+              picked: exam.answers[item.question.id] ?? "",
+              reason: item.guessed ? "Correct guess" : item.rushed ? "Rushed miss" : "Above pace",
+            }))
+        : exam
+          ? examQuestions(exam).flatMap((question, index) => {
+              const picked = exam.answers[question.id] ?? "";
+              return isCorrect(question, picked) ? [] : [{ question, number: index + 1, picked }];
+            })
+          : [];
     setExamMistakes(mistakes);
     setSelectedMistake(mistakes[0]?.question.id ?? "");
     setDrill(null);
     setScore(null);
     setError("");
-  }, [examStartedAt, loading, user?.id]);
+  }, [examStartedAt, loading, user?.id, pacing]);
+  useEffect(() => {
+    if (!user?.id || !showAi || examStartedAt) return;
+    const value = takeQuestionHandoff(user.id, "revision");
+    if (value?.mistake) setImported({ user: user.id, value });
+  }, [user?.id, showAi, examStartedAt]);
+  const transferred = imported?.user === user?.id && !examStartedAt ? imported?.value : undefined;
+  const importedQuestion = transferred?.mistake;
   const mistake = examMistakes.find((item) => item.question.id === selectedMistake);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!mistake && mine === right)
+    if (
+      importedQuestion &&
+      importedPick.trim() &&
+      importedPick.trim() === String(importedQuestion.answer)
+    ) {
+      return setError(
+        "Enter the answer you originally tried, or leave it blank if you skipped it.",
+      );
+    }
+    if (!importedQuestion && !mistake && mine === right)
       return setError("Your answer and the correct answer are the same — pick the one you chose.");
     setBusy(true);
     setError("");
@@ -100,32 +139,47 @@ export function MistakeLab({
     setScore(null);
     try {
       const res = await gen({
-        data: mistake
-          ? {
-              passage: mistake.question.passage,
-              question: mistake.question.prompt,
-              section: mistake.question.section,
-              choices: mistake.question.choices,
-              yourAnswer: mistake.picked ? Number(mistake.picked) : -1,
-              correctAnswer: Number(mistake.question.answer),
-              count,
-              ...(mistake.question.input === "number"
-                ? {
-                    yourAnswer: -1,
-                    correctAnswer: 0,
-                    numeric: { picked: mistake.picked, correct: mistake.question.answer },
-                  }
-                : {}),
-            }
-          : {
-              section: "rw",
-              passage,
-              question,
-              choices: choices.map((c) => c.trim()),
-              yourAnswer: mine,
-              correctAnswer: right,
-              count,
-            },
+        data:
+          importedQuestion && transferred
+            ? {
+                passage: importedQuestion.passage,
+                question: importedQuestion.question,
+                section: transferred.subject,
+                choices: importedQuestion.input === "choice" ? importedQuestion.choices : [],
+                yourAnswer:
+                  importedQuestion.input === "choice" && importedPick ? Number(importedPick) : -1,
+                correctAnswer: importedQuestion.input === "choice" ? importedQuestion.answer : 0,
+                count,
+                ...(importedQuestion.input === "number"
+                  ? { numeric: { picked: importedPick.trim(), correct: importedQuestion.answer } }
+                  : {}),
+              }
+            : mistake
+              ? {
+                  passage: mistake.question.passage,
+                  question: mistake.question.prompt,
+                  section: mistake.question.section,
+                  choices: mistake.question.choices,
+                  yourAnswer: mistake.picked ? Number(mistake.picked) : -1,
+                  correctAnswer: Number(mistake.question.answer),
+                  count,
+                  ...(mistake.question.input === "number"
+                    ? {
+                        yourAnswer: -1,
+                        correctAnswer: 0,
+                        numeric: { picked: mistake.picked, correct: mistake.question.answer },
+                      }
+                    : {}),
+                }
+              : {
+                  section: "rw",
+                  passage,
+                  question,
+                  choices: choices.map((c) => c.trim()),
+                  yourAnswer: mine,
+                  correctAnswer: right,
+                  count,
+                },
       });
       if ("error" in res) setError(res.error);
       else setDrill(res);
@@ -144,6 +198,23 @@ export function MistakeLab({
       intro="Your missed questions, the reasoning behind them, and a second chance to recognize the pattern. Review first, then practice with purpose."
     >
       <MistakeReview />
+      {pacing && examMistakes.length > 0 && (
+        <section id="pacing-drill" className="lab-card mt-9 scroll-mt-28 p-6">
+          <h2 className="font-display text-2xl">Pacing drill</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Retry up to three flagged questions from this exam. Aim for a steady pace and check each
+            answer.
+          </p>
+          {examMistakes.slice(0, 3).map(({ question, number, reason }) => (
+            <PacingRetry
+              question={question}
+              number={number}
+              reason={reason}
+              key={examStartedAt + question.id}
+            />
+          ))}
+        </section>
+      )}
       <details id="ai-mistake-lab" key={String(showAi)} open={showAi} className="mt-9 lab-card p-6">
         <summary className="cursor-pointer font-display text-2xl">
           Bring another question to the AI coach +
@@ -158,6 +229,7 @@ export function MistakeLab({
               examStartedAt
                 ? "/dashboard?view=revision&ai=true&exam=" +
                   encodeURIComponent(examStartedAt) +
+                  (pacing ? "&focus=pacing" : "") +
                   "#ai-mistake-lab"
                 : "/mistake-lab"
             }
@@ -172,7 +244,9 @@ export function MistakeLab({
               >
                 {examMistakes.length > 0 && (
                   <label className="grid gap-1 text-sm font-semibold">
-                    Choose a missed question from your exam
+                    {pacing
+                      ? "Choose a question from your pacing replay"
+                      : "Choose a missed question from your exam"}
                     <select
                       className={input}
                       disabled={busy}
@@ -184,11 +258,12 @@ export function MistakeLab({
                         setError("");
                       }}
                     >
-                      {examMistakes.map(({ question, number }) => (
+                      {examMistakes.map(({ question, number, reason }) => (
                         <option key={question.id} value={question.id}>
                           Question {number} ·{" "}
                           {question.section === "math" ? "Math" : "Reading & Writing"} ·{" "}
                           {question.skill}
+                          {reason ? ` · ${reason}` : ""}
                         </option>
                       ))}
                       <option value="">Enter a different question</option>
@@ -197,10 +272,67 @@ export function MistakeLab({
                 )}
                 {examStartedAt && !examMistakes.length && (
                   <p className="text-sm text-muted-foreground">
-                    This sitting has no missed questions saved on this device.
+                    {pacing
+                      ? "There are no pacing flags saved for this sitting on this device."
+                      : "This sitting has no missed questions saved on this device."}
                   </p>
                 )}
-                {mistake ? (
+                {importedQuestion ? (
+                  <div className="space-y-3 rounded-xl border border-line p-4 text-sm">
+                    <p className="font-semibold">From Question Assistant</p>
+                    <p className="text-muted-foreground">
+                      Check the transcription and answer before generating your drill.
+                    </p>
+                    {importedQuestion.passage && (
+                      <p className="whitespace-pre-wrap">{importedQuestion.passage}</p>
+                    )}
+                    <p>{formatMathNotation(importedQuestion.question)}</p>
+                    <p>
+                      Answer:{" "}
+                      {formatMathNotation(
+                        importedQuestion.input === "choice"
+                          ? importedQuestion.choices[importedQuestion.answer]!
+                          : importedQuestion.answer,
+                      )}
+                    </p>
+                    <label className="grid gap-1 font-semibold">
+                      Your original answer
+                      {importedQuestion.input === "choice" ? (
+                        <select
+                          className={input}
+                          value={importedPick}
+                          onChange={(event) => setImportedPick(event.target.value)}
+                        >
+                          <option value="">Skipped</option>
+                          {importedQuestion.choices.map((choice, i) => (
+                            <option key={i} value={i}>
+                              {choice}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          className={input}
+                          value={importedPick}
+                          maxLength={100}
+                          onChange={(event) => setImportedPick(event.target.value)}
+                          placeholder="Leave blank if skipped"
+                        />
+                      )}
+                    </label>
+                    <button
+                      type="button"
+                      className="underline"
+                      onClick={() => {
+                        setImported(undefined);
+                        setImportedPick("");
+                        setError("");
+                      }}
+                    >
+                      Remove imported question
+                    </button>
+                  </div>
+                ) : mistake ? (
                   <div className="space-y-3 rounded-xl border border-line p-4 text-sm">
                     {mistake.question.passage && (
                       <p className="whitespace-pre-wrap">{mistake.question.passage}</p>
@@ -337,5 +469,86 @@ export function MistakeLab({
         )}
       </details>
     </PageShell>
+  );
+}
+
+function PacingRetry({
+  question,
+  number,
+  reason,
+}: {
+  question: ExamQuestion;
+  number: number;
+  reason?: string | undefined;
+}) {
+  const [answer, setAnswer] = useState("");
+  const [checked, setChecked] = useState(false);
+  return (
+    <details className="mt-4 rounded-xl border border-line p-4">
+      <summary className="cursor-pointer font-semibold">
+        Question {number} · {question.skill} · {reason}
+      </summary>
+      <form
+        className="mt-3 space-y-3 text-sm"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setChecked(true);
+        }}
+      >
+        {question.passage && <p className="whitespace-pre-wrap">{question.passage}</p>}
+        <p className="font-semibold">
+          {question.section === "math" ? formatMathNotation(question.prompt) : question.prompt}
+        </p>
+        {question.section === "math" && <GeometryDiagram question={question} />}
+        {question.input === "choice" ? (
+          <fieldset className="grid gap-2">
+            <legend className="sr-only">Answer choices</legend>
+            {question.choices.map((choice, index) => (
+              <label
+                key={index}
+                className="flex items-start gap-2 rounded-lg border border-line p-2"
+              >
+                <input
+                  type="radio"
+                  name="answer"
+                  value={index}
+                  required
+                  checked={answer === String(index)}
+                  onChange={(event) => {
+                    setAnswer(event.target.value);
+                    setChecked(false);
+                  }}
+                />
+                <span>{question.section === "math" ? formatMathNotation(choice) : choice}</span>
+              </label>
+            ))}
+          </fieldset>
+        ) : (
+          <label className="grid gap-1">
+            Your answer
+            <input
+              className={input}
+              required
+              value={answer}
+              onChange={(event) => {
+                setAnswer(event.target.value);
+                setChecked(false);
+              }}
+            />
+          </label>
+        )}
+        <button type="submit" className="lab-button-secondary">
+          Check answer
+        </button>
+        {checked && (
+          <div role="status">
+            <strong>{isCorrect(question, answer) ? "Correct." : "Review the solution."}</strong>{" "}
+            {question.section === "math"
+              ? formatMathNotation(question.explanation)
+              : question.explanation}
+          </div>
+        )}
+      </form>
+    </details>
   );
 }

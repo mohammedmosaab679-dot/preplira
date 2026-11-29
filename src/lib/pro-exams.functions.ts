@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { adaptiveFormLimit } from "./exam-engine";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 export const checkProExamAccess = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -15,15 +16,21 @@ export const startProExam = createServerFn({ method: "POST" })
     z
       .object({
         mode: z.enum(["full", "rw", "math"]),
-        paper: z.number().int().min(1).max(200).optional(),
+        paper: z.number().int().min(1).max(adaptiveFormLimit("full")).optional(),
+      })
+      .refine(({ mode, paper }) => paper === undefined || paper <= adaptiveFormLimit(mode), {
+        path: ["paper"],
+        message: "That exam number is outside the selected collection.",
       })
       .parse(value),
   )
   .handler(async ({ data, context }) => {
     const { requirePro } = await import("./pro-access.server");
     await requirePro(context.supabase as unknown as SupabaseClient, context.userId);
-    const { createAdaptiveExam } = await import("./exam-engine");
-    return createAdaptiveExam(data.mode, data.paper);
+    const { createAdaptiveExam, createAdaptiveSectionExam } = await import("./exam-engine");
+    return data.mode === "full" || data.paper === undefined
+      ? createAdaptiveExam(data.mode, data.paper)
+      : createAdaptiveSectionExam(data.mode, data.paper);
   });
 export const getProPapers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

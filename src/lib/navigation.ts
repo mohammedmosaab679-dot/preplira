@@ -15,8 +15,7 @@ export const PRIMARY_NAV_ITEMS = [
   {
     label: "Exams",
     to: "/real-exams",
-    description:
-      "1,000 free tests, including 200 New Questions exams, and 200 Pro adaptive options",
+    description: "Free full-length and subject practice, plus Pro adaptive exams",
   },
   {
     label: "Student Hub",
@@ -137,9 +136,9 @@ export const NAV_ITEMS = [
     description: "All lessons, interactive rules, and resources",
   },
   {
-    label: "December outlook",
+    label: "December SAT forecast",
     to: "/december-outlook",
-    description: "Free source-based preparation guidance for December",
+    description: "Free full-length December practice and the research behind it",
   },
   {
     label: "Teachers Hub",
@@ -188,7 +187,7 @@ export const NAV_ITEMS = [
   {
     label: "Pro library",
     to: "/pro",
-    description: "Past-paper study guides and study-focus outlooks · $7.99/month",
+    description: "Past-paper study guides and study-focus outlooks · $9.99/month",
   },
 ] as const;
 

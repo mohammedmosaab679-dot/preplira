@@ -1,3 +1,4 @@
+import { ADAPTIVE_TEST_TOTAL, FREE_TEST_TOTAL } from "@/lib/exam-engine";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/PageShell";
 import { PastPaperArchive } from "@/components/PastPaperArchive";
@@ -12,7 +13,7 @@ function RealExams() {
     <PageShell
       kicker="The practice exam shelf"
       title="Your exam shelf. Your next step."
-      intro="Take 1,000 free non-adaptive practice tests inside Preplira, including 200 New Questions exams whose questions appear in no other test. Choose from 200 Pro adaptive options. The other practice sets share a question bank, so questions can repeat between them."
+      intro={`Take ${FREE_TEST_TOTAL.toLocaleString("en-US")} free non-adaptive practice tests, including 200 New Questions exams whose questions appear in no other test. Choose from ${ADAPTIVE_TEST_TOTAL} Pro adaptive options. Some practice sets share a question bank.`}
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <Link to="/mock-exam" search={{ style: "adaptive" }} className="teacher-panel">
@@ -25,16 +26,15 @@ function RealExams() {
         </Link>
         <Link to="/december-outlook" className="teacher-panel bg-moss/8">
           <span className="lab-eyebrow text-moss">Free · December preparation</span>
-          <h2 className="mt-3 font-display text-2xl">The December study outlook</h2>
+          <h2 className="mt-3 font-display text-2xl">December 2026 SAT Forecast</h2>
           <p className="mt-3 text-sm leading-7 text-muted-foreground">
-            A free, source-based revision plan. Study priorities and a useful final-week routine,
-            without promises about unreleased questions.
+            Take a free full-length forecast exam and see the study priorities behind it.
           </p>
         </Link>
       </div>
       <CreditRules />
-      <ExamLibrary />
       <PastPaperArchive />
+      <ExamLibrary />
     </PageShell>
   );
 }

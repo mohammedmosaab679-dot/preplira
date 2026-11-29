@@ -4,18 +4,64 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { FileText, Search } from "lucide-react";
 import { readLabValue, writeLabValue } from "@/lib/training";
+import {
+  ADAPTIVE_TESTS,
+  ADAPTIVE_SECTION_TESTS,
+  ADAPTIVE_TEST_TOTAL,
+  FREE_ENGLISH_TESTS,
+  FREE_FULL_TESTS,
+  FREE_MATH_TESTS,
+  FREE_TEST_TOTAL,
+} from "@/lib/exam-engine";
 
 export const EXAM_COLLECTIONS = [
-  { key: "full", title: "Full-length", count: 500, mode: "full", style: "standard", questions: 98 },
-  { key: "rw", title: "English", count: 150, mode: "rw", style: "standard", questions: 54 },
-  { key: "math", title: "Math", count: 150, mode: "math", style: "standard", questions: 44 },
+  {
+    key: "full",
+    title: "Full-length",
+    count: FREE_FULL_TESTS,
+    mode: "full",
+    style: "standard",
+    questions: 98,
+  },
+  {
+    key: "rw",
+    title: "English",
+    count: FREE_ENGLISH_TESTS,
+    mode: "rw",
+    style: "standard",
+    questions: 54,
+  },
+  {
+    key: "math",
+    title: "Math",
+    count: FREE_MATH_TESTS,
+    mode: "math",
+    style: "standard",
+    questions: 44,
+  },
   {
     key: "adaptive",
     title: "Adaptive · Pro",
-    count: 200,
+    count: ADAPTIVE_TESTS,
     mode: "full",
     style: "adaptive",
     questions: 98,
+  },
+  {
+    key: "adaptive-rw",
+    title: "Adaptive English · Pro",
+    count: ADAPTIVE_SECTION_TESTS,
+    mode: "rw",
+    style: "adaptive",
+    questions: 54,
+  },
+  {
+    key: "adaptive-math",
+    title: "Adaptive Math · Pro",
+    count: ADAPTIVE_SECTION_TESTS,
+    mode: "math",
+    style: "adaptive",
+    questions: 44,
   },
   {
     key: "fresh",
@@ -34,7 +80,7 @@ export const PRACTICE_TESTS = EXAM_COLLECTIONS.flatMap((c) =>
     title:
       c.key === "fresh"
         ? `New Questions Exam ${i + 1}`
-        : (c.key === "adaptive" ? "Adaptive" : c.title) + " Practice Test " + (i + 1),
+        : c.title.replace(" · Pro", "") + " Practice Test " + (i + 1),
   })),
 );
 export function ExamLibrary() {
@@ -94,7 +140,8 @@ function ExamLibraryForAccount({ userId, ready }: { userId: string | undefined; 
         <div>
           <span className="lab-eyebrow text-tomato">The practice exam shelf</span>
           <h2 id="exam-library-title" className="mt-2 font-display text-3xl">
-            1,000 free tests. 200 adaptive options.
+            {FREE_TEST_TOTAL.toLocaleString("en-US")} free tests. {ADAPTIVE_TEST_TOTAL} adaptive
+            options.
           </h2>
         </div>
         <span className="rounded-full bg-moss/10 px-3 py-2 text-xs text-moss">
@@ -103,15 +150,15 @@ function ExamLibraryForAccount({ userId, ready }: { userId: string | undefined; 
       </div>
       <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">
         Each free test has a fixed hard Module 2. Tests use Preplira’s original question bank, and
-        questions may repeat across tests. Choose from 500 full-length, 150 English, and 150 Math
-        non-adaptive tests, plus 200 Pro adaptive starting papers. The 200 New Questions exams use
-        questions found in no other test, with long Reading passages and multi-step Math in Module
-        2. Adaptive second modules respond to your answers. These are unofficial practice
-        combinations, with answer explanations after completion.
+        questions may repeat across tests. Choose from 625 full-length, 175 English, and 300 Math
+        non-adaptive tests, plus {ADAPTIVE_TEST_TOTAL} Pro adaptive starting papers. The 200 New
+        Questions exams use questions found in no other test, with long Reading passages and
+        multi-step Math in Module 2. Adaptive second modules respond to your answers. These are
+        unofficial practice combinations, with answer explanations after completion.
       </p>
       <p className="mt-3 text-xs text-muted-foreground">
-        {completed.length}/1200 marked complete on this device. Adaptive modules are available with
-        Pro.
+        {completed.length}/{PRACTICE_TESTS.length} marked complete on this device. Adaptive modules
+        are available with Pro.
       </p>
       <div className="mt-5 flex flex-wrap gap-2" aria-label="Exam collections">
         {EXAM_COLLECTIONS.map((c) => (

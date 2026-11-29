@@ -1,4 +1,5 @@
-import { AI_DAILY_LIMIT } from "@/lib/ai-usage-limit";
+import { ADAPTIVE_TEST_TOTAL, FREE_TEST_TOTAL } from "@/lib/exam-engine";
+import { AI_DAILY_LIMIT, AI_MONTHLY_LIMIT } from "@/lib/ai-usage-limit";
 import { CreditDiscountNotice } from "@/components/CreditDiscountNotice";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -11,11 +12,11 @@ export const Route = createFileRoute("/pro")({
   component: ProPage,
   head: () => ({
     meta: [
-      { title: "Preplira Pro — $7.99/month | Preplira" },
+      { title: "Preplira Pro — $9.99/month | Preplira" },
       {
         name: "description",
         content:
-          "Optional Preplira Pro: original released-paper study guides, analysis and skills-first study outlooks for $7.99 per month.",
+          "Optional Preplira Pro: original released-paper study guides, analysis and skills-first study outlooks for $9.99 per month.",
       },
     ],
   }),
@@ -125,7 +126,7 @@ function ProPage() {
               "Student dashboard and progress",
               "Homework, courses and private materials",
               `Free Teachers Hub AI assistant (${AI_DAILY_LIMIT} requests per 24 hours)`,
-              "1,000 free non-adaptive practice options",
+              FREE_TEST_TOTAL.toLocaleString("en-US") + " free non-adaptive practice options",
               "Friend challenges and ranks",
             ].map((f) => (
               <li key={f}>✓ {f}</li>
@@ -144,22 +145,34 @@ function ProPage() {
           </div>
           <div className="font-mono text-xs uppercase tracking-wider text-tomato">Preplira Pro</div>
           <h2 className="mt-2 font-display text-5xl font-bold">
-            $7.99 <span className="text-lg font-normal text-muted-foreground">USD / month</span>
+            $9.99 <span className="text-lg font-normal text-muted-foreground">USD / month</span>
           </h2>
           <p className="mt-3 text-sm">
             Recurring subscription · cancel anytime · keep access through the paid period.
           </p>
+          <div className="mt-4 rounded-xl border border-line bg-card p-4 text-sm">
+            <h3 className="font-semibold">Refunds and cancellation</h3>
+            <p className="mt-1 leading-6">
+              Cancel anytime to stop future charges. Payments are generally non-refundable.
+              Exceptions apply when required by law or when Paddle approves a refund.
+            </p>
+            <Link
+              to="/refund-policy"
+              className="mt-2 inline-block font-semibold text-tomato underline"
+            >
+              Read the refund policy
+            </Link>
+          </div>
           <ul className="mt-5 space-y-3 text-sm">
             {[
               "Everything in Standard",
               "Full and section adaptive Preplira exams",
-              "200 adaptive practice options",
-              `Student AI explanations, drills and review plans (${AI_DAILY_LIMIT} requests per 24 hours)`,
+              ADAPTIVE_TEST_TOTAL + " adaptive practice options",
+              `Student AI explanations, drills and review plans (${AI_MONTHLY_LIMIT} shared requests per billing month)`,
               "Original past-paper strategy and study guides",
               "Premium explanation-based practice analysis",
               "Exam-focus study recommendations (not leaked questions)",
               "Growing library of teacher-written resources",
-              "Secure Paymob checkout · opening soon",
             ].map((f) => (
               <li key={f}>✦ {f}</li>
             ))}
@@ -195,9 +208,7 @@ function ProPage() {
                   : "Pro checkout opens soon"}
             </button>
           )}
-          <p className="mt-3 text-xs text-muted-foreground">
-            Pro checkout will open once Paymob is ready.
-          </p>
+          <p className="mt-3 text-xs text-muted-foreground">Pro checkout is coming soon.</p>
         </div>
       </div>
       {error && (
@@ -248,8 +259,8 @@ function ProPage() {
       <section className="mt-8 rounded-2xl bg-butter/20 p-6">
         <h3 className="font-display text-xl font-bold">Practice at your pace.</h3>
         <p className="mt-2 text-sm">
-          All 1,000 non-adaptive practice options are free. Pro adds adaptive exams and student AI
-          tools.
+          All {FREE_TEST_TOTAL.toLocaleString("en-US")} non-adaptive practice options are free. Pro
+          adds adaptive exams and student AI tools.
         </p>
         <Link to="/real-exams" className="mt-3 inline-block text-sm font-bold text-tomato">
           Browse practice exams →

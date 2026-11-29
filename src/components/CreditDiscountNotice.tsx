@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Gift } from "lucide-react";
+import { PRO_MONTHLY_CENTS } from "../../supabase/functions/_shared/pro-price";
 import { useAuth } from "@/hooks/use-auth";
 import { useAccountRole } from "@/hooks/use-account-role";
 import { useCreditStore } from "@/hooks/use-credit-store";
@@ -48,7 +49,10 @@ export function CreditDiscountNotice({
       </h2>
       {discount > 0 && (
         <p className="mt-2 text-sm text-muted-foreground">
-          Your discount is saved for when Pro checkout opens.
+          Your best earned discount brings Pro to $
+          {(Math.round((PRO_MONTHLY_CENTS * (100 - discount)) / 100) / 100).toFixed(2)} USD per
+          month. Crate and lifetime discounts use the highest percentage, up to 50%. Your discount
+          is saved for when checkout opens.
         </p>
       )}
       {showProgress && discount < 50 && (

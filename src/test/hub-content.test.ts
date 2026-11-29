@@ -76,6 +76,6 @@ describe("Paid exam entitlement", () => {
   it("accepts an active paid period", async () => {
     await expect(
       requirePro(client({ status: "active", current_period_end: "2099-01-01" }), "student"),
-    ).resolves.toBeUndefined();
+    ).resolves.toMatchObject({ status: "active", current_period_end: "2099-01-01" });
   });
 });

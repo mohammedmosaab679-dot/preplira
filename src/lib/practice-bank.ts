@@ -14,6 +14,16 @@ import {
 import { blendDynamicEnglish } from "./dynamic-exam";
 import { replacePunctuationOnlyChoice } from "./conventions-word-choices";
 import { ORIGINAL_HARD_MATH } from "./original-hard-math";
+import {
+  isPracticeVariant,
+  practicePromptKey,
+  practiceQuestionsAreSimilar,
+  repeatedVocabularyKey,
+} from "./practice-variety";
+
+import { REVIEWED_PRACTICE } from "./reviewed-practice";
+
+export { practicePromptKey } from "./practice-variety";
 
 export const PRACTICE_DIFFICULTIES = ["foundation", "standard", "advanced"] as const;
 export const PRACTICE_DIFFICULTY_LABELS = {
@@ -31,7 +41,9 @@ const targets = {
   math: { foundation: 1500, standard: 2150, advanced: 5100 },
 } satisfies Record<ExamSection, Record<Difficulty, number>>;
 
-const baseById = new Map(ALL_EXAM_QUESTIONS.map((question) => [question.id, question]));
+const baseById = new Map(
+  [...ALL_EXAM_QUESTIONS, ...REVIEWED_PRACTICE].map((question) => [question.id, question]),
+);
 const catalogs = new Map<ExamSection, ReturnType<typeof buildPracticeBank>>();
 const foundationSlots = [4, 6, 5, 3, 3];
 const foundationEnglish = foundationSlots.flatMap((size, category) => {
@@ -45,18 +57,23 @@ export function practiceSkill(skill: string) {
   return skill;
 }
 
-export function practicePromptKey(q: ExamQuestion) {
-  return `${q.passage}\n${q.prompt}`.normalize("NFC").replace(/\s+/g, " ").trim();
-}
-
 function buildPracticeBank(section: ExamSection) {
-  const questions: ExamQuestion[] = [];
+  let questions: ExamQuestion[] = [];
   const levels = { foundation: 0, standard: 0, advanced: 0 };
   const seen = new Set<string>();
   const ids = new Set<string>();
   const quota = targets[section];
+  const vocabulary = new Set<string>();
+  let skipRepeatedVocabulary = false;
 
-  function add(q: ExamQuestion, supplemental = false) {
+  function add(question: ExamQuestion, supplemental = false) {
+    const prompt =
+      question.section === "math" && supplemental
+        ? question.prompt
+            .replace(/\bA app\b/g, "An app")
+            .replace(/([a-z])² \+ kx \+ m/g, "$1² + k$1 + m")
+        : question.prompt;
+    const q = prompt === question.prompt ? question : { ...question, prompt };
     if (supplemental && levels[q.difficulty] >= quota[q.difficulty]) return;
     if (q.artwork || q.id.startsWith("local-pdf-") || !q.answer) return;
     if (q.input === "choice") {
@@ -72,10 +89,19 @@ function buildPracticeBank(section: ExamSection) {
     const key = practicePromptKey(q);
     const id = supplemental ? `bank-v1-${section}-${q.id}` : q.id;
     if (seen.has(key) || ids.has(id)) return;
+    if (skipRepeatedVocabulary && repeatsVocabulary(q)) return;
     seen.add(key);
     ids.add(id);
     levels[q.difficulty]++;
     questions.push(supplemental ? { ...q, id } : q);
+  }
+
+  function repeatsVocabulary(question: ExamQuestion) {
+    const key = repeatedVocabularyKey(question);
+    if (!key) return false;
+    if (vocabulary.has(key)) return true;
+    vocabulary.add(key);
+    return false;
   }
 
   for (const question of section === "rw" ? READING_BANK : MATH_BANK) add(question);
@@ -83,13 +109,11 @@ function buildPracticeBank(section: ExamSection) {
     for (const question of ORIGINAL_HARD_MATH) add(question, true);
   }
 
-  for (let step = 0; step < 200; step++) {
-    if (PRACTICE_DIFFICULTIES.every((level) => levels[level] >= quota[level])) break;
-
+  function collectStep(step: number) {
     // Walk the whole set of reviewed forms before reusing a form number.
     const form = (step * 73) % 200;
     const fresh = (5001 + form) * 104729;
-    const dynamic = (301 + form) * 104729;
+    const dynamic = (301 + form + 200 * Math.floor(step / 200)) * 104729;
     if (section === "rw") {
       if (levels.foundation < quota.foundation) {
         const seed = (7101 + 73 * step) * 104729;
@@ -118,7 +142,41 @@ function buildPracticeBank(section: ExamSection) {
     }
   }
 
-  return { questions, levels, byId: new Map(questions.map((q) => [q.id, q])) };
+  const filled = () => PRACTICE_DIFFICULTIES.every((level) => levels[level] >= quota[level]);
+  let step = 0;
+  for (; step < 200 && !filled(); step++) collectStep(step);
+
+  // Existing links still resolve even when a nearly identical vocabulary variant is hidden.
+  const byId = new Map(questions.map((q) => [q.id, q]));
+  if (section === "rw") {
+    questions = questions.filter((q) => {
+      if (!repeatsVocabulary(q)) return true;
+      levels[q.difficulty]--;
+      return false;
+    });
+    skipRepeatedVocabulary = true;
+    for (; step < 400 && !filled(); step++) collectStep(step);
+    for (const q of questions) byId.set(q.id, q);
+  }
+  const additions = REVIEWED_PRACTICE.filter((q) => q.section === section);
+  for (const question of additions) {
+    let replacement = -1;
+    for (let i = questions.length - 1; i >= 0; i--) {
+      const candidate = questions[i]!;
+      if (!isPracticeVariant(candidate) || candidate.difficulty !== question.difficulty) continue;
+      if (replacement < 0) replacement = i;
+      if (practiceSkill(candidate.skill) === practiceSkill(question.skill)) {
+        replacement = i;
+        break;
+      }
+    }
+    if (replacement >= 0) questions.splice(replacement, 1);
+    else levels[question.difficulty]++;
+    byId.set(question.id, question);
+  }
+  // Leave the first question in place for existing users and surface the new set near the start.
+  questions.splice(1, 0, ...additions);
+  return { questions, levels, byId };
 }
 
 export function subjectPracticeBank(section: ExamSection) {
@@ -136,4 +194,26 @@ export function getPracticeQuestion(id: string) {
   return section === "rw" || section === "math"
     ? subjectPracticeBank(section).byId.get(id)
     : undefined;
+}
+
+export function sameSkillQuestion(
+  question: ExamQuestion,
+  exclude: ExamQuestion[],
+  seen: ExamQuestion[],
+) {
+  const unavailable = new Set([question, ...exclude, ...seen].map(practicePromptKey));
+  const skill = practiceSkill(question.skill);
+  const matches = subjectPracticeBank(question.section).questions.filter(
+    (candidate) =>
+      practiceSkill(candidate.skill) === skill && !unavailable.has(practicePromptKey(candidate)),
+  );
+  const difficultyMatches = matches.filter((q) => q.difficulty === question.difficulty);
+  const recent = [question, ...exclude, ...seen.slice(-4)];
+  return (
+    difficultyMatches.find((q) =>
+      recent.every((other) => !practiceQuestionsAreSimilar(q, other)),
+    ) ??
+    difficultyMatches[0] ??
+    matches[0]
+  );
 }

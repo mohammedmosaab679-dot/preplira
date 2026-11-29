@@ -5,6 +5,7 @@ import { getAiUsage, type AiUsage } from "@/lib/ai-coach.functions";
 
 const tools: Record<string, string> = {
   chat: "Chatbot",
+  "question-assistant": "Question Assistant",
   "mistake-lab": "Mistake Lab",
   "review-plan": "Study Plan",
   "diagnostic-analysis": "Diagnostic",
@@ -57,7 +58,8 @@ export function AiUsageMeter({ refreshKey }: { refreshKey?: string | number | bo
             max={usage.limit}
           />
           <p className="mt-2 text-xs text-muted-foreground">
-            Shared across all AI tools over the last 24 hours.
+            {usage.limit} requests per billing month, shared across student Pro AI tools. A photo
+            question counts as one request.
           </p>
           {Object.keys(usage.byTool).length > 0 && (
             <p className="mt-1 text-xs text-muted-foreground">
@@ -68,7 +70,7 @@ export function AiUsageMeter({ refreshKey }: { refreshKey?: string | number | bo
           )}
           {usage.nextAvailableAt && usage.used >= usage.limit && (
             <p className="mt-1 text-xs">
-              Next request available {new Date(usage.nextAvailableAt).toLocaleString()}.
+              Allowance resets {new Date(usage.nextAvailableAt).toLocaleString()}.
             </p>
           )}
         </>

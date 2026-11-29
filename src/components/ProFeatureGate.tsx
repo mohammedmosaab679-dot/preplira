@@ -19,7 +19,7 @@ export function ProFeatureGate({ title, children }: { title: string; children: R
         Teacher accounts keep their Hub assistant free.
       </p>
       <Link to="/pro" className="lab-button mt-5">
-        Explore Pro · $7.99/month
+        Explore Pro · $9.99/month
         <ArrowUpRight size={15} />
       </Link>
     </div>

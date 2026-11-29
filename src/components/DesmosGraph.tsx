@@ -1,97 +1,103 @@
 import { useEffect, useRef, useState } from "react";
-import { loadDesmos, type Graph } from "@/lib/desmos";
+import { DESMOS_FRAME_PATH } from "@/lib/desmos";
+import type { DesmosSliderSetup } from "@/lib/desmos-slider-practice";
+import type { CalculatorTable } from "@/lib/desmos-data-practice";
 import { ExternalLink, RotateCcw } from "lucide-react";
 export function DesmosGraph({
   expressions = [],
+  slider,
+  table,
   storageKey,
   className = "",
   compact = false,
 }: {
   expressions?: string[];
+  slider?:
+    Pick<DesmosSliderSetup, "name" | "start" | "min" | "max" | "step" | "bounds"> | undefined;
+  table?: CalculatorTable | undefined;
   storageKey?: string | undefined;
   className?: string;
   compact?: boolean;
 }) {
-  const host = useRef<HTMLDivElement>(null),
-    graph = useRef<Graph | null>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [mounted, setMounted] = useState(false);
   const [error, setError] = useState(""),
     [ready, setReady] = useState(false),
     [retry, setRetry] = useState(0);
-  const initial = JSON.stringify(expressions);
+  const initial = JSON.stringify({ expressions, table, slider });
   useEffect(() => {
-    let alive = true;
-    let observer: ResizeObserver | undefined;
+    setMounted(true);
     setError("");
     setReady(false);
-    void loadDesmos()
-      .then((api) => {
-        if (!alive || !host.current) return;
-        const calc = api.GraphingCalculator(host.current, {
-          autosize: true,
-          degreeMode: true,
-          clearIntoDegreeMode: true,
-          restrictedFunctions: true,
-          forceEnableGeometryFunctions: true,
-          distributions: false,
-          calculus: false,
-          images: false,
-          folders: false,
-          notes: false,
-          links: false,
-          showReducedMotionCover: true,
-          accentColor: "#bd4924",
-        });
-        graph.current = calc;
-        if (typeof ResizeObserver !== "undefined") {
-          observer = new ResizeObserver(() => {
-            if (alive) calc.resize();
-          });
-          observer.observe(host.current);
-        }
-        let restored = false;
-        if (storageKey)
-          try {
-            const state = localStorage.getItem(storageKey);
-            if (state) {
-              calc.setState(JSON.parse(state));
-              restored = true;
-            }
-          } catch {
-            /* Keep graphing available without browser storage. */
-          }
-        if (!restored)
-          JSON.parse(initial).forEach((latex: string, i: number) =>
-            calc.setExpression({ id: `line-${i}`, latex }),
-          );
-        if (storageKey)
-          calc.observeEvent("change", () => {
-            try {
-              localStorage.setItem(storageKey, JSON.stringify(calc.getState()));
-            } catch {
-              /* Keep graphing available without browser storage. */
-            }
-          });
+    const timer = window.setTimeout(() => setError("Desmos could not load. Try again."), 45000);
+    function onMessage(event: MessageEvent) {
+      if (event.origin !== "null" || !frame.current || event.source !== frame.current.contentWindow)
+        return;
+      const { type, value } = event.data ?? {};
+      if (type === "desmos:ready") {
+        window.clearTimeout(timer);
+        setError("");
         setReady(true);
-      })
-      .catch((e) => {
-        if (alive) setError(e.message);
-      });
+      } else if (type === "desmos:error") {
+        window.clearTimeout(timer);
+        setError("Desmos could not load. Try again.");
+      } else if (
+        type === "desmos:state" &&
+        storageKey &&
+        typeof value === "string" &&
+        value.length <= 2_000_000
+      ) {
+        try {
+          localStorage.setItem(storageKey, value);
+        } catch {
+          // Graphing remains available when browser storage is disabled.
+        }
+      }
+    }
+    window.addEventListener("message", onMessage);
     return () => {
-      alive = false;
-      observer?.disconnect();
-      graph.current?.destroy();
-      graph.current = null;
+      window.clearTimeout(timer);
+      window.removeEventListener("message", onMessage);
     };
   }, [initial, storageKey, retry]);
+
+  function initializeFrame() {
+    let state: string | null = null;
+    if (storageKey) {
+      try {
+        state = localStorage.getItem(storageKey);
+      } catch {
+        // Start with an empty graph when browser storage is disabled.
+      }
+    }
+    // A sandboxed frame has an opaque origin. Send only graph data to this frame.
+    frame.current?.contentWindow?.postMessage(
+      {
+        type: "desmos:init",
+        ...JSON.parse(initial),
+        state,
+        persist: Boolean(storageKey),
+      },
+      "*",
+    );
+  }
   return (
     <div
       className={`relative overflow-hidden rounded-2xl border border-line bg-white ${className}`}
     >
-      <div
-        ref={host}
-        className={`h-full w-full ${compact ? "min-h-[280px]" : "min-h-[440px]"}`}
-        aria-label="Desmos graphing calculator"
-      />
+      <div className={`h-full w-full ${compact ? "min-h-[280px]" : "min-h-[440px]"}`}>
+        {mounted && (
+          <iframe
+            key={JSON.stringify([initial, storageKey, retry])}
+            ref={frame}
+            title="Desmos graphing calculator"
+            src={DESMOS_FRAME_PATH}
+            sandbox="allow-scripts"
+            className={`block h-full w-full border-0 ${compact ? "min-h-[280px]" : "min-h-[440px]"}`}
+            onLoad={initializeFrame}
+          />
+        )}
+      </div>
       {!ready && !error && (
         <div role="status" className="absolute inset-0 grid place-items-center bg-paper">
           <div className="text-center">

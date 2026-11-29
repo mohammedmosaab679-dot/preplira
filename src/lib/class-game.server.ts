@@ -7,6 +7,7 @@ import {
   type LiveSubject,
 } from "./class-game";
 import { isCorrect, selectModule, type ExamQuestion } from "./exam-bank";
+import { summarizeClassSkills } from "./class-skill-report";
 
 type Room = {
   id: string;
@@ -233,6 +234,10 @@ export async function readClassRoom(
   if (room.host_id !== userId && !mine)
     throw new Error("Join with your teacher’s game code first.");
   const timing = livePhase(room, Date.now());
+  const reportQuestions =
+    timing.phase === "finished" && room.host_id === userId && room.starts_at
+      ? await liveQuestions(admin, roomId)
+      : undefined;
   const current =
     timing.phase === "question" || timing.phase === "reveal"
       ? (await liveQuestions(admin, roomId))[timing.round]
@@ -249,6 +254,15 @@ export async function readClassRoom(
     ...(current ? { question: question as NonNullable<LiveState["question"]> } : {}),
     ...(timing.phase === "reveal" && answer !== undefined ? { correctAnswer: answer } : {}),
     answered: Boolean(mine?.answers[timing.round]),
+    ...(reportQuestions
+      ? {
+          skillReport: summarizeClassSkills(
+            reportQuestions,
+            players.map((player) => player.answers),
+          ),
+          reviewedQuestionIds: reportQuestions.map((question) => question.id),
+        }
+      : {}),
     players: players
       .map((player) => ({
         name: player.display_name,

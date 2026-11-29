@@ -21,6 +21,7 @@ export type ContextWord = {
   choices: { text: string; why: string }[];
   answer: number;
   dictionary?: boolean;
+  partOfSpeech?: string;
 };
 const entries: [string, WordGroup, string, string, string, Distractor[]][] = [
   [
@@ -393,7 +394,10 @@ export const CONTEXT_WORDS: ContextWord[] = entries.map(
   },
 );
 
+const vocabularyIds = new Set(CONTEXT_WORDS.map(({ id }) => id));
 for (const word of AUTHORED_WORDS) {
+  if (vocabularyIds.has(word.term)) continue;
+  vocabularyIds.add(word.term);
   const clue = `${word.term} means “${word.meaning}.”`;
   const choices = word.distractors.map((other) => ({
     text: other.meaning,
@@ -411,6 +415,7 @@ for (const word of AUTHORED_WORDS) {
   });
 }
 
+const partNames: Record<string, string> = { a: "Adjective", n: "Noun", r: "Adverb", v: "Verb" };
 const glossaryByPart = new Map<string, string[][]>();
 for (const entry of glossary) {
   const part = entry[1]!;
@@ -419,13 +424,14 @@ for (const entry of glossary) {
   else glossaryByPart.set(part, [entry]);
 }
 for (const [index, [id, part, meaning, sentence]] of glossary.entries()) {
-  if (!id || !part || !meaning) continue;
+  if (!id || !part || !meaning || vocabularyIds.has(id)) continue;
+  vocabularyIds.add(id);
   const peers = glossaryByPart.get(part)!;
   const used = new Set([meaning]);
   const choices = [];
   for (let offset = 0; choices.length < 3 && offset < peers.length; offset++) {
     const [other, , definition] = peers[(index * 37 + offset * 17) % peers.length]!;
-    if (!other || !definition || used.has(definition)) continue;
+    if (!other || !definition || other === id || used.has(definition)) continue;
     used.add(definition);
     choices.push({ text: definition, why: `This describes “${other}.”` });
   }
@@ -441,6 +447,7 @@ for (const [index, [id, part, meaning, sentence]] of glossary.entries()) {
     choices,
     answer,
     dictionary: true,
+    partOfSpeech: partNames[part] ?? part,
   });
 }
 export type WordReview = {
@@ -471,9 +478,7 @@ export function readVocabulary(): VocabularyProgress {
   const raw = readLabValue<unknown>(VOCABULARY_KEY, {});
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
   return Object.fromEntries(
-    Object.entries(raw).filter(
-      ([id, record]) => CONTEXT_WORDS.some((w) => w.id === id) && validWordReview(record),
-    ),
+    Object.entries(raw).filter(([id, record]) => vocabularyIds.has(id) && validWordReview(record)),
   );
 }
 export function nextWordReview(
@@ -495,7 +500,7 @@ export function nextWordReview(
   };
 }
 export function saveWordReview(id: string, correct: boolean, confident: boolean) {
-  if (!CONTEXT_WORDS.some((w) => w.id === id)) return false;
+  if (!vocabularyIds.has(id)) return false;
   const progress = readVocabulary();
   return writeLabValue(VOCABULARY_KEY, {
     ...progress,

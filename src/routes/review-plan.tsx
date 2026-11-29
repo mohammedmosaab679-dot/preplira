@@ -8,6 +8,7 @@ import { PageShell, LoginGate } from "@/components/PageShell";
 import { useAuth } from "@/hooks/use-auth";
 import { loadResults, type SavedResult } from "@/lib/last-results";
 import { StudyPlanner } from "@/components/StudyPlanner";
+import { takeQuestionHandoff } from "@/lib/question-assistant";
 import { SKILLS } from "@/lib/question-bank";
 
 export const Route = createFileRoute("/review-plan")({
@@ -43,6 +44,11 @@ export function ReviewPlanPage({
   const [saved, setSaved] = useState<SavedResult | null>(null);
   const [struggles, setStruggles] = useState<string[]>([]);
   const [notes, setNotes] = useState("");
+  const [assistantFocus, setAssistantFocus] = useState<{
+    user: string;
+    skill: string;
+    takeaway: string;
+  }>();
   const [days, setDays] = useState(14);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -59,12 +65,21 @@ export function ReviewPlanPage({
     };
   }, [user]);
 
+  useEffect(() => {
+    if (!user?.id || !showAi) return;
+    const focus = takeQuestionHandoff(user.id, "plan");
+    if (focus) setAssistantFocus({ user: user.id, skill: focus.skill, takeaway: focus.takeaway });
+  }, [showAi, user?.id]);
+  const focus = assistantFocus?.user === user?.id ? assistantFocus : undefined;
+
   async function build() {
     setBusy(true);
     setError("");
     const items = saved?.items ?? [];
-    const skillNames = Array.from(new Set([...items.map((i) => i.skill), ...struggles]));
-    const skills = skillNames.map((s) => {
+    const skillNames = Array.from(
+      new Set([...(focus ? [focus.skill] : []), ...struggles, ...items.map((i) => i.skill)]),
+    );
+    const skills = skillNames.slice(0, 12).map((s) => {
       const rs = items.filter((i) => i.skill === s);
       return rs.length
         ? { skill: s, correct: rs.filter((i) => i.ok).length, total: rs.length }
@@ -75,7 +90,13 @@ export function ReviewPlanPage({
         data: {
           skills,
           missed: items.filter((i) => !i.ok).slice(0, 30),
-          notes,
+          notes: [
+            focus ? "Prioritize practice on " + focus.skill + ". " + focus.takeaway : "",
+            notes,
+          ]
+            .filter(Boolean)
+            .join("\n")
+            .slice(0, 1000),
           daysUntilTest: days,
         },
       });
@@ -108,6 +129,21 @@ export function ReviewPlanPage({
             <ProFeatureGate title="Your personalized AI coaching plan is included in Pro.">
               <div className="grid gap-6">
                 <AiUsageMeter refreshKey={busy} />
+                {focus && (
+                  <div className="rounded-xl border border-line p-4 text-sm">
+                    <strong>Focus from Question Assistant</strong>
+                    <p className="mt-1">
+                      {focus.skill} · {focus.takeaway}
+                    </p>
+                    <button
+                      type="button"
+                      className="mt-2 underline"
+                      onClick={() => setAssistantFocus(undefined)}
+                    >
+                      Remove this focus
+                    </button>
+                  </div>
+                )}
                 <div className="grid gap-4 rounded-2xl bg-card p-6 outline-1 -outline-offset-1 outline-ink/10">
                   {saved ? (
                     <p className="text-sm">

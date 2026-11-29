@@ -18,6 +18,7 @@ import { Route as CompetitiveRouteImport } from './routes/competitive'
 import { Route as CreditStoreRouteImport } from './routes/credit-store'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DecemberOutlookRouteImport } from './routes/december-outlook'
+import { Route as DesmosPracticeRouteImport } from './routes/desmos-practice'
 import { Route as DiagnosticRouteImport } from './routes/diagnostic'
 import { Route as EnglishRouteImport } from './routes/english'
 import { Route as ExamsRouteImport } from './routes/exams'
@@ -29,16 +30,19 @@ import { Route as MathLabRouteImport } from './routes/math-lab'
 import { Route as MistakeLabRouteImport } from './routes/mistake-lab'
 import { Route as MockExamRouteImport } from './routes/mock-exam'
 import { Route as PracticeRouteImport } from './routes/practice'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProRouteImport } from './routes/pro'
 import { Route as QuestionBankRouteImport } from './routes/question-bank'
 import { Route as RanksRouteImport } from './routes/ranks'
 import { Route as RealExamsRouteImport } from './routes/real-exams'
+import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as ReviewPlanRouteImport } from './routes/review-plan'
 import { Route as RevisionRouteImport } from './routes/revision'
 import { Route as RewardsRouteImport } from './routes/rewards'
 import { Route as RuleLabRouteImport } from './routes/rule-lab'
 import { Route as StudentRouteImport } from './routes/student'
 import { Route as TeacherRouteImport } from './routes/teacher'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TipsRouteImport } from './routes/tips'
 import { Route as TournamentsRouteImport } from './routes/tournaments'
 import { Route as TrainingRouteImport } from './routes/training'
@@ -92,6 +96,11 @@ const DashboardRoute = DashboardRouteImport.update({
 const DecemberOutlookRoute = DecemberOutlookRouteImport.update({
   id: '/december-outlook',
   path: '/december-outlook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesmosPracticeRoute = DesmosPracticeRouteImport.update({
+  id: '/desmos-practice',
+  path: '/desmos-practice',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DiagnosticRoute = DiagnosticRouteImport.update({
@@ -149,6 +158,11 @@ const PracticeRoute = PracticeRouteImport.update({
   path: '/practice',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProRoute = ProRouteImport.update({
   id: '/pro',
   path: '/pro',
@@ -167,6 +181,11 @@ const RanksRoute = RanksRouteImport.update({
 const RealExamsRoute = RealExamsRouteImport.update({
   id: '/real-exams',
   path: '/real-exams',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RefundPolicyRoute = RefundPolicyRouteImport.update({
+  id: '/refund-policy',
+  path: '/refund-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReviewPlanRoute = ReviewPlanRouteImport.update({
@@ -197,6 +216,11 @@ const StudentRoute = StudentRouteImport.update({
 const TeacherRoute = TeacherRouteImport.update({
   id: '/teacher',
   path: '/teacher',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TipsRoute = TipsRouteImport.update({
@@ -255,6 +279,7 @@ export interface FileRoutesByFullPath {
   '/credit-store': typeof CreditStoreRoute
   '/dashboard': typeof DashboardRoute
   '/december-outlook': typeof DecemberOutlookRoute
+  '/desmos-practice': typeof DesmosPracticeRoute
   '/diagnostic': typeof DiagnosticRoute
   '/english': typeof EnglishRoute
   '/exams': typeof ExamsRoute
@@ -266,16 +291,19 @@ export interface FileRoutesByFullPath {
   '/mistake-lab': typeof MistakeLabRoute
   '/mock-exam': typeof MockExamRoute
   '/practice': typeof PracticeRouteWithChildren
+  '/privacy': typeof PrivacyRoute
   '/pro': typeof ProRoute
   '/question-bank': typeof QuestionBankRoute
   '/ranks': typeof RanksRoute
   '/real-exams': typeof RealExamsRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/review-plan': typeof ReviewPlanRoute
   '/revision': typeof RevisionRoute
   '/rewards': typeof RewardsRoute
   '/rule-lab': typeof RuleLabRoute
   '/student': typeof StudentRoute
   '/teacher': typeof TeacherRoute
+  '/terms': typeof TermsRoute
   '/tips': typeof TipsRoute
   '/tournaments': typeof TournamentsRoute
   '/training': typeof TrainingRoute
@@ -296,6 +324,7 @@ export interface FileRoutesByTo {
   '/credit-store': typeof CreditStoreRoute
   '/dashboard': typeof DashboardRoute
   '/december-outlook': typeof DecemberOutlookRoute
+  '/desmos-practice': typeof DesmosPracticeRoute
   '/diagnostic': typeof DiagnosticRoute
   '/english': typeof EnglishRoute
   '/exams': typeof ExamsRoute
@@ -307,16 +336,19 @@ export interface FileRoutesByTo {
   '/mistake-lab': typeof MistakeLabRoute
   '/mock-exam': typeof MockExamRoute
   '/practice': typeof PracticeRouteWithChildren
+  '/privacy': typeof PrivacyRoute
   '/pro': typeof ProRoute
   '/question-bank': typeof QuestionBankRoute
   '/ranks': typeof RanksRoute
   '/real-exams': typeof RealExamsRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/review-plan': typeof ReviewPlanRoute
   '/revision': typeof RevisionRoute
   '/rewards': typeof RewardsRoute
   '/rule-lab': typeof RuleLabRoute
   '/student': typeof StudentRoute
   '/teacher': typeof TeacherRoute
+  '/terms': typeof TermsRoute
   '/tips': typeof TipsRoute
   '/tournaments': typeof TournamentsRoute
   '/training': typeof TrainingRoute
@@ -338,6 +370,7 @@ export interface FileRoutesById {
   '/credit-store': typeof CreditStoreRoute
   '/dashboard': typeof DashboardRoute
   '/december-outlook': typeof DecemberOutlookRoute
+  '/desmos-practice': typeof DesmosPracticeRoute
   '/diagnostic': typeof DiagnosticRoute
   '/english': typeof EnglishRoute
   '/exams': typeof ExamsRoute
@@ -349,16 +382,19 @@ export interface FileRoutesById {
   '/mistake-lab': typeof MistakeLabRoute
   '/mock-exam': typeof MockExamRoute
   '/practice': typeof PracticeRouteWithChildren
+  '/privacy': typeof PrivacyRoute
   '/pro': typeof ProRoute
   '/question-bank': typeof QuestionBankRoute
   '/ranks': typeof RanksRoute
   '/real-exams': typeof RealExamsRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/review-plan': typeof ReviewPlanRoute
   '/revision': typeof RevisionRoute
   '/rewards': typeof RewardsRoute
   '/rule-lab': typeof RuleLabRoute
   '/student': typeof StudentRoute
   '/teacher': typeof TeacherRoute
+  '/terms': typeof TermsRoute
   '/tips': typeof TipsRoute
   '/tournaments': typeof TournamentsRoute
   '/training': typeof TrainingRoute
@@ -381,6 +417,7 @@ export interface FileRouteTypes {
     | '/credit-store'
     | '/dashboard'
     | '/december-outlook'
+    | '/desmos-practice'
     | '/diagnostic'
     | '/english'
     | '/exams'
@@ -392,16 +429,19 @@ export interface FileRouteTypes {
     | '/mistake-lab'
     | '/mock-exam'
     | '/practice'
+    | '/privacy'
     | '/pro'
     | '/question-bank'
     | '/ranks'
     | '/real-exams'
+    | '/refund-policy'
     | '/review-plan'
     | '/revision'
     | '/rewards'
     | '/rule-lab'
     | '/student'
     | '/teacher'
+    | '/terms'
     | '/tips'
     | '/tournaments'
     | '/training'
@@ -422,6 +462,7 @@ export interface FileRouteTypes {
     | '/credit-store'
     | '/dashboard'
     | '/december-outlook'
+    | '/desmos-practice'
     | '/diagnostic'
     | '/english'
     | '/exams'
@@ -433,16 +474,19 @@ export interface FileRouteTypes {
     | '/mistake-lab'
     | '/mock-exam'
     | '/practice'
+    | '/privacy'
     | '/pro'
     | '/question-bank'
     | '/ranks'
     | '/real-exams'
+    | '/refund-policy'
     | '/review-plan'
     | '/revision'
     | '/rewards'
     | '/rule-lab'
     | '/student'
     | '/teacher'
+    | '/terms'
     | '/tips'
     | '/tournaments'
     | '/training'
@@ -463,6 +507,7 @@ export interface FileRouteTypes {
     | '/credit-store'
     | '/dashboard'
     | '/december-outlook'
+    | '/desmos-practice'
     | '/diagnostic'
     | '/english'
     | '/exams'
@@ -474,16 +519,19 @@ export interface FileRouteTypes {
     | '/mistake-lab'
     | '/mock-exam'
     | '/practice'
+    | '/privacy'
     | '/pro'
     | '/question-bank'
     | '/ranks'
     | '/real-exams'
+    | '/refund-policy'
     | '/review-plan'
     | '/revision'
     | '/rewards'
     | '/rule-lab'
     | '/student'
     | '/teacher'
+    | '/terms'
     | '/tips'
     | '/tournaments'
     | '/training'
@@ -505,6 +553,7 @@ export interface RootRouteChildren {
   CreditStoreRoute: typeof CreditStoreRoute
   DashboardRoute: typeof DashboardRoute
   DecemberOutlookRoute: typeof DecemberOutlookRoute
+  DesmosPracticeRoute: typeof DesmosPracticeRoute
   DiagnosticRoute: typeof DiagnosticRoute
   EnglishRoute: typeof EnglishRoute
   ExamsRoute: typeof ExamsRoute
@@ -516,16 +565,19 @@ export interface RootRouteChildren {
   MistakeLabRoute: typeof MistakeLabRoute
   MockExamRoute: typeof MockExamRoute
   PracticeRoute: typeof PracticeRouteWithChildren
+  PrivacyRoute: typeof PrivacyRoute
   ProRoute: typeof ProRoute
   QuestionBankRoute: typeof QuestionBankRoute
   RanksRoute: typeof RanksRoute
   RealExamsRoute: typeof RealExamsRoute
+  RefundPolicyRoute: typeof RefundPolicyRoute
   ReviewPlanRoute: typeof ReviewPlanRoute
   RevisionRoute: typeof RevisionRoute
   RewardsRoute: typeof RewardsRoute
   RuleLabRoute: typeof RuleLabRoute
   StudentRoute: typeof StudentRoute
   TeacherRoute: typeof TeacherRoute
+  TermsRoute: typeof TermsRoute
   TipsRoute: typeof TipsRoute
   TournamentsRoute: typeof TournamentsRoute
   TrainingRoute: typeof TrainingRoute
@@ -599,6 +651,13 @@ declare module '@tanstack/react-router' {
       path: '/december-outlook'
       fullPath: '/december-outlook'
       preLoaderRoute: typeof DecemberOutlookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/desmos-practice': {
+      id: '/desmos-practice'
+      path: '/desmos-practice'
+      fullPath: '/desmos-practice'
+      preLoaderRoute: typeof DesmosPracticeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/diagnostic': {
@@ -678,6 +737,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PracticeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pro': {
       id: '/pro'
       path: '/pro'
@@ -704,6 +770,13 @@ declare module '@tanstack/react-router' {
       path: '/real-exams'
       fullPath: '/real-exams'
       preLoaderRoute: typeof RealExamsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/refund-policy': {
+      id: '/refund-policy'
+      path: '/refund-policy'
+      fullPath: '/refund-policy'
+      preLoaderRoute: typeof RefundPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/review-plan': {
@@ -746,6 +819,13 @@ declare module '@tanstack/react-router' {
       path: '/teacher'
       fullPath: '/teacher'
       preLoaderRoute: typeof TeacherRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tips': {
@@ -836,6 +916,7 @@ const rootRouteChildren: RootRouteChildren = {
   CreditStoreRoute: CreditStoreRoute,
   DashboardRoute: DashboardRoute,
   DecemberOutlookRoute: DecemberOutlookRoute,
+  DesmosPracticeRoute: DesmosPracticeRoute,
   DiagnosticRoute: DiagnosticRoute,
   EnglishRoute: EnglishRoute,
   ExamsRoute: ExamsRoute,
@@ -847,16 +928,19 @@ const rootRouteChildren: RootRouteChildren = {
   MistakeLabRoute: MistakeLabRoute,
   MockExamRoute: MockExamRoute,
   PracticeRoute: PracticeRouteWithChildren,
+  PrivacyRoute: PrivacyRoute,
   ProRoute: ProRoute,
   QuestionBankRoute: QuestionBankRoute,
   RanksRoute: RanksRoute,
   RealExamsRoute: RealExamsRoute,
+  RefundPolicyRoute: RefundPolicyRoute,
   ReviewPlanRoute: ReviewPlanRoute,
   RevisionRoute: RevisionRoute,
   RewardsRoute: RewardsRoute,
   RuleLabRoute: RuleLabRoute,
   StudentRoute: StudentRoute,
   TeacherRoute: TeacherRoute,
+  TermsRoute: TermsRoute,
   TipsRoute: TipsRoute,
   TournamentsRoute: TournamentsRoute,
   TrainingRoute: TrainingRoute,

@@ -1,6 +1,7 @@
 import { useServerFn } from "@tanstack/react-start";
 import { usernamePassword } from "@/lib/username-password.functions";
 import { WelcomeTour } from "@/components/WelcomeTour";
+import { PolicyLinks } from "@/components/PolicyLinks";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
@@ -738,6 +739,9 @@ export function AuthPage() {
               </button>
             </div>
           )}
+          <div className="mt-6 text-sm text-muted-foreground">
+            <PolicyLinks />
+          </div>
         </div>
       </div>
     </div>

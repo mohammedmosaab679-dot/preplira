@@ -6,6 +6,7 @@ import { VocabularyWorkshop } from "@/components/VocabularyWorkshop";
 import { ChallengeDrill } from "@/components/ChallengeDrill";
 import { TestDayRehearsal } from "@/components/TestDayRehearsal";
 import { StudentSidebar } from "@/components/StudentSidebar";
+import { FREE_FULL_TESTS } from "@/lib/exam-engine";
 import { ExamLibrary } from "@/components/ExamLibrary";
 import { TutorNetwork } from "@/components/TutorNetwork";
 import { SchoolCommandCenter } from "@/components/SchoolCommandCenter";
@@ -20,9 +21,18 @@ vi.mock("@tanstack/react-router", () => ({
   }: {
     children: ReactNode;
     to: string;
-    search?: { view?: string };
+    search?: Record<string, string | number>;
   }) => (
-    <a {...rest} href={to + (search?.view ? `?view=${search.view}` : "")}>
+    <a
+      {...rest}
+      href={
+        to +
+        (search
+          ? "?" +
+            new URLSearchParams(Object.entries(search).map(([key, value]) => [key, String(value)]))
+          : "")
+      }
+    >
       {children}
     </a>
   ),
@@ -124,13 +134,53 @@ describe("Connected study workspace", () => {
     fireEvent.click(screen.getByRole("button", { name: /I guessed/ }));
     expect(readVocabulary()[word.id]!.level).toBe(0);
   });
+  it("adds over 5,000 distinct, quizzable words and ranks exact matches first", () => {
+    expect(CONTEXT_WORDS.length).toBeGreaterThan(5000);
+    expect(new Set(CONTEXT_WORDS.map(({ id }) => id)).size).toBe(CONTEXT_WORDS.length);
+    expect(
+      CONTEXT_WORDS.every(
+        (word) => word.choices.length === 4 && word.choices[word.answer]?.text === word.meaning,
+      ),
+    ).toBe(true);
+    render(<VocabularyWorkshop />);
+    fireEvent.change(screen.getByRole("textbox", { name: "Find a vocabulary word" }), {
+      target: { value: "PREREQUISITE" },
+    });
+    expect(
+      screen
+        .getAllByRole("heading", { level: 3 })
+        .find((heading) => heading.textContent === "prerequisite"),
+    ).toBeVisible();
+    const card = screen.getByRole("heading", { name: "prerequisite" }).parentElement!;
+    expect(within(card).getByText("Noun")).toBeVisible();
+    const speak = vi.fn();
+    vi.stubGlobal("speechSynthesis", { speak, cancel: vi.fn() });
+    vi.stubGlobal(
+      "SpeechSynthesisUtterance",
+      class {
+        constructor(public text: string) {}
+      },
+    );
+    try {
+      fireEvent.click(
+        within(card).getByRole("button", { name: "Hear pronunciation of prerequisite" }),
+      );
+      expect(speak).toHaveBeenCalledWith(
+        expect.objectContaining({ text: "prerequisite", lang: "en-US" }),
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    fireEvent.click(within(card).getByRole("button", { name: "Practice question" }));
+    expect(screen.getByRole("group", { name: "Word meanings" })).toBeVisible();
+  });
   it("can quiz a searched dictionary word", () => {
     render(<VocabularyWorkshop />);
     fireEvent.change(screen.getByRole("textbox", { name: "Find a vocabulary word" }), {
       target: { value: "vitriolic" },
     });
     expect(screen.getByRole("heading", { name: "vitriolic" })).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Quiz this word" }));
+    fireEvent.click(screen.getByRole("button", { name: "Practice question" }));
     expect(screen.getByRole("group", { name: "Word meanings" })).toBeVisible();
   });
   it("automatically checks a time-bank timeout once and preserves a selected answer", () => {
@@ -196,16 +246,27 @@ describe("Connected study workspace", () => {
     ]);
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(screen.getByText("Full-length Practice Test 13")).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Math · 150" }));
-    expect(screen.getByRole("status")).toHaveTextContent("150 tests");
+    fireEvent.click(screen.getByRole("button", { name: "Math · 300" }));
+    expect(screen.getByRole("status")).toHaveTextContent("300 tests");
     expect(screen.getAllByRole("checkbox")[0]).not.toBeChecked();
     fireEvent.change(screen.getByLabelText("Test order"), { target: { value: "reverse" } });
     expect(screen.getAllByRole("heading", { level: 3 })[0]).toHaveTextContent(
-      "Math Practice Test 150",
+      "Math Practice Test 300",
     );
     fireEvent.click(screen.getByRole("button", { name: "Adaptive · Pro · 200" }));
     expect(screen.getAllByRole("link", { name: /Start adaptive/ })).toHaveLength(12);
     expect(screen.getByRole("status")).toHaveTextContent("200 tests");
+    for (const [label, mode] of [
+      ["English", "rw"],
+      ["Math", "math"],
+    ] as const) {
+      fireEvent.click(screen.getByRole("button", { name: "Adaptive " + label + " · Pro · 100" }));
+      expect(screen.getByRole("status")).toHaveTextContent("100 tests");
+      expect(screen.getAllByRole("link", { name: /Start adaptive/ })[0]).toHaveAttribute(
+        "href",
+        expect.stringContaining("mode=" + mode),
+      );
+    }
     fireEvent.click(screen.getByRole("button", { name: "New Questions · 200" }));
     expect(screen.getByRole("status")).toHaveTextContent("200 tests");
     expect(screen.getAllByRole("heading", { level: 3 })[0]).toHaveTextContent("New Questions Exam");
@@ -213,10 +274,10 @@ describe("Connected study workspace", () => {
       "href",
       expect.stringContaining("/mock-exam"),
     );
-    fireEvent.click(screen.getByRole("button", { name: "Full-length · 500" }));
+    fireEvent.click(screen.getByRole("button", { name: "Full-length · " + FREE_FULL_TESTS }));
     fireEvent.change(screen.getByLabelText("Test order"), { target: { value: "reverse" } });
     expect(screen.getAllByRole("heading", { level: 3 })[0]).toHaveTextContent(
-      "Full-length Practice Test 500",
+      "Full-length Practice Test " + FREE_FULL_TESTS,
     );
   });
 });

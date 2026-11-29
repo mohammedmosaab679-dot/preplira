@@ -13,13 +13,20 @@ import {
 } from "@/lib/class-game.functions";
 import { GeometryDiagram } from "./GeometryDiagram";
 import { formatMathNotation } from "./MathNotation";
+import { ClassSkillReport, type AssignSkillDrill } from "./ClassSkillReport";
 
 export function LiveClassGame({
   host = false,
   initialCode = "",
+  onAssign,
+  courseTitle,
+  assigning = false,
 }: {
   host?: boolean;
   initialCode?: string;
+  onAssign?: AssignSkillDrill | undefined;
+  courseTitle?: string | undefined;
+  assigning?: boolean;
 }) {
   const { user, loading } = useAuth();
   const [id, setId] = useState("");
@@ -271,6 +278,20 @@ export function LiveClassGame({
             </div>
           )}
           {completed && <h3 className="font-display text-xl font-semibold">Final scoreboard</h3>}
+          {host && completed && state.skillReport && (
+            <ClassSkillReport
+              skills={state.skillReport}
+              busy={busy || assigning}
+              courseTitle={courseTitle ?? "the selected course"}
+              {...(onAssign
+                ? {
+                    onAssign: (skill) => {
+                      void onAssign(skill, id, state.reviewedQuestionIds ?? []);
+                    },
+                  }
+                : {})}
+            />
+          )}
           <ol className="grid gap-1 text-sm" aria-label="Scoreboard">
             {state.players.map(({ name, score }, index) => (
               <li

@@ -87,7 +87,9 @@ export function weeklyBrief(history: StudyAttempt[], now = Date.now()) {
   const accuracy = (list: StudyItem[]) =>
     list.length ? Math.round((list.filter((q) => q.ok).length / list.length) * 100) : null;
   const confidentMistakes = items.filter((q) => !q.ok && q.confidence === "sure"),
-    correctGuesses = items.filter((q) => q.ok && q.confidence === "unsure");
+    correctGuesses = items.filter(
+      (q) => q.ok && (q.confidence === "unsure" || q.confidence === "guessed"),
+    );
   const ids = [
     ...new Set(
       confidentMistakes.map((q) => questionFromItem(q)?.id).filter((id): id is string => !!id),

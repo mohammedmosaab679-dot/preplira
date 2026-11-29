@@ -7,6 +7,7 @@ import { WeeklyBrief } from "@/components/WeeklyBrief";
 import { ProgressBackup } from "@/components/ProgressBackup";
 import { LearningInsights } from "@/components/LearningInsights";
 import { StudyOverview } from "@/components/StudyOverview";
+import { SmartRedo } from "@/components/SmartRedo";
 import { ReviewPlanPage } from "@/routes/review-plan";
 import { MistakeLab } from "@/routes/mistake-lab";
 import { useAuth } from "@/hooks/use-auth";
@@ -17,11 +18,14 @@ const db = supabase as unknown as SupabaseClient;
 
 export const Route = createFileRoute("/dashboard")({
   component: Dashboard,
-  validateSearch: (search: Record<string, unknown>): { view?: string; ai?: true; exam?: string } =>
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { view?: string; ai?: true; exam?: string; focus?: "pacing" } =>
     ["plan", "revision", "progress"].includes(String(search["view"]))
       ? {
           view: String(search["view"]),
           ...(search["ai"] === true ? { ai: true as const } : {}),
+          ...(search["focus"] === "pacing" ? { focus: "pacing" as const } : {}),
           ...(typeof search["exam"] === "string" &&
           /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(search["exam"])
             ? { exam: search["exam"] }
@@ -120,7 +124,8 @@ function ClassroomSummary() {
   );
 }
 function Dashboard() {
-  const { view = "overview", ai = false, exam } = Route.useSearch();
+  const { user, loading } = useAuth();
+  const { view = "overview", ai = false, exam, focus } = Route.useSearch();
   const heading =
     view === "revision"
       ? "Turn mistakes into progress."
@@ -143,7 +148,7 @@ function Dashboard() {
         <StudentSidebar active={view} />
         <div className="min-w-0">
           {view === "revision" ? (
-            <MistakeLab embedded showAi={ai} examStartedAt={exam} />
+            <MistakeLab embedded showAi={ai} examStartedAt={exam} pacing={focus === "pacing"} />
           ) : view === "progress" ? (
             <>
               <LearningInsights />
@@ -155,6 +160,7 @@ function Dashboard() {
             <>
               <StudyFocusShortcut />
               <StudyOverview />
+              {!loading && <SmartRedo key={user?.id ?? "guest"} userId={user?.id} />}
               <WeeklyBrief />
               <div className="mt-7 grid gap-5 md:grid-cols-2">
                 <ClassroomSummary />

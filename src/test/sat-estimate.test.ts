@@ -1,0 +1,120 @@
+import { describe, expect, it } from "vitest";
+import type { ExamQuestion } from "@/lib/exam-bank";
+import { difficultyAdjustedScore, roundSectionEstimate } from "@/lib/practice-score";
+import { estimateSat, TOPIC_DRILL_SOURCE, type ScoredQuestion } from "@/lib/sat-estimate";
+import type { StudyAttempt } from "@/lib/study-history";
+
+function sample(
+  section: ExamQuestion["section"],
+  count: number,
+  correct: number,
+  difficulty: ExamQuestion["difficulty"] = "advanced",
+): ScoredQuestion[] {
+  return Array.from({ length: count }, (_, i) => ({
+    question: {
+      id: section + i,
+      section,
+      difficulty,
+      skill: "Topic",
+      passage: "",
+      prompt: "Question " + i,
+      choices: ["1", "2", "3", "4"],
+      input: "choice",
+      explanation: "Explanation.",
+      answer: "0",
+    },
+    ok: i < correct,
+  }));
+}
+
+function history(source: string, evidence: ScoredQuestion[]): StudyAttempt {
+  return {
+    source,
+    id: source,
+    at: "2026-11-28",
+    items: evidence.map(({ question, ok }) => ({
+      skill: question.skill,
+      question: question.prompt,
+      picked: ok ? "1" : "2",
+      correct: "1",
+      ok,
+      examDetail: question,
+    })),
+  };
+}
+
+describe("SAT readiness estimate", () => {
+  it("uses live answers and counts each distinct question only once", () => {
+    const answers = sample("math", 9, 9);
+    expect(estimateSat([], [...answers, ...answers]).math).toMatchObject({
+      questions: 9,
+      score: null,
+    });
+    const previous = history(TOPIC_DRILL_SOURCE, sample("math", 10, 8));
+    const result = estimateSat([previous], sample("math", 1, 0));
+    expect(result.math.questions).toBe(10);
+    expect(result.math.score).toBeLessThan(estimateSat([previous]).math.score!);
+    expect(result.total).toBeNull();
+  });
+
+  it("distinguishes levels at equal accuracy and gives steady hard practice stronger evidence", () => {
+    const easy = estimateSat([], sample("math", 24, 18, "foundation")).math.score!;
+    const medium = estimateSat([], sample("math", 24, 18, "standard")).math.score!;
+    const hard = estimateSat([], sample("math", 24, 18)).math.score!;
+    expect(easy).toBeLessThan(medium);
+    expect(medium).toBeLessThan(hard);
+    const allEasy = estimateSat([], sample("math", 80, 80, "foundation")).math.score!;
+    const shortHard = estimateSat([], sample("math", 10, 10)).math.score!;
+    const sustainedHard = estimateSat([], sample("math", 24, 24)).math.score!;
+    expect(allEasy).toBeLessThan(shortHard);
+    expect(sustainedHard).toBeGreaterThan(shortHard);
+    expect(sustainedHard).toBeLessThanOrEqual(800);
+  });
+
+  it("credits harder correct answers even on the same form with the same raw score", () => {
+    const hard = sample("math", 20, 12);
+    const easy = sample("math", 24, 10, "foundation").map((row, i) => ({
+      ...row,
+      question: { ...row.question, id: "easy" + i, prompt: "Foundation " + i },
+    }));
+    const score = (answers: ScoredQuestion[]) =>
+      estimateSat([history("Math mock", answers)]).math.score!;
+    const afterSwap = [
+      ...hard.map((row, i) => ({ ...row, ok: i < 5 })),
+      ...easy.map((row, i) => ({ ...row, ok: i < 17 })),
+    ];
+    expect(score([...hard, ...easy])).toBeGreaterThan(score(afterSwap));
+  });
+
+  it("makes each answer change depend on the evidence already available", () => {
+    const accuracy = (count: number, correct: number) =>
+      difficultyAdjustedScore(
+        Array.from({ length: count }, (_, i) => ({ difficulty: "standard", ok: i < correct })),
+      );
+    const earlyChange = accuracy(10, 6) - accuracy(10, 5);
+    const laterChange = accuracy(44, 23) - accuracy(44, 22);
+    expect(earlyChange).toBeGreaterThan(laterChange);
+    expect(laterChange).toBeGreaterThan(0);
+  });
+
+  it("uses past timed tests for each section and gives them more weight than drills", () => {
+    const rw = sample("rw", 54, 27, "standard");
+    const math = sample("math", 44, 26, "standard");
+    const exam = history("Full SAT mock", [...rw, ...math]);
+    const replay = estimateSat([exam, { ...exam, id: "retake" }]);
+    const scoreFor = (rows: ScoredQuestion[]) =>
+      difficultyAdjustedScore(
+        rows.map(({ question, ok }) => ({ difficulty: question.difficulty, ok })),
+      );
+    expect(replay.rw).toMatchObject({ score: roundSectionEstimate(scoreFor(rw)), tests: 1 });
+    expect(replay.math).toMatchObject({ score: roundSectionEstimate(scoreFor(math)), tests: 1 });
+    expect(replay.total).toBe(replay.rw.score! + replay.math.score!);
+
+    const completedDrill = sample("math", 20, 18);
+    const practice = estimateSat([], completedDrill).math.score!;
+    const combined = estimateSat([exam], completedDrill);
+    expect(combined.math.questions).toBe(20);
+    expect(combined.math.score).toBeGreaterThan(replay.math.score!);
+    expect(combined.math.score! - replay.math.score!).toBeLessThan(practice - combined.math.score!);
+  });
+});

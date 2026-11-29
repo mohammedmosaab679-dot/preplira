@@ -26,7 +26,9 @@ export function LearningInsights() {
       return { key, count: items.length, date: d };
     }),
     recent = history.slice(0, 7).reverse(),
-    guesses = history.flatMap((a) => a.items).filter((q) => q.confidence === "unsure").length,
+    guesses = history
+      .flatMap((a) => a.items)
+      .filter((q) => q.confidence === "unsure" || q.confidence === "guessed").length,
     due = revisionQueue(history, progress).filter((q) => q.due).length;
   const active = days.filter((d) => d.count).length,
     points = recent

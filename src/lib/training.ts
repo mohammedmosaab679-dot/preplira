@@ -10,10 +10,11 @@ export function answerIsValid(q: ExamQuestion, value: string) {
     : q.choices[Number(value)] !== undefined && value !== "";
 }
 
-export type Confidence = "sure" | "unsure";
+import { uncertainAnswer, type Confidence } from "./confidence";
+export type { Confidence } from "./confidence";
 export type DrillAnswer = {
   value: string;
-  confidence: Confidence;
+  confidence?: Confidence | undefined;
   seconds: number;
   stake?: number;
   pointChange?: number;
@@ -115,7 +116,7 @@ export function revisionQueue(history: StudyAttempt[], progress: ReviewProgress,
   >();
   for (const attempt of [...history].sort((a, b) => a.at.localeCompare(b.at)))
     for (const item of attempt.items) {
-      if (item.ok && item.confidence !== "unsure") continue;
+      if (item.ok && !uncertainAnswer(item.confidence)) continue;
       const q = questionFromItem(item);
       if (!q) continue;
       const previous = missed.get(q.id);
@@ -172,7 +173,7 @@ export function getSkillPriorities(history: StudyAttempt[]) {
       };
       s.total++;
       s.correct += Number(item.ok);
-      s.unsure += Number(item.confidence === "unsure");
+      s.unsure += Number(uncertainAnswer(item.confidence));
       s.seconds += item.seconds ?? 0;
       stats.set(item.skill, s);
     }
@@ -252,7 +253,7 @@ export function saveDrill(
       correct: q.input === "choice" ? q.choices[Number(q.answer)]! : q.answer,
       ok: isCorrect(q, value),
       seconds: a?.seconds ?? 0,
-      confidence: a?.confidence ?? "unsure",
+      ...(value.trim() && a?.confidence ? { confidence: a.confidence } : {}),
       ...(a?.stake !== undefined ? { stake: a.stake, pointChange: a.pointChange ?? 0 } : {}),
       questionId: q.id,
       examDetail: q,

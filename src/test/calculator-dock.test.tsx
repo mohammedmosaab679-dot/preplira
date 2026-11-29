@@ -3,23 +3,27 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QuestionAttempt } from "@/components/DrillPlayer";
 import { ALL_EXAM_QUESTIONS } from "@/lib/exam-bank";
 
-const { graph, create } = vi.hoisted(() => {
-  const graph = {
-    destroy: vi.fn(),
-    setExpression: vi.fn(),
-    setMathBounds: vi.fn(),
-    getState: vi.fn(),
-    setState: vi.fn(),
-    observeEvent: vi.fn(),
-    resize: vi.fn(),
-  };
-  return { graph, create: vi.fn(() => graph) };
-});
-vi.mock("@/lib/desmos", () => ({ loadDesmos: async () => ({ GraphingCalculator: create }) }));
+const title = "Desmos graphing calculator";
+const savedGraph = JSON.stringify({ expressions: [{ id: "working", latex: "y=2x+1" }] });
+
+function graphFrame() {
+  return screen.getByTitle(title) as HTMLIFrameElement;
+}
+
+function sendState(frame: HTMLIFrameElement, origin: string) {
+  act(() => {
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        origin,
+        source: frame.contentWindow,
+        data: { type: "desmos:state", value: savedGraph },
+      }),
+    );
+  });
+}
+
 beforeEach(() => {
   localStorage.clear();
-  vi.clearAllMocks();
-  graph.getState.mockReturnValue({ expressions: [{ id: "working", latex: "y=2x+1" }] });
 });
 afterEach(() => {
   cleanup();
@@ -32,22 +36,23 @@ describe("Calculator alongside practice", () => {
     const questions = ALL_EXAM_QUESTIONS.filter((q) => q.section === "math");
     const props = { value: "", onAnswer: vi.fn(), calculatorKey: "test:math-working" };
     const { rerender } = render(<QuestionAttempt question={questions[0]!} {...props} />);
-    await waitFor(() => expect(create).toHaveBeenCalledOnce());
+    const frame = (await screen.findByTitle(title)) as HTMLIFrameElement;
+    expect(frame).toHaveAttribute("sandbox", "allow-scripts");
     expect(screen.getByRole("complementary", { name: "Desmos calculator" })).toBeVisible();
-    const change = graph.observeEvent.mock.calls.find(
-      (call) => call[0] === "change",
-    )![1] as () => void;
-    act(() => change());
-    expect(JSON.parse(localStorage.getItem("test:math-working")!)).toEqual(graph.getState());
+    sendState(frame, "https://other.example");
+    expect(localStorage.getItem("test:math-working")).toBeNull();
+    sendState(frame, "null");
+    expect(localStorage.getItem("test:math-working")).toBe(savedGraph);
     fireEvent.click(screen.getByRole("button", { name: "Collapse Desmos calculator" }));
     fireEvent.click(screen.getByRole("button", { name: "Show Desmos" }));
     rerender(<QuestionAttempt question={questions[1]!} {...props} />);
-    expect(create).toHaveBeenCalledOnce();
-    expect(graph.destroy).not.toHaveBeenCalled();
+    expect(graphFrame()).toBe(frame);
     cleanup();
-    expect(graph.destroy).toHaveBeenCalledOnce();
     render(<QuestionAttempt question={questions[1]!} {...props} />);
-    await waitFor(() => expect(graph.setState).toHaveBeenCalledWith(graph.getState()));
+    const restored = (await screen.findByTitle(title)) as HTMLIFrameElement;
+    const post = vi.spyOn(restored.contentWindow!, "postMessage");
+    fireEvent.load(restored);
+    expect(post).toHaveBeenCalledWith(expect.objectContaining({ state: savedGraph }), "*");
   });
   it("offers a collapsed calculator on a small screen without blocking numeric answers", async () => {
     const q = ALL_EXAM_QUESTIONS.find((q) => q.section === "math" && q.input === "number")!;
@@ -58,7 +63,7 @@ describe("Calculator alongside practice", () => {
     expect(screen.getByRole("complementary", { name: "Desmos calculator" })).toBeVisible();
     fireEvent.change(screen.getByLabelText("Your numeric answer"), { target: { value: "3/2" } });
     expect(onAnswer).toHaveBeenCalledWith("3/2");
-    await waitFor(() => expect(create).toHaveBeenCalledOnce());
+    await waitFor(() => expect(graphFrame()).toHaveAttribute("src", "/desmos-frame"));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

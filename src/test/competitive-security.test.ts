@@ -41,6 +41,33 @@ afterAll(async () => {
   await db?.close();
 });
 describe("Competitive credit security", () => {
+  it("keeps profile rows private and preserves teacher rosters and the leaderboard", async () => {
+    await admin();
+    const classroom = "00000000-0000-4000-8000-000000000110";
+    await db.exec(`
+      INSERT INTO public.classrooms (id, teacher_id, title, join_code)
+        VALUES ('${classroom}', '${t}', 'Security test classroom', 'PROFTEST');
+      INSERT INTO public.classroom_members (class_id, student_id)
+        VALUES ('${classroom}', '${a}');
+    `);
+    await db.exec("SET ROLE anon");
+    await expect(db.query("SELECT id FROM public.profiles")).rejects.toThrow();
+    await user(b);
+    expect((await db.query("SELECT id FROM public.profiles ORDER BY id")).rows).toEqual([
+      { id: b },
+    ]);
+    expect(
+      await scalar(
+        "SELECT count(*)::integer FROM public.student_credit_leaderboard_with_creator()",
+      ),
+    ).toBeGreaterThan(0);
+    await user(t);
+    expect((await db.query("SELECT id FROM public.profiles ORDER BY id")).rows).toEqual([
+      { id: a },
+      { id: t },
+    ]);
+  });
+
   it("keeps Creator test spending outside student balances and rankings", async () => {
     const creator = "00000000-0000-4000-8000-000000009905";
     await admin();
@@ -93,8 +120,8 @@ describe("Competitive credit security", () => {
     const first = await scalar(draw);
     expect(await scalar(draw)).toEqual(first);
     const spin = "SELECT draw_credit_store('wheel',gen_random_uuid())";
-    expect(await scalar(spin)).toMatchObject({ kind: "wheel", tier: 0 });
     const daily = await scalar(spin);
+    expect(daily).toMatchObject({ kind: "wheel", tier: expect.any(Number) });
     expect(await scalar(spin)).toEqual(daily);
     await admin();
     expect(

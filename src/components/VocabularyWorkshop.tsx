@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, Check, RotateCcw, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Check, RotateCcw, Search, Volume2 } from "lucide-react";
 import {
   CONTEXT_WORDS,
   readVocabulary,
@@ -23,6 +23,26 @@ export function VocabularyWorkshop() {
     [score, setScore] = useState(0),
     [message, setMessage] = useState("");
   const [now, setNow] = useState(0);
+  const [speechError, setSpeechError] = useState("");
+  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+
+  function pronounce(term: string) {
+    setSpeechError("");
+    if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== "function") {
+      setSpeechError("Pronunciation audio is unavailable in this browser.");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const speech = new window.SpeechSynthesisUtterance(term);
+    speech.lang = "en-US";
+    speech.rate = 0.85;
+    speech.onerror = (event) => {
+      if (event.error !== "canceled" && event.error !== "interrupted") {
+        setSpeechError("Pronunciation audio couldn’t play. Try again.");
+      }
+    };
+    window.speechSynthesis.speak(speech);
+  }
   useEffect(() => {
     const update = () => {
       setProgress(readVocabulary());
@@ -41,11 +61,14 @@ export function VocabularyWorkshop() {
   ).length;
   const learned = Object.keys(progress).length,
     familiar = Object.values(progress).filter((r) => r.level >= 3).length;
-  const available = CONTEXT_WORDS.filter(
+  const search = query.trim().toLowerCase();
+  const matches = CONTEXT_WORDS.filter(
     (w) =>
       (group === "All themes" || w.group === group) &&
-      `${w.id} ${w.meaning}`.includes(query.trim().toLowerCase()),
+      `${w.id} ${w.meaning}`.toLowerCase().includes(search),
   );
+  const rank = (word: ContextWord) => (word.id === search ? 0 : word.id.startsWith(search) ? 1 : 2);
+  const available = search ? matches.sort((a, b) => rank(a) - rank(b)) : matches;
   const word = session[index];
   function start(words: ContextWord[]) {
     if (!words.length) {
@@ -94,6 +117,11 @@ export function VocabularyWorkshop() {
         Browse definitions, answer five questions at a time, and come back when words are due for
         review.
       </p>
+      {speechError && (
+        <p role="status" className="mb-4 text-sm text-muted-foreground">
+          {speechError}
+        </p>
+      )}
       {!session.length ? (
         <>
           <div className="lab-word-mission">
@@ -126,7 +154,10 @@ export function VocabularyWorkshop() {
                 <dt className="text-xs text-paper/60">Explored</dt>
                 <dd className="mt-2 font-display text-4xl">
                   {learned}
-                  <span className="text-lg text-paper/40">/24</span>
+                  <span className="text-lg text-paper/40">
+                    {" "}
+                    / {CONTEXT_WORDS.length.toLocaleString("en-US")}
+                  </span>
                 </dd>
               </div>
               <div>
@@ -173,7 +204,9 @@ export function VocabularyWorkshop() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {available.slice(0, limit).map((w) => (
               <div key={w.id} className="lab-card p-5">
-                <span className="lab-eyebrow text-muted-foreground">{w.group}</span>
+                <span className="lab-eyebrow text-muted-foreground">
+                  {w.partOfSpeech ?? w.group}
+                </span>
                 <h3 className="mt-3 font-display text-2xl">{w.id}</h3>
                 <details className="mt-2 text-sm">
                   <summary className="cursor-pointer font-medium">Meaning</summary>
@@ -186,12 +219,23 @@ export function VocabularyWorkshop() {
                       ? "Sticking · keep reviewing"
                       : "Learning · revisit the clue"}
                 </p>
-                <button
-                  className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-tomato"
-                  onClick={() => start([w])}
-                >
-                  {w.dictionary ? "Quiz this word" : "Try in context"} <ArrowRight size={12} />
-                </button>
+                <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 text-xs font-semibold text-tomato">
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1.5"
+                    aria-label={"Hear pronunciation of " + w.id}
+                    onClick={() => pronounce(w.id)}
+                  >
+                    <Volume2 size={15} aria-hidden="true" /> Listen
+                  </button>
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1.5"
+                    onClick={() => start([w])}
+                  >
+                    Practice question <ArrowRight size={12} aria-hidden="true" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -242,7 +286,17 @@ export function VocabularyWorkshop() {
             </div>
             <div className="p-6 md:p-8">
               <span className="lab-eyebrow text-tomato">{word.group}</span>
-              <h3 className="mt-3 font-display text-4xl">{word.id}</h3>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <h3 className="font-display text-4xl">{word.id}</h3>
+                <button
+                  type="button"
+                  className="lab-button-secondary"
+                  aria-label={"Hear pronunciation of " + word.id}
+                  onClick={() => pronounce(word.id)}
+                >
+                  <Volume2 size={16} aria-hidden="true" /> Listen
+                </button>
+              </div>
               {word.sentence && (
                 <blockquote className="my-6 border-l-2 border-tomato pl-5 font-display text-xl leading-9">
                   {word.sentence.split(new RegExp(`(${word.id})`, "i")).map((part, i) =>

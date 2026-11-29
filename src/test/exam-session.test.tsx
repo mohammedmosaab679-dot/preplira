@@ -31,11 +31,12 @@ vi.mock("@/components/PageShell", () => ({
 vi.mock("@/hooks/use-auth", () => ({ useAuth: () => ({ user: null }) }));
 vi.mock("@/components/DesmosGraph", () => ({ DesmosGraph: () => <div>Graphing workspace</div> }));
 const Session = Route.options.component as () => ReactNode;
-const renderSession = () => render(
-  <QueryClientProvider client={new QueryClient()}>
-    <Session />
-  </QueryClientProvider>,
-);
+const renderSession = () =>
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <Session />
+    </QueryClientProvider>,
+  );
 const saved = () => JSON.parse(localStorage.getItem("sel:mock-exam:v1")!) as ExamState;
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 
@@ -59,6 +60,8 @@ describe("Exam sitting lifecycle", () => {
     expect(screen.getByTestId("exam-workspace")).toBeVisible();
     expect(screen.queryByText("A clear head. A complete test.")).toBeNull();
     click(/^Answer A:/);
+    click("Guessed");
+    expect(saved().confidence?.[saved().modules[0]![0]!.id]).toBe("guessed");
     click("Next");
     click("Next");
     expect(saved().questionIndex).toBe(2);
@@ -87,6 +90,10 @@ describe("Exam sitting lifecycle", () => {
     click("Done");
     click("Question 3 of 27");
     expect(screen.getByRole("button", { name: "Question 1, answered" })).toBeVisible();
+    click("Question 1, answered");
+    expect(screen.getByRole("button", { name: "Guessed", pressed: true })).toBeVisible();
+    click("Sure");
+    expect(saved().confidence?.[saved().modules[0]![0]!.id]).toBe("sure");
   });
   it("automatically submits a timed-out module once and closes its open tool dialog", () => {
     const exam = { ...createExam("rw"), deadline: Date.now() + 1000 };
@@ -145,6 +152,10 @@ describe("Exam sitting lifecycle", () => {
   });
   it("archives the completed sitting once and restores page scrolling", () => {
     const exam = advanceExam(createExam("rw"));
+    const question = exam.modules[0]![0]!;
+    exam.answers[question.id] = question.answer;
+    exam.confidence = { [question.id]: "guessed" };
+    exam.times = { [question.id]: 120 };
     localStorage.setItem(
       "sel:mock-exam:v1",
       JSON.stringify({ ...exam, deadline: Date.now() + 1000 }),
@@ -156,6 +167,22 @@ describe("Exam sitting lifecycle", () => {
       vi.advanceTimersByTime(1000);
     });
     expect(screen.getByRole("heading", { name: "Exam complete. Time to improve." })).toBeVisible();
+    const confidenceLink = screen.getByRole("link", { name: "Reading & Writing Module 1, Q1" });
+    fireEvent.click(confidenceLink);
+    const review = document.getElementById("review-" + question.id)!;
+    expect(review).toHaveAttribute("open");
+    expect(
+      within(review).getByRole("button", { name: "Try a fresh question on this skill" }),
+    ).toBeVisible();
+    fireEvent.click(within(review).getByRole("button", { name: "Report a question" }));
+    fireEvent.change(within(review).getByLabelText("What’s wrong?"), {
+      target: { value: "Confusing wording" },
+    });
+    const draft = within(review)
+      .getByRole("link", { name: "Open email draft" })
+      .getAttribute("href")!;
+    expect(decodeURIComponent(draft)).toContain("Question ID: " + question.id);
+    expect(decodeURIComponent(draft)).toContain("Issue: Confusing wording");
     expect(JSON.parse(localStorage.getItem("sel:exam-archive")!)).toHaveLength(1);
     expect(document.body.style.overflow).not.toBe("hidden");
     act(() => {

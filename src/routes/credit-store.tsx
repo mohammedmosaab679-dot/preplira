@@ -38,6 +38,20 @@ export const Route = createFileRoute("/credit-store")({
 const marks = { common: Box, rare: Gem, epic: Sparkles, legendary: Star, master: Crown };
 type Crate = (typeof CRATES)[number];
 const percent = new Intl.NumberFormat("en", { maximumFractionDigits: 4 });
+const wheelColors = ["#abe9d4", "#d7bbf5", "#ffda9c", "#a9d2ff", "#f4b8c4"];
+const wheelLabels: Record<string, string> = {
+  avatar: "Avatar",
+  color: "Color",
+  credit10: "+10",
+  credit20: "+20",
+  credit50: "+50",
+  credit100: "+100",
+  credit200: "+200",
+  boost2: "2×",
+  pro5: "5%",
+  pro10: "10%",
+  pro25: "25%",
+};
 
 function CreditStorePage() {
   const { user } = useAuth();
@@ -121,8 +135,9 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
       queryClient.setQueryData(creditStoreKey(userId), result.status);
       if (kind === "wheel") {
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const winner = WHEEL_REWARDS.findIndex((reward) => reward === result.rolledReward);
-        setWheelRotation(1440 + (360 - (Math.max(0, winner) * 120 + 60)));
+        const prizes = result.status.wheelRewards ?? WHEEL_REWARDS;
+        const winner = prizes.findIndex(({ reward }) => reward === result.rolledReward);
+        setWheelRotation(1440 + (360 - (Math.max(0, winner) + 0.5) * (360 / prizes.length)));
         if (!reducedMotion) {
           await new Promise<void>((resolve) => {
             timer.current = window.setTimeout(resolve, 1550);
@@ -212,8 +227,25 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
       : `${rewardName(receipt.reward)} added to your account.`
     : "";
   const wheelResult = spinning ? null : status?.spin;
-  const wheelIndex = WHEEL_REWARDS.findIndex((reward) => reward === wheelResult?.rolledReward);
-  const restingAngle = wheelIndex < 0 ? 0 : 360 - (wheelIndex * 120 + 60);
+  const wheelPrizes = status?.wheelRewards ?? WHEEL_REWARDS;
+  const wheelIndex = wheelPrizes.findIndex(({ reward }) => reward === wheelResult?.rolledReward);
+  const wedgeAngle = 360 / wheelPrizes.length;
+  const restingAngle = wheelIndex < 0 ? 0 : 360 - (wheelIndex + 0.5) * wedgeAngle;
+  const wheelWeight = wheelPrizes.reduce((total, prize) => total + prize.weight, 0);
+  const wheelGradient =
+    "conic-gradient(" +
+    wheelPrizes
+      .map(
+        (_, index) =>
+          wheelColors[index % wheelColors.length] +
+          " " +
+          index * wedgeAngle +
+          "deg " +
+          (index + 1) * wedgeAngle +
+          "deg",
+      )
+      .join(", ") +
+    ")";
 
   return (
     <PageShell
@@ -257,16 +289,30 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
         </p>
       )}
       <section className="credit-wheel-panel">
-        <div className="credit-wheel-wrap" aria-hidden="true">
+        <div
+          className="credit-wheel-wrap"
+          aria-hidden="true"
+          style={{ "--wheel-gradient": wheelGradient } as CSSProperties}
+        >
           <div
             className={`credit-wheel ${wheelRotation !== undefined ? "is-turning" : ""}`}
             style={{ "--wheel-angle": `${wheelRotation ?? restingAngle}deg` } as CSSProperties}
           >
-            <span className="credit-wheel-label credit-wheel-label--avatar">
-              <UserRound size={23} />
-            </span>
-            <span className="credit-wheel-label credit-wheel-label--ten">+10</span>
-            <span className="credit-wheel-label credit-wheel-label--twenty">+20</span>
+            {wheelPrizes.map(({ reward }, index) => {
+              const angle = ((index + 0.5) * wedgeAngle * Math.PI) / 180;
+              return (
+                <span
+                  key={reward}
+                  className="credit-wheel-label"
+                  style={{
+                    left: 50 + 33 * Math.sin(angle) + "%",
+                    top: 50 - 33 * Math.cos(angle) + "%",
+                  }}
+                >
+                  {reward === "avatar" ? <UserRound size={17} /> : (wheelLabels[reward] ?? "•")}
+                </span>
+              );
+            })}
           </div>
           <div className="credit-wheel-pointer" />
           <div className="credit-wheel-hub">
@@ -278,10 +324,26 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
           <p className="mt-2 text-sm text-muted-foreground">
             One free spin each day. Resets at midnight Cairo time.
           </p>
-          <p className="mt-2 text-sm">
-            Equal odds of an avatar upgrade, 10 credits, or 20 credits. A repeat avatar upgrade
-            gives 10 credits.
-          </p>
+          {status && (
+            <details className="mt-3 rounded-xl border border-line p-3 text-sm">
+              <summary className="cursor-pointer font-semibold">
+                Daily wheel rewards and odds
+              </summary>
+              <dl className="mt-2 grid gap-1 sm:grid-cols-2 sm:gap-x-5">
+                {wheelPrizes.map((prize) => (
+                  <div className="flex justify-between gap-3" key={prize.reward}>
+                    <dt>{rewardName(prize.reward)}</dt>
+                    <dd className="tabular-nums">
+                      {percent.format((100 * prize.weight) / wheelWeight)}%
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-2 text-muted-foreground">
+                The percentages show each reward’s odds. All wheel segments are the same size.
+              </p>
+            </details>
+          )}
           {wheelResult ? (
             <p className="mt-4 flex items-center gap-2 font-semibold text-moss" role="status">
               <BadgeCheck size={19} /> Today’s reward · {rewardName(wheelResult.reward)}

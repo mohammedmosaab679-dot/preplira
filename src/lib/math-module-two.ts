@@ -539,7 +539,7 @@ const families: Family[] = [
     level: "medium",
     skill: data,
     create: (a, b) => [
-      `A random sample of ${100 * a} members of a library found that ${(b + 16) * a} prefer e-books. If the library has ${1000 * (a + b)} members, how many members does the sample proportion predict prefer e-books?`,
+      `In a random sample of ${100 * a} library members, ${(b + 16) * a} preferred e-books. The library has ${1000 * (a + b)} members. Based on the sample, which value is the best estimate of the number of library members who prefer e-books?`,
       10 * (a + b) * (b + 16),
       [(a + b) * (b + 16), 10 * a * (b + 16), 10 * (a + b) * (84 - b)],
       `The sample proportion is ${b + 16}/100. Multiply this proportion by ${1000 * (a + b)}.`,

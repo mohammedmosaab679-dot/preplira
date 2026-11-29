@@ -37,7 +37,7 @@ const fractions = new RegExp(
   "gu",
 );
 
-export function formatMathNotation(text: string) {
+function formatFractionsAndPowers(text: string) {
   const powers = [...text.matchAll(exponentPattern)];
   const matches = [...text.matchAll(fractions)].filter(
     (fraction) =>
@@ -67,4 +67,41 @@ export function formatMathNotation(text: string) {
     );
   });
   return [...parts, formatPowers(text.slice(start))];
+}
+
+export function formatMathNotation(text: string) {
+  const roots = /(?<![\p{L}\p{N}_])sqrt\(|√\(/gu;
+  const parts = [];
+  let start = 0;
+  for (const match of text.matchAll(roots)) {
+    const offset = match.index;
+    if (offset < start) continue;
+    const inner = offset + match[0].length;
+    let depth = 1;
+    let end = inner;
+    while (end < text.length && depth > 0) {
+      if (text[end] === "(") depth++;
+      else if (text[end] === ")") depth--;
+      end++;
+    }
+    if (depth !== 0 || end === inner + 1) continue;
+    parts.push(
+      <Fragment key={offset}>
+        {formatFractionsAndPowers(text.slice(start, offset))}
+        <span className="math-radical" aria-label={"Square root of " + text.slice(inner, end - 1)}>
+          <span className="text-[0px]" aria-hidden="true">
+            {match[0]}
+          </span>
+          <span className="math-radicand">{formatMathNotation(text.slice(inner, end - 1))}</span>
+          <span className="text-[0px]" aria-hidden="true">
+            )
+          </span>
+        </span>
+      </Fragment>,
+    );
+    start = end;
+  }
+  return parts.length
+    ? [...parts, formatFractionsAndPowers(text.slice(start))]
+    : formatFractionsAndPowers(text);
 }

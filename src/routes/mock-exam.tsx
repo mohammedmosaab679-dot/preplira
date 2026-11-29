@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ExamWorkspace, ExamBreak, examTime as time } from "@/components/ExamWorkspace";
 import { GeometryDiagram } from "@/components/GeometryDiagram";
 import { formatMathNotation } from "@/components/MathNotation";
-import { practiceSectionScore } from "@/lib/practice-score";
+import { difficultyAdjustedScore, roundSectionEstimate } from "@/lib/practice-score";
 import { ADAPTIVE_HARD_CUTOFFS, isCorrect } from "@/lib/exam-bank";
 import { textForSavedPacketQuestion } from "@/lib/exact-math-packet";
 import { PRIVATE_PAPERS, createPrivateExam } from "@/lib/private-question-pack";
@@ -11,15 +11,19 @@ import { ExamCreditReceipt } from "@/components/ExamCreditReceipt";
 import { CreditRules } from "@/components/CreditRules";
 import { PageShell } from "@/components/PageShell";
 import { ExamLibrary } from "@/components/ExamLibrary";
+import { ExamDiscovery } from "@/components/ExamDiscovery";
 import { TestDayRehearsal } from "@/components/TestDayRehearsal";
 import {
   advanceExam,
-  ADAPTIVE_TESTS,
+  prepareRealisticExam,
+  adaptiveFormLimit,
+  markForSolidGeometry,
   createFreeExam,
   createFreshExam,
   NEW_QUESTION_EXAMS,
   FREE_FULL_TESTS,
-  FREE_SECTION_TESTS,
+  FREE_TEST_TOTAL,
+  freeFormLimit,
   isValidExam,
   archiveExam,
   readExamArchive,
@@ -34,18 +38,44 @@ import {
 import { progressStorageKey, recordAttempt } from "@/lib/study-history";
 import { ArrowRight, Check, History, Play } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
+import { useStudyHistory } from "@/hooks/use-study-history";
+import { SatScoreEstimate } from "@/components/SatScoreEstimate";
+import { CONFIDENCE } from "@/lib/confidence";
+import { ExamPacingReplay, ReviewQuestionLink } from "@/components/ExamPacingReplay";
+import { QuestionReviewActions } from "@/components/QuestionReviewActions";
+import { examConfidence } from "@/lib/exam-engine";
+import { SmartRedo } from "@/components/SmartRedo";
+import { ChoiceReview } from "@/components/ChoiceReview";
+import { wrongChoiceReason } from "@/lib/choice-review";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
 import { startProExam } from "@/lib/pro-exams.functions";
 import { useProAccess } from "@/hooks/use-pro-access";
 import { ProFeatureGate } from "@/components/ProFeatureGate";
+import { recordSeenExamQuestion } from "@/lib/fresh-test";
+import { BENCHMARK_PREFIX } from "@/lib/weekly-benchmark";
+import { pacingReplay } from "@/lib/exam-pacing";
+import { createDatedPracticeExam } from "@/lib/dated-practice-exam";
+import {
+  TIMED_DATED_FORMS,
+  DECEMBER_FORECAST_FORM,
+  datedFormNotice,
+  datedFormTitle,
+  type DatedFormId,
+} from "@/lib/dated-practice-content";
 
 type ExamStyle = "standard" | "adaptive" | "fresh";
 
 export const Route = createFileRoute("/mock-exam")({
   validateSearch: (
     search: Record<string, unknown>,
-  ): { mode?: ExamMode; style?: ExamStyle; paper?: number } => ({
+  ): {
+    mode?: ExamMode;
+    style?: ExamStyle;
+    paper?: number;
+    benchmark?: string;
+    dated?: DatedFormId;
+  } => ({
     ...(["full", "rw", "math"].includes(String(search["mode"]))
       ? { mode: search["mode"] as ExamMode }
       : {}),
@@ -56,6 +86,12 @@ export const Route = createFileRoute("/mock-exam")({
           ? "fresh"
           : "standard",
     paper: Math.min(FREE_FULL_TESTS, Math.max(1, Math.floor(Number(search["paper"])) || 1)),
+    ...(TIMED_DATED_FORMS.some((form) => form.id === search["dated"])
+      ? { dated: search["dated"] as DatedFormId }
+      : {}),
+    ...(typeof search["benchmark"] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(search["benchmark"])
+      ? { benchmark: search["benchmark"] }
+      : {}),
   }),
   head: () => ({
     meta: [
@@ -84,9 +120,12 @@ function MockExam() {
 }
 
 function MockExamSession({ userId }: { userId: string | undefined }) {
+  const studyHistory = useStudyHistory();
   const storageKey = progressStorageKey(STORAGE_KEY, userId);
   const syncKey = progressStorageKey("sel:last-synced-exam", userId);
   const search = Route.useSearch();
+  const selectedDated = TIMED_DATED_FORMS.find((form) => form.id === search.dated);
+  const isForecast = selectedDated?.id === DECEMBER_FORECAST_FORM.id;
   const { allowed: hasPro, checking: checkingPro } = useProAccess();
   const startPaid = useServerFn(startProExam);
   const [starting, setStarting] = useState(false),
@@ -144,39 +183,59 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
   useEffect(() => {
     if (!exam || exam.stage === 2 || exam.stage >= 5) return undefined;
     const id = exam.modules[exam.stage]?.[index]?.id;
+    const sitting = exam.startedAt;
+    const stage = exam.stage;
     if (!id) return undefined;
     const timer = setInterval(
       () =>
         setExam((old) =>
-          old ? { ...old, times: { ...old.times, [id]: (old.times?.[id] ?? 0) + 1 } } : old,
+          old &&
+          document.visibilityState !== "hidden" &&
+          old.startedAt === sitting &&
+          old.stage === stage
+            ? { ...old, times: { ...old.times, [id]: (old.times?.[id] ?? 0) + 1 } }
+            : old,
         ),
       1000,
     );
     return () => clearInterval(timer);
   }, [exam?.stage, index, Boolean(exam)]);
+  const currentQuestion = exam?.modules[exam.stage]?.[index];
+  useEffect(() => {
+    if (currentQuestion && exam && exam.stage < 5 && !exam.privatePaper) {
+      recordSeenExamQuestion(currentQuestion, userId);
+    }
+  }, [currentQuestion, exam?.stage, userId]);
+
+  function startSession(next: ExamState) {
+    next = prepareRealisticExam(next);
+    setExam(next);
+    setResume(null);
+    setIndex(0);
+    setScoreSaved(false);
+    setNow(Date.now());
+  }
+
   const testLimit =
     style === "adaptive"
-      ? ADAPTIVE_TESTS
+      ? adaptiveFormLimit(mode)
       : style === "fresh"
         ? NEW_QUESTION_EXAMS
-        : mode === "full"
-          ? FREE_FULL_TESTS
-          : FREE_SECTION_TESTS;
+        : freeFormLimit(mode);
   const start = async () => {
     if ((style === "adaptive" && !hasPro) || starting) return;
     setStarting(true);
     setStartError("");
     try {
-      setExam(
+      startSession(
         style === "adaptive"
-          ? await startPaid({ data: { mode, paper: Math.min(ADAPTIVE_TESTS, paper) } })
+          ? markForSolidGeometry(
+              await startPaid({ data: { mode, paper: Math.min(adaptiveFormLimit(mode), paper) } }),
+            )
           : style === "fresh"
             ? createFreshExam(paper)
-            : createFreeExam(mode, paper),
+            : markForSolidGeometry(createFreeExam(mode, paper)),
       );
-      setResume(null);
-      setIndex(0);
-      setScoreSaved(false);
     } catch {
       setStartError(
         "An active Pro membership and a working connection are required to start this exam.",
@@ -218,6 +277,9 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
       correct: q.input === "choice" ? q.choices[Number(q.answer)]! : q.answer,
       ok: isCorrect(q, exam.answers[q.id]),
       seconds: exam.times?.[q.id] ?? 0,
+      ...(exam.answers[q.id]?.trim() && examConfidence(exam, q.id)
+        ? { confidence: examConfidence(exam, q.id)! }
+        : {}),
       ...(q.input === "choice"
         ? {
             detail: {
@@ -229,7 +291,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
                 why:
                   i === Number(q.answer)
                     ? q.explanation
-                    : `This option is incorrect. ${q.explanation}`,
+                    : wrongChoiceReason(q, i) + " " + q.explanation,
               })),
               answer: Number(q.answer),
             },
@@ -237,12 +299,16 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
           }
         : {}),
     }));
-    const source =
-      exam.mode === "rw"
-        ? "Reading & Writing mock"
-        : exam.mode === "math"
-          ? "Math mock"
-          : "Full SAT mock";
+    const completedDated = TIMED_DATED_FORMS.find((form) => form.id === exam.datedForm);
+    const source = completedDated
+      ? datedFormTitle(completedDated)
+      : exam.benchmarkWeek
+        ? BENCHMARK_PREFIX + exam.benchmarkWeek
+        : exam.mode === "rw"
+          ? "Reading & Writing mock"
+          : exam.mode === "math"
+            ? "Math mock"
+            : "Full SAT mock";
     recordAttempt(
       {
         id: exam.startedAt,
@@ -270,14 +336,46 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
   if (!exam)
     return (
       <PageShell
-        kicker="Exam Center"
-        title="A clear head. A complete test."
-        intro="Put your skills together in a focused section or the full SAT schedule. Your working and answers are saved as you go."
+        kicker={
+          isForecast ? "Free forecast exam" : selectedDated ? "Past-paper practice" : "Exam Center"
+        }
+        title={selectedDated ? datedFormTitle(selectedDated) : "A clear head. A complete test."}
+        intro={
+          selectedDated
+            ? datedFormNotice(selectedDated)
+            : "Put your skills together in a focused section or the full SAT schedule. Your working and answers are saved as you go."
+        }
       >
+        {selectedDated && (
+          <section id="dated-practice" className="lab-card mb-6 scroll-mt-28 p-6">
+            <p className="text-base">{selectedDated.focus}</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Full-length · 98 questions · 134 minutes plus a 10-minute break
+            </p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <button
+                type="button"
+                className="lab-button"
+                onClick={() => startSession(createDatedPracticeExam(selectedDated.id))}
+              >
+                Start this practice exam
+              </button>
+              {isForecast ? (
+                <Link to="/december-outlook" className="lab-button-secondary">
+                  Read the December forecast
+                </Link>
+              ) : (
+                <Link to="/real-exams" hash="past-paper-archive" className="lab-button-secondary">
+                  Browse dated exams
+                </Link>
+              )}
+            </div>
+          </section>
+        )}
         <nav aria-label="Exam center sections" className="lab-exam-shortcuts">
           <a href="#exam-simulator">Take a mock exam</a>
 
-          <a href="#exam-library">1,000 free practice tests</a>
+          <a href="#exam-library">{FREE_TEST_TOTAL.toLocaleString("en-US")} free practice tests</a>
           <a href="#test-day-rehearsal">Test-day rehearsal</a>
         </nav>
         {resume && (resume.adaptive === false || hasPro) && resume.stage < 5 && (
@@ -311,6 +409,12 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
             )}
           </div>
         )}
+        <ExamDiscovery
+          key={userId ?? "guest"}
+          userId={userId}
+          requestedWeek={search.benchmark}
+          onStart={startSession}
+        />
         {PRIVATE_PAPERS.length > 0 && (
           <section className="lab-card mb-6 p-5" aria-labelledby="local-practice-papers">
             <h2 id="local-practice-papers" className="font-display text-2xl">
@@ -497,7 +601,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
                 to="/real-exams"
                 className="mt-4 inline-block text-xs font-semibold text-butter"
               >
-                Browse all 1,000 free practice tests →
+                Browse all {FREE_TEST_TOTAL.toLocaleString("en-US")} free practice tests →
               </Link>
             </aside>
           </div>
@@ -574,6 +678,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
       </PageShell>
     );
   if (exam.stage === 5) {
+    const replay = pacingReplay(exam);
     const questions = examQs(exam);
     const correct = scoreOf(exam, questions);
     const segments = (
@@ -587,13 +692,16 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
         name,
         correct: scoreOf(exam, qs),
         total: qs.length,
+        estimatedScore: roundSectionEstimate(
+          difficultyAdjustedScore(
+            qs.map((q) => ({ difficulty: q.difficulty, ok: isCorrect(q, exam.answers[q.id]) })),
+          ),
+        ),
       }));
-    const practiceScore = segments.reduce(
-      (sum, section) => sum + practiceSectionScore(section.correct, section.total),
-      0,
-    );
+    const practiceScore = segments.reduce((sum, section) => sum + section.estimatedScore, 0);
     const skills = [...new Set(questions.map((q) => q.skill))];
     const missedCount = questions.length - correct;
+    const dated = TIMED_DATED_FORMS.find((form) => form.id === exam.datedForm);
     return (
       <div className="min-h-screen bg-paper px-5 py-10 text-ink">
         <div className="mx-auto max-w-5xl">
@@ -601,9 +709,14 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
             ← My dashboard
           </Link>
           <h1 className="mt-5 font-display text-5xl font-bold">Exam complete. Time to improve.</h1>
+          {dated && (
+            <p className="mt-3 text-sm">
+              <strong>{datedFormTitle(dated)}</strong> · {datedFormNotice(dated)}
+            </p>
+          )}
           <p className="mt-4 max-w-2xl text-muted-foreground">
-            The practice estimate converts raw accuracy to a 200–800 score for each subject. College
-            Board uses its own scoring method.
+            Each section estimate uses Preplira scoring and considers both correctness and question
+            difficulty. Scores range from 200 to 800 per section.
           </p>
           {exam.privatePaper ? (
             <p className="mt-3 text-sm text-muted-foreground">
@@ -625,9 +738,9 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
             </p>
             {segments.length === 2 && (
               <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-                {segments.map(({ name, correct, total }) => (
+                {segments.map(({ name, estimatedScore }) => (
                   <li key={name}>
-                    {name} <strong>{practiceSectionScore(correct, total)} / 800</strong>
+                    {name} <strong>{estimatedScore} / 800</strong>
                   </li>
                 ))}
               </ul>
@@ -642,6 +755,43 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
               <Metric key={name} name={name} value={correct + " / " + total} />
             ))}
           </div>
+          {!exam.privatePaper && <SatScoreEstimate history={studyHistory} />}
+          {(replay.guessed > 0 || replay.uncertainCorrect > 0 || replay.confidentMisses > 0) && (
+            <section className="mt-6 rounded-2xl border border-line bg-card p-6">
+              <h2 className="font-display text-2xl font-semibold">Confidence check</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {replay.guessed} correct guesses · {replay.uncertainCorrect} correct but unsure ·{" "}
+                {replay.confidentMisses} confident misses
+              </p>
+              <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                {replay.rows
+                  .filter((row) => row.guessed || row.uncertainCorrect || row.confidentMiss)
+                  .map((row) => (
+                    <li key={row.question.id}>
+                      <ReviewQuestionLink id={row.question.id}>
+                        {STAGES[row.stage]?.name} {STAGES[row.stage]?.module}, Q{row.number}
+                      </ReviewQuestionLink>
+                    </li>
+                  ))}
+              </ul>
+            </section>
+          )}
+          {!exam.privatePaper && <SmartRedo key={exam.startedAt} exam={exam} userId={userId} />}
+          <section className="mt-6 rounded-2xl bg-card p-6">
+            <h2 className="font-display text-2xl font-semibold">Pacing replay</h2>
+            <ExamPacingReplay replay={replay} />
+            {replay.focus.length > 0 && !exam.privatePaper && (
+              <Link
+                to="/dashboard"
+                search={{ view: "revision", exam: exam.startedAt, focus: "pacing" }}
+                hash="pacing-drill"
+                onClick={() => archiveExam(exam, userId)}
+                className="lab-button-secondary mt-4"
+              >
+                Open pacing drill in Mistake Lab
+              </Link>
+            )}
+          </section>
           <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_1.5fr]">
             <div className="rounded-2xl bg-card p-6">
               <h2 className="font-display text-2xl font-semibold">Performance by skill</h2>
@@ -671,12 +821,36 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
                 {questions.map((original, i) => {
                   const display = textForSavedPacketQuestion(original);
                   const q = display ?? original;
+                  const confidence = exam.answers[q.id]?.trim()
+                    ? examConfidence(exam, q.id)
+                    : undefined;
                   return (
-                    <details key={q.id} className="rounded-xl border border-line p-3">
+                    <details
+                      id={`review-${q.id}`}
+                      key={q.id}
+                      className="scroll-mt-4 rounded-xl border border-line p-3"
+                    >
                       <summary className="cursor-pointer text-sm font-semibold">
                         {isCorrect(q, exam.answers[q.id]) ? "✓" : "✗"} Question {i + 1} · {q.skill}
+                        {confidence && <> · {CONFIDENCE[confidence]}</>}
                       </summary>
                       {q.source && <p className="mt-2 text-xs text-muted-foreground">{q.source}</p>}
+                      {q.sourceReferences && (
+                        <ul aria-label="Question sources" className="mt-1 space-y-1 text-xs">
+                          {q.sourceReferences.map(({ label, url }) => (
+                            <li key={url}>
+                              <a
+                                className="underline"
+                                href={url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                {label}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                       <p className="mt-2 whitespace-pre-wrap text-sm">{q.passage}</p>
                       {!display ? (
                         <p className="mt-2 text-sm text-muted-foreground">
@@ -703,12 +877,27 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
                       <p className="text-sm font-semibold">
                         Correct: {q.input === "number" ? q.answer : q.choices[Number(q.answer)]}
                       </p>
+                      {display && !exam.privatePaper && q.input === "choice" && (
+                        <ChoiceReview question={q} picked={exam.answers[q.id]} />
+                      )}
                       <p className="mt-1 text-sm leading-7 text-muted-foreground">
                         {q.section === "math" ? formatMathNotation(q.explanation) : q.explanation}
                       </p>
                       <p className="mt-2 font-mono text-[10px] text-muted-foreground">
                         Time spent: {time(exam.times?.[q.id] ?? 0)}
                       </p>
+                      {display && !exam.privatePaper && (
+                        <QuestionReviewActions
+                          question={q}
+                          exclude={questions}
+                          userId={userId}
+                          location={
+                            exam.catalogForm
+                              ? "Practice Test " + exam.catalogForm
+                              : (exam.datedForm ?? exam.benchmarkWeek ?? "Exam review")
+                          }
+                        />
+                      )}
                     </details>
                   );
                 })}
@@ -764,6 +953,15 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
         setExam((old) => (old ? { ...old, questionIndex: next } : old));
       }}
       onSubmit={advance}
+      onConfidence={(id, value) =>
+        setExam((old) => {
+          if (!old) return old;
+          const confidence = { ...old.confidence };
+          if (value) confidence[id] = value;
+          else delete confidence[id];
+          return { ...old, confidence, unsure: (old.unsure ?? []).filter((entry) => entry !== id) };
+        })
+      }
       onExit={() => {
         setResume(exam);
         setExam(null);
@@ -783,9 +981,7 @@ function Metric({ name, value }: { name: string; value: string }) {
 
 function ExamAccess({ paid, children }: { paid: boolean; children: import("react").ReactNode }) {
   return paid ? (
-    <ProFeatureGate title="A full adaptive sitting, with room to review.">
-      {children}
-    </ProFeatureGate>
+    <ProFeatureGate title="Adaptive practice is included in Pro.">{children}</ProFeatureGate>
   ) : (
     <>{children}</>
   );

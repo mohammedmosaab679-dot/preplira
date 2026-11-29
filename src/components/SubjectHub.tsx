@@ -1,10 +1,17 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, BookOpen, Calculator, FileText } from "lucide-react";
+import { QuestionAssistant } from "./QuestionAssistant";
 import { PageShell } from "./PageShell";
 import { LESSONS } from "@/lib/lessons";
 import { PUBLIC_DOMAIN_READING } from "@/lib/public-domain-reading";
 import { QuestionBank } from "@/routes/question-bank";
-export function SubjectHub({ subject }: { subject: "rw" | "math" }) {
+export function SubjectHub({
+  subject,
+  openAssistant = false,
+}: {
+  subject: "rw" | "math";
+  openAssistant?: boolean;
+}) {
   const english = subject === "rw";
   const domains = english
     ? [
@@ -56,6 +63,11 @@ export function SubjectHub({ subject }: { subject: "rw" | "math" }) {
           <Link to={english ? "/learn" : "/math-lab"} className="lab-button-secondary">
             {english ? "Explore lessons" : "Open Math & Desmos"}
           </Link>
+          {!english && (
+            <Link to="/desmos-practice" className="lab-button-secondary">
+              Desmos guides and practice <ArrowUpRight size={15} />
+            </Link>
+          )}
           {english && (
             <Link to="/vocab" className="lab-button-secondary">
               Study vocab
@@ -63,6 +75,7 @@ export function SubjectHub({ subject }: { subject: "rw" | "math" }) {
           )}
         </div>
       </section>
+      <QuestionAssistant subject={subject} initiallyOpen={openAssistant} />
       <section className="mt-8">
         <span className="lab-eyebrow text-tomato">Your skill map</span>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

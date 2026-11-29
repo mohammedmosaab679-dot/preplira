@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { checkProExamAccess } from "@/lib/pro-exams.functions";
 import type { Question } from "@/lib/question-bank";
-import { practiceSectionScore } from "@/lib/practice-score";
+import { difficultyAdjustedScore, roundSectionEstimate } from "@/lib/practice-score";
 import {
   ADAPTIVE_HARD_CUTOFFS,
   englishQuestionOrder,
@@ -77,13 +77,16 @@ function VerifiedSimulation() {
 // The official R&W section uses 27 questions in 32 minutes per module (~71s/question).
 // The short practice format uses 12 questions per module.
 const PACE = Math.round((32 * 60) / 27);
-function shortModule(questions: ExamQuestion[]): Question[] {
+type SimulationQuestion = Question & Pick<ExamQuestion, "difficulty">;
+
+function shortModule(questions: ExamQuestion[]): SimulationQuestion[] {
   return [4, 4, 2, 1, 1]
     .flatMap((count, category) =>
       questions.filter((q) => englishQuestionOrder(q) === category).slice(0, count),
     )
     .map((q) => ({
       skill: q.skill,
+      difficulty: q.difficulty,
       passage: q.passage,
       question: q.prompt,
       answer: Number(q.answer),
@@ -93,7 +96,7 @@ function shortModule(questions: ExamQuestion[]): Question[] {
 
 type RouteLevel = "hard" | "standard";
 
-type CompletedModule = { questions: Question[]; result: QuizResult };
+type CompletedModule = { questions: SimulationQuestion[]; result: QuizResult };
 
 function FullTestPage() {
   const [stage, setStage] = useState<"intro" | 0 | 1 | "done">("intro");
@@ -226,6 +229,11 @@ function Breakdown({ completed, route }: { completed: CompletedModule[]; route: 
   const total = rows.length;
   const correct = rows.filter((row) => row.pick === row.q.answer).length;
   const accuracy = total ? Math.round((correct / total) * 100) : 0;
+  const estimatedScore = roundSectionEstimate(
+    difficultyAdjustedScore(
+      rows.map(({ q, pick }) => ({ difficulty: q.difficulty, ok: pick === q.answer })),
+    ),
+  );
   const totalSecs = rows.reduce((sum, row) => sum + row.secs, 0);
   const slow = rows.filter((row) => row.secs > PACE);
   const skills = Array.from(new Set(rows.map((row) => row.q.skill))).map((skill) => {
@@ -242,13 +250,12 @@ function Breakdown({ completed, route }: { completed: CompletedModule[]; route: 
   return (
     <div className="grid gap-6">
       <div className="rounded-xl bg-butter/20 p-4 text-sm text-muted-foreground">
-        The practice estimate converts raw accuracy to a score from 200 to 800. College Board uses
-        its own scoring method.
+        Preplira estimates a score from 200 to 800 using both correctness and question difficulty.
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat
           label="Estimated practice score"
-          value={practiceSectionScore(correct, total) + " / 800"}
+          value={estimatedScore + " / 800"}
           sub={accuracy + "% accuracy"}
           big
         />

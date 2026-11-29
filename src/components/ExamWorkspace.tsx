@@ -21,7 +21,9 @@ import { FormulaReference } from "@/components/ExamCalculator";
 import { CalculatorDock } from "@/components/CalculatorDock";
 import { GeometryDiagram } from "@/components/GeometryDiagram";
 import { formatMathNotation } from "@/components/MathNotation";
-import { STAGES, type ExamState } from "@/lib/exam-engine";
+import { ConfidenceCheck } from "./ConfidenceCheck";
+import type { Confidence } from "@/lib/confidence";
+import { examConfidence, STAGES, type ExamState } from "@/lib/exam-engine";
 import type { ExamHighlight } from "@/lib/exam-engine";
 import type { ExamQuestion } from "@/lib/exam-bank";
 
@@ -33,7 +35,15 @@ export const hasExamAnswer = (exam: Pick<ExamState, "answers">, id: string) =>
 type WorkspaceQuestion = Omit<ExamQuestion, "answer" | "explanation">;
 export type WorkspaceState = Pick<
   ExamState,
-  "stage" | "answers" | "flags" | "excluded" | "notes" | "highlights" | "startedAt"
+  | "stage"
+  | "answers"
+  | "flags"
+  | "excluded"
+  | "notes"
+  | "highlights"
+  | "startedAt"
+  | "unsure"
+  | "confidence"
 > & {
   modules: Record<string, WorkspaceQuestion[]>;
 };
@@ -46,6 +56,7 @@ type Props<T extends WorkspaceState> = {
   onNavigate: (index: number) => void;
   onSubmit: () => void;
   onExit: () => void;
+  onConfidence?: (id: string, value: Confidence | undefined) => void;
   session?: {
     name: string;
     module: string;
@@ -169,6 +180,7 @@ export function ExamWorkspace<T extends WorkspaceState>({
   onNavigate,
   onSubmit,
   onExit,
+  onConfidence,
   session,
   onCheckpoint,
   error,
@@ -731,6 +743,14 @@ export function ExamWorkspace<T extends WorkspaceState>({
                     >
                       Clear answer
                     </button>
+                  </div>
+                )}
+                {onConfidence && (
+                  <div className="my-3">
+                    <ConfidenceCheck
+                      value={examConfidence(exam, q.id)}
+                      onSelect={(value) => onConfidence(q.id, value)}
+                    />
                   </div>
                 )}
                 {onCheckpoint && (

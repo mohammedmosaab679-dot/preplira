@@ -10,6 +10,7 @@ export function useProAccess() {
     if (!userId || !isSupabaseConfigured()) return;
     const id = userId;
     let active = true;
+    let expiryTimer: ReturnType<typeof setTimeout> | undefined;
     void (async () => {
       const { data, error } = await (supabase as unknown as SupabaseClient)
         .from("pro_subscriptions")
@@ -25,11 +26,20 @@ export function useProAccess() {
           new Date(data.current_period_end).getTime() > Date.now(),
         );
       if (active) setState({ id, allowed, checked: true });
+      if (active && allowed && data?.current_period_end) {
+        const remaining = new Date(data.current_period_end).getTime() - Date.now();
+        if (remaining > 0 && remaining <= 2147483647) {
+          expiryTimer = setTimeout(() => {
+            if (active) setState({ id, allowed: false, checked: true });
+          }, remaining);
+        }
+      }
     })().catch(() => {
       if (active) setState({ id, allowed: false, checked: true });
     });
     return () => {
       active = false;
+      clearTimeout(expiryTimer);
     };
   }, [userId]);
   return {

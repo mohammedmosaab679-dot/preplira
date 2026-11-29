@@ -1,4 +1,5 @@
 import { StudyFocusShortcut } from "@/components/WelcomeTour";
+import { WeeklyBenchmarkLink } from "@/components/ExamDiscovery";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import type { User } from "@supabase/supabase-js";
@@ -30,6 +31,16 @@ import {
 import { PageShell, LoginGate } from "@/components/PageShell";
 import { TeacherSocial } from "./TeacherSocial";
 import { LiveClassGame } from "./LiveClassGame";
+import { ClassSkillReport, type AssignSkillDrill } from "./ClassSkillReport";
+import {
+  classDrillInstructions,
+  classDrillQuestions,
+  classDrillResponseLabel,
+  classDrillResults,
+  readClassDrill,
+  summarizeClassSkills,
+} from "@/lib/class-skill-report";
+import { getPracticeQuestion } from "@/lib/practice-bank";
 import { CourseQuestions } from "./CourseQuestions";
 import { TeacherAssistant, TeacherDraftReview } from "./TeacherAssistant";
 import { MATERIAL_ACCEPT, type HubDraft, type HubFile } from "@/lib/teacher-hub";
@@ -215,6 +226,39 @@ export function TeacherWorkspace({ user }: { user: User }) {
         : "Homework saved. Students will see it when you publish the course.",
     );
   }
+  const assignSkillDrill: AssignSkillDrill = async (skill, source, omittedIds) => {
+    if (!course) return false;
+    const exclude = omittedIds.flatMap((id) => {
+      const question = getPracticeQuestion(id);
+      return question ? [question] : [];
+    });
+    const questions = classDrillQuestions(skill, course.id + source + skill.skill, exclude);
+    if (!questions.length) {
+      setNotice("There are no fresh practice questions for this skill.");
+      return false;
+    }
+    const title = "Skill drill · " + skill.skill;
+    const instructions = classDrillInstructions(questions);
+    if (assignments.some((assignment) => assignment.instructions === instructions)) {
+      setNotice("This drill is already assigned to the selected course.");
+      return false;
+    }
+    return run(
+      async () => {
+        const result = await hubDb().from("classroom_assignments").insert({
+          class_id: course.id,
+          teacher_id: user.id,
+          title,
+          instructions,
+          points: questions.length,
+        });
+        checkHub(result.error);
+      },
+      course.status === "published"
+        ? "Follow-up drill assigned to " + course.title + "."
+        : "Follow-up drill saved to this draft course.",
+    );
+  };
   const visibleFiles = files
     .filter(
       (file) =>
@@ -231,6 +275,7 @@ export function TeacherWorkspace({ user }: { user: User }) {
       intro="A home for your courses. A community for your ideas. A little help with everything in between."
     >
       <StudyFocusShortcut />
+      <WeeklyBenchmarkLink />
       <section className="teacher-welcome">
         <div className="relative z-10">
           <span className="font-mono text-[10px] uppercase tracking-[.2em] text-paper/60">
@@ -283,7 +328,12 @@ export function TeacherWorkspace({ user }: { user: User }) {
       <details className="teacher-panel my-5">
         <summary className="cursor-pointer font-semibold">Host a live classroom game</summary>
         <div className="pt-4">
-          <LiveClassGame host />
+          <LiveClassGame
+            host
+            onAssign={course ? assignSkillDrill : undefined}
+            courseTitle={course?.title}
+            assigning={busy}
+          />
         </div>
       </details>
       <div className="teacher-tabs" role="tablist" aria-label="Teachers Hub sections">
@@ -738,28 +788,56 @@ export function TeacherWorkspace({ user }: { user: User }) {
                     </button>
                   </form>
                   <div className="mt-7 space-y-3 border-t border-line pt-5">
-                    {assignments.map((assignment) => (
-                      <details key={assignment.id} className="rounded-xl border border-line p-4">
-                        <summary className="cursor-pointer text-sm font-semibold">
-                          {assignment.title}
-                          <span className="mt-1 block text-[11px] font-normal text-muted-foreground">
-                            {assignment.due_at
-                              ? `Due ${new Date(assignment.due_at).toLocaleString()}`
-                              : "No deadline"}{" "}
-                            · {assignment.points} points ·{" "}
-                            {
-                              submissions.filter(
-                                (submission) => submission.assignment_id === assignment.id,
-                              ).length
-                            }{" "}
-                            submissions
-                          </span>
-                        </summary>
-                        <p className="mt-3 whitespace-pre-wrap text-sm leading-7">
-                          {assignment.instructions}
-                        </p>
-                      </details>
-                    ))}
+                    {assignments.map((assignment) => {
+                      const questions = readClassDrill(assignment.instructions);
+                      const responses = submissions.flatMap((submission) => {
+                        if (submission.assignment_id !== assignment.id || !questions.length)
+                          return [];
+                        const response = classDrillResults(questions, submission.body);
+                        return response ? [response] : [];
+                      });
+                      return (
+                        <details key={assignment.id} className="rounded-xl border border-line p-4">
+                          <summary className="cursor-pointer text-sm font-semibold">
+                            {assignment.title}
+                            <span className="mt-1 block text-[11px] font-normal text-muted-foreground">
+                              {assignment.due_at
+                                ? `Due ${new Date(assignment.due_at).toLocaleString()}`
+                                : "No deadline"}{" "}
+                              · {assignment.points} points ·{" "}
+                              {
+                                submissions.filter(
+                                  (submission) => submission.assignment_id === assignment.id,
+                                ).length
+                              }{" "}
+                              submissions
+                            </span>
+                          </summary>
+                          {questions.length ? (
+                            <ClassSkillReport
+                              skills={summarizeClassSkills(
+                                questions,
+                                responses,
+                                (question) => question.id,
+                              )}
+                              busy={busy}
+                              courseTitle={course.title}
+                              onAssign={(skill) => {
+                                void assignSkillDrill(
+                                  skill,
+                                  assignment.id,
+                                  questions.map((question) => question.id),
+                                );
+                              }}
+                            />
+                          ) : (
+                            <p className="mt-3 whitespace-pre-wrap text-sm leading-7">
+                              {assignment.instructions}
+                            </p>
+                          )}
+                        </details>
+                      );
+                    })}
                     {!assignments.length && (
                       <p className="text-xs text-muted-foreground">
                         Your published homework and AI exams will appear here.
@@ -861,35 +939,48 @@ export function TeacherWorkspace({ user }: { user: User }) {
                     )}
                   </div>
                   <div className="mt-5 space-y-4">
-                    {submissions.map((submission) => (
-                      <SubmissionFeedback
-                        key={submission.id}
-                        submission={submission}
-                        studentName={names[submission.student_id] || "Student"}
-                        assignmentTitle={
-                          assignments.find((item) => item.id === submission.assignment_id)?.title ||
-                          "Homework"
-                        }
-                        maxPoints={
-                          assignments.find((item) => item.id === submission.assignment_id)
-                            ?.points || 100
-                        }
-                        busy={busy}
-                        onGrade={(score, feedback) =>
-                          run(async () => {
-                            checkHub(
-                              (
-                                await hubDb().rpc("grade_classroom_submission", {
-                                  _submission_id: submission.id,
-                                  _score: score,
-                                  _feedback: feedback,
-                                })
-                              ).error,
-                            );
-                          }, "Feedback shared with the student.")
-                        }
-                      />
-                    ))}
+                    {submissions.map((submission) => {
+                      const assignment = assignments.find(
+                        (item) => item.id === submission.assignment_id,
+                      );
+                      const questions = assignment ? readClassDrill(assignment.instructions) : [];
+                      return (
+                        <SubmissionFeedback
+                          key={submission.id}
+                          submission={
+                            questions.length
+                              ? {
+                                  ...submission,
+                                  body: classDrillResponseLabel(questions, submission.body),
+                                }
+                              : submission
+                          }
+                          studentName={names[submission.student_id] || "Student"}
+                          assignmentTitle={
+                            assignments.find((item) => item.id === submission.assignment_id)
+                              ?.title || "Homework"
+                          }
+                          maxPoints={
+                            assignments.find((item) => item.id === submission.assignment_id)
+                              ?.points || 100
+                          }
+                          busy={busy}
+                          onGrade={(score, feedback) =>
+                            run(async () => {
+                              checkHub(
+                                (
+                                  await hubDb().rpc("grade_classroom_submission", {
+                                    _submission_id: submission.id,
+                                    _score: score,
+                                    _feedback: feedback,
+                                  })
+                                ).error,
+                              );
+                            }, "Feedback shared with the student.")
+                          }
+                        />
+                      );
+                    })}
                   </div>
                 </section>
                 <div id="teacher-questions" className="scroll-mt-24">

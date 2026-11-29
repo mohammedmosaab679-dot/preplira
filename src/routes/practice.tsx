@@ -9,7 +9,8 @@ export const Route = createFileRoute("/practice")({
   component: PracticePage,
   validateSearch: (
     search: Record<string, unknown>,
-  ): { view?: string; ids?: string; subject?: ExamSection } => ({
+  ): { view?: string; ids?: string; subject?: ExamSection; source?: "adapted" } => ({
+    ...(search["source"] === "adapted" ? { source: "adapted" } : {}),
     ...(search["view"] === "bank" ? { view: "bank" } : {}),
     ...(search["subject"] === "rw" || search["subject"] === "math"
       ? { subject: search["subject"] }
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/practice")({
 });
 function PracticePage() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { view = "daily", ids, subject } = Route.useSearch();
+  const { view = "daily", ids, subject, source } = Route.useSearch();
   const navigate = useNavigate({ from: "/practice" });
   if (pathname.replace(/\/$/, "") !== "/practice") return <Outlet />;
   return (
@@ -43,6 +44,7 @@ function PracticePage() {
           key="bank"
           embedded
           initialIds={ids}
+          initialSource={source}
           activeSection={subject}
           onSectionChange={(next) =>
             void navigate({ search: (previous) => ({ ...previous, subject: next }) })

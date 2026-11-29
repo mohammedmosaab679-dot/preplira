@@ -1,6 +1,24 @@
-import {afterEach,describe,expect,it,vi} from 'vitest';
-describe('Desmos loader',()=>{
- afterEach(()=>{document.head.innerHTML='';delete window.Desmos;vi.resetModules();vi.useRealTimers()});
- it('uses one official script for concurrent requests',async()=>{const {loadDesmos}=await import('@/lib/desmos');const a=loadDesmos(),b=loadDesmos();expect(document.querySelectorAll('#sel-desmos')).toHaveLength(1);const script=document.querySelector('#sel-desmos') as HTMLScriptElement;expect(script.src.startsWith('https://www.desmos.com/api/v1.12/calculator.js?apiKey=')).toBe(true);window.Desmos={GraphingCalculator:vi.fn()};script.onload!(new Event('load'));expect(await a).toBe(window.Desmos);expect(await b).toBe(window.Desmos)});
- it('allows a retry after a failed load',async()=>{const {loadDesmos}=await import('@/lib/desmos');const first=loadDesmos();const rejection=expect(first).rejects.toThrow('could not load');document.querySelector<HTMLScriptElement>('#sel-desmos')!.onerror!(new Event('error'));await rejection;const second=loadDesmos();window.Desmos={GraphingCalculator:vi.fn()};document.querySelector<HTMLScriptElement>('#sel-desmos')!.onload!(new Event('load'));expect(await second).toBe(window.Desmos)});
+import { describe, expect, it } from "vitest";
+import { desmosFrameResponse } from "@/lib/desmos-frame.server";
+
+describe("Desmos calculator frame", () => {
+  it("isolates the permission needed by the calculator", async () => {
+    const response = desmosFrameResponse("GET", "test-nonce");
+    const csp = response.headers.get("Content-Security-Policy");
+    expect(csp).toContain("sandbox allow-scripts");
+    expect(csp).not.toContain("allow-same-origin");
+    expect(csp).toContain("frame-ancestors 'self'");
+    expect(csp).toContain("'unsafe-eval'");
+    expect(csp).toContain("'nonce-test-nonce'");
+    const body = await response.text();
+    expect(body).toContain('nonce="test-nonce"');
+    expect(body).toContain("restrictedFunctions: false");
+    expect(body).toContain("distributions: true");
+    expect(body).toContain("calculus: false");
+  });
+
+  it("serves the frame without accepting write requests", () => {
+    expect(desmosFrameResponse("HEAD", "test-nonce").body).toBeNull();
+    expect(desmosFrameResponse("POST", "test-nonce").status).toBe(405);
+  });
 });

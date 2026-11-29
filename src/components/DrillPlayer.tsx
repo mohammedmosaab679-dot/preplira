@@ -2,12 +2,29 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Calculator, Check, Clock3, RotateCcw } from "lucide-react";
 import { isCorrect, type ExamQuestion } from "@/lib/exam-bank";
+import { ConfidenceCheck } from "./ConfidenceCheck";
+import { CONFIDENCE, uncertainAnswer } from "@/lib/confidence";
 import { examTime } from "./ExamWorkspace";
 import { CalculatorDock } from "./CalculatorDock";
 import { GeometryDiagram } from "./GeometryDiagram";
 import { formatMathNotation } from "./MathNotation";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
-import { answerIsValid, type Confidence, type DrillAnswer } from "@/lib/training";
+import { answerIsValid, type DrillAnswer } from "@/lib/training";
+
+function BankPassage({
+  passage,
+  underlinedText,
+}: Pick<ExamQuestion, "passage" | "underlinedText">) {
+  const start = underlinedText ? passage.indexOf(underlinedText) : -1;
+  if (start < 0 || !underlinedText) return <>{passage}</>;
+  return (
+    <>
+      {passage.slice(0, start)}
+      <u className="decoration-2 underline-offset-4">{underlinedText}</u>
+      {passage.slice(start + underlinedText.length)}
+    </>
+  );
+}
 
 export function QuestionAttempt({
   question: q,
@@ -57,7 +74,9 @@ export function QuestionAttempt({
             <div className="lab-reading-panel">
               <span className="lab-eyebrow text-muted-foreground">Read the text</span>
               {q.source && <p className="mt-2 text-sm text-muted-foreground">{q.source}</p>}
-              <p className="mt-5 whitespace-pre-wrap font-serif text-lg leading-9">{q.passage}</p>
+              <p className="mt-5 whitespace-pre-wrap font-serif text-lg leading-9">
+                <BankPassage {...q} />
+              </p>
             </div>
           )}
           <div className="lab-answer-panel">
@@ -199,7 +218,7 @@ export function DrillPlayer({
 }) {
   const [index, setIndex] = useState(0),
     [answers, setAnswers] = useState<DrillAnswer[]>(
-      questions.map(() => ({ value: "", confidence: "sure", seconds: 0 })),
+      questions.map(() => ({ value: "", seconds: 0 })),
     ),
     [revealed, setRevealed] = useState(false),
     [remaining, setRemaining] = useState(questions.length * 75),
@@ -296,24 +315,11 @@ export function DrillPlayer({
           onAnswer={(value) => edit({ value })}
         />
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
-          <div>
-            <span className="mb-2 block text-[11px] text-muted-foreground">
-              How confident are you? Guesses return to revision.
-            </span>
-            <div className="flex gap-2">
-              {(["sure", "unsure"] as Confidence[]).map((c) => (
-                <button
-                  key={c}
-                  aria-pressed={current.confidence === c}
-                  disabled={revealed}
-                  onClick={() => edit({ confidence: c })}
-                  className={`rounded-full px-3 py-2 text-xs font-semibold ${current.confidence === c ? "bg-ink text-paper" : "border border-line"}`}
-                >
-                  {c === "sure" ? "I know why" : "I’m guessing"}
-                </button>
-              ))}
-            </div>
-          </div>
+          <ConfidenceCheck
+            value={current.confidence}
+            onSelect={(confidence) => edit({ confidence })}
+            disabled={revealed}
+          />
           <div className="flex gap-3">
             {timed && (
               <button
@@ -390,7 +396,7 @@ export function DrillReport({
   onRetry?: () => void;
 }) {
   const correct = questions.filter((q, i) => isCorrect(q, answers[i]?.value)).length,
-    guesses = answers.filter((a) => a.confidence === "unsure").length,
+    guesses = answers.filter((a) => a.value.trim() && uncertainAnswer(a.confidence)).length,
     seconds = answers.reduce((n, a) => n + a.seconds, 0);
   return (
     <div className="space-y-5">
@@ -445,7 +451,9 @@ export function DrillReport({
                 Question {i + 1} · {q.skill}
                 <span className="ml-auto font-mono text-[10px] text-muted-foreground">
                   {examTime(answers[i]?.seconds ?? 0)}
-                  {answers[i]?.confidence === "unsure" ? " · uncertain" : ""}
+                  {answers[i]?.confidence && answers[i]?.value.trim()
+                    ? " · " + CONFIDENCE[answers[i]!.confidence!]
+                    : ""}
                 </span>
               </summary>
               <div className="mt-5">

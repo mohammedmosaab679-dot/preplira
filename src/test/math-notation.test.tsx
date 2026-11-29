@@ -2,6 +2,15 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { formatMathNotation } from "@/components/MathNotation";
 
+it("renders conventional radicals and preserves the source offsets used by highlights", () => {
+  const text = "The function is y=sqrt(36-(x-2)^2) and z=√(3+sqrt(x)).";
+  const surface = document.createElement("div");
+  surface.innerHTML = renderToStaticMarkup(<div>{formatMathNotation(text)}</div>);
+  expect(surface.textContent).toBe(text);
+  expect(surface.querySelectorAll(".math-radical")).toHaveLength(3);
+  expect(surface.querySelector(".math-radicand sup")?.textContent).toBe("2");
+});
+
 it("renders slashes and division signs as stacked fractions without altering source character offsets", () => {
   const text = "Evaluate (x^2 + 1)/(x − 2) or 12 ÷ 3.";
   const html = renderToStaticMarkup(<div>{formatMathNotation(text)}</div>);

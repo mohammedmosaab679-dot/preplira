@@ -1,4 +1,5 @@
 import type { ExamQuestion } from "./exam-bank";
+import type { SkillResult } from "./class-skill-report";
 
 export type LiveSubject = "math" | "rw" | "mixed";
 export const LIVE_ROUNDS = 8;
@@ -14,4 +15,6 @@ export type LiveState = {
   correctAnswer?: string;
   answered: boolean;
   players: { name: string; score: number }[];
+  skillReport?: SkillResult[];
+  reviewedQuestionIds?: string[];
 };

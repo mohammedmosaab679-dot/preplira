@@ -44,7 +44,12 @@ const method = (s: Study) =>
 const stakes = () =>
   `If the pattern holds, it could change how similar projects are planned elsewhere, since many still assume that a single well-chosen site can stand in for an entire region.`;
 
-export function assumption(i: PassageInputs, kind: number, short: boolean): PassageDraft {
+export function assumption(
+  i: PassageInputs,
+  kind: number,
+  short: boolean,
+  briefCount = 5,
+): PassageDraft {
   const { s, year, weeks, count, low, high } = i;
   const [researcher, surname] = i.pick(SCHOLARS);
   const sentences = [
@@ -59,7 +64,7 @@ export function assumption(i: PassageInputs, kind: number, short: boolean): Pass
     `${surname} cautions that a single study cannot show why conditions at the two sites differ, and that the team's records describe what happened rather than explain it.`,
     `Partly for that reason, ${s.next}, and ${extraClause(s)}.`,
   ];
-  const passage = short ? sentences.slice(0, 5).join(" ") : sentences.join(" ");
+  const passage = short ? sentences.slice(0, briefCount).join(" ") : sentences.join(" ");
   switch (kind % 8) {
     case 0:
       return {

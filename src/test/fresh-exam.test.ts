@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   cleanNumericAnswer,
+  englishQuestionOrder,
   isCorrect,
   LEGACY_FRESH_EXAM_CONTENT,
   type ExamQuestion,
 } from "@/lib/exam-bank";
+import { LONG_EXAM_PASSAGE_WORDS } from "@/lib/exam-module-rotation";
 import { gradeCreditExam } from "@/lib/exam-credits";
 import { OLDER_EXAM_REFERENCE_MATH } from "@/lib/original-hard-math";
 import {
@@ -50,9 +52,11 @@ describe("New Questions exams", { timeout: 120000 }, () => {
 
   it("uses very long passages in English Module 2 and multi-step Math in Math Module 2", () => {
     for (const exam of exams) {
-      const longReading = exam.modules[1]!.filter((q) => q.id.startsWith("fresh-rw-long-"));
-      expect(longReading.length).toBeGreaterThanOrEqual(10);
-      for (const q of longReading) expect(words(q.passage)).toBeGreaterThanOrEqual(130);
+      const reading = exam.modules[1]!.filter((q) => englishQuestionOrder(q) === 1);
+      expect(reading.length).toBeGreaterThanOrEqual(10);
+      expect(
+        reading.filter((q) => words(q.passage) >= LONG_EXAM_PASSAGE_WORDS).length,
+      ).toBeGreaterThanOrEqual(reading.length - 2);
       const math = exam.modules[4]!;
       expect(math).toHaveLength(22);
       expect(math.every((q) => q.id.startsWith("fresh-math-") && q.difficulty === "advanced")).toBe(

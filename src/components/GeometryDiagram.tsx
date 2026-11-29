@@ -362,7 +362,10 @@ function sketchFor(family: string, a: number, b: number): Sketch | undefined {
 export function GeometryDiagram({
   question,
 }: {
-  question: Pick<ExamQuestion, "id" | "section" | "artwork" | "skill" | "figure">;
+  question: Pick<
+    ExamQuestion,
+    "id" | "section" | "artwork" | "skill" | "figure" | "diagramSourceId"
+  >;
 }) {
   if (question.figure) return <ExamFigureView figure={question.figure} />;
   if (
@@ -372,7 +375,9 @@ export function GeometryDiagram({
   ) {
     return null;
   }
-  const match = /^(math|variant-math|module-two)-(.+)-(\d+)$/.exec(question.id);
+  const match = /^(math|variant-math|module-two)-(.+)-(\d+)$/.exec(
+    question.diagramSourceId ?? question.id,
+  );
   if (!match) return null;
 
   const [, source, family, number] = match;

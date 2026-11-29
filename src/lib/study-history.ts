@@ -1,3 +1,4 @@
+import type { Confidence } from "./confidence";
 import type { Question } from "./question-bank";
 import type { ExamQuestion } from "./exam-bank";
 export type StudyItem = {
@@ -11,7 +12,7 @@ export type StudyItem = {
   seconds?: number;
   stake?: number;
   pointChange?: number;
-  confidence?: "sure" | "unsure";
+  confidence?: Confidence;
   questionId?: string;
   examDetail?: ExamQuestion;
 };

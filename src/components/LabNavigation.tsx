@@ -8,12 +8,17 @@ import {
   competitiveDestination,
   navigationSection,
 } from "@/lib/navigation";
+import { useAuth } from "@/hooks/use-auth";
+import { useAccountRole } from "@/hooks/use-account-role";
 import { LabSearch } from "@/components/LabSearch";
 import { AccountMenu } from "@/components/AccountMenu";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ThemeToggle } from "./ThemeToggle";
@@ -29,12 +34,25 @@ const prepLinks = [
   ...AI_NAV_ITEMS,
 ];
 
-function activePrepLink(pathname: string, search: { view?: unknown }) {
+const assistantDestinations = [
+  { to: "/math", label: "Math" },
+  { to: "/english", label: "English" },
+] as const;
+
+function activePrepLink(pathname: string, search: { view?: unknown; assistant?: unknown }) {
+  if (assistantDestinations.some(({ to }) => to === pathname) && search.assistant === true)
+    return "question-assistant";
   if (pathname === "/practice" && search.view === "bank") return QUESTION_BANK_NAV_ITEM.to;
   return navigationSection(pathname);
 }
 
-export function LabNavigation({ onNavigate }: { onNavigate?: () => void }) {
+export function LabNavigation({
+  onNavigate,
+  showQuestionAssistant = false,
+}: {
+  onNavigate?: () => void;
+  showQuestionAssistant?: boolean;
+}) {
   const { pathname, search } = useRouterState({ select: (s) => s.location });
   const current = activePrepLink(pathname, search);
   return (
@@ -63,6 +81,31 @@ export function LabNavigation({ onNavigate }: { onNavigate?: () => void }) {
             <ArrowUpRight size={17} />
           </Link>
         ))}
+        {showQuestionAssistant && (
+          <details
+            open={current === "question-assistant"}
+            className="border-t border-line px-3 py-2"
+          >
+            <summary className="cursor-pointer py-2 text-sm font-semibold">
+              AI Question Assistant
+            </summary>
+            {assistantDestinations.map(({ to, label }) => (
+              <Link
+                key={to}
+                to={to}
+                search={{ assistant: true }}
+                onClick={onNavigate}
+                aria-current={
+                  pathname === to && current === "question-assistant" ? "page" : undefined
+                }
+                className="lab-mobile-destination pl-4"
+              >
+                <strong>{label}</strong>
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </Link>
+            ))}
+          </details>
+        )}
       </details>
       <CompetitiveNavigation layout="section" onNavigate={onNavigate} />
       <Link
@@ -84,6 +127,9 @@ export function LabNavigation({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export function SiteHeader() {
+  const { user } = useAuth();
+  const { role } = useAccountRole(user);
+  const showQuestionAssistant = role === "student";
   const [mobile, setMobile] = useState(false);
   const { pathname, search } = useRouterState({ select: (s) => s.location });
   const current = activePrepLink(pathname, search);
@@ -156,6 +202,28 @@ export function SiteHeader() {
                   </Link>
                 </DropdownMenuItem>
               ))}
+              {showQuestionAssistant && (
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger className="px-3 py-2 font-semibold">
+                    AI Question Assistant
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent className="min-w-40 border-line bg-paper text-ink">
+                    {assistantDestinations.map(({ to, label }) => (
+                      <DropdownMenuItem key={to} asChild>
+                        <Link
+                          to={to}
+                          search={{ assistant: true }}
+                          aria-current={
+                            pathname === to && current === "question-assistant" ? "page" : undefined
+                          }
+                        >
+                          {label}
+                        </Link>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
           <CompetitiveNavigation layout="menu" />
@@ -189,7 +257,7 @@ export function SiteHeader() {
           id="lab-mobile-menu"
           className="max-h-[75dvh] overflow-y-auto border-t border-line bg-paper px-5 py-5 lg:hidden"
         >
-          <LabNavigation onNavigate={close} />
+          <LabNavigation onNavigate={close} showQuestionAssistant={showQuestionAssistant} />
         </div>
       )}
     </header>

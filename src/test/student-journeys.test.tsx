@@ -48,6 +48,19 @@ afterEach(() => {
 });
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 describe("Student journeys", () => {
+  it("shows the underlined text in both question previews and topic drills", () => {
+    render(<QuestionBank />);
+    fireEvent.change(screen.getByLabelText("Practice focus"), { target: { value: "underlined" } });
+    expect(screen.getByText("5 matching questions")).toBeVisible();
+    fireEvent.click(screen.getAllByRole("button", { name: "Try question ↗" })[0]!);
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.querySelector("u")?.textContent).toBeTruthy();
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    fireEvent.click(screen.getByText("Practice by topic"));
+    click("Start practicing");
+    const drill = screen.getByRole("region", { name: "Active topic practice" });
+    expect(drill.querySelector("u")?.textContent).toBeTruthy();
+  });
   it("filters questions, saves one, and returns to the saved view", () => {
     render(<QuestionBank />);
     const q = ALL_EXAM_QUESTIONS[0]!;
@@ -73,6 +86,43 @@ describe("Student journeys", () => {
     expect(screen.getByText("No matches yet.")).toBeVisible();
     expect(screen.getByRole("button", { name: "Start my drill" })).toBeEnabled();
   });
+  it("runs an open-ended drill from selected English and Math topics at the chosen difficulty", () => {
+    render(<QuestionBank />);
+    click(`Add ${ALL_EXAM_QUESTIONS[0]!.id} to drill`);
+    fireEvent.click(screen.getByText("Practice by topic"));
+    const english = within(screen.getByRole("group", { name: "English topics" }));
+    const math = within(screen.getByRole("group", { name: "Math topics" }));
+    fireEvent.click(english.getByLabelText("Words in Context"));
+    fireEvent.click(math.getByLabelText("Advanced Math"));
+    fireEvent.click(screen.getByLabelText("Easy", { selector: "input" }));
+    fireEvent.click(screen.getByLabelText("Medium", { selector: "input" }));
+    fireEvent.click(screen.getByLabelText("Hard", { selector: "input" }));
+    expect(screen.getByRole("button", { name: "Start practicing" })).toBeDisabled();
+    fireEvent.click(screen.getByLabelText("Hard", { selector: "input" }));
+    click("Start practicing");
+    const drill = within(screen.getByRole("region", { name: "Active topic practice" }));
+    expect(drill.getByText("Your topic drill")).toBeVisible();
+    expect(drill.getByText(/English · Words in Context · Hard/)).toBeVisible();
+    for (let index = 0; index < 21; index++) {
+      const numeric = drill.queryByRole("textbox", { name: "Your numeric answer" });
+      if (numeric) fireEvent.change(numeric, { target: { value: "1" } });
+      else
+        fireEvent.click(
+          within(drill.getByRole("group", { name: "Answer choices" })).getAllByRole("button")[0]!,
+        );
+      click("Check answer");
+      if (index === 0) expect(drill.getByText(/1 answered/)).toBeVisible();
+      click("Next question");
+      if (index === 0) expect(drill.getByText(/Math · Advanced Math · Hard/)).toBeVisible();
+    }
+    expect(drill.getByText(/21 answered/)).toBeVisible();
+    expect(drill.getByText("Estimated total")).toBeVisible();
+    click("End practice");
+    expect(drill.getByText("Topic drill results")).toBeVisible();
+    expect(readHistory().flatMap((record) => record.items)).toHaveLength(21);
+    click("Back to Question Bank");
+    expect(screen.getByText("1 question selected")).toBeVisible();
+  });
   it("completes a custom drill and puts a correct guess into revision", () => {
     render(<QuestionBank />);
     const q = ALL_EXAM_QUESTIONS[0]!;
@@ -83,11 +133,11 @@ describe("Student journeys", () => {
         Number(q.answer)
       ]!,
     );
-    click("I’m guessing");
+    click("Guessed");
     click("Check answer");
     click("Finish session");
     expect(readHistory()[0]!.items[0]!.ok).toBe(true);
-    expect(readHistory()[0]!.items[0]!.confidence).toBe("unsure");
+    expect(readHistory()[0]!.items[0]!.confidence).toBe("guessed");
     cleanup();
     render(<RevisionRoom />);
     expect(screen.getByText(/Uncertain answer/)).toBeVisible();

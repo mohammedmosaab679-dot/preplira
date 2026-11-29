@@ -2,6 +2,15 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { livePhase, readClassRoom } from "@/lib/class-game.server";
 import { selectModule } from "@/lib/exam-bank";
+import {
+  classDrillInstructions,
+  classDrillQuestions,
+  classDrillResponse,
+  classDrillResults,
+  readClassDrill,
+  summarizeClassSkills,
+} from "@/lib/class-skill-report";
+import { wrongChoiceReason } from "@/lib/choice-review";
 
 const starts = 1_000_000;
 const room = {
@@ -68,10 +77,45 @@ describe("Teacher-hosted games", () => {
     expect(playing.question).not.toHaveProperty("acceptedAnswers");
     expect(playing.question).not.toHaveProperty("explanation");
     expect(playing).not.toHaveProperty("correctAnswer");
+    expect(playing).not.toHaveProperty("skillReport");
     expect(playing.players[0]?.score).toBe(0);
     vi.setSystemTime(starts + 31_000);
     const reveal = await readClassRoom(database(), "teacher", room.id);
     expect(reveal.correctAnswer).toBe(q.answer);
     expect(reveal.players[0]?.score).toBe(1);
+    vi.setSystemTime(starts + 280_000);
+    expect((await readClassRoom(database(), "teacher", room.id)).skillReport).toMatchObject([
+      { correct: 1, total: 1 },
+    ]);
+    expect(await readClassRoom(database(), "student", room.id)).not.toHaveProperty("skillReport");
+  });
+
+  it("grades follow-up submissions from answer entries", () => {
+    const drill = classDrillQuestions(
+      { section: "math", skill: "Algebra", correct: 0, total: 2 },
+      "game-3",
+    );
+    expect(drill).toHaveLength(5);
+    expect(readClassDrill(classDrillInstructions(drill))).toEqual(drill);
+    expect(classDrillResults(drill, classDrillResponse(["0"]))).toBeUndefined();
+    const result = classDrillResults(
+      drill,
+      classDrillResponse(drill.map((question) => question.answer)),
+    )!;
+    expect(summarizeClassSkills(drill, [result], (question) => question.id)).toEqual([
+      { section: "math", skill: "Algebra", correct: 5, total: 5 },
+    ]);
+  });
+
+  it("identifies a radius distractor without assigning a reason to the correct answer", () => {
+    const example = {
+      ...q,
+      input: "choice" as const,
+      prompt: "What is the diameter?",
+      choices: ["3", "6", "12", "13"],
+      answer: "2",
+    };
+    expect(wrongChoiceReason(example, 1)).toContain("radius");
+    expect(wrongChoiceReason(example, 2)).toBeUndefined();
   });
 });

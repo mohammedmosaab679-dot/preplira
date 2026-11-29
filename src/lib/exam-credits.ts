@@ -1,7 +1,11 @@
 import {
   advanceExam,
+  prepareRealisticExam,
+  applyExamSolidGeometry,
   createExam,
   examQuestions,
+  expandedExamFromSeed,
+  previousSourcedExamFromSeed,
   scoreQuestions,
   type ExamMode,
 } from "./exam-engine";
@@ -20,6 +24,9 @@ import {
   REVISED_NUMBERED_CONTENT,
   REVISED_DYNAMIC_CONTENT,
 } from "./exam-bank";
+import { isPackGeometryQuestion } from "./geometry-practice-questions";
+import { isSolidGeometryQuestion } from "./solid-geometry-questions";
+import { datedExamFromSeed } from "./dated-practice-exam";
 export const EXAM_CREDITS_PER_CORRECT = 1;
 export function examCreditLimit(mode: ExamMode) {
   return mode === "full" ? 75 : 40;
@@ -32,43 +39,110 @@ export function gradeCreditExam(input: {
   questionIds: string[];
 }) {
   const ids = new Set(input.questionIds);
-  const exams = (
-    [
-      FRESH_EXAM_CONTENT,
-      LEGACY_FRESH_EXAM_CONTENT,
-      REVISED_NUMBERED_CONTENT,
-      REVISED_DYNAMIC_CONTENT,
-      DYNAMIC_EXAM_CONTENT,
-      LEGACY_DYNAMIC_EXAM_CONTENT,
-      REVIEWED_FREE_EXAM_CONTENT,
-      CURRENT_EXAM_CONTENT,
-      BASE_EXAM_CONTENT,
-      WORD_CHOICE_DYNAMIC_CONTENT,
-      WORD_CHOICE_NUMBERED_CONTENT,
-      PACKET_NUMBERED_CONTENT,
-      PACKET_DYNAMIC_CONTENT,
-      9,
-      8,
-      7,
-      6,
-      5,
-      4,
-      3,
-      2,
-      1,
-    ] as const
-  ).map((version) => {
-    let exam = createExam(input.mode, 0, input.adaptive, input.seed, version);
-    exam.answers = input.answers;
-    while (exam.stage < 5) exam = advanceExam(exam, 0);
-    return { exam, questions: examQuestions(exam) };
-  });
-  const match = exams.find(
-    ({ questions }) =>
+  const realistic = input.questionIds.some((id) => id.startsWith("realism-v1-"));
+  const solidGeometry = input.questionIds.some(isPackGeometryQuestion)
+    ? 2
+    : input.questionIds.some(isSolidGeometryQuestion);
+
+  const versions = [
+    FRESH_EXAM_CONTENT,
+    LEGACY_FRESH_EXAM_CONTENT,
+    REVISED_NUMBERED_CONTENT,
+    REVISED_DYNAMIC_CONTENT,
+    DYNAMIC_EXAM_CONTENT,
+    LEGACY_DYNAMIC_EXAM_CONTENT,
+    REVIEWED_FREE_EXAM_CONTENT,
+    CURRENT_EXAM_CONTENT,
+    BASE_EXAM_CONTENT,
+    WORD_CHOICE_DYNAMIC_CONTENT,
+    WORD_CHOICE_NUMBERED_CONTENT,
+    PACKET_NUMBERED_CONTENT,
+    PACKET_DYNAMIC_CONTENT,
+    9,
+    8,
+    7,
+    6,
+    5,
+    4,
+    3,
+    2,
+    1,
+  ] as const;
+  function* candidateExams() {
+    const sourced = input.questionIds.some((id) => id.includes("sourced-practice-"));
+    if (sourced) {
+      const previous = input.questionIds.some((id) => /^source-mixed-\d/.test(id));
+      const expanded = input.adaptive
+        ? undefined
+        : previous
+          ? previousSourcedExamFromSeed(input.mode, input.seed)
+          : expandedExamFromSeed(input.mode, input.seed);
+      if (expanded) {
+        yield {
+          ...(realistic ? prepareRealisticExam(expanded) : expanded),
+          answers: input.answers,
+        };
+        return;
+      }
+      let exam = createExam(
+        input.mode,
+        0,
+        input.adaptive,
+        input.seed,
+        REVISED_NUMBERED_CONTENT,
+        true,
+        true,
+      );
+      if (realistic) exam = prepareRealisticExam(exam);
+      exam.answers = input.answers;
+      while (exam.stage < 5) exam = advanceExam(exam, 0);
+      yield exam;
+      return;
+    }
+    const rotated = input.questionIds.some((id) =>
+      /(?:^|realism-v1-\d-\d+-)(rw-rotation|math-family-rotation)-/.test(id),
+    );
+    for (const varied of rotated ? [true] : [false, true]) {
+      const catalog = input.adaptive
+        ? undefined
+        : (datedExamFromSeed(input.mode, input.seed, varied) ??
+          expandedExamFromSeed(input.mode, input.seed, varied));
+      if (catalog) {
+        yield { ...(realistic ? prepareRealisticExam(catalog) : catalog), answers: input.answers };
+        continue;
+      }
+      const candidates = varied
+        ? ([
+            FRESH_EXAM_CONTENT,
+            REVISED_NUMBERED_CONTENT,
+            REVISED_DYNAMIC_CONTENT,
+            WORD_CHOICE_DYNAMIC_CONTENT,
+          ] as const)
+        : versions;
+      for (const version of candidates) {
+        let exam = createExam(input.mode, 0, input.adaptive, input.seed, version, varied);
+        if (realistic) exam = prepareRealisticExam(exam);
+        exam.answers = input.answers;
+        while (exam.stage < 5) exam = advanceExam(exam, 0);
+        yield exam;
+      }
+    }
+  }
+  let match:
+    | { exam: ReturnType<typeof createExam>; questions: ReturnType<typeof examQuestions> }
+    | undefined;
+  for (const candidate of candidateExams()) {
+    const exam = solidGeometry ? applyExamSolidGeometry(candidate, solidGeometry) : candidate;
+    const questions = examQuestions(exam);
+    if (
       questions.length === input.questionIds.length &&
       ids.size === questions.length &&
-      questions.every((q) => ids.has(q.id)),
-  );
+      questions.every((q) => ids.has(q.id))
+    ) {
+      match = { exam, questions };
+      break;
+    }
+  }
   if (!match) throw new Error("This exam paper could not be verified.");
   const { exam, questions } = match;
   const correct = scoreQuestions(exam, questions);

@@ -13,4 +13,5 @@ export async function requirePro(db: SupabaseClient, userId: string) {
     new Date(result.data.current_period_end).getTime() <= Date.now()
   )
     throw new Error("An active Pro subscription is required.");
+  return result.data;
 }

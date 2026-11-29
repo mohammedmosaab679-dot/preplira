@@ -1,8 +1,23 @@
+import { isMathGeometry, mathHash } from "./varied-math";
+import { PACK_GEOMETRY_QUESTIONS } from "./geometry-practice-questions";
+import { realisticModule } from "./exam-realism";
+import { SOLID_GEOMETRY_QUESTIONS } from "./solid-geometry-questions";
+import type { Confidence } from "./confidence";
+import { moduleRotationKey, varyMathModule, varyReadingModule } from "./exam-module-rotation";
+import { acceptsSourcePractice, applySourcePractice, sourcedQuestion } from "./source-practice";
+import { getPracticeQuestion } from "./practice-bank";
+import sourceExpandedForms from "./source-expanded-forms.json";
+import previousSourceExpandedForms from "./source-expanded-forms-v1.json";
 import { progressStorageKey } from "./study-history";
+import adaptiveSectionForms from "./adaptive-section-forms.json";
+import expandedForms from "./expanded-exam-forms.json";
+import type { DatedFormId } from "./dated-practice-content";
 import { textForSavedPacketQuestion } from "./exact-math-packet";
 import {
+  ADAPTIVE_HARD_CUTOFFS,
   CURRENT_EXAM_CONTENT,
   REVISED_DYNAMIC_CONTENT,
+  WORD_CHOICE_DYNAMIC_CONTENT,
   FRESH_EXAM_CONTENT,
   REVISED_NUMBERED_CONTENT,
   selectModule,
@@ -20,8 +35,15 @@ export type ExamHighlight = {
 export type ExamState = {
   seed: number;
   privatePaper?: string;
+  catalogForm?: number;
+  datedForm?: DatedFormId;
+  benchmarkWeek?: string;
   contentVersion?: ExamContentVersion;
   adaptive?: boolean;
+  variedModules?: true;
+  sourcedPractice?: true;
+  solidGeometry?: true | 2;
+  realistic?: true;
   stage: number;
   mode?: ExamMode;
   modules: Record<string, ExamQuestion[]>;
@@ -34,8 +56,17 @@ export type ExamState = {
   startedAt: string;
   submittedAt?: string;
   times?: Record<string, number>;
+  unsure?: string[];
+  confidence?: Partial<Record<string, Confidence>>;
   questionIndex?: number;
 };
+export function examConfidence(
+  exam: Pick<ExamState, "confidence" | "unsure">,
+  id: string,
+): Confidence | undefined {
+  return exam.confidence?.[id] ?? (exam.unsure?.includes(id) ? "guessed" : undefined);
+}
+
 export const STAGES = [
   { name: "Reading & Writing", module: "Module 1", seconds: 1920, count: 27 },
   { name: "Reading & Writing", module: "Module 2", seconds: 1920, count: 27 },
@@ -74,26 +105,36 @@ export function createExam(
   adaptive = true,
   paperSeed?: number,
   contentVersion: ExamContentVersion = CURRENT_EXAM_CONTENT,
+  variedModules = false,
+  sourcedPractice = false,
 ): ExamState {
   const stage = mode === "math" ? 3 : 0,
     seed = paperSeed ?? now % 1000000000;
+  const initial = selectModule(
+    mode === "math" ? "math" : "rw",
+    1,
+    mode === "math"
+      ? mathSeed(seed, mode, contentVersion) + 321
+      : readingSeed(seed, mode, contentVersion),
+    [],
+    0,
+    contentVersion,
+  );
   return {
     mode,
     adaptive,
+    ...(variedModules ? { variedModules: true as const } : {}),
+    ...(!adaptive && variedModules && sourcedPractice && acceptsSourcePractice(seed)
+      ? { sourcedPractice: true as const }
+      : {}),
     seed,
     contentVersion,
     stage,
     modules: {
-      [stage]: selectModule(
-        mode === "math" ? "math" : "rw",
-        1,
-        mode === "math"
-          ? mathSeed(seed, mode, contentVersion) + 321
-          : readingSeed(seed, mode, contentVersion),
-        [],
-        0,
-        contentVersion,
-      ),
+      [stage]:
+        mode === "math" && variedModules
+          ? varyMathModule(initial, moduleRotationKey(seed, mode, adaptive), 1, false)
+          : initial,
     },
     answers: {},
     flags: [],
@@ -105,43 +146,297 @@ export function createExam(
     startedAt: new Date(now).toISOString(),
   };
 }
-export const FREE_FULL_TESTS = 500;
-export const FREE_SECTION_TESTS = 150;
+export const LEGACY_FREE_FULL_TESTS = 500;
+export const LEGACY_FREE_SECTION_TESTS = 150;
+const NEW_QUESTION_EXAM_COUNT = 200;
+const ORIGINAL_EXPANDED_FULL_TESTS = 625;
+export const SOURCED_FULL_TESTS = sourceExpandedForms.length;
+export const FREE_FULL_TESTS = ORIGINAL_EXPANDED_FULL_TESTS + SOURCED_FULL_TESTS;
+export const FREE_ENGLISH_TESTS = 175;
+export const FREE_MATH_TESTS = 300;
+export const FREE_TEST_TOTAL =
+  FREE_FULL_TESTS + FREE_ENGLISH_TESTS + FREE_MATH_TESTS + NEW_QUESTION_EXAM_COUNT;
 export const ADAPTIVE_TESTS = 200;
+export const ADAPTIVE_SECTION_TESTS = 100;
+export const ADAPTIVE_TEST_TOTAL = ADAPTIVE_TESTS + 2 * ADAPTIVE_SECTION_TESTS;
+
+export const adaptiveFormLimit = (mode: ExamMode) =>
+  mode === "full" ? ADAPTIVE_TESTS : ADAPTIVE_SECTION_TESTS;
 const ORIGINAL_FULL_TESTS = 300;
 const ORIGINAL_ADAPTIVE_TESTS = 100;
 const ADAPTIVE_FORM_OFFSET = 1000;
-export function createFreeExam(mode: ExamMode, paper: number, now = Date.now()) {
-  const limit = mode === "full" ? FREE_FULL_TESTS : FREE_SECTION_TESTS;
+export function freeFormLimit(mode: ExamMode) {
+  return mode === "full" ? FREE_FULL_TESTS : mode === "rw" ? FREE_ENGLISH_TESTS : FREE_MATH_TESTS;
+}
+
+function createLegacyFreeExam(mode: ExamMode, paper: number, now: number, variedModules = false) {
+  const limit = mode === "full" ? LEGACY_FREE_FULL_TESTS : LEGACY_FREE_SECTION_TESTS;
   const number = Math.min(limit, paper);
   return number > ORIGINAL_FULL_TESTS
-    ? createExam(mode, now, false, number * 104729, REVISED_DYNAMIC_CONTENT)
-    : createExam(mode, now, false, number * 104729, REVISED_NUMBERED_CONTENT);
+    ? createExam(mode, now, false, number * 104729, REVISED_DYNAMIC_CONTENT, variedModules)
+    : createExam(mode, now, false, number * 104729, REVISED_NUMBERED_CONTENT, variedModules, true);
 }
-export const NEW_QUESTION_EXAMS = 200;
+
+const EXPANDED_SEED_START = 1_400_000_000;
+const SOURCE_MODES: ExamMode[] = ["full", "rw", "math"];
+const sourceExamCache = new Map<number, ExamState>();
+
+// Synthetic source forms supply additional original questions for the curated expansion.
+export const EXPANSION_SOURCE_START = 6000;
+
+export function createExpansionQuestionSource(sourceNumber: number) {
+  return createExam("full", 0, false, sourceNumber * 104729, REVISED_DYNAMIC_CONTENT, true);
+}
+
+function expandedQuestion(reference: number) {
+  const position = reference % 32;
+  const encodedStage = Math.floor(reference / 32);
+  const stage = encodedStage % 5;
+  const sourceNumber = Math.floor(encodedStage / 5);
+  let source = sourceExamCache.get(sourceNumber);
+  if (!source) {
+    source =
+      sourceNumber >= EXPANSION_SOURCE_START
+        ? createExpansionQuestionSource(sourceNumber)
+        : createLegacyFreeExam(
+            SOURCE_MODES[Math.floor(sourceNumber / 1000)]!,
+            sourceNumber % 1000,
+            0,
+          );
+    while (source.stage < 5) source = advanceExam(source, 0);
+    if (sourceExamCache.size >= 150) {
+      const oldest = sourceExamCache.keys().next().value;
+      if (oldest !== undefined) sourceExamCache.delete(oldest);
+    }
+    sourceExamCache.set(sourceNumber, source);
+  }
+  return source.modules[stage]![position]!;
+}
+
+function reviewedSourceModules(
+  references: (number | string)[],
+  form: number,
+  previous = false,
+): ExamState["modules"] {
+  const questions = references.map((reference, slot) => {
+    const section = slot < 54 ? "rw" : "math";
+    if (typeof reference === "number" && reference < 0) {
+      return sourcedQuestion(
+        section,
+        form - ORIGINAL_EXPANDED_FULL_TESTS - 1,
+        { input: reference === -3 ? "number" : "choice", difficulty: "advanced" },
+        "expanded-" + form,
+        form + slot,
+      );
+    }
+    const question =
+      typeof reference === "number" ? expandedQuestion(reference) : getPracticeQuestion(reference);
+    if (!question) throw new Error("Missing question in practice form " + form + ".");
+    return {
+      ...question,
+      ...(section === "math" ? { diagramSourceId: question.diagramSourceId ?? question.id } : {}),
+      id: (previous ? "source-mixed-" : "source-mixed-v2-") + form + "-" + slot,
+    };
+  });
+  return {
+    0: questions.slice(0, 27),
+    1: questions.slice(27, 54),
+    3: questions.slice(54, 76),
+    4: questions.slice(76),
+  };
+}
+
+export function createFreeExam(
+  mode: ExamMode,
+  paper: number,
+  now = Date.now(),
+  variedModules = true,
+): ExamState {
+  const number = Math.min(freeFormLimit(mode), Math.max(1, paper));
+  const oldLimit = mode === "full" ? LEGACY_FREE_FULL_TESTS : LEGACY_FREE_SECTION_TESTS;
+  if (number <= oldLimit) return createLegacyFreeExam(mode, number, now, variedModules);
+
+  const split = (forms: number[][], index: number, subject: "rw" | "math") => {
+    const count = subject === "rw" ? 27 : 22;
+    const stage = subject === "rw" ? 0 : 3;
+    const questions = forms[index]!.map(expandedQuestion).map((question, slot) => ({
+      ...question,
+      ...(subject === "math" ? { diagramSourceId: question.id } : {}),
+      id: `expanded-${mode}-${number}-${subject}-${slot + 1}`,
+    }));
+    return { [stage]: questions.slice(0, count), [stage + 1]: questions.slice(count) };
+  };
+  const index = number - oldLimit - 1;
+  const sectionOffset = ORIGINAL_EXPANDED_FULL_TESTS - LEGACY_FREE_FULL_TESTS;
+  const reviewedForm =
+    mode === "full" ? sourceExpandedForms[number - ORIGINAL_EXPANDED_FULL_TESTS - 1] : undefined;
+  const modules = reviewedForm
+    ? reviewedSourceModules(reviewedForm, number)
+    : mode === "full"
+      ? { ...split(expandedForms.rw, index, "rw"), ...split(expandedForms.math, index, "math") }
+      : split(expandedForms[mode], index + sectionOffset, mode);
+  const stage = mode === "math" ? 3 : 0;
+  const seed = EXPANDED_SEED_START + number;
+  const key = moduleRotationKey(seed, mode, false);
+  if (variedModules && !reviewedForm) {
+    if (modules[1]) modules[1] = varyReadingModule(modules[1], key);
+    if (modules[3]) modules[3] = varyMathModule(modules[3], key, 1, false);
+    if (modules[4]) modules[4] = varyMathModule(modules[4], key, 2, true);
+  }
+  return {
+    mode,
+    stage,
+    modules,
+    ...(variedModules ? { variedModules: true as const } : {}),
+    catalogForm: number,
+    adaptive: false,
+    seed,
+    startedAt: new Date(now).toISOString(),
+    deadline: now + STAGES[stage]!.seconds * 1000,
+    answers: {},
+    flags: [],
+    excluded: {},
+    notes: {},
+    highlights: {},
+    times: {},
+  };
+}
+
+export function previousSourcedExamFromSeed(mode: ExamMode, seed: number) {
+  const paper = seed - EXPANDED_SEED_START;
+  const references =
+    mode === "full"
+      ? previousSourceExpandedForms[paper - ORIGINAL_EXPANDED_FULL_TESTS - 1]
+      : undefined;
+  if (!references) return undefined;
+  return {
+    ...createFreeExam(mode, paper, 0),
+    modules: reviewedSourceModules(references, paper, true),
+  };
+}
+
+export function expandedExamFromSeed(mode: ExamMode, seed: number, variedModules = true) {
+  const paper = seed - EXPANDED_SEED_START;
+  const oldLimit = mode === "full" ? LEGACY_FREE_FULL_TESTS : LEGACY_FREE_SECTION_TESTS;
+  return Number.isInteger(paper) && paper > oldLimit && paper <= freeFormLimit(mode)
+    ? createFreeExam(mode, paper, 0, variedModules)
+    : undefined;
+}
+export const NEW_QUESTION_EXAMS = NEW_QUESTION_EXAM_COUNT;
 const FRESH_FORM_OFFSET = 5000;
 export function createFreshExam(paper: number, now = Date.now()) {
   const number = Math.min(NEW_QUESTION_EXAMS, Math.max(1, paper));
-  return createExam("full", now, false, (number + FRESH_FORM_OFFSET) * 104729, FRESH_EXAM_CONTENT);
+  return createExam(
+    "full",
+    now,
+    false,
+    (number + FRESH_FORM_OFFSET) * 104729,
+    FRESH_EXAM_CONTENT,
+    true,
+  );
 }
 export function createAdaptiveExam(mode: ExamMode, paper: number | undefined, now = Date.now()) {
-  if (!paper) return createExam(mode, now, true, undefined, REVISED_NUMBERED_CONTENT);
+  if (!paper) return createExam(mode, now, true, undefined, REVISED_NUMBERED_CONTENT, true);
   const number = Math.min(ADAPTIVE_TESTS, paper);
   return number > ORIGINAL_ADAPTIVE_TESTS
-    ? createExam(mode, now, true, (number + ADAPTIVE_FORM_OFFSET) * 104729, REVISED_DYNAMIC_CONTENT)
-    : createExam(mode, now, true, number * 104729, REVISED_NUMBERED_CONTENT);
+    ? createExam(
+        mode,
+        now,
+        true,
+        (number + ADAPTIVE_FORM_OFFSET) * 104729,
+        REVISED_DYNAMIC_CONTENT,
+        true,
+      )
+    : createExam(mode, now, true, number * 104729, REVISED_NUMBERED_CONTENT, true);
 }
+export function createAdaptiveSectionExam(
+  mode: Exclude<ExamMode, "full">,
+  paper: number,
+  now = Date.now(),
+) {
+  const number = Math.min(ADAPTIVE_SECTION_TESTS, Math.max(1, paper));
+  // The reviewed seed lists limit question overlap across both adaptive paths.
+  const offset = mode === "rw" ? 3000 : 4000;
+  const seed = (offset + adaptiveSectionForms[mode][number - 1]!) * 104729;
+  const content = mode === "rw" ? WORD_CHOICE_DYNAMIC_CONTENT : REVISED_DYNAMIC_CONTENT;
+  return createExam(mode, now, true, seed, content, true);
+}
+
+export function markForSolidGeometry(exam: ExamState): ExamState {
+  return exam.mode === "rw" ? exam : { ...exam, solidGeometry: 2 };
+}
+
+export function prepareRealisticExam(exam: ExamState): ExamState {
+  if (exam.privatePaper || exam.realistic) return exam;
+  const modules = { ...exam.modules };
+  for (const stage of [0, 1, 3, 4]) {
+    if (!modules[stage]) continue;
+    modules[stage] = realisticModule(
+      modules[stage]!,
+      modules[stage - 1] ?? [],
+      exam.seed,
+      stage,
+      stage === 1 || stage === 4,
+    );
+  }
+  const revised = { ...exam, realistic: true as const, modules };
+  delete revised.solidGeometry;
+  return revised;
+}
+
+export function applyExamSolidGeometry(exam: ExamState, version: true | 2 = true): ExamState {
+  const math = exam.modules[4];
+  const first = exam.modules[3];
+  if (
+    !math ||
+    !first ||
+    exam.mode === "rw" ||
+    exam.contentVersion === FRESH_EXAM_CONTENT ||
+    (exam.mode === "full" && (exam.catalogForm ?? 0) > ORIGINAL_EXPANDED_FULL_TESTS) ||
+    exam.privatePaper ||
+    exam.datedForm ||
+    exam.benchmarkWeek ||
+    (exam.adaptive !== false && scoreQuestions(exam, first) < ADAPTIVE_HARD_CUTOFFS.math.correct)
+  ) {
+    return exam;
+  }
+  const key = mathHash(moduleRotationKey(exam.seed, exam.mode, exam.adaptive !== false));
+  const usePack = version === 2 && key % 3 === 1;
+  if (key % 3 !== 0 && !usePack) return exam;
+
+  let slot = math.length - 1;
+  for (; slot >= 0; slot--) {
+    const question = math[slot]!;
+    if (
+      question.difficulty === "advanced" &&
+      isMathGeometry(question) &&
+      !question.id.startsWith("sourced-practice-")
+    )
+      break;
+  }
+  if (slot < 0) return exam;
+  const matching = (usePack ? PACK_GEOMETRY_QUESTIONS : SOLID_GEOMETRY_QUESTIONS).filter(
+    (question) => question.input === math[slot]!.input,
+  );
+  const replacement = matching[Math.floor(key / 3) % matching.length]!;
+  const nextMath = [...math];
+  nextMath[slot] = replacement;
+  return { ...exam, modules: { ...exam.modules, 4: nextMath } };
+}
+
 export function advanceExam(current: ExamState, now = Date.now()): ExamState {
   if (current.stage >= 5) return current;
   const next = current.mode === "rw" && current.stage === 1 ? 5 : current.stage + 1,
     modules = { ...current.modules };
-  if (next === 1 && !current.privatePaper) {
+  const buildNextModule = !current.privatePaper && !current.catalogForm;
+  const key = moduleRotationKey(current.seed, current.mode, current.adaptive !== false);
+  if (next === 1 && buildNextModule) {
     const first = modules[0] ?? [];
     modules[1] = selectModule(
       "rw",
       2,
       readingSeed(current.seed, current.mode, current.contentVersion ?? 1) + 21,
-      first.map((q) => q.id),
+      first.map((q) => (current.realistic ? q.id.split("-pick-").at(-1)! : q.id)),
       current.adaptive === false
         ? "hard"
         : first.length
@@ -149,16 +444,23 @@ export function advanceExam(current: ExamState, now = Date.now()): ExamState {
           : 0,
       current.contentVersion ?? 1,
     );
+    if (current.variedModules) modules[1] = varyReadingModule(modules[1], key);
+    if (current.sourcedPractice)
+      modules[1] = applySourcePractice(modules[1], current.seed, current.mode, "rw");
   }
-  if (next === 3 && !current.privatePaper)
+  if (next === 3 && buildNextModule) {
     modules[3] = selectModule("math", 1, current.seed + 321, [], 0, current.contentVersion ?? 1);
-  if (next === 4 && !current.privatePaper) {
+    if (current.variedModules && current.contentVersion !== FRESH_EXAM_CONTENT) {
+      modules[3] = varyMathModule(modules[3], key, 1, false);
+    }
+  }
+  if (next === 4 && buildNextModule) {
     const first = modules[3] ?? [];
     modules[4] = selectModule(
       "math",
       2,
       mathSeed(current.seed, current.mode, current.contentVersion ?? 1) + 543,
-      first.map((q) => q.id),
+      first.map((q) => (current.realistic ? q.id.split("-pick-").at(-1)! : q.id)),
       current.adaptive === false
         ? "hard"
         : first.length
@@ -166,8 +468,19 @@ export function advanceExam(current: ExamState, now = Date.now()): ExamState {
           : 0,
       current.contentVersion ?? 1,
     );
+    if (current.variedModules && current.contentVersion !== FRESH_EXAM_CONTENT) {
+      modules[4] = varyMathModule(
+        modules[4],
+        key,
+        2,
+        current.adaptive === false ||
+          scoreQuestions(current, first) >= ADAPTIVE_HARD_CUTOFFS.math.correct,
+      );
+    }
+    if (current.sourcedPractice)
+      modules[4] = applySourcePractice(modules[4], current.seed, current.mode, "math");
   }
-  return {
+  const nextExam: ExamState = {
     ...current,
     stage: next,
     questionIndex: 0,
@@ -175,6 +488,23 @@ export function advanceExam(current: ExamState, now = Date.now()): ExamState {
     deadline: now + (STAGES[next]?.seconds ?? 0) * 1000,
     ...(next === 5 ? { submittedAt: new Date(now).toISOString() } : {}),
   };
+  const completed =
+    next === 4 && current.solidGeometry
+      ? applyExamSolidGeometry(nextExam, current.solidGeometry)
+      : nextExam;
+  if (current.realistic && buildNextModule && completed.modules[next]) {
+    completed.modules[next] = realisticModule(
+      completed.modules[next]!,
+      completed.modules[next - 1] ?? [],
+      current.seed,
+      next,
+      (next === 1 || next === 4) &&
+        (current.adaptive === false ||
+          scoreQuestions(current, completed.modules[next - 1] ?? []) >=
+            (next === 1 ? ADAPTIVE_HARD_CUTOFFS.rw.correct : ADAPTIVE_HARD_CUTOFFS.math.correct)),
+    );
+  }
+  return completed;
 }
 export function resumeQuestionIndex(exam: ExamState) {
   const count = exam.modules[exam.stage]?.length ?? 0;

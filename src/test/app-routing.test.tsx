@@ -3,10 +3,16 @@ import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/rea
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ALL_EXAM_QUESTIONS } from "@/lib/exam-bank";
+import * as auth from "@/hooks/use-auth";
+import * as account from "@/hooks/use-account-role";
 import { LESSON_CONTENT } from "@/lib/lesson-content";
 
 import { routeTree } from "@/routeTree.gen";
-vi.mock("@/components/DesmosGraph", () => ({ DesmosGraph: () => <div>Graphing workspace</div> }));
+vi.mock("@/components/DesmosGraph", () => ({
+  DesmosGraph: ({ slider }: { slider?: { start: number } }) => (
+    <div>{slider ? "Slider k = " + slider.start : "Graphing workspace"}</div>
+  ),
+}));
 
 Object.assign(routeTree.options, {
   shellComponent: ({ children }: { children: import("react").ReactNode }) => <>{children}</>,
@@ -31,6 +37,34 @@ afterEach(() => {
 
 // The test harness renders client routes without the server document shell.
 describe("App routing", () => {
+  it("opens a blank Desmos coach and reveals one calculator entry at a time", async () => {
+    await renderAt("/desmos-practice?section=Tilde%20Trick");
+    fireEvent.click(await screen.findByRole("button", { name: "Start Desmos Coach" }));
+    expect(screen.getByText("Graphing workspace")).toBeVisible();
+    expect(screen.queryByText(/Enter .* on its own line/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Next hint" }));
+    expect(screen.getByText("x₁=[-2,-1,0,1,2]")).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Worked solution" })).not.toBeInTheDocument();
+  });
+  it("opens a slider setup without initializing it at the solution", async () => {
+    await renderAt("/desmos-practice?section=Slider%20Intersections");
+    expect(await screen.findByRole("heading", { name: "Touch the vertex" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Open slider setup" }));
+    expect(screen.getByText("Slider k = 0")).toBeVisible();
+    fireEvent.change(screen.getByRole("textbox", { name: "Your answer" }), {
+      target: { value: "-3.5" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
+    expect(screen.getByText("Correct.")).toBeVisible();
+  });
+
+  it("opens directly to 100 source adaptations and keeps their topic drills in scope", async () => {
+    await renderAt("/practice?view=bank&subject=math&source=adapted");
+    expect(await screen.findByText("100 matching questions")).toBeVisible();
+    expect(screen.getByLabelText("Question source")).toHaveValue("adapted");
+    fireEvent.click(screen.getByText("Practice by topic"));
+    expect(screen.getByText("This drill draws from the source adaptations.")).toBeVisible();
+  });
   it("opens the updated classroom tools after the account check finishes", async () => {
     await renderAt("/classroom");
     fireEvent.click(await screen.findByText("Explore our school and teaching tools"));
@@ -198,6 +232,7 @@ describe("App routing", () => {
     expect(pro).toHaveAttribute("href", "/pro");
     fireEvent.keyDown(prep, { key: "Enter" });
     const prepMenu = within(await screen.findByRole("menu"));
+    expect(prepMenu.queryByRole("menuitem", { name: "AI Question Assistant" })).toBeNull();
     for (const label of ["English", "Math", "Vocab", "Exams", "AI Chatbot", "Question Bank"]) {
       expect(prepMenu.getByRole("menuitem", { name: new RegExp(`^${label}`) })).toBeVisible();
     }
@@ -221,6 +256,35 @@ describe("App routing", () => {
     expect(sidebar.getByRole("link", { name: /^Full-length Face-off/ })).toHaveAttribute(
       "aria-current",
       "page",
+    );
+  });
+  it("opens the student-only Question Assistant from Prep", async () => {
+    vi.spyOn(auth, "useAuth").mockReturnValue({
+      user: { id: "student-test", user_metadata: {} } as NonNullable<
+        ReturnType<typeof auth.useAuth>["user"]
+      >,
+      loading: false,
+      session: null,
+    });
+    vi.spyOn(account, "useAccountRole").mockReturnValue({
+      role: "student",
+      roleError: "",
+      roleLoading: false,
+    });
+    const { router } = await renderAt("/home");
+    const prep = within(screen.getByRole("navigation", { name: "Primary" })).getByRole("button", {
+      name: "Prep",
+    });
+    fireEvent.keyDown(prep, { key: "Enter" });
+    const assistant = within(await screen.findByRole("menu")).getByRole("menuitem", {
+      name: "AI Question Assistant",
+    });
+    fireEvent.keyDown(assistant, { key: "ArrowRight" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Math" }));
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ assistant: true }));
+    expect(router.state.location.pathname).toBe("/math");
+    await waitFor(() =>
+      expect(document.querySelector("#ai-question-assistant details")).toHaveAttribute("open"),
     );
   });
   it("switches daily training and question bank inside a single practice page", async () => {

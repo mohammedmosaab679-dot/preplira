@@ -26,9 +26,38 @@ function describe(figure: ExamFigure) {
     case "scatter":
       return `Scatterplot of ${figure.yLabel} against ${figure.xLabel} with ${figure.points.length} points and a line of best fit, y = ${figure.slope}x + ${figure.intercept}.`;
     case "right-triangle":
+      if (figure.incircle)
+        return `Right triangle with legs ${figure.vertical} and ${figure.base}. A circle touches all three sides.`;
       return `Right triangle with legs ${figure.vertical} and ${figure.base} and hypotenuse ${figure.hypotenuse}.`;
+    case "cone":
+      return [
+        "Right circular cone.",
+        figure.radius && "Radius " + figure.radius + ".",
+        figure.height && "Height " + figure.height + ".",
+        figure.slant && "Slant height " + figure.slant + ".",
+      ]
+        .filter(Boolean)
+        .join(" ");
+    case "square-pyramid":
+      return (
+        "Right square pyramid with base side " +
+        figure.side +
+        " and face slant height " +
+        figure.slant +
+        "."
+      );
+    case "right-tetrahedron":
+      return `Triangular pyramid with perpendicular edges labeled ${figure.legs[0]}, ${figure.legs[1]}, and ${figure.height} at one corner.`;
     case "rectangle":
       return `Rectangle with length ${figure.length} and width ${figure.width}.`;
+    case "inscribed-square":
+      return (
+        "Right triangle with legs " +
+        figure.vertical +
+        " and " +
+        figure.base +
+        ". A square at the right angle touches the hypotenuse."
+      );
     case "sector":
       return `Circle with radius ${figure.radius} and a shaded sector with a central angle of ${figure.angle} degrees.`;
     case "circle":
@@ -44,6 +73,30 @@ function describe(figure: ExamFigure) {
 
 function marks(figure: ExamFigure) {
   switch (figure.kind) {
+    case "inscribed-square": {
+      const base = 216;
+      const vertical = (base * figure.vertical) / figure.base;
+      const side = (base * vertical) / (base + vertical);
+      return (
+        <>
+          <path d={"M50 " + (138 - vertical) + "V138h" + base + "Z"} />
+          <rect
+            x={50}
+            y={138 - side}
+            width={side}
+            height={side}
+            fill="currentColor"
+            fillOpacity="0.15"
+          />
+          <Label x={34} y={138 - vertical / 2}>
+            {figure.vertical}
+          </Label>
+          <Label x={158} y={157}>
+            {figure.base}
+          </Label>
+        </>
+      );
+    }
     case "bars": {
       const top = Math.max(...figure.bars.map((bar) => bar.value)) || 1;
       const slot = 250 / figure.bars.length;
@@ -126,7 +179,14 @@ function marks(figure: ExamFigure) {
     case "right-triangle":
       return (
         <>
-          <path d="M80 28V138H250Z M80 126H92V138" />
+          <path
+            d={
+              figure.incircle
+                ? "M80 25.5V138H230Z M80 126H92V138"
+                : "M80 28V138H250Z M80 126H92V138"
+            }
+          />
+          {figure.incircle && <circle cx="117.5" cy="100.5" r="37.5" />}
           <Label x={60} y={88}>
             {figure.vertical}
           </Label>
@@ -135,6 +195,56 @@ function marks(figure: ExamFigure) {
           </Label>
           <Label x={178} y={74}>
             {figure.hypotenuse}
+          </Label>
+        </>
+      );
+    case "cone":
+      return (
+        <>
+          <path d="M68 132L160 22L252 132 M68 132a92 20 0 0 0 184 0" />
+          <path d="M68 132a92 20 0 0 1 184 0 M160 22V132H252" strokeDasharray="5 4" />
+          <Label x={150} y={90} anchor="end">
+            {figure.height}
+          </Label>
+          <Label x={204} y={149}>
+            {figure.radius}
+          </Label>
+          <Label x={212} y={69} anchor="start">
+            {figure.slant}
+          </Label>
+        </>
+      );
+    case "square-pyramid":
+      return (
+        <>
+          <path d="M55 151L119 102L263 102L206 151Z M55 151L156 20L206 151 M156 20L263 102" />
+          <path d="M156 20L119 102 M156 20V127H131" strokeDasharray="5 4" />
+          <path d="M156 20L131 151" />
+          <Label x={122} y={88} anchor="end">
+            {figure.slant}
+          </Label>
+          <Label x={131} y={172}>
+            {figure.side}
+          </Label>
+        </>
+      );
+    case "right-tetrahedron":
+      return (
+        <>
+          <path d="M70 154L131 21L272 121Z" fill="currentColor" fillOpacity="0.06" />
+          <path d="M70 154L137 109L272 121 M137 109L131 21" strokeDasharray="5 4" />
+          <path
+            d="M137 109l11 1v-11l-11-1z M137 98l-8 5v11l8-5 M129 103l11 1 8-5"
+            fill="var(--paper, white)"
+          />
+          <Label x={100} y={114} anchor="end">
+            {figure.legs[0]}
+          </Label>
+          <Label x={208} y={108}>
+            {figure.legs[1]}
+          </Label>
+          <Label x={145} y={63} anchor="start">
+            {figure.height}
           </Label>
         </>
       );

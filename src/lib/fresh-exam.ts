@@ -884,4 +884,44 @@ export function selectFreshModule(
   });
 }
 
+const readingSupplementFrame = (key: number, slot: number) => (key + slot * 3) % 4;
+
+export function supplementaryReadingQuestion(
+  rotationKey: number,
+  slot: number,
+  type: "long" | "short" | "conventions",
+  difficulty: ExamQuestion["difficulty"],
+): ExamQuestion {
+  const r = random(mix(rotationKey, slot, 307));
+  const study = r.pick(STUDIES);
+  const year = 1998 + r.int(0, 27);
+  const count = 110 + ((rotationKey * 37 + slot) % 13597);
+  const typeIndex = r.int(0, 5);
+  const low = r.int(21, 34);
+  const inputs = { s: study, year, count, weeks: r.int(5, 19), low, high: 100 - low, pick: r.pick };
+  const longFrame = readingSupplementFrame(rotationKey, slot);
+  const draft =
+    type === "conventions"
+      ? { ...freshConvention(r, study, count, year, typeIndex), skill: "Standard English" }
+      : type === "long" && longFrame < 3
+        ? PASSAGE_FRAMES[longFrame]!(inputs, difficulty === "advanced" ? r.pick([0, 1, 2, 3]) : 3)
+        : assumption(
+            inputs,
+            type === "short" || difficulty !== "advanced" ? r.pick([3, 4]) : r.pick([0, 1, 2, 5]),
+            type === "short",
+            4,
+          );
+  return toQuestion(
+    draft,
+    r,
+    {
+      id: "rw-rotation-" + rotationKey + "-" + slot + "-" + type + "-" + difficulty,
+      section: "rw",
+      skill: draft.skill,
+    },
+    false,
+    difficulty,
+  );
+}
+
 export const FRESH_MATH_FAMILY_COUNT = () => MULTI_STEP.length;

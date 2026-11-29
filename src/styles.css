@@ -4097,6 +4097,21 @@ summary {
   opacity: 0.45;
 }
 
+.math-radical {
+  display: inline-flex;
+  align-items: baseline;
+  margin-inline: 0.08em;
+  white-space: nowrap;
+}
+.math-radical::before {
+  content: "√" / "";
+  font-size: 1.18em;
+  line-height: 1;
+}
+.math-radicand {
+  border-block-start: 0.07em solid currentColor;
+  padding: 0 0.09em;
+}
 .math-fraction {
   position: relative;
   display: inline-grid;
@@ -4477,7 +4492,7 @@ html:not(.dark) .arcade-world .tournament-phase--canceled {
   inset: 0;
   border-radius: 50%;
   border: 6px solid #252947;
-  background: conic-gradient(#abe9d4 0deg 120deg, #d7bbf5 120deg 240deg, #ffda9c 240deg);
+  background: var(--wheel-gradient);
   box-shadow: 0 7px 0 #161b35, 0 10px 20px #1b213a40;
   color: #292648;
   font-weight: 800;
@@ -4486,11 +4501,10 @@ html:not(.dark) .arcade-world .tournament-phase--canceled {
 .credit-wheel.is-turning { transition: transform 1.5s cubic-bezier(.12,.68,.11,1); }
 .credit-wheel-label {
   position: absolute;
+  font-size: clamp(8px, 1.35vw, 12px);
+  line-height: 1;
   transform: translate(-50%, -50%);
 }
-.credit-wheel-label--avatar { top: 34%; left: 78%; }
-.credit-wheel-label--ten { top: 82%; left: 50%; }
-.credit-wheel-label--twenty { top: 34%; left: 22%; }
 .credit-wheel-pointer {
   position: absolute;
   z-index: 1;

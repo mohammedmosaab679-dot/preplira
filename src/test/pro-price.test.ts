@@ -4,17 +4,17 @@ import { isProMonthlyPrice } from "../../supabase/functions/_shared/pro-price.ts
 const monthlyPro = {
   active: true,
   currency: "usd",
-  unit_amount: 799,
+  unit_amount: 999,
   recurring: { interval: "month", interval_count: 1 },
 };
 
 describe("Pro checkout price", () => {
-  it("accepts the active $7.99 USD monthly price", () => {
+  it("accepts the active $9.99 USD monthly price", () => {
     expect(isProMonthlyPrice(monthlyPro)).toBe(true);
   });
 
   it.each([
-    ["the previous amount", { ...monthlyPro, unit_amount: 800 }],
+    ["the previous amount", { ...monthlyPro, unit_amount: 799 }],
     ["an incorrect amount", { ...monthlyPro, unit_amount: 79 }],
     ["a variable amount", { ...monthlyPro, unit_amount: null }],
     ["another currency", { ...monthlyPro, currency: "eur" }],
