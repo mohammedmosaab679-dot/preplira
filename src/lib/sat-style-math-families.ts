@@ -1,4 +1,4 @@
-import type { Difficulty, ExamQuestion } from "./exam-bank";
+import type { Difficulty, ExamFigure, ExamQuestion } from "./exam-bank";
 
 /**
  * Additional original Math question shapes in the Digital SAT style, weighted toward the easy and
@@ -10,6 +10,7 @@ export type FamilyRandom = {
   pick: <T>(items: readonly T[]) => T;
 };
 export type FamilyDraft = {
+  figure?: ExamFigure;
   prompt: string;
   answer: number | string;
   wrong: (number | string)[];

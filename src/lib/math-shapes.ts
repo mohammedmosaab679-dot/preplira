@@ -1,3 +1,4 @@
+import { REFINED_MATH_FAMILIES } from "./refined-math-families";
 import { rendersDiagram } from "@/components/GeometryDiagram";
 import type { Difficulty, ExamFigure, ExamQuestion } from "./exam-bank";
 import { freshMultiStepFamilies } from "./fresh-exam";
@@ -132,7 +133,36 @@ function familyShape(
 let catalog: MathShape[][] | undefined;
 
 /** Shapes by domain: bank groups plus generator families. Built once, lazily. */
-export function mathShapes(bank: ExamQuestion[]): MathShape[][] {
+export function mathShapes(bank: ExamQuestion[], refined = false): MathShape[][] {
+  if (refined) {
+    const base = mathShapes(bank);
+    const next = base.map((shapes) =>
+      shapes.map((shape) => {
+        if (!shape.key.startsWith("figure-")) return shape;
+        return {
+          ...shape,
+          make: (variant: number, difficulty: Difficulty, typed: boolean) => {
+            const q = shape.make(variant, difficulty, typed);
+            if (!q) return q;
+            // Reading one value from a graph or substituting into a supplied line is medium practice.
+            if (
+              /predicted by the line of best fit|area of the shaded sector|slope of the line of best fit/i.test(
+                q.prompt,
+              )
+            )
+              return { ...q, difficulty: "standard" as const };
+            return q;
+          },
+        };
+      }),
+    );
+    for (const f of REFINED_MATH_FAMILIES) {
+      const shape = familyShape(f.id, f.domain, f.difficulty, f.make);
+      shape.figure = Boolean(f.make(random(1)).figure);
+      next[f.domain]!.push(shape);
+    }
+    return next;
+  }
   if (catalog) return catalog;
   const byDomain: MathShape[][] = [[], [], [], []];
   const groups = new Map<string, ExamQuestion[]>();
