@@ -40,7 +40,26 @@ export const CANONICAL_MATH_SKILLS = [
 
 const words = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
+export function canonicalReadingType(q: ExamQuestion): RwType | undefined {
+  const types: Record<string, RwType> = {
+    Inferences: "inference",
+    "Central Ideas and Details": "central",
+    "Text Structure and Purpose": "structure",
+    "Cross-Text Connections": "cross-text",
+    "Words in Context": "words",
+    Boundaries: "boundaries",
+    "Form, Structure, and Sense": "form",
+    Transitions: "transition",
+    "Rhetorical Synthesis": "synthesis",
+  };
+  if (q.skill === "Command of Evidence") return q.figure ? "evidence-data" : "evidence-text";
+  return types[q.skill];
+}
 export function rwType(q: ExamQuestion): RwType {
+  if (/^(realism-v5-|reasoning-rw-v5-)/.test(q.id)) {
+    const explicit = canonicalReadingType(q);
+    if (explicit) return explicit;
+  }
   const skill = q.skill.toLowerCase();
   const prompt = q.prompt.toLowerCase();
   if (/transition/.test(skill) || /transition/.test(prompt)) return "transition";

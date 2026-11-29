@@ -22,6 +22,13 @@ type SiteNotification = {
 
 const updates: SiteNotification[] = [
   {
+    id: "exam-selection-reasoning-v5",
+    title: "Better difficulty matching and exam variety",
+    body: "New exam sessions preserve difficulty preferences, distinguish inference from evidence tasks, and rotate more English layouts. Added Math families cover domain restrictions, exponential models, unknown frequencies, and multi-step geometry. Both adaptive paths are checked alongside free practice.",
+    kind: "Update",
+    to: "/mock-exam",
+  },
+  {
     id: "exam-reasoning-refinement-v4",
     title: "More realistic English and Math practice",
     body: "New free and adaptive exam sessions use revised question selection, closer English answer choices, and more multi-step Math reasoning. Review now checks repeated wording and question structures across exams. Existing saved sessions retain their original version.",

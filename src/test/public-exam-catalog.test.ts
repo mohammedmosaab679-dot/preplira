@@ -58,7 +58,7 @@ it("checks every public free and adaptive form, including both adaptive routes",
           "adaptive " + mode + " " + i + " " + strong,
         );
   writeFileSync(
-    process.env["TEMP"] + "/preplira-v4-catalog.json",
+    process.env["TEMP"] + "/preplira-public-catalog.json",
     JSON.stringify({ sessions, questions, maxId, failures: failures.slice(0, 30) }, null, 2),
   );
   expect(failures).toEqual([]);

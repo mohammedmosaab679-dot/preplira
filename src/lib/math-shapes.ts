@@ -1,3 +1,5 @@
+import { REASONING_MATH } from "./reasoning-math";
+import { calibrateMathDemand } from "./exam-selection";
 import { REFINED_MATH_FAMILIES } from "./refined-math-families";
 import { rendersDiagram } from "@/components/GeometryDiagram";
 import type { Difficulty, ExamFigure, ExamQuestion } from "./exam-bank";
@@ -133,7 +135,7 @@ function familyShape(
 let catalog: MathShape[][] | undefined;
 
 /** Shapes by domain: bank groups plus generator families. Built once, lazily. */
-export function mathShapes(bank: ExamQuestion[], refined = false): MathShape[][] {
+export function mathShapes(bank: ExamQuestion[], refined: boolean | 5 = false): MathShape[][] {
   if (refined) {
     const base = mathShapes(bank);
     const next = base.map((shapes) =>
@@ -156,12 +158,22 @@ export function mathShapes(bank: ExamQuestion[], refined = false): MathShape[][]
         };
       }),
     );
-    for (const f of REFINED_MATH_FAMILIES) {
+    for (const f of [...REFINED_MATH_FAMILIES, ...(refined === 5 ? REASONING_MATH : [])]) {
       const shape = familyShape(f.id, f.domain, f.difficulty, f.make);
       shape.figure = Boolean(f.make(random(1)).figure);
       next[f.domain]!.push(shape);
     }
-    return next;
+    return refined === 5
+      ? next.map((shapes) =>
+          shapes.map((shape) => ({
+            ...shape,
+            make: (variant: number, difficulty: Difficulty, typed: boolean) => {
+              const q = shape.make(variant, difficulty, typed);
+              return q ? calibrateMathDemand(q) : undefined;
+            },
+          })),
+        )
+      : next;
   }
   if (catalog) return catalog;
   const byDomain: MathShape[][] = [[], [], [], []];
