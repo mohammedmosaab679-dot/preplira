@@ -58,6 +58,35 @@ const RW_PLAN: RwType[] = [
   "synthesis",
   "synthesis",
 ];
+const RW_PLAN_V3: RwType[] = [
+  "words",
+  "words",
+  "words",
+  "words",
+  "structure",
+  "structure",
+  "cross-text",
+  "central",
+  "central",
+  "evidence-text",
+  "evidence-data",
+  "evidence-data",
+  "inference",
+  "inference",
+  "boundaries",
+  "boundaries",
+  "boundaries",
+  "boundaries",
+  "form",
+  "form",
+  "form",
+  "transition",
+  "transition",
+  "transition",
+  "synthesis",
+  "synthesis",
+  "synthesis",
+];
 const GENERATED_FIRST = new Set<RwType>([
   "evidence-data",
   "boundaries",
@@ -229,7 +258,7 @@ export function realisticModuleV2(
     const originals = questions.filter(readingFits);
     const generated = new Map<RwType, number>();
     const offset = stage === 1 ? 5 : 0;
-    return RW_PLAN.map((type, slot) => {
+    return (v3 ? RW_PLAN_V3 : RW_PLAN).map((type, slot) => {
       const difficulty = difficultyFor(moduleNumber, hard, slot);
       const sameDifficulty = (q: ExamQuestion) => q.difficulty === difficulty;
       const reading = READING_TYPES.has(type);
@@ -387,7 +416,10 @@ function shapeMathModule(
 ): ExamQuestion[] {
   const catalog = mathShapes(mathByDomain().flat());
   const usedShapes = new Set(previous.map(mathShapeKey));
-  const domains = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3] as const;
+  const counts = moduleNumber === 1 ? [8, 7, 4, 3] : [7, 8, 3, 4];
+  const domains = counts.flatMap((count, domain) => Array<number>(count).fill(domain)) as (
+    0 | 1 | 2 | 3
+  )[];
   const order = domains
     .map((domain, index) => ({ domain, rank: mix(seed, stage, index, 77) }))
     .sort((a, b) => a.rank - b.rank);
@@ -395,12 +427,18 @@ function shapeMathModule(
   const chosen: ExamQuestion[] = [];
   order.forEach(({ domain }, slot) => {
     const difficulty = difficultyFor(moduleNumber, hard, slot);
-    const typed = slot % 4 === 1;
+    // About a quarter typed answers: slots 1, 5, 9, 13, 17 and 21 ask for one; elsewhere a typed
+    // question is accepted only while the module still has fewer than five.
+    const typedSoFar = chosen.filter((q) => q.input === "number").length;
+    const typed = slot % 4 === 1 && typedSoFar < 6;
+    const inputFits = (q: ExamQuestion) =>
+      q.input === "choice" || typed || (typedSoFar < 5 && slot >= 18);
     const needFigure = (figuresLeft[domain] ?? 0) > 0;
     // Chart and diagram shapes are few, so they rotate evenly: each exam starts the cycle at a
     // different point. Other shapes are ranked in a seeded random order.
     const figureShapes = catalog[domain]!.filter((shape) => shape.figure);
-    const start = mix(seed, domain, 5) % Math.max(1, figureShapes.length);
+    const start =
+      (mix(seed, domain, 5) + (moduleNumber === 2 ? 2 : 0)) % Math.max(1, figureShapes.length);
     const ranked = catalog[domain]!.filter((shape) => !usedShapes.has(shape.key))
       .map((shape) => ({
         shape,
@@ -428,7 +466,12 @@ function shapeMathModule(
           difficulty,
           typed,
         );
-        if (q && mathFits(q) && rules.fresh(q) && (relaxed || rules.allowed(q))) {
+        if (
+          q &&
+          mathFits(q) &&
+          rules.fresh(q) &&
+          (relaxed || (rules.allowed(q) && (inputFits(q) || (needFigure && shape.figure))))
+        ) {
           picked = q;
           usedShapes.add(shape.key);
           break;

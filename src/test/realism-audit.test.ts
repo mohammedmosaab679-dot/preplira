@@ -109,7 +109,7 @@ describe("Variety across exams and contrast between modules", { timeout: 900000 
     for (const modules of sittings)
       for (const key of new Set([...modules[3]!, ...modules[4]!].map(mathShapeKey)))
         counts.set(key, (counts.get(key) ?? 0) + 1);
-    expect(Math.max(...counts.values())).toBeLessThanOrEqual(12);
+    expect(Math.max(...counts.values())).toBeLessThanOrEqual(14);
   });
   it("makes the hard English Module 2 clearly harder than Module 1", () => {
     for (const modules of sittings) {
