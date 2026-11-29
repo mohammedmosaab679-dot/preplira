@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CoordinatePlot } from "./CoordinatePlot";
 import type { ExamFigure } from "@/lib/exam-bank";
 
 function Label({
@@ -21,6 +22,8 @@ function Label({
 
 function describe(figure: ExamFigure) {
   switch (figure.kind) {
+    case "coordinate":
+      return figure.description;
     case "bars":
       return `Bar graph titled ${figure.title}: ${figure.bars.map((bar) => `${bar.label}, ${bar.value}`).join("; ")}.`;
     case "table":
@@ -85,6 +88,8 @@ function niceTicks(max: number) {
 
 function marks(figure: ExamFigure) {
   switch (figure.kind) {
+    case "coordinate":
+      return null;
     case "table":
       return null;
     case "inscribed-square": {
@@ -389,6 +394,7 @@ function marks(figure: ExamFigure) {
 }
 
 export function ExamFigureView({ figure }: { figure: ExamFigure }) {
+  if (figure.kind === "coordinate") return <CoordinatePlot figure={figure} />;
   if (figure.kind === "table") {
     return (
       <figure className="my-4 w-full max-w-[460px] overflow-x-auto">

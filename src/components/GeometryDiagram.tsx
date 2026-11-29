@@ -363,10 +363,10 @@ function sketchFor(family: string, a: number, b: number): Sketch | undefined {
 export function rendersDiagram(
   question: Pick<
     ExamQuestion,
-    "id" | "section" | "artwork" | "skill" | "figure" | "diagramSourceId"
+    "id" | "section" | "artwork" | "skill" | "figure" | "diagramSourceId" | "choiceFigures"
   >,
 ) {
-  if (question.figure) return true;
+  if (question.figure || question.choiceFigures?.length) return true;
   if (
     question.section !== "math" ||
     question.artwork ||

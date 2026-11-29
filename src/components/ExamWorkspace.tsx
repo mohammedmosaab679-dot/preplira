@@ -1,3 +1,4 @@
+import { ExamFigureView } from "./ExamFigureView";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   ArrowLeft,
@@ -716,7 +717,10 @@ export function ExamWorkspace<T extends WorkspaceState>({
                             }}
                           >
                             <span className="exam-option-letter">{letter}</span>
-                            <span className="exam-option-text">
+                            <span className="exam-option-text min-w-0 flex-1">
+                              {q.choiceFigures?.[k] && (
+                                <ExamFigureView figure={q.choiceFigures[k]!} />
+                              )}
                               {letterOnly
                                 ? "Select this choice"
                                 : q.section === "math"

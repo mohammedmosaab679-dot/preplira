@@ -1,3 +1,4 @@
+import { ExamFigureView } from "@/components/ExamFigureView";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ExamWorkspace, ExamBreak, examTime as time } from "@/components/ExamWorkspace";
@@ -287,7 +288,10 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
               passage: q.passage,
               question: q.prompt,
               options: q.choices.map((text, i) => ({
-                text,
+                text:
+                  q.choiceFigures?.[i]?.kind === "coordinate"
+                    ? text + ": " + q.choiceFigures[i].description
+                    : text,
                 why:
                   i === Number(q.answer)
                     ? q.explanation
@@ -877,6 +881,9 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
                       <p className="text-sm font-semibold">
                         Correct: {q.input === "number" ? q.answer : q.choices[Number(q.answer)]}
                       </p>
+                      {q.choiceFigures?.[Number(q.answer)] && (
+                        <ExamFigureView figure={q.choiceFigures[Number(q.answer)]!} />
+                      )}
                       {display && !exam.privatePaper && q.input === "choice" && (
                         <ChoiceReview question={q} picked={exam.answers[q.id]} />
                       )}

@@ -1,3 +1,4 @@
+import { COMPARISON_READING } from "./comparison-reading";
 import { REASONING_READING } from "./reasoning-reading";
 import { spreadQuestion, reviewedReadingType } from "./exam-selection";
 import { REFINED_READING, refineReadingCandidate } from "./refined-reading";
@@ -159,7 +160,7 @@ const answerIsLongest = (q: ExamQuestion) => {
   return own === Math.max(...lengths) && lengths.filter((l) => l === own).length === 1;
 };
 
-function readingFits(q: ExamQuestion) {
+function readingFits(q: ExamQuestion, maximumChoiceWords = 30) {
   const n = passageWords(q);
   return (
     q.section === "rw" &&
@@ -168,7 +169,7 @@ function readingFits(q: ExamQuestion) {
     n >= 25 &&
     n <= 150 &&
     !TEMPLATE_ARTIFACTS.some((r) => r.test([q.passage, q.prompt, ...q.choices].join(" \n "))) &&
-    q.choices.every((c) => c.split(/\s+/).length <= 30)
+    q.choices.every((c) => c.split(/\s+/).length <= maximumChoiceWords)
   );
 }
 function mathFits(q: ExamQuestion) {
@@ -185,18 +186,19 @@ function mathFits(q: ExamQuestion) {
 }
 
 const readingPools = new Map<number, Map<RwType, ExamQuestion[]>>();
-function readingByType(refined: 0 | 4 | 5 = 0) {
+function readingByType(refined: 0 | 4 | 5 | 6 = 0) {
   const existing = readingPools.get(refined);
   if (existing) return existing;
   const pool = new Map<RwType, ExamQuestion[]>();
   const seen = new Set<string>();
   for (const q of [
+    ...(refined === 6 ? COMPARISON_READING : []),
     ...READING_BANK,
     ...REVIEWED_PRACTICE,
     ...SOURCED_READING_PRACTICE,
     ...FOCUSED_ENGLISH_QUESTIONS,
     ...(refined ? REFINED_READING : []),
-    ...(refined === 5 ? REASONING_READING : []),
+    ...(refined === 5 || refined === 6 ? REASONING_READING : []),
     ...(refined
       ? SAT_STYLE_TYPES.flatMap((type) =>
           Array.from({ length: satStyleTemplateCount(type) }, (_, index) =>
@@ -207,9 +209,9 @@ function readingByType(refined: 0 | 4 | 5 = 0) {
         )
       : []),
   ].map((q) => (refined ? refineReadingCandidate(q) : q))) {
-    if (!readingFits(q) || seen.has(practicePromptKey(q))) continue;
+    if (!readingFits(q, refined === 6 ? 50 : 30) || seen.has(practicePromptKey(q))) continue;
     seen.add(practicePromptKey(q));
-    const type = refined === 5 ? reviewedReadingType(q) : rwType(q);
+    const type = refined === 5 || refined === 6 ? reviewedReadingType(q) : rwType(q);
     pool.set(type, [...(pool.get(type) ?? []), q]);
   }
   readingPools.set(refined, pool);
@@ -267,12 +269,13 @@ export function realisticModuleV2(
   seed: number,
   stage: number,
   hard: boolean,
-  version: 2 | 3 | 4 | 5 = 2,
+  version: 2 | 3 | 4 | 5 | 6 = 2,
 ): ExamQuestion[] {
   if (!questions.length) return questions;
   const v3 = version >= 3;
   const v4 = version >= 4;
-  const v5 = version === 5;
+  const v5 = version >= 5;
+  const v6 = version === 6;
   const moduleNumber = stage === 1 || stage === 4 ? 2 : 1;
   const seen = new Set(previous.map(practicePromptKey));
   const families = new Set<string>();
@@ -314,8 +317,8 @@ export function realisticModuleV2(
       : `realism-v${version}-${stage}-${slot}-${original?.id ?? "plan"}-pick-${selected.id}`;
 
   if (stage < 2) {
-    const pool = readingByType(v5 ? 5 : v4 ? 4 : 0);
-    const originals = questions.filter(readingFits);
+    const pool = readingByType(v6 ? 6 : v5 ? 5 : v4 ? 4 : 0);
+    const originals = questions.filter((q) => readingFits(q, v6 ? 50 : 30));
     const generated = new Map<RwType, number>();
     const offset = stage === 1 ? 5 : 0;
     return (v4 ? readingPlan(seed, stage, v5) : v3 ? RW_PLAN_V3 : RW_PLAN).map((type, slot) => {
@@ -400,7 +403,7 @@ export function realisticModuleV2(
       previous,
       { fresh, allowed, take },
       pickId,
-      v5 ? 5 : v4,
+      v6 ? 6 : v5 ? 5 : v4,
     );
   const pools = mathByDomain();
   const targets = [8, 8, 3, 3];
@@ -492,7 +495,7 @@ function shapeMathModule(
     take: (q: ExamQuestion) => void;
   },
   pickId: (slot: number, original: ExamQuestion | undefined, selected: ExamQuestion) => string,
-  refined: boolean | 5 = false,
+  refined: boolean | 5 | 6 = false,
 ): ExamQuestion[] {
   const catalog = mathShapes(mathByDomain().flat(), refined);
   const usedShapes = new Set(previous.map(mathShapeKey));
@@ -504,7 +507,7 @@ function shapeMathModule(
     .map((domain, index) => ({ domain, rank: mix(seed, stage, index, 77) }))
     .sort((a, b) => a.rank - b.rank);
   const figureSplit = refined ? 1 + (mix(seed, stage, 821) % 3) : 2;
-  const figureTotal = refined === 5 ? 3 + (mix(seed, stage, 967) % 2) : 4;
+  const figureTotal = refined === 5 || refined === 6 ? 3 + (mix(seed, stage, 967) % 2) : 4;
   const figuresLeft = { 2: figureSplit, 3: Math.max(1, figureTotal - figureSplit) } as Record<
     number,
     number

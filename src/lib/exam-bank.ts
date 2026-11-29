@@ -35,6 +35,15 @@ import { ALL_QUESTIONS, questionKey, type Question } from "./question-bank";
 export type ExamSection = "rw" | "math";
 export type Difficulty = "foundation" | "standard" | "advanced";
 export type ExamFigure =
+  | {
+      kind: "coordinate";
+      xRange: [number, number];
+      yRange: [number, number];
+      plots: { points: [number, number][]; dashed?: boolean }[];
+      dots?: [number, number][];
+      shade?: { axis: "x" | "y"; value: number; positive: boolean };
+      description: string;
+    }
   | { kind: "bars"; title: string; bars: { label: string; value: number }[] }
   | {
       kind: "table";
@@ -62,6 +71,7 @@ export type ExamFigure =
   | { kind: "triangle"; angles: [string, string, string] }
   | { kind: "parallel"; first: string; second: string };
 export type ExamQuestion = {
+  choiceFigures?: ExamFigure[];
   diagramSourceId?: string;
   id: string;
   source?: string;

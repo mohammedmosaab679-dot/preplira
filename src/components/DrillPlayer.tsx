@@ -1,3 +1,4 @@
+import { ExamFigureView } from "./ExamFigureView";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Calculator, Check, Clock3, RotateCcw } from "lucide-react";
@@ -157,9 +158,12 @@ export function QuestionAttempt({
                       </span>
                       <span
                         className={
-                          !revealed && eliminated.includes(i) ? "line-through opacity-40" : ""
+                          !revealed && eliminated.includes(i)
+                            ? "min-w-0 flex-1 line-through opacity-40"
+                            : "min-w-0 flex-1"
                         }
                       >
+                        {q.choiceFigures?.[i] && <ExamFigureView figure={q.choiceFigures[i]!} />}
                         {q.section === "math" ? formatMathNotation(choice) : choice}
                       </span>
                       {revealed && String(i) === q.answer && (

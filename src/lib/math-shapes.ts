@@ -1,3 +1,5 @@
+import { COMPARISON_MATH } from "./comparison-math";
+import { GRAPH_QUESTION_SHAPES } from "./graph-question-shapes";
 import { REASONING_MATH } from "./reasoning-math";
 import { calibrateMathDemand } from "./exam-selection";
 import { REFINED_MATH_FAMILIES } from "./refined-math-families";
@@ -135,7 +137,7 @@ function familyShape(
 let catalog: MathShape[][] | undefined;
 
 /** Shapes by domain: bank groups plus generator families. Built once, lazily. */
-export function mathShapes(bank: ExamQuestion[], refined: boolean | 5 = false): MathShape[][] {
+export function mathShapes(bank: ExamQuestion[], refined: boolean | 5 | 6 = false): MathShape[][] {
   if (refined) {
     const base = mathShapes(bank);
     const next = base.map((shapes) =>
@@ -158,18 +160,47 @@ export function mathShapes(bank: ExamQuestion[], refined: boolean | 5 = false): 
         };
       }),
     );
-    for (const f of [...REFINED_MATH_FAMILIES, ...(refined === 5 ? REASONING_MATH : [])]) {
+    for (const f of [
+      ...REFINED_MATH_FAMILIES,
+      ...(refined === 6 ? COMPARISON_MATH : []),
+      ...(refined === 5 || refined === 6 ? REASONING_MATH : []),
+    ]) {
       const shape = familyShape(f.id, f.domain, f.difficulty, f.make);
       shape.figure = Boolean(f.make(random(1)).figure);
       next[f.domain]!.push(shape);
     }
-    return refined === 5
+    if (refined === 6) for (const shape of GRAPH_QUESTION_SHAPES) next[shape.domain]!.push(shape);
+    return refined === 5 || refined === 6
       ? next.map((shapes) =>
           shapes.map((shape) => ({
             ...shape,
             make: (variant: number, difficulty: Difficulty, typed: boolean) => {
               const q = shape.make(variant, difficulty, typed);
-              return q ? calibrateMathDemand(q) : undefined;
+              if (!q) return undefined;
+              if (refined === 6 && q.id.includes("v5-tetrahedron-density"))
+                return {
+                  ...q,
+                  prompt: q.prompt.replace(
+                    "of its longest edge?",
+                    "of the longest of these three perpendicular edges?",
+                  ),
+                  explanation: q.explanation.replace(
+                    "the longest edge is",
+                    "the longest of the three perpendicular edges is",
+                  ),
+                };
+              if (
+                refined === 6 &&
+                /x-intercepts.*are opposites after the graph is shifted/.test(q.prompt)
+              ) {
+                const equation = q.prompt.match(/y = (.*?) are opposites/)?.[1];
+                if (equation)
+                  return calibrateMathDemand({
+                    ...q,
+                    prompt: `The graph of y = ${equation} intersects the x-axis at two points whose horizontal distance is 5 units. What is 4k?`,
+                  });
+              }
+              return calibrateMathDemand(q);
             },
           })),
         )

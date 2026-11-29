@@ -22,6 +22,13 @@ type SiteNotification = {
 
 const updates: SiteNotification[] = [
   {
+    id: "exam-graph-reasoning-v6",
+    title: "Graph choices and closer reading",
+    body: "New free and adaptive sessions draw on 18 additional original English passages and 17 Math families, covering graph choices, mixtures, extraneous roots, median bounds, transformed zeros and geometry. English alternatives test scope, evidence and qualifications. Saved sittings keep their original version.",
+    kind: "Update",
+    to: "/mock-exam",
+  },
+  {
     id: "exam-selection-reasoning-v5",
     title: "Better difficulty matching and exam variety",
     body: "New exam sessions preserve difficulty preferences, distinguish inference from evidence tasks, and rotate more English layouts. Added Math families cover domain restrictions, exponential models, unknown frequencies, and multi-step geometry. Both adaptive paths are checked alongside free practice.",
