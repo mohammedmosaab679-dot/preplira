@@ -37,6 +37,12 @@ export type Difficulty = "foundation" | "standard" | "advanced";
 export type ExamFigure =
   | { kind: "bars"; title: string; bars: { label: string; value: number }[] }
   | {
+      kind: "table";
+      title: string;
+      columns: string[];
+      rows: { label: string; values: (string | number)[] }[];
+    }
+  | {
       kind: "scatter";
       xLabel: string;
       yLabel: string;

@@ -1,0 +1,300 @@
+import { rendersDiagram } from "@/components/GeometryDiagram";
+import { MATH_BANK, READING_BANK, type Difficulty, type ExamQuestion } from "./exam-bank";
+import { FOCUSED_ENGLISH_QUESTIONS } from "./focused-english-questions";
+import { PACK_GEOMETRY_QUESTIONS } from "./geometry-practice-questions";
+import { practiceFamily, practicePromptKey } from "./practice-variety";
+import {
+  MATH_RARE_TYPES,
+  mathDomain,
+  rwType,
+  TEMPLATE_ARTIFACTS,
+  type RwType,
+} from "./realism-audit";
+import { REVIEWED_PRACTICE } from "./reviewed-practice";
+import { satStyleMathFigure } from "./sat-style-math";
+import {
+  canonicalRwSkill,
+  SAT_STYLE_TYPES,
+  satStyleReading,
+  satStyleTemplateCount,
+} from "./sat-style-reading";
+import { SOURCED_MATH_PRACTICE } from "./source-math-practice";
+import { SOURCED_READING_PRACTICE } from "./source-reading-practice";
+
+/**
+ * Realism v2 fills each module to the public Digital SAT blueprint: the English question-type mix
+ * in the official order, 25–150 word passages, two data questions with a table or graph, Math
+ * domain counts, at least four graphs/tables/diagrams, about a quarter typed answers, and an
+ * easy-to-hard order. It runs only for sessions started after it shipped; saved sessions keep
+ * their v1 or original questions, and credits re-grade by the `realism-v2-` id prefix.
+ */
+const RW_PLAN: RwType[] = [
+  "words",
+  "words",
+  "words",
+  "words",
+  "structure",
+  "structure",
+  "cross-text",
+  "central",
+  "central",
+  "evidence-text",
+  "evidence-text",
+  "evidence-data",
+  "evidence-data",
+  "inference",
+  "inference",
+  "boundaries",
+  "boundaries",
+  "boundaries",
+  "boundaries",
+  "form",
+  "form",
+  "form",
+  "transition",
+  "transition",
+  "transition",
+  "synthesis",
+  "synthesis",
+];
+const GENERATED_FIRST = new Set<RwType>([
+  "evidence-data",
+  "boundaries",
+  "form",
+  "transition",
+  "cross-text",
+]);
+const MATH_SKILLS = [
+  "Algebra",
+  "Advanced Math",
+  "Problem-Solving and Data Analysis",
+  "Geometry and Trigonometry",
+] as const;
+const DIFFICULTY_RANK: Record<Difficulty, number> = { foundation: 0, standard: 1, advanced: 2 };
+
+const mix = (...parts: number[]) =>
+  parts.reduce((h, p) => (Math.imul(h ^ p, 16777619) + 2166136261) >>> 0, 2166136261);
+const passageWords = (q: ExamQuestion) => q.passage.trim().split(/\s+/).filter(Boolean).length;
+const validChoices = (q: ExamQuestion) =>
+  q.input === "number"
+    ? q.answer !== ""
+    : q.choices.length === 4 && new Set(q.choices).size === 4 && /^[0-3]$/.test(q.answer);
+const answerIsLongest = (q: ExamQuestion) => {
+  if (q.input !== "choice") return false;
+  const lengths = q.choices.map((c) => c.length);
+  const own = lengths[Number(q.answer)]!;
+  return own === Math.max(...lengths) && lengths.filter((l) => l === own).length === 1;
+};
+
+function readingFits(q: ExamQuestion) {
+  const n = passageWords(q);
+  return (
+    q.section === "rw" &&
+    !q.artwork &&
+    validChoices(q) &&
+    n >= 25 &&
+    n <= 150 &&
+    !TEMPLATE_ARTIFACTS.some((r) => r.test([q.passage, q.prompt, ...q.choices].join(" \n "))) &&
+    q.choices.every((c) => c.split(/\s+/).length <= 30)
+  );
+}
+function mathFits(q: ExamQuestion) {
+  const promptWords = q.prompt.trim().split(/\s+/).length;
+  return (
+    q.section === "math" &&
+    validChoices(q) &&
+    promptWords >= 6 &&
+    promptWords <= 90 &&
+    ![...TEMPLATE_ARTIFACTS, ...MATH_RARE_TYPES].some((r) =>
+      r.test([q.prompt, ...q.choices].join(" \n ")),
+    )
+  );
+}
+
+let readingPool: Map<RwType, ExamQuestion[]> | undefined;
+function readingByType() {
+  if (readingPool) return readingPool;
+  const pool = new Map<RwType, ExamQuestion[]>();
+  const seen = new Set<string>();
+  for (const q of [
+    ...READING_BANK,
+    ...REVIEWED_PRACTICE,
+    ...SOURCED_READING_PRACTICE,
+    ...FOCUSED_ENGLISH_QUESTIONS,
+  ]) {
+    if (!readingFits(q) || seen.has(practicePromptKey(q))) continue;
+    seen.add(practicePromptKey(q));
+    const type = rwType(q);
+    pool.set(type, [...(pool.get(type) ?? []), q]);
+  }
+  return (readingPool = pool);
+}
+let mathPool: ExamQuestion[][] | undefined;
+function mathByDomain() {
+  if (mathPool) return mathPool;
+  const pool: ExamQuestion[][] = [[], [], [], []];
+  const seen = new Set<string>();
+  for (const q of [
+    ...MATH_BANK,
+    ...REVIEWED_PRACTICE,
+    ...SOURCED_MATH_PRACTICE,
+    ...PACK_GEOMETRY_QUESTIONS,
+  ]) {
+    if (!mathFits(q) || seen.has(practicePromptKey(q))) continue;
+    seen.add(practicePromptKey(q));
+    pool[mathDomain(q)]!.push(q);
+  }
+  return (mathPool = pool);
+}
+
+/**
+ * Seeded pick among acceptable items. Preferences are dropped (last first) whenever fewer than
+ * MIN_CHOICE items satisfy them, so one "perfect" item is never chosen for every exam.
+ */
+const MIN_CHOICE = 6;
+function choose(
+  pool: ExamQuestion[],
+  start: number,
+  accept: (q: ExamQuestion) => boolean,
+  prefer: ((q: ExamQuestion) => boolean)[],
+) {
+  const acceptable = pool.filter(accept);
+  for (let level = prefer.length; level >= 0; level--) {
+    const wanted = prefer.slice(0, level);
+    const list = level ? acceptable.filter((q) => wanted.every((test) => test(q))) : acceptable;
+    if (list.length >= MIN_CHOICE || (level === 0 && list.length)) return list[start % list.length];
+  }
+  return undefined;
+}
+
+function difficultyFor(moduleNumber: 1 | 2, hard: boolean, slot: number): Difficulty {
+  if (moduleNumber === 2) {
+    if (hard) return slot % 5 === 0 ? "standard" : "advanced";
+    return slot % 3 === 0 ? "foundation" : "standard";
+  }
+  return (["standard", "foundation", "standard", "advanced"] as const)[slot % 4]!;
+}
+
+export function realisticModuleV2(
+  questions: ExamQuestion[],
+  previous: ExamQuestion[],
+  seed: number,
+  stage: number,
+  hard: boolean,
+): ExamQuestion[] {
+  if (!questions.length) return questions;
+  const moduleNumber = stage === 1 || stage === 4 ? 2 : 1;
+  const seen = new Set(previous.map(practicePromptKey));
+  const families = new Set<string>();
+  const used = new Set<string>();
+  const take = (q: ExamQuestion) => {
+    seen.add(practicePromptKey(q));
+    families.add(practiceFamily(q));
+    used.add(q.id);
+  };
+  const fresh = (q: ExamQuestion) =>
+    !seen.has(practicePromptKey(q)) && !used.has(q.id) && !families.has(practiceFamily(q));
+  const pickId = (slot: number, original: ExamQuestion | undefined, selected: ExamQuestion) =>
+    `realism-v2-${stage}-${slot}-${original?.id ?? "plan"}-pick-${selected.id}`;
+
+  if (stage < 2) {
+    const pool = readingByType();
+    const originals = questions.filter(readingFits);
+    const generated = new Map<RwType, number>();
+    const offset = stage === 1 ? 5 : 0;
+    return RW_PLAN.map((type, slot) => {
+      const difficulty = difficultyFor(moduleNumber, hard, slot);
+      const sameDifficulty = (q: ExamQuestion) => q.difficulty === difficulty;
+      const original = choose(originals, slot, (q) => rwType(q) === type && fresh(q), [
+        sameDifficulty,
+      ]);
+      let selected =
+        original ??
+        (GENERATED_FIRST.has(type)
+          ? undefined
+          : choose(pool.get(type) ?? [], mix(seed, stage, slot), fresh, [
+              (q) => !answerIsLongest(q),
+              sameDifficulty,
+            ]));
+      if (!selected && SAT_STYLE_TYPES.includes(type)) {
+        const k = generated.get(type) ?? 0;
+        generated.set(type, k + 1);
+        const count = Math.max(1, satStyleTemplateCount(type));
+        for (let attempt = 0; attempt < count && !selected; attempt++) {
+          const index = (mix(seed, 911) + offset + k + attempt) % count;
+          const candidate = satStyleReading(type, index, mix(seed, stage, slot) % 997, difficulty);
+          if (candidate && fresh(candidate)) selected = candidate;
+        }
+      }
+      selected ??= choose(pool.get(type) ?? [], mix(seed, stage, slot), fresh, []);
+      selected ??= questions[slot] ?? questions[0]!;
+      take(selected);
+      return {
+        ...selected,
+        skill: canonicalRwSkill(rwType(selected)),
+        id: pickId(slot, original ?? questions[slot], selected),
+      };
+    });
+  }
+
+  const pools = mathByDomain();
+  const targets = [8, 8, 3, 3];
+  const counts = [0, 0, 0, 0];
+  const chosen: { q: ExamQuestion; original?: ExamQuestion | undefined }[] = [];
+  for (const q of questions) {
+    const domain = mathDomain(q);
+    if (mathFits(q) && counts[domain]! < targets[domain]! && fresh(q)) {
+      take(q);
+      counts[domain]!++;
+      chosen.push({ q, original: q });
+    }
+  }
+  for (const domain of [0, 1, 2, 3] as const) {
+    while (counts[domain]! < targets[domain]!) {
+      const slot = chosen.length;
+      const typed = chosen.filter(({ q }) => q.input === "number").length;
+      const difficulty = difficultyFor(moduleNumber, hard, slot);
+      const q = choose(pools[domain]!, mix(seed, stage, slot, domain), fresh, [
+        (c) => c.difficulty === difficulty,
+        (c) => (typed < 5 ? c.input === "number" : c.input === "choice"),
+      ]);
+      if (!q) break;
+      take(q);
+      counts[domain]!++;
+      chosen.push({ q });
+    }
+  }
+  // At least two data displays and two diagrams per module, as on the real test.
+  for (const domain of [2, 3] as const) {
+    let have = chosen.filter(({ q }) => mathDomain(q) === domain && rendersDiagram(q)).length;
+    for (let i = chosen.length - 1; i >= 0 && have < 2; i--) {
+      const entry = chosen[i]!;
+      if (mathDomain(entry.q) !== domain || rendersDiagram(entry.q)) continue;
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const figure = satStyleMathFigure(
+          domain,
+          (mix(seed, stage, i) % 5) + attempt,
+          mix(seed, stage, i, attempt) % 9973,
+        );
+        if (!fresh(figure)) continue;
+        take(figure);
+        chosen[i] = { q: figure, original: entry.original };
+        have++;
+        break;
+      }
+    }
+  }
+  return chosen
+    .slice(0, 22)
+    .map((entry, index) => ({ ...entry, index }))
+    .sort(
+      (a, b) =>
+        DIFFICULTY_RANK[a.q.difficulty] - DIFFICULTY_RANK[b.q.difficulty] || a.index - b.index,
+    )
+    .map(({ q, original }, slot) => ({
+      ...q,
+      skill: MATH_SKILLS[mathDomain(q)],
+      diagramSourceId: q.diagramSourceId ?? q.id,
+      id: pickId(slot, original, q),
+    }));
+}

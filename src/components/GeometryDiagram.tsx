@@ -359,6 +359,36 @@ function sketchFor(family: string, a: number, b: number): Sketch | undefined {
   return undefined;
 }
 
+/** True when GeometryDiagram will draw a figure, table or diagram for this question. */
+export function rendersDiagram(
+  question: Pick<
+    ExamQuestion,
+    "id" | "section" | "artwork" | "skill" | "figure" | "diagramSourceId"
+  >,
+) {
+  if (question.figure) return true;
+  if (
+    question.section !== "math" ||
+    question.artwork ||
+    !/geometry|trigonometry|data analysis/i.test(question.skill)
+  )
+    return false;
+  const match = /^(math|variant-math|module-two)-(.+)-(\d+)$/.exec(
+    question.diagramSourceId ?? question.id,
+  );
+  if (!match) return false;
+  const [, source, family, number] = match;
+  if (family === "weighted-frequency-mean" || family === "frequency-table-median") return true;
+  const index = Number(number) - 1;
+  const [a, b] =
+    source === "module-two"
+      ? mathModuleTwoParameters(index)
+      : source === "variant-math"
+        ? mathVariantParameters(index)
+        : [index + 1, 0];
+  return Boolean(sketchFor(family!, a, b));
+}
+
 export function GeometryDiagram({
   question,
 }: {

@@ -1,6 +1,7 @@
 import { isMathGeometry, mathHash } from "./varied-math";
 import { PACK_GEOMETRY_QUESTIONS } from "./geometry-practice-questions";
 import { realisticModule } from "./exam-realism";
+import { realisticModuleV2 } from "./exam-realism-v2";
 import { SOLID_GEOMETRY_QUESTIONS } from "./solid-geometry-questions";
 import type { Confidence } from "./confidence";
 import { moduleRotationKey, varyMathModule, varyReadingModule } from "./exam-module-rotation";
@@ -43,7 +44,7 @@ export type ExamState = {
   variedModules?: true;
   sourcedPractice?: true;
   solidGeometry?: true | 2;
-  realistic?: true;
+  realistic?: true | 2;
   stage: number;
   mode?: ExamMode;
   modules: Record<string, ExamQuestion[]>;
@@ -366,12 +367,14 @@ export function markForSolidGeometry(exam: ExamState): ExamState {
   return exam.mode === "rw" ? exam : { ...exam, solidGeometry: 2 };
 }
 
-export function prepareRealisticExam(exam: ExamState): ExamState {
+/** Realism pass for a newly started session; version 1 is kept for re-grading older sittings. */
+export function prepareRealisticExam(exam: ExamState, version: 1 | 2 = 2): ExamState {
   if (exam.privatePaper || exam.realistic) return exam;
+  const pass = version === 2 ? realisticModuleV2 : realisticModule;
   const modules = { ...exam.modules };
   for (const stage of [0, 1, 3, 4]) {
     if (!modules[stage]) continue;
-    modules[stage] = realisticModule(
+    modules[stage] = pass(
       modules[stage]!,
       modules[stage - 1] ?? [],
       exam.seed,
@@ -379,7 +382,7 @@ export function prepareRealisticExam(exam: ExamState): ExamState {
       stage === 1 || stage === 4,
     );
   }
-  const revised = { ...exam, realistic: true as const, modules };
+  const revised: ExamState = { ...exam, realistic: version === 2 ? 2 : true, modules };
   delete revised.solidGeometry;
   return revised;
 }
@@ -493,7 +496,7 @@ export function advanceExam(current: ExamState, now = Date.now()): ExamState {
       ? applyExamSolidGeometry(nextExam, current.solidGeometry)
       : nextExam;
   if (current.realistic && buildNextModule && completed.modules[next]) {
-    completed.modules[next] = realisticModule(
+    completed.modules[next] = (current.realistic === 2 ? realisticModuleV2 : realisticModule)(
       completed.modules[next]!,
       completed.modules[next - 1] ?? [],
       current.seed,

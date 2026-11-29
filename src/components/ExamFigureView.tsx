@@ -23,6 +23,8 @@ function describe(figure: ExamFigure) {
   switch (figure.kind) {
     case "bars":
       return `Bar graph titled ${figure.title}: ${figure.bars.map((bar) => `${bar.label}, ${bar.value}`).join("; ")}.`;
+    case "table":
+      return `Table titled ${figure.title}.`;
     case "scatter":
       return `Scatterplot of ${figure.yLabel} against ${figure.xLabel} with ${figure.points.length} points and a line of best fit, y = ${figure.slope}x + ${figure.intercept}.`;
     case "right-triangle":
@@ -71,8 +73,20 @@ function describe(figure: ExamFigure) {
   }
 }
 
+/** Up to five evenly spaced round-number ticks from 0 to max. */
+function niceTicks(max: number) {
+  const raw = max / 4;
+  const power = 10 ** Math.floor(Math.log10(raw || 1));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * power).find((s) => s >= raw) ?? raw;
+  const ticks: number[] = [];
+  for (let t = 0; t <= max + 1e-9; t += step) ticks.push(Number(t.toFixed(4)));
+  return ticks;
+}
+
 function marks(figure: ExamFigure) {
   switch (figure.kind) {
+    case "table":
+      return null;
     case "inscribed-square": {
       const base = 216;
       const vertical = (base * figure.vertical) / figure.base;
@@ -151,9 +165,41 @@ function marks(figure: ExamFigure) {
       );
       const px = (x: number) => 45 + (x / maxX) * 255;
       const py = (y: number) => 155 - (y / maxY) * 135;
+      const xTicks = niceTicks(maxX);
+      const yTicks = niceTicks(maxY);
       return (
         <>
           <path d="M45 15V155H305" />
+          {xTicks.map((t) => (
+            <g key={`x${t}`}>
+              <path d={`M${px(t)} 155v4`} />
+              <text
+                x={px(t)}
+                y={168}
+                textAnchor="middle"
+                fill="currentColor"
+                stroke="none"
+                fontSize="9.5"
+              >
+                {t}
+              </text>
+            </g>
+          ))}
+          {yTicks.map((t) => (
+            <g key={`y${t}`}>
+              <path d={`M41 ${py(t)}h4`} />
+              <text
+                x={38}
+                y={py(t) + 3}
+                textAnchor="end"
+                fill="currentColor"
+                stroke="none"
+                fontSize="9.5"
+              >
+                {t}
+              </text>
+            </g>
+          ))}
           <path
             d={`M${px(0)} ${py(figure.intercept)}L${px(maxX)} ${py(figure.slope * maxX + figure.intercept)}`}
           />
@@ -167,7 +213,7 @@ function marks(figure: ExamFigure) {
               stroke="none"
             />
           ))}
-          <Label x={175} y={176}>
+          <Label x={175} y={182}>
             {figure.xLabel}
           </Label>
           <Label x={48} y={12} anchor="start">
@@ -322,7 +368,7 @@ function marks(figure: ExamFigure) {
           <Label x={228} y={130}>
             {figure.angles[1]}
           </Label>
-          <Label x={130} y={60}>
+          <Label x={141} y={76}>
             {figure.angles[2]}
           </Label>
         </>
@@ -343,6 +389,45 @@ function marks(figure: ExamFigure) {
 }
 
 export function ExamFigureView({ figure }: { figure: ExamFigure }) {
+  if (figure.kind === "table") {
+    return (
+      <figure className="my-4 w-full max-w-[460px] overflow-x-auto">
+        <figcaption className="mb-1 text-center text-sm font-semibold">{figure.title}</figcaption>
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr>
+              {figure.columns.map((column, index) => (
+                <th
+                  key={index}
+                  scope="col"
+                  className="border border-current/40 px-2 py-1 text-center"
+                >
+                  {column}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {figure.rows.map((row) => (
+              <tr key={row.label}>
+                <th
+                  scope="row"
+                  className="border border-current/40 px-2 py-1 text-left font-medium"
+                >
+                  {row.label}
+                </th>
+                {row.values.map((value, index) => (
+                  <td key={index} className="border border-current/40 px-2 py-1 text-center">
+                    {value}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </figure>
+    );
+  }
   const data = figure.kind === "bars" || figure.kind === "scatter";
   return (
     <figure className="my-4 w-full max-w-[360px]">
