@@ -254,6 +254,7 @@ export function auditEnglish(modules: ModuleSample[]) {
       ) / hardModules.length
     : 100;
   add("hard Module 2 is hard", 5, hardScore, "≥50% advanced");
+  add("easy Module 2 is easier", 5, easyScore(modules), "≤25% advanced after a weaker Module 1");
 
   return finish(criteria, artifacts);
 }
@@ -345,8 +346,24 @@ export function auditMath(modules: ModuleSample[]) {
       ) / hardModules.length
     : 100;
   add("hard Module 2 is hard", 10, hardScore, "≥40% advanced");
+  add("easy Module 2 is easier", 5, easyScore(modules), "≤25% advanced after a weaker Module 1");
 
   return finish(criteria, odd);
+}
+
+/** The easier second module should be mostly foundation and standard questions. */
+function easyScore(modules: ModuleSample[]) {
+  const easy = modules.filter((m) => m.moduleNumber === 2 && !m.hard);
+  if (!easy.length) return 100;
+  return (
+    easy.reduce((s, m) => {
+      const share = pct(
+        m.questions.filter((q) => q.difficulty === "advanced").length,
+        m.questions.length,
+      );
+      return s + clamp(100 - 4 * Math.max(0, share - 25));
+    }, 0) / easy.length
+  );
 }
 
 function finish(criteria: Criterion[], flagged: ExamQuestion[]) {

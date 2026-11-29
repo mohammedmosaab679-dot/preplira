@@ -50,6 +50,8 @@ const sittings: [string, () => ExamState, boolean][] = [
   ["adaptive full 150 weak", () => createAdaptiveExam("full", 150, 0), false],
   ["adaptive english 40 strong", () => createAdaptiveSectionExam("rw", 40, 0), true],
   ["adaptive math 60 strong", () => createAdaptiveSectionExam("math", 60, 0), true],
+  ["adaptive english 70 weak", () => createAdaptiveSectionExam("rw", 70, 0), false],
+  ["adaptive math 80 weak", () => createAdaptiveSectionExam("math", 80, 0), false],
   ["new questions 40", () => createFreshExam(40, 0), true],
   ["new questions 155", () => createFreshExam(155, 0), true],
 ];

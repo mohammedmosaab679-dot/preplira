@@ -70,6 +70,7 @@ const MATH_SKILLS = [
   "Problem-Solving and Data Analysis",
   "Geometry and Trigonometry",
 ] as const;
+const EASY_PATH_ADVANCED = 3;
 const DIFFICULTY_RANK: Record<Difficulty, number> = { foundation: 0, standard: 1, advanced: 2 };
 
 const mix = (...parts: number[]) =>
@@ -187,13 +188,18 @@ export function realisticModuleV2(
   const seen = new Set(previous.map(practicePromptKey));
   const families = new Set<string>();
   const used = new Set<string>();
+  const fresh = (q: ExamQuestion) =>
+    !seen.has(practicePromptKey(q)) && !used.has(q.id) && !families.has(practiceFamily(q));
+  // The easier second module (after a weaker first module) allows only a few advanced questions.
+  const easy = moduleNumber === 2 && !hard;
+  let advancedLeft = easy ? EASY_PATH_ADVANCED : Infinity;
+  const allowed = (q: ExamQuestion) => q.difficulty !== "advanced" || advancedLeft > 0;
   const take = (q: ExamQuestion) => {
     seen.add(practicePromptKey(q));
     families.add(practiceFamily(q));
     used.add(q.id);
+    if (q.difficulty === "advanced") advancedLeft--;
   };
-  const fresh = (q: ExamQuestion) =>
-    !seen.has(practicePromptKey(q)) && !used.has(q.id) && !families.has(practiceFamily(q));
   const pickId = (slot: number, original: ExamQuestion | undefined, selected: ExamQuestion) =>
     `realism-v2-${stage}-${slot}-${original?.id ?? "plan"}-pick-${selected.id}`;
 
@@ -205,14 +211,17 @@ export function realisticModuleV2(
     return RW_PLAN.map((type, slot) => {
       const difficulty = difficultyFor(moduleNumber, hard, slot);
       const sameDifficulty = (q: ExamQuestion) => q.difficulty === difficulty;
-      const original = choose(originals, slot, (q) => rwType(q) === type && fresh(q), [
-        sameDifficulty,
-      ]);
+      const original = choose(
+        originals,
+        slot,
+        (q) => rwType(q) === type && fresh(q) && allowed(q),
+        [sameDifficulty],
+      );
       let selected =
         original ??
         (GENERATED_FIRST.has(type)
           ? undefined
-          : choose(pool.get(type) ?? [], mix(seed, stage, slot), fresh, [
+          : choose(pool.get(type) ?? [], mix(seed, stage, slot), (q) => fresh(q) && allowed(q), [
               (q) => !answerIsLongest(q),
               sameDifficulty,
             ]));
@@ -223,9 +232,15 @@ export function realisticModuleV2(
         for (let attempt = 0; attempt < count && !selected; attempt++) {
           const index = (mix(seed, 911) + offset + k + attempt) % count;
           const candidate = satStyleReading(type, index, mix(seed, stage, slot) % 997, difficulty);
-          if (candidate && fresh(candidate)) selected = candidate;
+          if (candidate && fresh(candidate) && allowed(candidate)) selected = candidate;
         }
       }
+      selected ??= choose(
+        pool.get(type) ?? [],
+        mix(seed, stage, slot),
+        (q) => fresh(q) && allowed(q),
+        [],
+      );
       selected ??= choose(pool.get(type) ?? [], mix(seed, stage, slot), fresh, []);
       selected ??= questions[slot] ?? questions[0]!;
       take(selected);
@@ -243,7 +258,7 @@ export function realisticModuleV2(
   const chosen: { q: ExamQuestion; original?: ExamQuestion | undefined }[] = [];
   for (const q of questions) {
     const domain = mathDomain(q);
-    if (mathFits(q) && counts[domain]! < targets[domain]! && fresh(q)) {
+    if (mathFits(q) && counts[domain]! < targets[domain]! && fresh(q) && allowed(q)) {
       take(q);
       counts[domain]!++;
       chosen.push({ q, original: q });
@@ -254,10 +269,15 @@ export function realisticModuleV2(
       const slot = chosen.length;
       const typed = chosen.filter(({ q }) => q.input === "number").length;
       const difficulty = difficultyFor(moduleNumber, hard, slot);
-      const q = choose(pools[domain]!, mix(seed, stage, slot, domain), fresh, [
-        (c) => c.difficulty === difficulty,
-        (c) => (typed < 5 ? c.input === "number" : c.input === "choice"),
-      ]);
+      const q = choose(
+        pools[domain]!,
+        mix(seed, stage, slot, domain),
+        (c) => fresh(c) && allowed(c),
+        [
+          (c) => c.difficulty === difficulty,
+          (c) => (typed < 5 ? c.input === "number" : c.input === "choice"),
+        ],
+      );
       if (!q) break;
       take(q);
       counts[domain]!++;
@@ -276,7 +296,7 @@ export function realisticModuleV2(
           (mix(seed, stage, i) % 5) + attempt,
           mix(seed, stage, i, attempt) % 9973,
         );
-        if (!fresh(figure)) continue;
+        if (!fresh(figure) || !allowed(figure)) continue;
         take(figure);
         chosen[i] = { q: figure, original: entry.original };
         have++;
