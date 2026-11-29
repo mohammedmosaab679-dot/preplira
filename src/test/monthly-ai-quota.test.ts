@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { AI_MONTHLY_LIMIT } from "@/lib/ai-usage-limit";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   consumeMonthlyAiQuota,
@@ -40,18 +41,18 @@ function database() {
   return { db, rows };
 }
 
-it("caps concurrent requests across all tools at 15 and isolates each user", async () => {
+it("caps concurrent requests across all tools at the monthly limit and isolates each user", async () => {
   const { db, rows } = database();
   const expiry = "2026-02-28T12:00:00Z";
   const results = await Promise.all(
-    Array.from({ length: 40 }, (_, i) =>
+    Array.from({ length: AI_MONTHLY_LIMIT + 25 }, (_, i) =>
       consumeMonthlyAiQuota(db, "student", i % 2 ? "question-assistant" : "chat", expiry),
     ),
   );
-  expect(results.filter(Boolean)).toHaveLength(15);
-  expect(rows.size).toBe(15);
+  expect(results.filter(Boolean)).toHaveLength(AI_MONTHLY_LIMIT);
+  expect(rows.size).toBe(AI_MONTHLY_LIMIT);
   const slots = await monthlyAiSlots("student", expiry);
-  expect(await readMonthlyAiUsage(db, slots.ids, "student")).toHaveLength(15);
+  expect(await readMonthlyAiUsage(db, slots.ids, "student")).toHaveLength(AI_MONTHLY_LIMIT);
   expect(await consumeMonthlyAiQuota(db, "friend", "mistake-lab", expiry)).toBe(true);
 });
 

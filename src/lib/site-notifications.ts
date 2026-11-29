@@ -22,6 +22,13 @@ type SiteNotification = {
 
 const updates: SiteNotification[] = [
   {
+    id: "pro-ai-allowance-30",
+    title: "Pro AI allowance doubled",
+    body: "Pro now includes 30 shared student AI requests per billing month, up from 15, across the AI tutor, drills, review plans, Mistake Lab and Question Assistant.",
+    kind: "Update",
+    to: "/math",
+  },
+  {
     id: "question-assistant-sat-scope",
     title: "Question Assistant focuses on SAT practice",
     body: "Use the Question Assistant for SAT Math, Reading and Writing, and Desmos practice. It now declines programming requests and redirects unrelated tasks to SAT study.",
@@ -31,7 +38,7 @@ const updates: SiteNotification[] = [
   {
     id: "pro-monthly-price-and-ai-allowance",
     title: "Pro pricing and AI allowance",
-    body: "Pro is $9.99 USD per month with 15 shared student AI requests per billing month. Your best crate or lifetime reward can save up to 50%. Checkout opens after payment setup is complete.",
+    body: "Pro is $9.99 USD per month with 30 shared student AI requests per billing month. Your best crate or lifetime reward can save up to 50%. Checkout opens after payment setup is complete.",
     kind: "Update",
     to: "/mock-exam",
   },
