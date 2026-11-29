@@ -115,7 +115,7 @@ const SCATTER_CONTEXTS = [
   },
 ] as const;
 
-function scatter(seed: number): Draft {
+function scatter(seed: number, mode = hash(seed + 9) % 2): Draft {
   const ctx = pick(SCATTER_CONTEXTS, seed);
   const slope = pick([1.5, 2, 2.5, 3, 4, 5], seed + 1);
   const intercept = pick([4, 6, 8, 10, 12, 15], seed + 2);
@@ -131,7 +131,7 @@ function scatter(seed: number): Draft {
     slope,
     intercept,
   };
-  if (hash(seed + 9) % 2 === 0) {
+  if (mode === 0) {
     const x = pick([12, 14, 15, 16], seed + 3);
     const value = slope * x + intercept;
     const wrong: [string, string, string] = [
@@ -151,6 +151,19 @@ function scatter(seed: number): Draft {
       explanation: `Substitute x = ${x}: y = ${slope}(${x}) + ${intercept} = ${value}.`,
       figure,
       difficulty: "standard",
+    };
+  }
+  if (mode === 2) {
+    const offsets = points.map(([x, y]) => [x, y, y - (slope * x + intercept)] as const);
+    const [px, py, residual] = offsets.find(([, , r], k) => r !== 0 && k >= 3) ?? offsets[4]!;
+    const predicted = slope * px + intercept;
+    return {
+      skill: "Problem-Solving and Data Analysis",
+      prompt: `The scatterplot shows the relationship between ${ctx.xs} and ${ctx.ys} for ${ctx.who}, along with the line of best fit, y = ${slope}x + ${intercept}. For the data point whose ${ctx.xs} is ${px}, the actual ${ctx.ys} is ${py}. What is the actual ${ctx.ys} minus the ${ctx.ys} predicted by the line of best fit?`,
+      correct: String(Number(residual.toFixed(2))),
+      explanation: `The line predicts ${slope}(${px}) + ${intercept} = ${predicted}, and ${py} − ${predicted} = ${Number(residual.toFixed(2))}.`,
+      figure,
+      difficulty: "advanced",
     };
   }
   return {
@@ -191,7 +204,7 @@ const BAR_CONTEXTS = [
   },
 ] as const;
 
-function bars(seed: number): Draft {
+function bars(seed: number, mode = hash(seed + 6) % 2): Draft {
   const ctx = pick(BAR_CONTEXTS, seed);
   const total = pick([200, 400, 500, 600], seed + 1);
   // Shares in whole percents that sum to 100.
@@ -207,10 +220,10 @@ function bars(seed: number): Draft {
     title: ctx.title,
     bars: ctx.labels.map((l, k) => ({ label: l, value: values[k]! })),
   };
-  if (hash(seed + 6) % 2 === 0) {
+  if (mode === 0) {
     return {
       skill: "Problem-Solving and Data Analysis",
-      prompt: `The bar graph shows the number of ${ctx.items} in each of four categories. What percent of all the ${ctx.items} shown are in the ${label} category?`,
+      prompt: `The bar graph shows the number of ${ctx.items} in each of four categories. What percent of all the ${ctx.items} are in the ${label} category?`,
       correct: String(shares[target]),
       explanation: `The total is ${total}, so ${values[target]} ÷ ${total} = ${shares[target]! / 100}, or ${shares[target]}%.`,
       figure,
@@ -218,6 +231,23 @@ function bars(seed: number): Draft {
     };
   }
   const other = (target + 1 + (hash(seed + 7) % 3)) % 4;
+  if (mode === 2) {
+    const right = fraction(values[target]!, values[other]!);
+    const flip = fraction(values[other]!, values[target]!);
+    const ofTotal = fraction(values[target]!, total);
+    const sum = fraction(values[target]!, values[target]! + values[other]!);
+    return {
+      skill: "Problem-Solving and Data Analysis",
+      prompt: `The bar graph shows the number of ${ctx.items} in each of four categories. What is the ratio of the number in the ${label} category to the number in the ${ctx.labels[other]} category?`,
+      correct: right.includes("/") ? right.replace("/", " to ") : `${right} to 1`,
+      wrong: [flip, ofTotal, sum].map((v) =>
+        v.includes("/") ? v.replace("/", " to ") : `${v} to 1`,
+      ) as [string, string, string],
+      explanation: `${values[target]} to ${values[other]} simplifies to ${right.replace("/", " to ")}.`,
+      figure,
+      difficulty: "standard",
+    };
+  }
   const ratio = values[target]! / values[other]!;
   const correct = Number.isInteger(ratio * 100) ? String(Math.round((ratio - 1) * 100)) : "";
   if (correct && values[target]! > values[other]!) {
@@ -271,7 +301,7 @@ const TABLE_CONTEXTS = [
   },
 ] as const;
 
-function twoWay(seed: number): Draft {
+function twoWay(seed: number, mode = 0): Draft {
   const ctx = pick(TABLE_CONTEXTS, seed);
   const a = 12 + (hash(seed + 1) % 20);
   const b = 8 + (hash(seed + 2) % 20);
@@ -287,6 +317,19 @@ function twoWay(seed: number): Draft {
       { label: "Total", values: [a + c, b + d, a + b + c + d] },
     ],
   };
+  if (mode === 1) {
+    const total = a + b + c + d;
+    const share = fraction(d, total);
+    return {
+      skill: "Problem-Solving and Data Analysis",
+      prompt: `The table summarizes the results for the ${ctx.person}s in a study. What fraction of all the ${ctx.person}s in the study are in the ${ctx.rows[1]} row and the ${ctx.cols[1]} column?`,
+      correct: share,
+      accepted: [String(Number((d / total).toFixed(4))), String(Number((d / total).toFixed(3)))],
+      explanation: `${d} of the ${total} ${ctx.person}s are in that cell, so the fraction is ${d}/${total} = ${share}.`,
+      figure,
+      difficulty: "standard",
+    };
+  }
   const answer = fraction(c, a + c);
   return {
     skill: "Problem-Solving and Data Analysis",
@@ -299,19 +342,30 @@ function twoWay(seed: number): Draft {
   };
 }
 
-function frequency(seed: number): Draft {
+function frequency(seed: number, mode = hash(seed + 3) % 2): Draft {
   const counts = [1, 2, 3, 4, 5].map((k) => 1 + (hash(seed * 7 + k) % 6));
   const values = [0, 1, 2, 3, 4];
   const n = counts.reduce((s, c) => s + c, 0);
   const sum = counts.reduce((s, c, k) => s + c * values[k]!, 0);
   const subject = pick(
     [
-      { title: "Pets per household", thing: "pets", who: "households on one street" },
-      { title: "Books read in July", thing: "books read", who: "members of a reading club" },
+      {
+        title: "Pets per household",
+        thing: "pets",
+        who: "households on one street",
+        more: "How many of the households have more than 2 pets?",
+      },
+      {
+        title: "Books read in July",
+        thing: "books read",
+        who: "members of a reading club",
+        more: "How many of the members read more than 2 books?",
+      },
       {
         title: "Goals scored per game",
         thing: "goals scored",
         who: "games played by a soccer team",
+        more: "In how many of the games were more than 2 goals scored?",
       },
     ],
     seed + 2,
@@ -324,7 +378,18 @@ function frequency(seed: number): Draft {
   };
   const ordered = values.flatMap((v, k) => Array(counts[k]!).fill(v) as number[]);
   const median = n % 2 ? ordered[(n - 1) / 2]! : (ordered[n / 2 - 1]! + ordered[n / 2]!) / 2;
-  if (Number.isInteger((sum / n) * 100) && hash(seed + 3) % 2 === 0) {
+  if (mode === 2) {
+    const more = counts[3]! + counts[4]!;
+    return {
+      skill: "Problem-Solving and Data Analysis",
+      prompt: `The frequency table shows the number of ${subject.thing} for ${n} ${subject.who}. ${subject.more}`,
+      correct: String(more),
+      explanation: `Add the frequencies for 3 and 4: ${counts[3]} + ${counts[4]} = ${more}.`,
+      figure,
+      difficulty: "foundation",
+    };
+  }
+  if (Number.isInteger((sum / n) * 100) && mode === 0) {
     return {
       skill: "Problem-Solving and Data Analysis",
       prompt: `The frequency table shows the number of ${subject.thing} for ${n} ${subject.who}. What is the mean number of ${subject.thing}?`,
@@ -345,7 +410,7 @@ function frequency(seed: number): Draft {
 }
 
 // ---------- Geometry and Trigonometry ----------
-function rightTriangle(seed: number): Draft {
+function rightTriangle(seed: number, mode = hash(seed + 4) % 3 === 0 ? 1 : 0): Draft {
   const [p, q, r] = pick(
     [
       [3, 4, 5],
@@ -361,7 +426,7 @@ function rightTriangle(seed: number): Draft {
   const labels = [String(a), String(b), String(c)];
   labels[missing] = "x";
   const answer = [a, b, c][missing]!;
-  if (hash(seed + 4) % 3 === 0) {
+  if (mode === 1) {
     return {
       skill: "Geometry and Trigonometry",
       prompt: `In the right triangle shown, the legs have lengths ${a} and ${b}. What is the value of sin θ, where θ is the angle opposite the leg of length ${a}?`,
@@ -436,7 +501,7 @@ function rectangle(seed: number): Draft {
   };
 }
 
-function sector(seed: number): Draft {
+function sector(seed: number, mode = hash(seed + 2) % 2): Draft {
   const r = pick([3, 4, 6, 9, 10, 12], seed);
   const angle = pick([30, 45, 60, 90, 120], seed + 1);
   const areaCoef = (r * r * angle) / 360;
@@ -446,7 +511,7 @@ function sector(seed: number): Draft {
     const [top, bottom] = fraction(Math.round(v * 12), 12).split("/");
     return `${top === "1" ? "" : top}π/${bottom}`;
   };
-  if (hash(seed + 2) % 2 === 0) {
+  if (mode === 0) {
     return {
       skill: "Geometry and Trigonometry",
       prompt: `The circle shown has radius ${r}, and the shaded sector has a central angle of ${angle}°. What is the area of the shaded sector?`,
@@ -484,6 +549,48 @@ export function satStyleMathFigure(domain: 2 | 3, index: number, variant: number
   return toQuestion(
     draft,
     `sat-style-math-${domain}-${index % generators.length}-${variant}`,
+    seed,
+  );
+}
+
+/** Each chart or diagram question type as its own shape, for the v3 realism pass. */
+const DATA_SHAPES: ((seed: number) => Draft)[] = [
+  (s) => scatter(s, 0),
+  (s) => scatter(s, 1),
+  (s) => bars(s, 0),
+  (s) => bars(s, 1),
+  twoWay,
+  (s) => frequency(s, 0),
+  (s) => frequency(s, 1),
+  (s) => scatter(s, 2),
+  (s) => bars(s, 2),
+  (s) => twoWay(s, 1),
+  (s) => frequency(s, 2),
+];
+const GEOMETRY_SHAPES: ((seed: number) => Draft)[] = [
+  (s) => rightTriangle(s, 0),
+  (s) => rightTriangle(s, 1),
+  triangleAngles,
+  parallelLines,
+  rectangle,
+  (s) => sector(s, 0),
+  (s) => sector(s, 1),
+];
+export const SAT_STYLE_FIGURE_SHAPES = {
+  2: DATA_SHAPES.length,
+  3: GEOMETRY_SHAPES.length,
+} as const;
+
+export function satStyleMathFigureShape(
+  domain: 2 | 3,
+  index: number,
+  variant: number,
+): ExamQuestion {
+  const shapes = domain === 2 ? DATA_SHAPES : GEOMETRY_SHAPES;
+  const seed = variant * 104729 + index * 7919 + domain;
+  return toQuestion(
+    shapes[index % shapes.length]!(seed),
+    `sat-style-math-${domain}-${10 + (index % shapes.length)}-${variant}`,
     seed,
   );
 }

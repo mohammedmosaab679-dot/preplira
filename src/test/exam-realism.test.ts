@@ -82,3 +82,21 @@ it("retains old saved sessions and routes lower performance to easier second mod
   expect(initial.realistic).toBeUndefined();
   expect(initial.modules[3]!.every((q) => !q.id.startsWith("realism-v1-"))).toBe(true);
 });
+
+it("still verifies credits for sittings started under realism v2", { timeout: 120000 }, () => {
+  let exam = prepareRealisticExam(createFreeExam("full", 33, 0), 2);
+  while (exam.stage < 5) {
+    for (const q of exam.modules[exam.stage] ?? []) exam.answers[q.id] = q.answer;
+    exam = advanceExam(exam, 0);
+  }
+  const questions = examQuestions(exam);
+  expect(questions.every((q) => q.id.startsWith("realism-v2-"))).toBe(true);
+  const grade = gradeCreditExam({
+    mode: exam.mode!,
+    seed: exam.seed,
+    adaptive: exam.adaptive !== false,
+    answers: exam.answers,
+    questionIds: questions.map((q) => q.id),
+  });
+  expect(grade.correct).toBe(questions.length);
+});

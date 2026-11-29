@@ -39,11 +39,13 @@ export function gradeCreditExam(input: {
   questionIds: string[];
 }) {
   const ids = new Set(input.questionIds);
-  const realismVersion = input.questionIds.some((id) => id.startsWith("realism-v2-"))
-    ? 2
-    : input.questionIds.some((id) => id.startsWith("realism-v1-"))
-      ? 1
-      : 0;
+  const realismVersion = input.questionIds.some((id) => id.startsWith("realism-v3-"))
+    ? 3
+    : input.questionIds.some((id) => id.startsWith("realism-v2-"))
+      ? 2
+      : input.questionIds.some((id) => id.startsWith("realism-v1-"))
+        ? 1
+        : 0;
   const realistic = realismVersion > 0;
   const solidGeometry = input.questionIds.some(isPackGeometryQuestion)
     ? 2
@@ -84,7 +86,7 @@ export function gradeCreditExam(input: {
           : expandedExamFromSeed(input.mode, input.seed);
       if (expanded) {
         yield {
-          ...(realistic ? prepareRealisticExam(expanded, realismVersion as 1 | 2) : expanded),
+          ...(realistic ? prepareRealisticExam(expanded, realismVersion as 1 | 2 | 3) : expanded),
           answers: input.answers,
         };
         return;
@@ -98,14 +100,14 @@ export function gradeCreditExam(input: {
         true,
         true,
       );
-      if (realistic) exam = prepareRealisticExam(exam, realismVersion as 1 | 2);
+      if (realistic) exam = prepareRealisticExam(exam, realismVersion as 1 | 2 | 3);
       exam.answers = input.answers;
       while (exam.stage < 5) exam = advanceExam(exam, 0);
       yield exam;
       return;
     }
     const rotated = input.questionIds.some((id) =>
-      /(?:^|realism-v[12]-\d-\d+-)(rw-rotation|math-family-rotation)-/.test(id),
+      /(?:^|realism-v[123]-\d-\d+-)(rw-rotation|math-family-rotation)-/.test(id),
     );
     for (const varied of rotated ? [true] : [false, true]) {
       const catalog = input.adaptive
@@ -114,7 +116,7 @@ export function gradeCreditExam(input: {
           expandedExamFromSeed(input.mode, input.seed, varied));
       if (catalog) {
         yield {
-          ...(realistic ? prepareRealisticExam(catalog, realismVersion as 1 | 2) : catalog),
+          ...(realistic ? prepareRealisticExam(catalog, realismVersion as 1 | 2 | 3) : catalog),
           answers: input.answers,
         };
         continue;
@@ -129,7 +131,7 @@ export function gradeCreditExam(input: {
         : versions;
       for (const version of candidates) {
         let exam = createExam(input.mode, 0, input.adaptive, input.seed, version, varied);
-        if (realistic) exam = prepareRealisticExam(exam, realismVersion as 1 | 2);
+        if (realistic) exam = prepareRealisticExam(exam, realismVersion as 1 | 2 | 3);
         exam.answers = input.answers;
         while (exam.stage < 5) exam = advanceExam(exam, 0);
         yield exam;

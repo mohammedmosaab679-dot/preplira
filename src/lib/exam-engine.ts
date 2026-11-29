@@ -2,6 +2,19 @@ import { isMathGeometry, mathHash } from "./varied-math";
 import { PACK_GEOMETRY_QUESTIONS } from "./geometry-practice-questions";
 import { realisticModule } from "./exam-realism";
 import { realisticModuleV2 } from "./exam-realism-v2";
+import type { ExamQuestion as RealismQuestion } from "./exam-bank";
+
+/** The module pass for each realism version; saved sittings keep the version they started with. */
+function realismPass(version: 1 | 2 | 3) {
+  if (version === 1) return realisticModule;
+  return (
+    questions: RealismQuestion[],
+    previous: RealismQuestion[],
+    seed: number,
+    stage: number,
+    hard: boolean,
+  ) => realisticModuleV2(questions, previous, seed, stage, hard, version);
+}
 import { SOLID_GEOMETRY_QUESTIONS } from "./solid-geometry-questions";
 import type { Confidence } from "./confidence";
 import { moduleRotationKey, varyMathModule, varyReadingModule } from "./exam-module-rotation";
@@ -44,7 +57,7 @@ export type ExamState = {
   variedModules?: true;
   sourcedPractice?: true;
   solidGeometry?: true | 2;
-  realistic?: true | 2;
+  realistic?: true | 2 | 3;
   stage: number;
   mode?: ExamMode;
   modules: Record<string, ExamQuestion[]>;
@@ -368,9 +381,9 @@ export function markForSolidGeometry(exam: ExamState): ExamState {
 }
 
 /** Realism pass for a newly started session; version 1 is kept for re-grading older sittings. */
-export function prepareRealisticExam(exam: ExamState, version: 1 | 2 = 2): ExamState {
+export function prepareRealisticExam(exam: ExamState, version: 1 | 2 | 3 = 3): ExamState {
   if (exam.privatePaper || exam.realistic) return exam;
-  const pass = version === 2 ? realisticModuleV2 : realisticModule;
+  const pass = realismPass(version);
   const modules = { ...exam.modules };
   for (const stage of [0, 1, 3, 4]) {
     if (!modules[stage]) continue;
@@ -382,7 +395,7 @@ export function prepareRealisticExam(exam: ExamState, version: 1 | 2 = 2): ExamS
       stage === 1 || stage === 4,
     );
   }
-  const revised: ExamState = { ...exam, realistic: version === 2 ? 2 : true, modules };
+  const revised: ExamState = { ...exam, realistic: version === 1 ? true : version, modules };
   delete revised.solidGeometry;
   return revised;
 }
@@ -496,7 +509,7 @@ export function advanceExam(current: ExamState, now = Date.now()): ExamState {
       ? applyExamSolidGeometry(nextExam, current.solidGeometry)
       : nextExam;
   if (current.realistic && buildNextModule && completed.modules[next]) {
-    completed.modules[next] = (current.realistic === 2 ? realisticModuleV2 : realisticModule)(
+    completed.modules[next] = realismPass(current.realistic === true ? 1 : current.realistic)(
       completed.modules[next]!,
       completed.modules[next - 1] ?? [],
       current.seed,

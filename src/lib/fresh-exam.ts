@@ -925,3 +925,5 @@ export function supplementaryReadingQuestion(
 }
 
 export const FRESH_MATH_FAMILY_COUNT = () => MULTI_STEP.length;
+/** Multi-step Module 2 families, reused as additional shapes by the realism pass. */
+export const freshMultiStepFamilies = () => MULTI_STEP;

@@ -12,6 +12,7 @@ import {
 } from "@/lib/exam-engine";
 import { ADAPTIVE_HARD_CUTOFFS } from "@/lib/exam-bank";
 import { auditEnglish, auditMath, type ModuleSample } from "@/lib/realism-audit";
+import { mathShapeKey } from "@/lib/math-shapes";
 
 /** Plays a sitting the way a student would: strong students answer correctly, weak ones do not. */
 function sit(start: ExamState, strong: boolean) {
@@ -80,5 +81,39 @@ describe("Digital SAT realism audit", { timeout: 600000 }, () => {
   });
   it("Math modules score at least 92", () => {
     expect(mathAudit.score).toBeGreaterThanOrEqual(92);
+  });
+});
+
+describe("Variety across exams and contrast between modules", { timeout: 900000 }, () => {
+  const sittings = Array.from({ length: 20 }, (_, i) => {
+    const modules: Record<number, ModuleSample["questions"]> = {};
+    let exam = prepareRealisticExam(createFreeExam("full", (i + 1) * 13, 0));
+    while (exam.stage < 5) {
+      modules[exam.stage] = exam.modules[exam.stage] ?? [];
+      for (const q of modules[exam.stage]!) exam.answers[q.id] = q.answer;
+      exam = advanceExam(exam, 0);
+    }
+    return modules;
+  });
+  const advancedShare = (questions: ModuleSample["questions"]) =>
+    (100 * questions.filter((q) => q.difficulty === "advanced").length) / questions.length;
+
+  it("never repeats a Math question shape within an exam", () => {
+    for (const modules of sittings) {
+      const math = [...modules[3]!, ...modules[4]!];
+      expect(new Set(math.map(mathShapeKey)).size).toBe(math.length);
+    }
+  });
+  it("keeps every Math shape out of most exams", () => {
+    const counts = new Map<string, number>();
+    for (const modules of sittings)
+      for (const key of new Set([...modules[3]!, ...modules[4]!].map(mathShapeKey)))
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+    expect(Math.max(...counts.values())).toBeLessThanOrEqual(12);
+  });
+  it("makes the hard English Module 2 clearly harder than Module 1", () => {
+    for (const modules of sittings) {
+      expect(advancedShare(modules[1]!) - advancedShare(modules[0]!)).toBeGreaterThanOrEqual(30);
+    }
   });
 });

@@ -12,6 +12,7 @@ import {
 } from "./realism-audit";
 import { REVIEWED_PRACTICE } from "./reviewed-practice";
 import { satStyleMathFigure } from "./sat-style-math";
+import { mathShapeKey, mathShapes } from "./math-shapes";
 import {
   canonicalRwSkill,
   SAT_STYLE_TYPES,
@@ -71,6 +72,16 @@ const MATH_SKILLS = [
   "Geometry and Trigonometry",
 ] as const;
 const EASY_PATH_ADVANCED = 3;
+const MODULE_ONE_ADVANCED = 9;
+const HARD_PATH_EASIER = 4;
+const READING_TYPES = new Set<RwType>([
+  "words",
+  "structure",
+  "cross-text",
+  "central",
+  "evidence-text",
+  "inference",
+]);
 const DIFFICULTY_RANK: Record<Difficulty, number> = { foundation: 0, standard: 1, advanced: 2 };
 
 const mix = (...parts: number[]) =>
@@ -182,8 +193,10 @@ export function realisticModuleV2(
   seed: number,
   stage: number,
   hard: boolean,
+  version: 2 | 3 = 2,
 ): ExamQuestion[] {
   if (!questions.length) return questions;
+  const v3 = version === 3;
   const moduleNumber = stage === 1 || stage === 4 ? 2 : 1;
   const seen = new Set(previous.map(practicePromptKey));
   const families = new Set<string>();
@@ -192,16 +205,24 @@ export function realisticModuleV2(
     !seen.has(practicePromptKey(q)) && !used.has(q.id) && !families.has(practiceFamily(q));
   // The easier second module (after a weaker first module) allows only a few advanced questions.
   const easy = moduleNumber === 2 && !hard;
-  let advancedLeft = easy ? EASY_PATH_ADVANCED : Infinity;
-  const allowed = (q: ExamQuestion) => q.difficulty !== "advanced" || advancedLeft > 0;
+  let advancedLeft = easy
+    ? EASY_PATH_ADVANCED
+    : v3 && moduleNumber === 1
+      ? MODULE_ONE_ADVANCED
+      : Infinity;
+  // v3: the harder second module allows only a few questions below advanced.
+  let easierLeft = v3 && moduleNumber === 2 && hard ? HARD_PATH_EASIER : Infinity;
+  const allowed = (q: ExamQuestion) =>
+    q.difficulty === "advanced" ? advancedLeft > 0 : easierLeft > 0;
   const take = (q: ExamQuestion) => {
     seen.add(practicePromptKey(q));
     families.add(practiceFamily(q));
     used.add(q.id);
     if (q.difficulty === "advanced") advancedLeft--;
+    else easierLeft--;
   };
   const pickId = (slot: number, original: ExamQuestion | undefined, selected: ExamQuestion) =>
-    `realism-v2-${stage}-${slot}-${original?.id ?? "plan"}-pick-${selected.id}`;
+    `realism-v${version}-${stage}-${slot}-${original?.id ?? "plan"}-pick-${selected.id}`;
 
   if (stage < 2) {
     const pool = readingByType();
@@ -211,20 +232,31 @@ export function realisticModuleV2(
     return RW_PLAN.map((type, slot) => {
       const difficulty = difficultyFor(moduleNumber, hard, slot);
       const sameDifficulty = (q: ExamQuestion) => q.difficulty === difficulty;
+      const reading = READING_TYPES.has(type);
+      const suitedLength = (q: ExamQuestion) =>
+        !v3 || !reading
+          ? true
+          : moduleNumber === 2 && hard
+            ? passageWords(q) >= 70
+            : passageWords(q) <= 90;
       const original = choose(
         originals,
         slot,
         (q) => rwType(q) === type && fresh(q) && allowed(q),
-        [sameDifficulty],
+        v3 ? [sameDifficulty, suitedLength] : [sameDifficulty],
       );
       let selected =
         original ??
         (GENERATED_FIRST.has(type)
           ? undefined
-          : choose(pool.get(type) ?? [], mix(seed, stage, slot), (q) => fresh(q) && allowed(q), [
-              (q) => !answerIsLongest(q),
-              sameDifficulty,
-            ]));
+          : choose(
+              pool.get(type) ?? [],
+              mix(seed, stage, slot),
+              (q) => fresh(q) && allowed(q),
+              v3
+                ? [(q) => !answerIsLongest(q), sameDifficulty, suitedLength]
+                : [(q) => !answerIsLongest(q), sameDifficulty],
+            ));
       if (!selected && SAT_STYLE_TYPES.includes(type)) {
         const k = generated.get(type) ?? 0;
         generated.set(type, k + 1);
@@ -252,6 +284,16 @@ export function realisticModuleV2(
     });
   }
 
+  if (v3)
+    return shapeMathModule(
+      seed,
+      stage,
+      moduleNumber,
+      hard,
+      previous,
+      { fresh, allowed, take },
+      pickId,
+    );
   const pools = mathByDomain();
   const targets = [8, 8, 3, 3];
   const counts = [0, 0, 0, 0];
@@ -316,5 +358,100 @@ export function realisticModuleV2(
       skill: MATH_SKILLS[mathDomain(q)],
       diagramSourceId: q.diagramSourceId ?? q.id,
       id: pickId(slot, original, q),
+    }));
+}
+
+const hashText = (text: string) => {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619) >>> 0;
+  return h;
+};
+
+/**
+ * v3 Math: every question comes from a different shape, shapes are ranked in a seeded order per
+ * exam (so exams differ), Module 2 never reuses a Module 1 shape, and each module keeps the
+ * domain mix, four figures, about a quarter typed answers and an easy-to-hard order.
+ */
+function shapeMathModule(
+  seed: number,
+  stage: number,
+  moduleNumber: 1 | 2,
+  hard: boolean,
+  previous: ExamQuestion[],
+  rules: {
+    fresh: (q: ExamQuestion) => boolean;
+    allowed: (q: ExamQuestion) => boolean;
+    take: (q: ExamQuestion) => void;
+  },
+  pickId: (slot: number, original: ExamQuestion | undefined, selected: ExamQuestion) => string,
+): ExamQuestion[] {
+  const catalog = mathShapes(mathByDomain().flat());
+  const usedShapes = new Set(previous.map(mathShapeKey));
+  const domains = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3] as const;
+  const order = domains
+    .map((domain, index) => ({ domain, rank: mix(seed, stage, index, 77) }))
+    .sort((a, b) => a.rank - b.rank);
+  const figuresLeft = { 2: 2, 3: 2 } as Record<number, number>;
+  const chosen: ExamQuestion[] = [];
+  order.forEach(({ domain }, slot) => {
+    const difficulty = difficultyFor(moduleNumber, hard, slot);
+    const typed = slot % 4 === 1;
+    const needFigure = (figuresLeft[domain] ?? 0) > 0;
+    // Chart and diagram shapes are few, so they rotate evenly: each exam starts the cycle at a
+    // different point. Other shapes are ranked in a seeded random order.
+    const figureShapes = catalog[domain]!.filter((shape) => shape.figure);
+    const start = mix(seed, domain, 5) % Math.max(1, figureShapes.length);
+    const ranked = catalog[domain]!.filter((shape) => !usedShapes.has(shape.key))
+      .map((shape) => ({
+        shape,
+        rank:
+          needFigure && shape.figure
+            ? (figureShapes.indexOf(shape) - start + figureShapes.length) % figureShapes.length
+            : 1000 + (mix(seed, hashText(shape.key)) % 1_000_000),
+      }))
+      .sort((a, b) => a.rank - b.rank)
+      .map(({ shape }) => shape);
+    const tiers = [
+      (s: (typeof ranked)[number]) => (!needFigure || s.figure) && s.difficulties.has(difficulty),
+      (s: (typeof ranked)[number]) => !needFigure || s.figure,
+      () => true,
+    ];
+    // Last resort ignores the difficulty budget so a module is never short.
+    for (const [tier, relaxed] of [
+      ...tiers.map((t) => [t, false] as const),
+      [() => true, true] as const,
+    ]) {
+      let picked: ExamQuestion | undefined;
+      for (const shape of ranked.filter(tier)) {
+        const q = shape.make(
+          mix(seed, stage, slot, hashText(shape.key)) % 100003,
+          difficulty,
+          typed,
+        );
+        if (q && mathFits(q) && rules.fresh(q) && (relaxed || rules.allowed(q))) {
+          picked = q;
+          usedShapes.add(shape.key);
+          break;
+        }
+      }
+      if (picked) {
+        rules.take(picked);
+        if (needFigure && rendersDiagram(picked)) figuresLeft[domain]!--;
+        chosen.push(picked);
+        return;
+      }
+    }
+  });
+  return chosen
+    .map((q, index) => ({ q, index }))
+    .sort(
+      (a, b) =>
+        DIFFICULTY_RANK[a.q.difficulty] - DIFFICULTY_RANK[b.q.difficulty] || a.index - b.index,
+    )
+    .map(({ q }, slot) => ({
+      ...q,
+      skill: MATH_SKILLS[mathDomain(q)],
+      diagramSourceId: q.diagramSourceId ?? q.id,
+      id: pickId(slot, undefined, q),
     }));
 }
