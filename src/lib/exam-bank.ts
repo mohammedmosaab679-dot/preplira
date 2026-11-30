@@ -59,14 +59,22 @@ export type ExamFigure =
       slope: number;
       intercept: number;
     }
-  | { kind: "right-triangle"; vertical: string; base: string; hypotenuse: string; incircle?: true }
+  | {
+      kind: "right-triangle";
+      vertical: string;
+      base: string;
+      hypotenuse: string;
+      incircle?: true;
+      altitudeSegments?: [string, string];
+    }
   | { kind: "inscribed-square"; vertical: number; base: number }
-  | { kind: "cone"; radius: string; height: string; slant: string }
+  | { kind: "cone"; radius: string; height: string; slant: string; cutRatio?: number }
   | { kind: "square-pyramid"; side: string; slant: string }
   | { kind: "right-tetrahedron"; legs: [string, string]; height: string }
   | { kind: "rectangle"; length: string; width: string }
   | { kind: "sector"; radius: string; angle: number }
   | { kind: "circle"; radius: string }
+  | { kind: "annulus-chord"; chord: string }
   | { kind: "chord-triangle"; centerBelowChord: boolean; radius: string; offsetRatio: number }
   | { kind: "triangle"; angles: [string, string, string] }
   | { kind: "parallel"; first: string; second: string };

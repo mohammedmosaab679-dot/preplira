@@ -28,6 +28,11 @@ it("checks every public free and adaptive form, including both adaptive routes",
     const expected = e.mode === "full" ? 98 : e.mode === "math" ? 44 : 54;
     if (qs.length !== expected || new Set(qs.map(practicePromptKey)).size !== expected)
       failures.push(label + " count/duplicate");
+    if (
+      e.mode !== "rw" &&
+      qs.filter((q) => q.section === "math" && q.input === "number").length !== 11
+    )
+      failures.push(label + " typed-answer count");
     for (const q of qs) {
       maxId = Math.max(maxId, q.id.length);
       if (

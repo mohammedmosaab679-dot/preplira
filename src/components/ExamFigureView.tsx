@@ -31,6 +31,8 @@ function describe(figure: ExamFigure) {
     case "scatter":
       return `Scatterplot of ${figure.yLabel} against ${figure.xLabel} with ${figure.points.length} points and a line of best fit, y = ${figure.slope}x + ${figure.intercept}.`;
     case "right-triangle":
+      if (figure.altitudeSegments)
+        return `Right triangle with an altitude to its hypotenuse, dividing it into segments ${figure.altitudeSegments.join(" and ")}.`;
       if (figure.incircle)
         return `Right triangle with legs ${figure.vertical} and ${figure.base}. A circle touches all three sides.`;
       return `Right triangle with legs ${figure.vertical} and ${figure.base} and hypotenuse ${figure.hypotenuse}.`;
@@ -67,6 +69,8 @@ function describe(figure: ExamFigure) {
       return `Circle with radius ${figure.radius} and a shaded sector with a central angle of ${figure.angle} degrees.`;
     case "circle":
       return `Circle with radius ${figure.radius}.`;
+    case "annulus-chord":
+      return `Two concentric circles. A chord of the outer circle, length ${figure.chord}, is tangent to the inner circle. A perpendicular radius meets its midpoint.`;
     case "chord-triangle":
       return `Circle with center C and radius ${figure.radius}. A horizontal chord PQ lies ${figure.centerBelowChord ? "above" : "below"} C. Segments CP and CQ form a triangle.`;
     case "triangle":
@@ -237,6 +241,20 @@ function marks(figure: ExamFigure) {
                 : "M80 28V138H250Z M80 126H92V138"
             }
           />
+          {figure.altitudeSegments && (
+            <>
+              <path
+                d="M80 138L130.17 60.46 M125.81 67.18L132.53 71.54L136.89 64.82"
+                strokeDasharray="4 3"
+              />
+              <Label x={94} y={41}>
+                {figure.altitudeSegments[0]}
+              </Label>
+              <Label x={210} y={93}>
+                {figure.altitudeSegments[1]}
+              </Label>
+            </>
+          )}
           {figure.incircle && <circle cx="117.5" cy="100.5" r="37.5" />}
           <Label x={60} y={88}>
             {figure.vertical}
@@ -253,6 +271,12 @@ function marks(figure: ExamFigure) {
       return (
         <>
           <path d="M68 132L160 22L252 132 M68 132a92 20 0 0 0 184 0" />
+          {figure.cutRatio && (
+            <path
+              d={`M${160 - 92 * figure.cutRatio} ${22 + 110 * figure.cutRatio}H${160 + 92 * figure.cutRatio}`}
+              strokeDasharray="4 3"
+            />
+          )}
           <path d="M68 132a92 20 0 0 1 184 0 M160 22V132H252" strokeDasharray="5 4" />
           <Label x={150} y={90} anchor="end">
             {figure.height}
@@ -340,6 +364,22 @@ function marks(figure: ExamFigure) {
           <circle cx="160" cy="80" r="2.8" fill="currentColor" stroke="none" />
           <Label x={191} y={73}>
             {figure.radius}
+          </Label>
+        </>
+      );
+    case "annulus-chord":
+      return (
+        <>
+          <circle cx="160" cy="87" r="65" />
+          <circle cx="160" cy="87" r="39" />
+          <path d="M108 48H212 M108 48L160 87L212 48 M160 87V48" />
+          <path d="M160 58H170V48" />
+          <circle cx="160" cy="87" r="2.5" fill="currentColor" />
+          <Label x={160} y={38}>
+            {figure.chord}
+          </Label>
+          <Label x={160} y={106}>
+            C
           </Label>
         </>
       );

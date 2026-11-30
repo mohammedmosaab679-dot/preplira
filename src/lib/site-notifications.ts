@@ -22,6 +22,13 @@ type SiteNotification = {
 
 const updates: SiteNotification[] = [
   {
+    id: "math-pool-variety-v9",
+    title: "Broader Math practice with more reasoning",
+    body: "New exam sessions use 36 additional Math families, move routine operations into medium practice, and include 11 typed answers per Math section. The existing rotation and within-test repeat checks stay in place. English content and saved exams retain their versions.",
+    kind: "Update",
+    to: "/mock-exam",
+  },
+  {
     id: "exam-graph-reasoning-v6",
     title: "Graph choices and closer reading",
     body: "New free and adaptive sessions draw on 18 additional original English passages and 17 Math families, covering graph choices, mixtures, extraneous roots, median bounds, transformed zeros and geometry. English alternatives test scope, evidence and qualifications. Saved sittings keep their original version.",
