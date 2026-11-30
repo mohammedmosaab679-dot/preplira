@@ -286,7 +286,7 @@ export function realisticModuleV2(
   const v5 = version >= 5;
   const v6 = version >= 6;
   // v7: nothing a student reads repeats within a test, even with new names or numbers.
-  const tracker = version >= 7 ? distinctTracker(previous) : undefined;
+  const tracker = version >= 7 ? distinctTracker(previous, version >= 10) : undefined;
   const distinct = (q: ExamQuestion) => !tracker || tracker.accepts(q);
   const moduleNumber = stage === 1 || stage === 4 ? 2 : 1;
   const seen = new Set(previous.map(practicePromptKey));
@@ -633,12 +633,17 @@ function shapeMathModule(
     number
   >;
   const chosen: ExamQuestion[] = [];
+  const formNumber = seed % 104729 === 0 ? seed / 104729 : seed;
   order.forEach(({ domain }, slot) => {
     // v8: fewer easy questions in Module 1, and typed answers no longer fall on the easy slots.
     const difficulty: Difficulty =
-      v8 && moduleNumber === 1 && slot % 8 === 5
-        ? "standard"
-        : difficultyFor(moduleNumber, hard, slot);
+      // v10 difficulty review: one additional hard slot on two of every five Module 1 forms.
+      // This changes the difficulty budget only; the variety ranking and recent-use walk are intact.
+      version >= 10 && moduleNumber === 1 && slot === 2 && formNumber % 5 < 2
+        ? "advanced"
+        : v8 && moduleNumber === 1 && slot % 8 === 5
+          ? "standard"
+          : difficultyFor(moduleNumber, hard, slot);
     const typedSlot = v8 ? (moduleNumber === 1 ? 2 : hard ? 3 : 1) : 1;
     // About a quarter typed answers: slots 1, 5, 9, 13, 17 and 21 ask for one; elsewhere a typed
     // question is accepted only while the module still has fewer than five.

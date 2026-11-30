@@ -267,7 +267,7 @@ const form: Short[] = [
     "Opening with “No sooner” requires inverted word order.",
   ],
   [
-    "a",
+    "s",
     "The sculptor's studio is open to visitors on Sundays, but the visitors, many of whom expect to see the artist at work, rarely notice that ___ on every other day of the week.",
     "she works",
     "it works",
@@ -366,7 +366,7 @@ const form: Short[] = [
     "The past perfect tense of “lie,” meaning to rest, is “had lain.”",
   ],
   [
-    "a",
+    "s",
     "Of the two bridges that cross the gorge, the one built in 1850 is admired for its arches, while the other, though ___, is seldom photographed.",
     "taller",
     "tallest",
@@ -558,7 +558,7 @@ const transitions: Short[] = [
     "The sentence moves from past to present.",
   ],
   [
-    "a",
+    "s",
     "The survey found that commuters preferred the faster of the two proposed routes. It found, ___ that most of those commuters did not know the slower route would cost them half as much.",
     "moreover,",
     "instead,",
@@ -567,7 +567,7 @@ const transitions: Short[] = [
     "A second finding is added.",
   ],
   [
-    "a",
+    "s",
     "Early calculators were sold as replacements for skilled clerks. ___ they created a demand for clerks who could check the machines' results, and employment in the offices that bought them rose.",
     "In practice, however,",
     "For this reason,",
@@ -576,7 +576,7 @@ const transitions: Short[] = [
     "The actual effect contrasts with the advertised one.",
   ],
   [
-    "a",
+    "s",
     "A poem may be difficult because its subject is difficult. ___ its subject may be perfectly simple and its difficulty the result of a poet's wish to make us look at it twice.",
     "Or",
     "Thus",

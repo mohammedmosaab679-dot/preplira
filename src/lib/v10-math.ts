@@ -36,7 +36,7 @@ const near = (a: number, b: number) => Math.abs(a - b) < 1e-9;
 
 export const V10_MATH: ShapeFamily[] = [
   // ---------- Algebra, advanced ----------
-  F("free-months", 0, "a", (r) => {
+  F("free-months", 0, "s", (r) => {
     const d = r.int(2, 5),
       m = r.int(3, 6),
       k = r.int(2, 4),
@@ -51,7 +51,7 @@ export const V10_MATH: ShapeFamily[] = [
       a * (n - k) === b * n,
     );
   }),
-  F("odd-integers", 0, "a", (r) => {
+  F("odd-integers", 0, "s", (r) => {
     const n = 2 * r.int(5, 20) + 1,
       S = n - 2 + 2 * (n + 2);
     return Q(
@@ -62,7 +62,7 @@ export const V10_MATH: ShapeFamily[] = [
       3 * n + 2 === S,
     );
   }),
-  F("burning-candles", 0, "a", (r) => {
+  F("burning-candles", 0, "s", (r) => {
     const t = r.int(3, 7),
       r2 = r.int(1, 3),
       r1 = r2 + r.int(1, 3),
@@ -104,7 +104,7 @@ export const V10_MATH: ShapeFamily[] = [
       near((k - a) / (b - k), m),
     );
   }),
-  F("perpendicular-intercept", 0, "a", (r) => {
+  F("perpendicular-intercept", 0, "s", (r) => {
     const a = r.int(2, 5),
       b = [1, 3, 5, 7].find((x) => gcd(x, a) === 1 && x !== a)!,
       s = r.int(1, 3),
@@ -117,7 +117,7 @@ export const V10_MATH: ShapeFamily[] = [
       near(q, (-b / a) * (a * s) + q + b * s),
     );
   }),
-  F("meets-diagonal", 0, "a", (r) => {
+  F("meets-diagonal", 0, "s", (r) => {
     const x = r.int(2, 9),
       m = r.pick([-3, -2, -1, 2, 3, 4]),
       b = x * (1 - m);
@@ -129,7 +129,7 @@ export const V10_MATH: ShapeFamily[] = [
       m * x + b === x,
     );
   }),
-  F("taxi-half-kilometer", 0, "a", (r) => {
+  F("taxi-half-kilometer", 0, "s", (r) => {
     const u = 2 * r.int(3, 9),
       f = r.int(4, 7),
       c = r.int(1, 3),
@@ -142,7 +142,7 @@ export const V10_MATH: ShapeFamily[] = [
       f + c * ((2 + u / 2 - 2) / 0.5) === T,
     );
   }),
-  F("greatest-first-variable", 0, "a", (r) => {
+  F("greatest-first-variable", 0, "s", (r) => {
     const x = r.int(6, 15),
       y = r.int(2, 5),
       a = r.int(2, 4),
@@ -235,7 +235,7 @@ export const V10_MATH: ShapeFamily[] = [
       v1 * t + v2 * (T - t) === dist,
     );
   }),
-  F("shared-prize", 0, "a", (r) => {
+  F("shared-prize", 0, "s", (r) => {
     const A = 5 * r.int(4, 14),
       d = 5 * r.int(2, 6),
       C = 2 * (A + d),
@@ -292,7 +292,7 @@ export const V10_MATH: ShapeFamily[] = [
       s * (n - n) === 0 && s * (n + v) - s * n === s * v,
     );
   }),
-  F("midpoint-line", 0, "a", (r) => {
+  F("midpoint-line", 0, "s", (r) => {
     const m = r.int(2, 5),
       p = r.int(-3, 3),
       w = r.int(2, 5),
@@ -411,10 +411,10 @@ export const V10_MATH: ShapeFamily[] = [
       x = r.int(2, 9),
       v = m * (x + c) + b;
     return Q(
-      `The function g is defined by g(x) = f(x + ${c}), where f(x) = ${m}x + ${b}. For what value of x is g(x) = ${v}?`,
+      `The linear function f satisfies f(${c}) = ${m * c + b} and f(${c + 2}) = ${m * (c + 2) + b}. The function g is defined by g(x) = f(x + ${c}). For what value of x is g(x) = ${v}?`,
       x,
       [x + c, x - 1, v - b],
-      `g(x) = ${m}(x + ${c}) + ${b} = ${v} gives x + ${c} = ${x + c}, so x = ${x}.`,
+      `The slope of f is (${m * (c + 2) + b} − ${m * c + b})/2 = ${m}. Then f(x) = ${m}x + ${b}, so g(x) = ${m}(x + ${c}) + ${b}. Setting this equal to ${v} gives x = ${x}.`,
       m * (x + c) + b === v,
     );
   }),
@@ -743,23 +743,24 @@ export const V10_MATH: ShapeFamily[] = [
   F("root-gap", 1, "a", (r) => {
     const p = r.int(1, 6),
       g = r.int(2, 6),
-      q = p + g;
+      q = p + g,
+      a = 2;
     return Q(
-      `The equation x² − ${p + q}x + c = 0, where c is a constant, has two solutions that differ by ${g}. What is the value of c?`,
-      p * q,
-      [p + q, g * (p + q), p * p],
-      `The solutions have sum ${p + q} and difference ${g}, so they are ${q} and ${p}, and c = ${p * q}.`,
-      p * p - (p + q) * p + p * q === 0,
+      `The equation ${a}x² − ${a * (p + q)}x + c = 0, where c is a constant, has two distinct real solutions. The square of the difference between the solutions is ${g * g}. What is the value of c?`,
+      a * p * q,
+      [p * q, a * (p + q), a * (p + q) ** 2],
+      `The sum of the roots is ${a * (p + q)}/${a} = ${p + q}. Since (u + v)² − (u − v)² = 4uv, their product is (${(p + q) ** 2} − ${g * g})/4 = ${p * q}. The product also equals c/${a}, so c = ${a * p * q}.`,
+      a * p * p - a * (p + q) * p + a * p * q === 0 && (q - p) ** 2 === g * g,
     );
   }),
   F("reciprocal-equation", 1, "a", (r) => {
     const p = r.int(2, 5),
       q = p + r.int(2, 5);
     return Q(
-      `The equation x + ${p * q}/x = ${p + q} has two solutions. What is the positive difference between them?`,
-      q - p,
-      [p + q, p * q, q],
-      `Multiplying by x gives x² − ${p + q}x + ${p * q} = 0, so x = ${p} or x = ${q}, and the difference is ${q - p}.`,
+      `The equation x + ${p * q}/x = ${p + q} has two real solutions, u and v. What is the value of u/v + v/u?`,
+      frac(p * p + q * q, p * q),
+      [frac((p + q) ** 2, p * q), frac(p + q, p * q), frac(p * p + q * q, p + q)],
+      `Since x ≠ 0, multiplying by x gives x² − ${p + q}x + ${p * q} = 0. Thus u + v = ${p + q} and uv = ${p * q}. Then u/v + v/u = ((u + v)² − 2uv)/uv = ${frac(p * p + q * q, p * q)}.`,
       near(p + (p * q) / p, p + q) && near(q + (p * q) / q, p + q),
     );
   }),
@@ -839,7 +840,7 @@ export const V10_MATH: ShapeFamily[] = [
       -5 * p * p + 5 * (p + q) * p + h0 === H && -5 * q * q + 5 * (p + q) * q + h0 === H,
     );
   }),
-  F("halving-period", 1, "a", (r) => {
+  F("halving-period", 1, "s", (r) => {
     const h = r.int(3, 9),
       k = r.int(2, 4),
       t = r.int(2, 8),
@@ -1145,10 +1146,10 @@ export const V10_MATH: ShapeFamily[] = [
     const a = r.int(2, 9),
       b = r.int(2, 4);
     return Q(
-      `For the exponential function f(x) = ab^x, where a and b are positive constants, f(0) = ${a} and f(1) = ${a * b}. What is the value of f(3)?`,
+      `An exponential curve crosses the y-axis at (0, ${a}) and contains the point (1, ${a * b}). Its equation can be written as y = p(q^x). What is the y-coordinate of the point on the curve where x = 3?`,
       a * b ** 3,
       [a * b * 3, a * b * b, (a * b) ** 2],
-      `a = ${a} and b = ${a * b}/${a} = ${b}, so f(3) = ${a}(${b ** 3}) = ${a * b ** 3}.`,
+      `p = ${a} and q = ${a * b}/${a} = ${b}, so y = ${a}(${b ** 3}) = ${a * b ** 3}.`,
       a * b ** 1 === a * b,
     );
   }),
@@ -1219,7 +1220,7 @@ export const V10_MATH: ShapeFamily[] = [
     );
   }),
   // ---------- Problem-Solving and Data Analysis ----------
-  F("weighted-grade", 2, "a", (r) => {
+  F("weighted-grade", 2, "s", (r) => {
     const m = r.int(70, 84),
       d = 2 * r.int(1, 4),
       x = m + 5 * (d / 2),
@@ -1249,7 +1250,7 @@ export const V10_MATH: ShapeFamily[] = [
       near(p * n + q * B, rr * (n + B)),
     );
   }),
-  F("fuel-cost", 2, "a", (r) => {
+  F("fuel-cost", 2, "s", (r) => {
     const mpg = r.int(20, 32),
       g = r.int(4, 9),
       price = r.int(3, 5),
@@ -1262,7 +1263,7 @@ export const V10_MATH: ShapeFamily[] = [
       near(((2 * miles) / mpg) * price, g * price),
     );
   }),
-  F("partial-raise-mean", 2, "a", (r) => {
+  F("partial-raise-mean", 2, "s", (r) => {
     const k = r.int(2, 5),
       m = r.int(2, 4),
       n = k * m,
@@ -1291,7 +1292,7 @@ export const V10_MATH: ShapeFamily[] = [
       near((p / 100) * a * u + (q / 100) * b * u, got),
     );
   }),
-  F("rescaled-data", 2, "a", (r) => {
+  F("rescaled-data", 2, "s", (r) => {
     const a = r.int(2, 4),
       b = r.int(3, 12),
       m = r.int(10, 30),
@@ -1308,14 +1309,14 @@ export const V10_MATH: ShapeFamily[] = [
     const w = r.int(3, 6),
       b = r.int(3, 7),
       n = w + b,
-      top = w * (w - 1),
-      bottom = n * (n - 1);
+      top = 2 * w * b,
+      bottom = n * (n - 1) - b * (b - 1);
     return Q(
-      `A box holds ${w} white tiles and ${b} black tiles. Two tiles are chosen at random, one after the other, without replacement. What is the probability that both tiles are white?`,
+      `A box holds ${w} white tiles and ${b} black tiles. Two tiles are chosen at random without replacement. Given that at least one of the chosen tiles is white, what is the probability that the two tiles have different colors?`,
       frac(top, bottom),
-      [frac(w * w, n * n), frac(w, n), frac(w - 1, n - 1)],
-      `(${w}/${n}) × (${w - 1}/${n - 1}) = ${frac(top, bottom)}.`,
-      near((w / n) * ((w - 1) / (n - 1)), top / bottom),
+      [frac(top, n * (n - 1)), frac(w * (w - 1), n * (n - 1)), frac(w * (w - 1), bottom)],
+      `There are ${n * (n - 1)} equally likely ordered pairs. Excluding ${b * (b - 1)} all-black pairs leaves ${bottom} pairs in the given sample space. Different colors can occur in either order, giving 2(${w})(${b}) = ${top} pairs, so the probability is ${frac(top, bottom)}.`,
+      near((2 * (w / n) * (b / (n - 1))) / (1 - (b / n) * ((b - 1) / (n - 1))), top / bottom),
     );
   }),
   F("speed-units", 2, "s", (r) => {

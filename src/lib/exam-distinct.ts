@@ -106,11 +106,40 @@ export function sameTestRepeat(a: ExamQuestion, b: ExamQuestion) {
   return atLeast(x.words, y.words, PROMPT_LIMIT);
 }
 
+/** Consecutive word runs, so problems that share long phrases count as alike (v10 Math). */
+const RUN = 4;
+const RUN_LIMIT = 0.45;
+const runCache = new WeakMap<ExamQuestion, Set<string>>();
+function phraseRuns(q: ExamQuestion) {
+  let found = runCache.get(q);
+  if (!found) {
+    const list = q.prompt
+      .replace(/\p{Lu}[\p{L}’']*/gu, " ")
+      .replace(/[^\p{Ll}\s]/gu, " ")
+      .split(/\s+/)
+      .filter((word) => word.length > 1);
+    found = new Set(list.slice(0, 1 - RUN).map((_, i) => list.slice(i, i + RUN).join(" ")));
+    runCache.set(q, found);
+  }
+  return found;
+}
+function sharesPhrases(a: ExamQuestion, b: ExamQuestion) {
+  if (a.section !== "math" || b.section !== "math") return false;
+  const x = phraseRuns(a);
+  const y = phraseRuns(b);
+  const smaller = Math.min(x.size, y.size);
+  if (smaller < 4) return false;
+  let shared = 0;
+  for (const run of x) if (y.has(run)) shared++;
+  return shared / smaller >= RUN_LIMIT;
+}
+
 /** Tracks one test: pass the earlier module's questions, then add each selected question. */
-export function distinctTracker(previous: ExamQuestion[]) {
+export function distinctTracker(previous: ExamQuestion[], phrases = false) {
   const taken = [...previous];
   return {
-    accepts: (q: ExamQuestion) => !taken.some((other) => sameTestRepeat(q, other)),
+    accepts: (q: ExamQuestion) =>
+      !taken.some((other) => sameTestRepeat(q, other) || (phrases && sharesPhrases(q, other))),
     add: (q: ExamQuestion) => {
       taken.push(q);
     },
