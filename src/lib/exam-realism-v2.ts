@@ -1,3 +1,4 @@
+import { V10_MATH } from "./v10-math";
 import { V9_MATH, demandShapeV9, balanceTypedV9 } from "./v9-math";
 import { COMPARISON_READING } from "./comparison-reading";
 import { distinctTracker } from "./exam-distinct";
@@ -273,11 +274,13 @@ export function realisticModuleV2(
   seed: number,
   stage: number,
   hard: boolean,
-  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 = 2,
+  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 = 2,
 ): ExamQuestion[] {
   if (!questions.length) return questions;
+  const recent =
+    version >= 10 ? recentlyUsed(questions, seed, stage, hard, version as 10) : undefined;
   if (version >= 8 && stage < 2)
-    return readingModuleV8(readingByType(6), previous, seed, stage, hard);
+    return readingModuleV8(readingByType(6), previous, seed, stage, hard, recent);
   const v3 = version >= 3;
   const v4 = version >= 4;
   const v5 = version >= 5;
@@ -439,6 +442,7 @@ export function realisticModuleV2(
       pickId,
       v6 ? 6 : v5 ? 5 : v4,
       version,
+      recent,
     );
   const pools = mathByDomain();
   const targets = [8, 8, 3, 3];
@@ -526,6 +530,56 @@ function mathCatalogV9() {
   }
   return (catalogV9 = next);
 }
+let catalogV10: MathShape[][] | undefined;
+function mathCatalogV10() {
+  if (catalogV10) return catalogV10;
+  const next = mathCatalogV9().map((shapes) => [...shapes]);
+  for (const f of V10_MATH) {
+    const shape = familyShape(f.id, f.domain, f.difficulty, f.make);
+    shape.figure = Boolean(f.make({ int: (min) => min, pick: (xs) => xs[0]! }).figure);
+    next[f.domain]!.push(shape);
+  }
+  return (catalogV10 = next);
+}
+
+/**
+ * v10 variety: tests are numbered in groups of twenty-four. Within a group, each test is built knowing
+ * what the earlier ones used, so a question returns only when nothing unused of its kind is left,
+ * and then the one seen longest ago comes first. Everything is derived from the test number, so a
+ * sitting still regenerates exactly.
+ */
+const RECENT_GROUP = 24;
+const builtModules = new Map<string, ExamQuestion[]>();
+function recentlyUsed(
+  questions: ExamQuestion[],
+  seed: number,
+  stage: number,
+  hard: boolean,
+  version: 10,
+): ReadonlyMap<string, number> {
+  const paper = seed % 104729 === 0;
+  const form = paper ? seed / 104729 : seed;
+  const first = form - ((((form - 1) % RECENT_GROUP) + RECENT_GROUP) % RECENT_GROUP);
+  const one = stage < 2 ? 0 : 3;
+  const path = stage === one ? true : hard;
+  const used = new Map<string, number>();
+  const build = (at: number, at2: number, strong: boolean): ExamQuestion[] => {
+    const key = `${version}|${at}|${at2}|${strong}`;
+    const known = builtModules.get(key);
+    if (known) return known;
+    const before = at2 === one ? [] : build(at, one, true);
+    const made = realisticModuleV2(questions, before, at, at2, strong, version);
+    if (builtModules.size > 400) builtModules.clear();
+    builtModules.set(key, made);
+    return made;
+  };
+  for (let other = first; other < form; other++) {
+    const otherSeed = paper ? other * 104729 : other;
+    for (const q of [...build(otherSeed, one, true), ...build(otherSeed, one + 1, path)])
+      used.set(stage < 2 ? q.id.split("-pick-").at(-1)! : mathShapeKey(q), other - first + 1);
+  }
+  return used;
+}
 const MATH_COUNTS = { 1: [8, 7, 4, 3], 2: [7, 8, 3, 4] };
 const hashText = (text: string) => {
   let h = 2166136261;
@@ -553,14 +607,17 @@ function shapeMathModule(
   pickId: (slot: number, original: ExamQuestion | undefined, selected: ExamQuestion) => string,
   refined: boolean | 5 | 6 = false,
   version = 0,
+  recent?: ReadonlyMap<string, number>,
 ): ExamQuestion[] {
   const v8 = version >= 8;
   const catalog =
-    version >= 9
-      ? mathCatalogV9()
-      : v8
-        ? mathCatalogV8()
-        : mathShapes(mathByDomain().flat(), refined);
+    version >= 10
+      ? mathCatalogV10()
+      : version >= 9
+        ? mathCatalogV9()
+        : v8
+          ? mathCatalogV8()
+          : mathShapes(mathByDomain().flat(), refined);
   const usedShapes = new Set(previous.map(mathShapeKey));
   const counts = MATH_COUNTS[moduleNumber];
   const domains = counts.flatMap((count, domain) => Array<number>(count).fill(domain)) as (
@@ -628,7 +685,10 @@ function shapeMathModule(
               (v8Ranks?.get(shape.key) ??
                 (v8 ? 10_000 : 0) + (mix(seed, hashText(shape.key)) % 1_000_000)),
       }))
-      .sort((a, b) => a.rank - b.rank)
+      .sort(
+        (a, b) =>
+          (recent?.get(a.shape.key) ?? 0) - (recent?.get(b.shape.key) ?? 0) || a.rank - b.rank,
+      )
       .map(({ shape }) => shape);
     const tiers = [
       (s: (typeof ranked)[number]) => (!needFigure || s.figure) && s.difficulties.has(difficulty),

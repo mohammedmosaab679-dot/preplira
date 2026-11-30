@@ -20,13 +20,13 @@ const DIFFICULTY: Record<"f" | "s" | "a", Difficulty> = {
   a: "advanced",
 };
 
-export function v8Items(group: string, rows: V8Row[]): ExamQuestion[] {
+export function v8Items(group: string, rows: V8Row[], version = "v8"): ExamQuestion[] {
   return rows.map(([type, level, passage, prompt, correct, a, b, c, explanation], index) => {
     const answer = (index * 3 + 1) % 4;
     const choices = [a, b, c];
     choices.splice(answer, 0, correct);
     return {
-      id: `v8-${group}-${type}-${index}`,
+      id: `${version}-${group}-${type}-${index}`,
       section: "rw",
       skill: canonicalRwSkill(type),
       passage,

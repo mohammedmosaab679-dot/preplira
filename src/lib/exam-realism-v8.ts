@@ -4,6 +4,7 @@ import { reviewedReadingType } from "./exam-selection";
 import { practicePromptKey } from "./practice-variety";
 import type { RwType } from "./realism-audit";
 import { canonicalRwSkill } from "./sat-style-reading";
+import { V10_DATA, V10_READING } from "./v10-reading";
 import { V8_DATA } from "./v8-data";
 import { V8_GRAMMAR } from "./v8-grammar";
 import { V8_LANGUAGE } from "./v8-language";
@@ -237,9 +238,10 @@ function template(q: ExamQuestion) {
   return undefined;
 }
 type Group = { key: string; items: ExamQuestion[]; words: number; tier: Difficulty };
-let groups: Map<RwType, Group[]> | undefined;
-function grouped(base: Map<RwType, ExamQuestion[]>) {
-  if (groups) return groups;
+const groupCache = new Map<boolean, Map<RwType, Group[]>>();
+function grouped(base: Map<RwType, ExamQuestion[]>, v10: boolean) {
+  const known = groupCache.get(v10);
+  if (known) return known;
   const result = new Map<RwType, Group[]>();
   const seen = new Set<string>();
   const add = (original: ExamQuestion, type: RwType) => {
@@ -270,13 +272,15 @@ function grouped(base: Map<RwType, ExamQuestion[]>) {
   };
   for (const q of [...V8_READING, ...V8_LONG_READING, ...V8_LANGUAGE, ...V8_GRAMMAR])
     add(q, reviewedReadingType(q));
-  for (const q of V8_DATA) {
+  if (v10) for (const q of V10_READING) add(q, reviewedReadingType(q));
+  for (const q of v10 ? [...V8_DATA, ...V10_DATA] : V8_DATA) {
     const list = result.get("evidence-data") ?? [];
     result.set("evidence-data", list);
     list.push({ key: q.id, items: [q], words: wordCount(q.passage), tier: q.difficulty });
   }
   for (const [type, questions] of base) for (const q of questions) add(q, type);
-  return (groups = result);
+  groupCache.set(v10, result);
+  return result;
 }
 
 /** Places the correct choice at `position`, keeping the other choices in order. */
@@ -302,8 +306,13 @@ export function readingModuleV8(
   seed: number,
   stage: number,
   hard: boolean,
+  /** v10: how recently each question was used in earlier tests (higher is more recent). */
+  recent?: ReadonlyMap<string, number>,
 ): ExamQuestion[] {
-  const pool = grouped(base);
+  const v10 = recent !== undefined;
+  const age = (g: Group) =>
+    recent ? g.items.reduce((most, q) => Math.max(most, recent.get(q.id) ?? 0), 0) : 0;
+  const pool = grouped(base, v10);
   const form = formOf(seed);
   const tracker = distinctTracker(previous);
   const second = stage === 1;
@@ -367,14 +376,22 @@ export function readingModuleV8(
           : length === "medium"
             ? g.words >= MEDIUM_WORDS && g.words < LONG_WORDS
             : g.words < LONG_WORDS;
-      const search = (tier: Difficulty, exact: boolean, level: number) => {
+      const search = (tier: Difficulty, exact: boolean, level: number, unused = false) => {
         const list = all.filter((g) => g.tier === tier && (!exact || fits(g)));
         if (!list.length) return undefined;
         const epoch = Math.floor(turn / list.length);
         const ordered = [...list].sort((a, b) => shuffleRank(a.key, 7) - shuffleRank(b.key, 7));
         const start = (turn + epoch) % ordered.length;
-        for (let i = 0; i < ordered.length; i++) {
-          const group = ordered[(start + i) % ordered.length]!;
+        let walk = ordered.map((_, i) => ordered[(start + i) % ordered.length]!);
+        if (v10)
+          walk = unused
+            ? walk.filter((g) => age(g) === 0)
+            : walk
+                .map((g, i) => ({ g, i, age: age(g) }))
+                .sort((a, b) => a.age - b.age || a.i - b.i)
+                .map(({ g }) => g);
+        for (let i = 0; i < walk.length; i++) {
+          const group = walk[i]!;
           if (usedGroups.has(group.key)) continue;
           const q = group.items[(epoch + i) % group.items.length]!;
           if (open(q, level)) return { group, q };
@@ -382,6 +399,9 @@ export function readingModuleV8(
         return undefined;
       };
       let found: { group: Group; q: ExamQuestion } | undefined;
+      // v10: anything unused of the requested kind comes before anything already seen.
+      for (let level = 0; v10 && level <= 2 && !found; level++)
+        found = search(wanted, measured, level, true);
       for (let level = 0; level <= 4 && !found; level++)
         for (const tier of level < 3 ? tiers.slice(0, 1) : tiers) {
           if (measured && level < 3) found = search(tier, true, level);
@@ -406,7 +426,7 @@ export function readingModuleV8(
       return {
         ...moveAnswer(q, positions[slot]!),
         skill: canonicalRwSkill(type),
-        id: `realism-v8-${stage}-${slot}-pick-${q.id}`,
+        id: `realism-v${v10 ? 10 : 8}-${stage}-${slot}-pick-${q.id}`,
       };
     },
   );
