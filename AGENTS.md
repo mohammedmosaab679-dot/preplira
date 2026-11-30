@@ -17,3 +17,27 @@ Sites no longer updates the live site.
 - Commit your work, then publish with `npm run deploy` (details in `CLOUDFLARE-DEPLOY.md`).
 - Never put keys in committed files. Server secrets live in Cloudflare; deploy credentials live in `.env.local`.
 - Keep Paymob off, and do not touch the email DNS records for preplira.fyi.
+
+## Who owns what on the exams
+
+Two AIs work on the exams. The owner decided the split; follow it even when a request seems to overlap.
+
+| | Codex: difficulty | Claude: variety |
+|---|---|---|
+| Changes | difficulty labels, reasoning demand, how many hard questions each module gets | new questions and structures, how they are spread across tests, repeat checks |
+| Must not change | how questions are spread across tests; removing questions from the pool | labels of existing questions; the easy/medium/hard mix of a module |
+
+- **Locks:** `src/test/exam-locks.test.ts` runs before every publish and fails if difficulty, variety or a
+  released version changes. If one fails, fix the work or stop and tell the owner. Never edit the test or
+  loosen `src/test/exam-lock-limits.ts`; only the owner may approve that. Tightening a limit after a
+  measured improvement also needs the owner's yes. Adding the fingerprint of a newly released version is fine.
+- **New questions** (Claude) ship with a proposed label. Codex reviews the label before they are published.
+- **Fewer usable questions** (Codex): if a relabel or rewrite makes the variety lock fail, do not force it
+  through. Leave it unpublished and ask the owner to have Claude add replacements first.
+- **Relabeling and rewriting:** never edit a shared question in place, because older versions select from the
+  same pools. Apply the change only inside the new version, as `demandShapeV9` in `src/lib/v9-math.ts` does.
+- **Every exam change is a new realism version.** Released versions must regenerate exactly, so they can be graded.
+- **Take turns.** Only one AI works in this folder at a time. Start by reading `git log` and `git status`; if
+  the tree has uncommitted work you did not make, stop and tell the owner. Finish by committing.
+- **Both:** English stays hard and long with a mix of lengths; Math stays multistep and complex; both stay at
+  real SAT level and scope. Content is original. Publish only when the owner says so.
