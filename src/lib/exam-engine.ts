@@ -5,7 +5,7 @@ import { realisticModuleV2 } from "./exam-realism-v2";
 import type { ExamQuestion as RealismQuestion } from "./exam-bank";
 
 /** The module pass for each realism version; saved sittings keep the version they started with. */
-function realismPass(version: 1 | 2 | 3 | 4 | 5 | 6) {
+function realismPass(version: 1 | 2 | 3 | 4 | 5 | 6 | 7) {
   if (version === 1) return realisticModule;
   return (
     questions: RealismQuestion[],
@@ -57,7 +57,7 @@ export type ExamState = {
   variedModules?: true;
   sourcedPractice?: true;
   solidGeometry?: true | 2;
-  realistic?: true | 2 | 3 | 4 | 5 | 6;
+  realistic?: true | 2 | 3 | 4 | 5 | 6 | 7;
   stage: number;
   mode?: ExamMode;
   modules: Record<string, ExamQuestion[]>;
@@ -383,7 +383,7 @@ export function markForSolidGeometry(exam: ExamState): ExamState {
 /** Realism pass for a newly started session; version 1 is kept for re-grading older sittings. */
 export function prepareRealisticExam(
   exam: ExamState,
-  version: 1 | 2 | 3 | 4 | 5 | 6 = 6,
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 = 7,
 ): ExamState {
   if (exam.privatePaper || exam.realistic) return exam;
   const pass = realismPass(version);

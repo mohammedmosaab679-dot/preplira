@@ -1,4 +1,5 @@
 import { COMPARISON_READING } from "./comparison-reading";
+import { distinctTracker } from "./exam-distinct";
 import { REASONING_READING } from "./reasoning-reading";
 import { spreadQuestion, reviewedReadingType } from "./exam-selection";
 import { REFINED_READING, refineReadingCandidate } from "./refined-reading";
@@ -269,13 +270,16 @@ export function realisticModuleV2(
   seed: number,
   stage: number,
   hard: boolean,
-  version: 2 | 3 | 4 | 5 | 6 = 2,
+  version: 2 | 3 | 4 | 5 | 6 | 7 = 2,
 ): ExamQuestion[] {
   if (!questions.length) return questions;
   const v3 = version >= 3;
   const v4 = version >= 4;
   const v5 = version >= 5;
-  const v6 = version === 6;
+  const v6 = version >= 6;
+  // v7: nothing a student reads repeats within a test, even with new names or numbers.
+  const tracker = version >= 7 ? distinctTracker(previous) : undefined;
+  const distinct = (q: ExamQuestion) => !tracker || tracker.accepts(q);
   const moduleNumber = stage === 1 || stage === 4 ? 2 : 1;
   const seen = new Set(previous.map(practicePromptKey));
   const families = new Set<string>();
@@ -288,14 +292,14 @@ export function realisticModuleV2(
     ? EASY_PATH_ADVANCED
     : v3 && moduleNumber === 1
       ? MODULE_ONE_ADVANCED
-      : v5 && moduleNumber === 2 && hard
+      : v5 && version < 7 && moduleNumber === 2 && hard
         ? stage < 2
           ? 18
           : 14
         : Infinity;
   // v3: the harder second module allows only a few questions below advanced.
   let easierLeft =
-    v5 && moduleNumber === 2 && hard
+    v5 && version < 7 && moduleNumber === 2 && hard
       ? stage < 2
         ? 9
         : 8
@@ -308,6 +312,7 @@ export function realisticModuleV2(
     seen.add(practicePromptKey(q));
     families.add(practiceFamily(q));
     used.add(q.id);
+    tracker?.add(q);
     if (q.difficulty === "advanced") advancedLeft--;
     else easierLeft--;
   };
@@ -323,7 +328,7 @@ export function realisticModuleV2(
     const offset = stage === 1 ? 5 : 0;
     return (v4 ? readingPlan(seed, stage, v5) : v3 ? RW_PLAN_V3 : RW_PLAN).map((type, slot) => {
       const difficulty: Difficulty =
-        v5 && moduleNumber === 2 && hard
+        v5 && version < 7 && moduleNumber === 2 && hard
           ? slot % 3 === 0
             ? "standard"
             : "advanced"
@@ -344,14 +349,29 @@ export function realisticModuleV2(
             (q) => rwType(q) === type && fresh(q) && allowed(q),
             v3 ? [sameDifficulty, suitedLength] : [sameDifficulty],
           );
+      const spread = (extra: (q: ExamQuestion) => boolean, only?: Difficulty) =>
+        spreadQuestion(
+          pool.get(type) ?? [],
+          seed,
+          stage,
+          slot,
+          (q) =>
+            fresh(q) && allowed(q) && distinct(q) && extra(q) && (!only || q.difficulty === only),
+          difficulty,
+        );
+      const dense =
+        version >= 7 && reading && moduleNumber === 2 && hard
+          ? (spread(suitedLength, difficulty) ?? undefined)
+          : undefined;
       let selected =
+        dense ??
         (v5
           ? spreadQuestion(
               pool.get(type) ?? [],
               seed,
               stage,
               slot,
-              (q) => fresh(q) && allowed(q),
+              (q) => fresh(q) && allowed(q) && distinct(q),
               difficulty,
             )
           : undefined) ??
@@ -361,7 +381,7 @@ export function realisticModuleV2(
           : choose(
               pool.get(type) ?? [],
               mix(seed, stage, slot),
-              (q) => fresh(q) && allowed(q),
+              (q) => fresh(q) && allowed(q) && distinct(q),
               v3
                 ? [(q) => !answerIsLongest(q), sameDifficulty, suitedLength]
                 : [(q) => !answerIsLongest(q), sameDifficulty],
@@ -374,15 +394,24 @@ export function realisticModuleV2(
           const index = (mix(seed, 911) + offset + k + attempt) % count;
           const candidate = satStyleReading(type, index, mix(seed, stage, slot) % 997, difficulty);
           const checked = candidate && v4 ? refineReadingCandidate(candidate) : candidate;
-          if (checked && fresh(checked) && allowed(checked)) selected = checked;
+          if (checked && fresh(checked) && allowed(checked) && distinct(checked))
+            selected = checked;
         }
       }
       selected ??= choose(
         pool.get(type) ?? [],
         mix(seed, stage, slot),
-        (q) => fresh(q) && allowed(q),
+        (q) => fresh(q) && allowed(q) && distinct(q),
         [],
       );
+      // A repeat is worse than a question slightly off the difficulty budget.
+      if (tracker)
+        selected ??= choose(
+          pool.get(type) ?? [],
+          mix(seed, stage, slot),
+          (q) => fresh(q) && distinct(q),
+          hard ? [(q) => q.difficulty === "advanced"] : [],
+        );
       selected ??= choose(pool.get(type) ?? [], mix(seed, stage, slot), fresh, []);
       selected ??= questions[slot] ?? questions[0]!;
       take(selected);
@@ -401,7 +430,7 @@ export function realisticModuleV2(
       moduleNumber,
       hard,
       previous,
-      { fresh, allowed, take },
+      { fresh, allowed, take, distinct },
       pickId,
       v6 ? 6 : v5 ? 5 : v4,
     );
@@ -493,6 +522,7 @@ function shapeMathModule(
     fresh: (q: ExamQuestion) => boolean;
     allowed: (q: ExamQuestion) => boolean;
     take: (q: ExamQuestion) => void;
+    distinct: (q: ExamQuestion) => boolean;
   },
   pickId: (slot: number, original: ExamQuestion | undefined, selected: ExamQuestion) => string,
   refined: boolean | 5 | 6 = false,
@@ -543,9 +573,10 @@ function shapeMathModule(
       () => true,
     ];
     // Last resort ignores the difficulty budget so a module is never short.
-    for (const [tier, relaxed] of [
-      ...tiers.map((t) => [t, false] as const),
-      [() => true, true] as const,
+    for (const [tier, relaxed, repeats] of [
+      ...tiers.map((t) => [t, false, false] as const),
+      [() => true, true, false] as const,
+      [() => true, true, true] as const,
     ]) {
       let picked: ExamQuestion | undefined;
       for (const shape of ranked.filter(tier)) {
@@ -561,6 +592,7 @@ function shapeMathModule(
             q.input === "number" ||
             new Set(q.choices.map((c) => c.trim())).size === 4) &&
           rules.fresh(q) &&
+          (repeats || rules.distinct(q)) &&
           (relaxed || (rules.allowed(q) && (inputFits(q) || (needFigure && shape.figure))))
         ) {
           picked = q;

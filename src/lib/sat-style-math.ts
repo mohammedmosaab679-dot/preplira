@@ -508,7 +508,8 @@ function sector(seed: number, mode = hash(seed + 2) % 2): Draft {
   const arcCoef = (2 * r * angle) / 360;
   const fmt = (v: number) => {
     if (Number.isInteger(v)) return v === 1 ? "π" : `${v}π`;
-    const [top, bottom] = fraction(Math.round(v * 12), 12).split("/");
+    // Every value here is a whole number of 360ths, so this fraction is exact.
+    const [top, bottom] = fraction(Math.round(v * 360), 360).split("/");
     return `${top === "1" ? "" : top}π/${bottom}`;
   };
   if (mode === 0) {
