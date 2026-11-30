@@ -13,7 +13,7 @@ import type { ExamQuestion } from "@/lib/exam-bank";
 const words = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 const mean = (values: number[]) => values.reduce((s, v) => s + v, 0) / values.length;
 
-function measure(version: 6 | 7) {
+function measure(version: 6 | 7 | 8) {
   const modules: Record<number, ExamQuestion[]> = { 0: [], 1: [], 3: [], 4: [] };
   const starts: ExamState[] = Array.from({ length: 12 }, (_, i) => i + 1).flatMap((n) => [
     createFreeExam("full", n * 47, 0),
@@ -72,4 +72,22 @@ it("keeps v7 at least as demanding as v6", { timeout: 900000 }, () => {
     "steps2",
   ] as const)
     expect(v7[key], key).toBeGreaterThanOrEqual(v6[key] * 0.98);
+});
+
+it("keeps v8 at least as demanding as v7", { timeout: 900000 }, () => {
+  const v7 = measure(7);
+  const v8 = measure(8);
+  if (process.env["DEMAND_REPORT"])
+    writeFileSync(process.env["DEMAND_REPORT"] + ".v8", JSON.stringify({ v7, v8 }, null, 1));
+  for (const key of ["rw1", "rw2", "math1", "math2"] as const)
+    expect(v8[key], key).toBeGreaterThanOrEqual(v7[key] - 1);
+  for (const key of [
+    "passage1",
+    "passage2",
+    "choice2",
+    "mathPrompt1",
+    "mathPrompt2",
+    "steps2",
+  ] as const)
+    expect(v8[key], key).toBeGreaterThanOrEqual(v7[key] * 0.98);
 });

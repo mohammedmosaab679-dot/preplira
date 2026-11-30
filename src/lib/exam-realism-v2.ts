@@ -1,5 +1,6 @@
 import { COMPARISON_READING } from "./comparison-reading";
 import { distinctTracker } from "./exam-distinct";
+import { mathPolish, mathRanks, mathUse, readingModuleV8 } from "./exam-realism-v8";
 import { REASONING_READING } from "./reasoning-reading";
 import { spreadQuestion, reviewedReadingType } from "./exam-selection";
 import { REFINED_READING, refineReadingCandidate } from "./refined-reading";
@@ -17,7 +18,8 @@ import {
 } from "./realism-audit";
 import { REVIEWED_PRACTICE } from "./reviewed-practice";
 import { satStyleMathFigure } from "./sat-style-math";
-import { mathShapeKey, mathShapes } from "./math-shapes";
+import { familyShape, mathShapeKey, mathShapes, type MathShape } from "./math-shapes";
+import { V8_MATH } from "./v8-math";
 import {
   canonicalRwSkill,
   SAT_STYLE_TYPES,
@@ -270,9 +272,11 @@ export function realisticModuleV2(
   seed: number,
   stage: number,
   hard: boolean,
-  version: 2 | 3 | 4 | 5 | 6 | 7 = 2,
+  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 = 2,
 ): ExamQuestion[] {
   if (!questions.length) return questions;
+  if (version === 8 && stage < 2)
+    return readingModuleV8(readingByType(6), previous, seed, stage, hard);
   const v3 = version >= 3;
   const v4 = version >= 4;
   const v5 = version >= 5;
@@ -433,6 +437,7 @@ export function realisticModuleV2(
       { fresh, allowed, take, distinct },
       pickId,
       v6 ? 6 : v5 ? 5 : v4,
+      version,
     );
   const pools = mathByDomain();
   const targets = [8, 8, 3, 3];
@@ -501,6 +506,14 @@ export function realisticModuleV2(
     }));
 }
 
+let catalogV8: MathShape[][] | undefined;
+function mathCatalogV8() {
+  if (catalogV8) return catalogV8;
+  const next = mathShapes(mathByDomain().flat(), 6).map((shapes) => [...shapes]);
+  for (const f of V8_MATH) next[f.domain]!.push(familyShape(f.id, f.domain, f.difficulty, f.make));
+  return (catalogV8 = next);
+}
+const MATH_COUNTS = { 1: [8, 7, 4, 3], 2: [7, 8, 3, 4] };
 const hashText = (text: string) => {
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619) >>> 0;
@@ -526,10 +539,12 @@ function shapeMathModule(
   },
   pickId: (slot: number, original: ExamQuestion | undefined, selected: ExamQuestion) => string,
   refined: boolean | 5 | 6 = false,
+  version = 0,
 ): ExamQuestion[] {
-  const catalog = mathShapes(mathByDomain().flat(), refined);
+  const v8 = version >= 8;
+  const catalog = v8 ? mathCatalogV8() : mathShapes(mathByDomain().flat(), refined);
   const usedShapes = new Set(previous.map(mathShapeKey));
-  const counts = moduleNumber === 1 ? [8, 7, 4, 3] : [7, 8, 3, 4];
+  const counts = MATH_COUNTS[moduleNumber];
   const domains = counts.flatMap((count, domain) => Array<number>(count).fill(domain)) as (
     0 | 1 | 2 | 3
   )[];
@@ -544,11 +559,16 @@ function shapeMathModule(
   >;
   const chosen: ExamQuestion[] = [];
   order.forEach(({ domain }, slot) => {
-    const difficulty = difficultyFor(moduleNumber, hard, slot);
+    // v8: fewer easy questions in Module 1, and typed answers no longer fall on the easy slots.
+    const difficulty: Difficulty =
+      v8 && moduleNumber === 1 && slot % 8 === 5
+        ? "standard"
+        : difficultyFor(moduleNumber, hard, slot);
+    const typedSlot = v8 ? (moduleNumber === 1 ? 2 : hard ? 3 : 1) : 1;
     // About a quarter typed answers: slots 1, 5, 9, 13, 17 and 21 ask for one; elsewhere a typed
     // question is accepted only while the module still has fewer than five.
     const typedSoFar = chosen.filter((q) => q.input === "number").length;
-    const typed = slot % 4 === 1 && typedSoFar < 6;
+    const typed = slot % 4 === typedSlot && typedSoFar < 6;
     const inputFits = (q: ExamQuestion) =>
       q.input === "choice" || typed || (typedSoFar < 5 && slot >= 18);
     const needFigure = (figuresLeft[domain] ?? 0) > 0;
@@ -557,13 +577,36 @@ function shapeMathModule(
     const figureShapes = catalog[domain]!.filter((shape) => shape.figure);
     const start =
       (mix(seed, domain, 5) + (moduleNumber === 2 ? 2 : 0)) % Math.max(1, figureShapes.length);
+    const path = moduleNumber === 1 ? "first" : hard ? "hard" : "easy";
+    const v8Ranks = v8
+      ? mathRanks(
+          catalog[domain]!.filter((s) => s.difficulties.has(difficulty)).map((s) => s.key),
+          seed,
+          moduleNumber,
+          mathUse("first", difficulty, MATH_COUNTS[1][domain]!),
+          mathUse(path === "first" ? "hard" : path, difficulty, MATH_COUNTS[2][domain]!),
+        )
+      : undefined;
+    const v8Figures =
+      v8 && needFigure
+        ? mathRanks(
+            figureShapes.map((s) => s.key),
+            seed,
+            moduleNumber,
+            2,
+            2,
+          )
+        : undefined;
     const ranked = catalog[domain]!.filter((shape) => !usedShapes.has(shape.key))
       .map((shape) => ({
         shape,
         rank:
           needFigure && shape.figure
-            ? (figureShapes.indexOf(shape) - start + figureShapes.length) % figureShapes.length
-            : 1000 + (mix(seed, hashText(shape.key)) % 1_000_000),
+            ? (v8Figures?.get(shape.key) ??
+              (figureShapes.indexOf(shape) - start + figureShapes.length) % figureShapes.length)
+            : 1000 +
+              (v8Ranks?.get(shape.key) ??
+                (v8 ? 10_000 : 0) + (mix(seed, hashText(shape.key)) % 1_000_000)),
       }))
       .sort((a, b) => a.rank - b.rank)
       .map(({ shape }) => shape);
@@ -580,11 +623,12 @@ function shapeMathModule(
     ]) {
       let picked: ExamQuestion | undefined;
       for (const shape of ranked.filter(tier)) {
-        const q = shape.make(
+        const made = shape.make(
           mix(seed, stage, slot, hashText(shape.key)) % 100003,
           difficulty,
           typed,
         );
+        const q = made && v8 ? mathPolish(made) : made;
         if (
           q &&
           mathFits(q) &&

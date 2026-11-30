@@ -112,7 +112,7 @@ function fromDraft(
   return { ...base, choices: options, answer: String(options.indexOf(answer)), input: "choice" };
 }
 
-function familyShape(
+export function familyShape(
   id: string,
   domain: 0 | 1 | 2 | 3,
   difficulty: Difficulty,

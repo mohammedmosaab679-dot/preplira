@@ -1,0 +1,463 @@
+import type { Difficulty, ExamQuestion } from "./exam-bank";
+import { distinctTracker, sameTestRepeat } from "./exam-distinct";
+import { reviewedReadingType } from "./exam-selection";
+import { practicePromptKey } from "./practice-variety";
+import type { RwType } from "./realism-audit";
+import { canonicalRwSkill } from "./sat-style-reading";
+import { V8_DATA } from "./v8-data";
+import { V8_GRAMMAR } from "./v8-grammar";
+import { V8_LANGUAGE } from "./v8-language";
+import { V8_LONG_READING } from "./v8-long-reading";
+import { V8_READING } from "./v8-reading";
+
+/**
+ * Realism v8 English. Compared with v7: domain counts stay inside the published ranges, long
+ * passages are mixed with short ones by design, each grammar rule and transition relationship is
+ * used sparingly within a test, notes questions have real distractors, data questions require
+ * interpretation, answer positions are balanced, and consecutive tests walk through the pool
+ * instead of hashing into it, so content returns only after the pool has been used.
+ */
+const mix = (...parts: number[]) =>
+  parts.reduce((h, p) => (Math.imul(h ^ p, 16777619) + 2166136261) >>> 0, 2166136261);
+const hashText = (text: string) => {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619) >>> 0;
+  return h;
+};
+const wordCount = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
+/** The catalog number behind a seed, so neighboring tests get neighboring positions. */
+const formOf = (seed: number) => (seed % 104729 === 0 ? seed / 104729 : seed);
+/** Well-mixed shuffle rank for a key: a plain hash of similar ids keeps them adjacent. */
+const shuffleRank = (key: string, salt: number) => {
+  let x = (hashText(key) ^ Math.imul(salt + 1, 0x9e3779b1)) >>> 0;
+  x = Math.imul(x ^ (x >>> 16), 0x45d9f3b) >>> 0;
+  x = Math.imul(x ^ (x >>> 16), 0x45d9f3b) >>> 0;
+  return (x ^ (x >>> 16)) >>> 0;
+};
+
+type Plan = [RwType, number][];
+/** Craft 13–15, Information 12–14, Conventions 11–15 and Expression 8–12 across both modules. */
+const MODULE_ONE: Plan[] = [
+  [
+    ["words", 4],
+    ["structure", 2],
+    ["cross-text", 1],
+    ["central", 2],
+    ["evidence-text", 2],
+    ["evidence-data", 1],
+    ["inference", 2],
+    ["boundaries", 4],
+    ["form", 3],
+    ["transition", 3],
+    ["synthesis", 3],
+  ],
+  [
+    ["words", 5],
+    ["structure", 2],
+    ["cross-text", 1],
+    ["central", 1],
+    ["evidence-text", 1],
+    ["evidence-data", 2],
+    ["inference", 2],
+    ["boundaries", 3],
+    ["form", 4],
+    ["transition", 3],
+    ["synthesis", 3],
+  ],
+];
+const MODULE_TWO: Plan[] = [
+  [
+    ["words", 4],
+    ["structure", 2],
+    ["cross-text", 1],
+    ["central", 2],
+    ["evidence-text", 1],
+    ["evidence-data", 2],
+    ["inference", 2],
+    ["boundaries", 3],
+    ["form", 4],
+    ["transition", 3],
+    ["synthesis", 3],
+  ],
+  [
+    ["words", 4],
+    ["structure", 2],
+    ["cross-text", 1],
+    ["central", 1],
+    ["evidence-text", 2],
+    ["evidence-data", 1],
+    ["inference", 3],
+    ["boundaries", 4],
+    ["form", 4],
+    ["transition", 3],
+    ["synthesis", 2],
+  ],
+];
+const planFor = (seed: number, stage: number) =>
+  (stage === 0 ? MODULE_ONE : MODULE_TWO)[mix(seed, stage, 733) % 2]!;
+const LENGTH_TYPES = new Set<RwType>([
+  "structure",
+  "cross-text",
+  "central",
+  "evidence-text",
+  "inference",
+]);
+const LONG_WORDS = 95;
+const MEDIUM_WORDS = 55;
+const MODULE_ONE_ADVANCED = 12;
+const EASY_PATH_ADVANCED = 3;
+
+type Length = "long" | "medium" | "any";
+type Slot = { type: RwType; wanted: Difficulty; length?: Length };
+type Path = "first" | "hard" | "easy";
+/**
+ * What each position asks for. Three of every four reading passages in the hard module and one
+ * of every three elsewhere are long; the rest stay shorter, as on the real test.
+ */
+function slotsFor(plan: Plan, path: Path, lengthStart: number): Slot[] {
+  let reading = lengthStart;
+  return plan
+    .flatMap(([type, count]) => Array<RwType>(count).fill(type))
+    .map((type, slot) => {
+      const measured = LENGTH_TYPES.has(type);
+      if (path === "hard") {
+        const length: Length | undefined = measured
+          ? reading++ % 4 === 3
+            ? "medium"
+            : "long"
+          : undefined;
+        return {
+          type,
+          wanted: slot % 9 === 7 && !measured ? "standard" : "advanced",
+          ...(length ? { length } : {}),
+        };
+      }
+      const long = measured && path === "first" && reading++ % 3 === 0;
+      const wanted: Difficulty = long
+        ? "advanced"
+        : path === "easy"
+          ? slot % 3 === 0
+            ? "foundation"
+            : "standard"
+          : (["standard", "advanced", "standard", "foundation", "standard", "advanced"] as const)[
+              slot % 6
+            ]!;
+      return { type, wanted, ...(measured ? { length: long ? "long" : "any" } : {}) } as Slot;
+    });
+}
+const bucket = (s: Slot) => `${s.type}|${s.wanted}|${s.length ?? ""}`;
+const tally = (slots: Slot[]) => {
+  const counts = new Map<string, number>();
+  for (const s of slots) counts.set(bucket(s), (counts.get(bucket(s)) ?? 0) + 1);
+  return counts;
+};
+const demandCache = new Map<Path, Map<string, number>>();
+/** The most of each kind of question that any plan for this module asks for. */
+function demand(path: Path) {
+  const known = demandCache.get(path);
+  if (known) return known;
+  const most = new Map<string, number>();
+  for (const plan of path === "first" ? MODULE_ONE : MODULE_TWO)
+    for (let start = 0; start < 12; start++)
+      for (const [key, count] of tally(slotsFor(plan, path, start)))
+        most.set(key, Math.max(most.get(key) ?? 0, count));
+  demandCache.set(path, most);
+  return most;
+}
+
+// ---------- What a grammar or transition question really tests ----------
+const CONCEPTS: [string, RegExp][] = [
+  ["list-semicolons", /semicolons? .*(list|items)|items .*semicolon/i],
+  ["paired-dashes", /dash/i],
+  ["colon", /colon (introduces|correctly|is|before|after|signals)|(^|\W)a colon/i],
+  ["semicolon", /semicolon|two independent clauses|comma splice|separate sentences|period/i],
+  ["introductory-clause", /introductory|dependent clause/i],
+  ["no-punctuation", /no punctuation|no comma|essential name|restrictive|needs no/i],
+  ["nonessential", /pair of commas|nonessential|parenthetical|appositive|set off|sets off/i],
+  ["series", /series|list/i],
+  ["modifier", /modif/i],
+  ["comparison", /compar/i],
+  ["parallel", /parallel/i],
+  ["possessive", /possess|apostrophe/i],
+  ["pronoun", /pronoun|antecedent/i],
+  ["inversion", /inver/i],
+  ["tense", /tense|past perfect|conditional|already|time /i],
+  ["agreement", /singular|plural|agree|subject/i],
+  ["verb-form", /participle|finite|infinitive|complete sentence/i],
+];
+const RELATIONS: [string, RegExp][] = [
+  [
+    "contrast",
+    /however|yet|still|nevertheless|nonetheless|even so|all the same|contrast|conversely|regardless|that said|though/i,
+  ],
+  ["replacement", /instead|rather|alternatively|then again/i],
+  ["result", /therefore|thus|hence|result|consequently|accordingly|for this reason|consequence/i],
+  ["example", /for example|for instance|for one thing|in particular|specifically/i],
+  [
+    "addition",
+    /addition|moreover|furthermore|besides|also|likewise|similarly|in the same way|what.s more/i,
+  ],
+  [
+    "time",
+    /next|then|afterward|later|meanwhile|today|previously|until|finally|eventually|now|first|in the end/i,
+  ],
+  ["restatement", /in other words|in short|in effect|that is|in fact|indeed|in sum/i],
+];
+const answerText = (q: ExamQuestion) => q.choices[Number(q.answer)]!.toLowerCase().trim();
+export function testedConcept(q: ExamQuestion, type = reviewedReadingType(q)): string | undefined {
+  if (type === "form" || type === "boundaries")
+    return `${type}:${CONCEPTS.find(([, test]) => test.test(q.explanation))?.[0] ?? "other"}`;
+  if (type === "transition")
+    return `transition:${RELATIONS.find(([, test]) => test.test(answerText(q)))?.[0] ?? answerText(q)}`;
+  return undefined;
+}
+/** The word or transition a student chooses; the same one should not be right twice in a test. */
+export const repeatedAnswer = (q: ExamQuestion, type: RwType) =>
+  type === "transition" || type === "words" ? `${type}:${answerText(q)}` : undefined;
+
+// ---------- Pool ----------
+const THROWAWAY =
+  /superior in every possible respect|Neither project recorded|identical methods and obtained identical|no one has ever|proves? that every/i;
+/** Old notes tables whose distractors ignore the goal, and sentence-length notes. */
+const WEAK_NOTES = /^rw-(study-notes|notes|q)-/;
+const keep = (q: ExamQuestion, type: RwType) =>
+  type === "evidence-data"
+    ? false // v8 data questions come only from V8_DATA.
+    : !(
+        type === "synthesis" &&
+        (WEAK_NOTES.test(q.id) || q.choices.some((c) => THROWAWAY.test(c)))
+      );
+
+/** Items that share one template, whatever names or nouns fill it. */
+function template(q: ExamQuestion) {
+  const style = /^sat-style-rw-([a-z-]+-\d+)-/.exec(q.id)?.[1];
+  if (style) return `style-${style}`;
+  if (/^The head of the subject is the singular noun/.test(q.explanation)) return "agreement-head";
+  if (/ends at “interpret\.”/.test(q.explanation)) return "although-interpret";
+  return undefined;
+}
+type Group = { key: string; items: ExamQuestion[]; words: number; tier: Difficulty };
+let groups: Map<RwType, Group[]> | undefined;
+function grouped(base: Map<RwType, ExamQuestion[]>) {
+  if (groups) return groups;
+  const result = new Map<RwType, Group[]>();
+  const seen = new Set<string>();
+  const add = (original: ExamQuestion, type: RwType) => {
+    // These short pairs have one clearly supported choice, so they are medium practice.
+    const q =
+      type === "cross-text" &&
+      original.id.startsWith("sat-style-") &&
+      original.difficulty === "advanced"
+        ? { ...original, difficulty: "standard" as const }
+        : original;
+    const key = practicePromptKey(q);
+    if (seen.has(key) || !keep(q, type)) return;
+    seen.add(key);
+    const list = result.get(type) ?? [];
+    result.set(type, list);
+    const name = template(q);
+    const same = list.find(
+      (g) => g.tier === q.difficulty && (name ? g.key === name : sameTestRepeat(g.items[0]!, q)),
+    );
+    if (same) same.items.push(q);
+    else
+      list.push({
+        key: name ?? q.id,
+        items: [q],
+        words: wordCount(q.passage),
+        tier: q.difficulty,
+      });
+  };
+  for (const q of [...V8_READING, ...V8_LONG_READING, ...V8_LANGUAGE, ...V8_GRAMMAR])
+    add(q, reviewedReadingType(q));
+  for (const q of V8_DATA) {
+    const list = result.get("evidence-data") ?? [];
+    result.set("evidence-data", list);
+    list.push({ key: q.id, items: [q], words: wordCount(q.passage), tier: q.difficulty });
+  }
+  for (const [type, questions] of base) for (const q of questions) add(q, type);
+  return (groups = result);
+}
+
+/** Places the correct choice at `position`, keeping the other choices in order. */
+function moveAnswer(q: ExamQuestion, position: number): ExamQuestion {
+  if (q.input !== "choice" || q.choiceFigures || q.choices.length !== 4) return q;
+  const correct = q.choices[Number(q.answer)]!;
+  const choices = q.choices.filter((_, i) => i !== Number(q.answer));
+  choices.splice(position, 0, correct);
+  return { ...q, choices, answer: String(position) };
+}
+/** A balanced, seeded sequence of answer positions for one module. */
+function answerPositions(seed: number, stage: number, size: number) {
+  const list = Array.from({ length: size }, (_, i) => (i + mix(seed, stage, 59)) % 4);
+  return list
+    .map((position, i) => ({ position, rank: shuffleRank(`${i}`, mix(seed, stage, 61)) }))
+    .sort((a, b) => a.rank - b.rank)
+    .map(({ position }) => position);
+}
+
+export function readingModuleV8(
+  base: Map<RwType, ExamQuestion[]>,
+  previous: ExamQuestion[],
+  seed: number,
+  stage: number,
+  hard: boolean,
+): ExamQuestion[] {
+  const pool = grouped(base);
+  const form = formOf(seed);
+  const tracker = distinctTracker(previous);
+  const second = stage === 1;
+  const easy = second && !hard;
+  const strict = second && hard;
+  let advancedLeft = easy ? EASY_PATH_ADVANCED : second ? Infinity : MODULE_ONE_ADVANCED;
+  const typeOf = new Map(previous.map((q) => [q.id, reviewedReadingType(q)]));
+  const earlier = previous.filter((q) => q.section === "rw");
+  const usedAnswers = new Set(
+    earlier.map((q) => repeatedAnswer(q, typeOf.get(q.id)!)).filter(Boolean),
+  );
+  const testConcepts = new Map<string, number>();
+  for (const q of earlier) {
+    const concept = testedConcept(q, typeOf.get(q.id));
+    if (concept) testConcepts.set(concept, (testConcepts.get(concept) ?? 0) + 1);
+  }
+  const moduleConcepts = new Map<string, number>();
+  const usedGroups = new Set<string>();
+  const usedInModule = new Map<string, number>();
+  const positions = answerPositions(seed, stage, 27);
+  const path: Path = strict ? "hard" : easy ? "easy" : "first";
+
+  return slotsFor(planFor(seed, stage), path, mix(seed, stage, 89) % 12).map(
+    ({ type, wanted, length }, slot) => {
+      const key = bucket({ type, wanted, ...(length ? { length } : {}) });
+      const nth = usedInModule.get(key) ?? 0;
+      usedInModule.set(key, nth + 1);
+      const measured = length !== undefined;
+      const all = pool.get(type) ?? [];
+      const firstDemand = demand("first").get(key) ?? 0;
+      // A kind used in both modules walks once per test: Module 1 first, then Module 2.
+      const turn =
+        form * (firstDemand + (demand(second ? path : "hard").get(key) ?? 0)) +
+        (second ? firstDemand : 0) +
+        nth;
+
+      const concept = (q: ExamQuestion) => testedConcept(q, type);
+      const open = (q: ExamQuestion, level: number) => {
+        if (q.difficulty === "advanced" && advancedLeft <= 0) return false;
+        if (!tracker.accepts(q)) return false;
+        if (level >= 4) return true;
+        const answer = repeatedAnswer(q, type);
+        if (answer && usedAnswers.has(answer)) return false;
+        const c = concept(q);
+        if (!c) return true;
+        const inModule = moduleConcepts.get(c) ?? 0;
+        const inTest = testConcepts.get(c) ?? 0;
+        return level < 2 ? inModule < 1 && inTest < 2 : level < 3 ? inModule < 1 : inModule < 2;
+      };
+      const tiers: Difficulty[] =
+        wanted === "advanced"
+          ? ["advanced", "standard", "foundation"]
+          : wanted === "standard"
+            ? strict
+              ? ["standard", "advanced", "foundation"]
+              : ["standard", "foundation", "advanced"]
+            : ["foundation", "standard", "advanced"];
+      const fits = (g: Group) =>
+        length === "long"
+          ? g.words >= LONG_WORDS
+          : length === "medium"
+            ? g.words >= MEDIUM_WORDS && g.words < LONG_WORDS
+            : g.words < LONG_WORDS;
+      const search = (tier: Difficulty, exact: boolean, level: number) => {
+        const list = all.filter((g) => g.tier === tier && (!exact || fits(g)));
+        if (!list.length) return undefined;
+        const epoch = Math.floor(turn / list.length);
+        const ordered = [...list].sort((a, b) => shuffleRank(a.key, 7) - shuffleRank(b.key, 7));
+        const start = (turn + epoch) % ordered.length;
+        for (let i = 0; i < ordered.length; i++) {
+          const group = ordered[(start + i) % ordered.length]!;
+          if (usedGroups.has(group.key)) continue;
+          const q = group.items[(epoch + i) % group.items.length]!;
+          if (open(q, level)) return { group, q };
+        }
+        return undefined;
+      };
+      let found: { group: Group; q: ExamQuestion } | undefined;
+      for (let level = 0; level <= 4 && !found; level++)
+        for (const tier of level < 3 ? tiers.slice(0, 1) : tiers) {
+          if (measured && level < 3) found = search(tier, true, level);
+          found ??= measured && level === 0 ? undefined : search(tier, false, level);
+          if (found) break;
+        }
+      if (!found) {
+        const fallback = all.find((g) => tracker.accepts(g.items[0]!)) ?? all[0]!;
+        found = { group: fallback, q: fallback.items[0]! };
+      }
+      const { group, q } = found;
+      usedGroups.add(group.key);
+      tracker.add(q);
+      if (q.difficulty === "advanced") advancedLeft--;
+      const answer = repeatedAnswer(q, type);
+      if (answer) usedAnswers.add(answer);
+      const c = concept(q);
+      if (c) {
+        moduleConcepts.set(c, (moduleConcepts.get(c) ?? 0) + 1);
+        testConcepts.set(c, (testConcepts.get(c) ?? 0) + 1);
+      }
+      return {
+        ...moveAnswer(q, positions[slot]!),
+        skill: canonicalRwSkill(type),
+        id: `realism-v8-${stage}-${slot}-pick-${q.id}`,
+      };
+    },
+  );
+}
+
+// ---------- Math ----------
+const MATH_SHARE: Record<"first" | "hard" | "easy", Record<Difficulty, number>> = {
+  first: { foundation: 0.12, standard: 0.63, advanced: 0.25 },
+  hard: { foundation: 0, standard: 0.2, advanced: 0.8 },
+  easy: { foundation: 0.34, standard: 0.66, advanced: 0 },
+};
+/**
+ * Ranks shapes for one slot by walking a fixed shuffled order. Each difficulty (and the figures)
+ * has its own walk that moves past exactly what one test uses, so consecutive tests share shapes
+ * only after the whole list has been used.
+ */
+export function mathRanks(
+  keys: string[],
+  seed: number,
+  moduleNumber: 1 | 2,
+  firstUse: number,
+  secondUse: number,
+) {
+  const order = [...new Set(keys)].sort((a, b) => shuffleRank(a, 11) - shuffleRank(b, 11));
+  const turn = formOf(seed) * (firstUse + secondUse) + (moduleNumber === 2 ? firstUse : 0);
+  const start = order.length ? (turn + Math.floor(turn / order.length)) % order.length : 0;
+  return new Map(
+    order.map((key, index) => [key, (index - start + order.length) % order.length] as const),
+  );
+}
+/** How many questions of this difficulty the two modules take from a domain. */
+export const mathUse = (
+  path: "first" | "hard" | "easy",
+  difficulty: Difficulty,
+  perModule: number,
+) => Math.ceil(MATH_SHARE[path][difficulty] * perModule * 1.25);
+
+const minus = (text: string) =>
+  text
+    .replace(/(^|[\s(=,+×·/])-(?=[\d.]|[a-z](?![a-z]))/g, "$1−")
+    .replace(/([\d)a-z²³]) - (?=[\d(a-z√])/g, "$1 − ")
+    .replace(/(^|[^\w.)])1(?=[xyt](?![a-z0-9])|\([a-z] )/g, "$1");
+/** Typographic minus signs, no "1x", and no temperature chart whose axis values are unrealistic. */
+export function mathPolish(q: ExamQuestion): ExamQuestion | undefined {
+  if (q.figure?.kind === "scatter" && /Daily high/.test(q.figure.xLabel)) return undefined;
+  const choices = q.choices.map(minus);
+  return {
+    ...q,
+    prompt: minus(q.prompt),
+    passage: minus(q.passage),
+    explanation: minus(q.explanation),
+    choices: new Set(choices).size === q.choices.length ? choices : q.choices,
+  };
+}
