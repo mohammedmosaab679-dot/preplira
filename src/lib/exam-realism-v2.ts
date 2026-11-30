@@ -1,4 +1,5 @@
 import { V10_MATH } from "./v10-math";
+import { V11_MATH } from "./v11-math";
 import { V9_MATH, demandShapeV9, balanceTypedV9 } from "./v9-math";
 import { COMPARISON_READING } from "./comparison-reading";
 import { distinctTracker } from "./exam-distinct";
@@ -274,13 +275,13 @@ export function realisticModuleV2(
   seed: number,
   stage: number,
   hard: boolean,
-  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 = 2,
+  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 = 2,
 ): ExamQuestion[] {
   if (!questions.length) return questions;
   const recent =
-    version >= 10 ? recentlyUsed(questions, seed, stage, hard, version as 10) : undefined;
+    version >= 10 ? recentlyUsed(questions, seed, stage, hard, version as 10 | 11) : undefined;
   if (version >= 8 && stage < 2)
-    return readingModuleV8(readingByType(6), previous, seed, stage, hard, recent);
+    return readingModuleV8(readingByType(6), previous, seed, stage, hard, recent, version);
   const v3 = version >= 3;
   const v4 = version >= 4;
   const v5 = version >= 5;
@@ -542,6 +543,18 @@ function mathCatalogV10() {
   return (catalogV10 = next);
 }
 
+let catalogV11: MathShape[][] | undefined;
+function mathCatalogV11() {
+  if (catalogV11) return catalogV11;
+  const next = mathCatalogV10().map((shapes) => [...shapes]);
+  for (const f of V11_MATH) {
+    const shape = familyShape(f.id, f.domain, f.difficulty, f.make);
+    shape.figure = Boolean(f.make({ int: (min) => min, pick: (xs) => xs[0]! }).figure);
+    next[f.domain]!.push(shape);
+  }
+  return (catalogV11 = next);
+}
+
 /**
  * v10 variety: tests are numbered in groups of twenty-four. Within a group, each test is built knowing
  * what the earlier ones used, so a question returns only when nothing unused of its kind is left,
@@ -549,18 +562,79 @@ function mathCatalogV10() {
  * sitting still regenerates exactly.
  */
 const RECENT_GROUP = 24;
+/**
+ * v11 Math: structures rotate on a fixed cycle of twelve tests, with new numbers and a new order
+ * each time, so any twelve tests in a row share almost none. Returns the place in the cycle, 1–12.
+ */
+const MATH_CYCLE = 12;
+const mathCycle = (seed: number) => {
+  const form = seed % 104729 === 0 ? seed / 104729 : seed;
+  return ((((form - 1) % MATH_CYCLE) + MATH_CYCLE) % MATH_CYCLE) + 1;
+};
+/** Structures whose wording is nearly the same, found once from sample questions (v11). */
+const wordingGroups = new WeakMap<MathShape[], Map<string, string[]>>();
+const wordingOf = (prompt: string) =>
+  new Set(
+    prompt
+      .toLowerCase()
+      .replace(/[−-]?\d[\d,.]*/g, " # ")
+      .replace(/[^\p{Ll}#\s]/gu, " ")
+      .split(/\s+/)
+      .filter((word) => word.length > 2 || word === "#"),
+  );
+function similarlyWorded(shapes: MathShape[]) {
+  const known = wordingGroups.get(shapes);
+  if (known) return known;
+  const samples = shapes.map((shape) => {
+    const made = shape.make(101, [...shape.difficulties][0]!, false);
+    return { keys: shapeKeys(shape), words: wordingOf(made?.prompt ?? shape.key) };
+  });
+  const result = new Map<string, string[]>();
+  samples.forEach((a, i) => {
+    const near: string[] = [];
+    samples.forEach((b, j) => {
+      const [small, large] = a.words.size < b.words.size ? [a.words, b.words] : [b.words, a.words];
+      if (i === j || small.size < 0.65 * large.size) return;
+      let shared = 0;
+      for (const word of small) if (large.has(word)) shared++;
+      if (shared / (small.size + large.size - shared || 1) >= 0.65) near.push(...b.keys);
+    });
+    result.set(shapes[i]!.key, near);
+  });
+  wordingGroups.set(shapes, result);
+  return result;
+}
+/** Keys a shape can be recorded under once its wording is polished. */
+const aliases = new WeakMap<MathShape, string[]>();
+function shapeKeys(shape: MathShape) {
+  let keys = aliases.get(shape);
+  if (!keys) {
+    const found = new Set([shape.key]);
+    for (const level of shape.difficulties)
+      for (let variant = 1; variant <= 12; variant++) {
+        const made = shape.make(variant * 97, level, false);
+        const polished = made && mathPolish(made);
+        if (polished) found.add(mathShapeKey(polished));
+      }
+    keys = [...found];
+    aliases.set(shape, keys);
+  }
+  return keys;
+}
 const builtModules = new Map<string, ExamQuestion[]>();
 function recentlyUsed(
   questions: ExamQuestion[],
   seed: number,
   stage: number,
   hard: boolean,
-  version: 10,
+  version: 10 | 11,
 ): ReadonlyMap<string, number> {
   const paper = seed % 104729 === 0;
   const form = paper ? seed / 104729 : seed;
   const first = form - ((((form - 1) % RECENT_GROUP) + RECENT_GROUP) % RECENT_GROUP);
   const one = stage < 2 ? 0 : 3;
+  const cycle = version >= 11 && stage >= 3;
+  const position = cycle ? mathCycle(seed) : 0;
   const path = stage === one ? true : hard;
   const used = new Map<string, number>();
   const build = (at: number, at2: number, strong: boolean): ExamQuestion[] => {
@@ -573,10 +647,13 @@ function recentlyUsed(
     builtModules.set(key, made);
     return made;
   };
-  for (let other = first; other < form; other++) {
-    const otherSeed = paper ? other * 104729 : other;
+  for (let other = cycle ? 1 : first; other < (cycle ? position : form); other++) {
+    const otherSeed = !cycle && paper ? other * 104729 : other;
     for (const q of [...build(otherSeed, one, true), ...build(otherSeed, one + 1, path)])
-      used.set(stage < 2 ? q.id.split("-pick-").at(-1)! : mathShapeKey(q), other - first + 1);
+      used.set(
+        stage < 2 ? q.id.split("-pick-").at(-1)! : mathShapeKey(q),
+        cycle ? other : other - first + 1,
+      );
   }
   return used;
 }
@@ -593,7 +670,7 @@ const hashText = (text: string) => {
  * domain mix, four figures, about a quarter typed answers and an easy-to-hard order.
  */
 function shapeMathModule(
-  seed: number,
+  realSeed: number,
   stage: number,
   moduleNumber: 1 | 2,
   hard: boolean,
@@ -610,14 +687,18 @@ function shapeMathModule(
   recent?: ReadonlyMap<string, number>,
 ): ExamQuestion[] {
   const v8 = version >= 8;
+  // v11 chooses structures by place in the cycle; the real seed still sets every number.
+  const seed = version >= 11 ? mathCycle(realSeed) : realSeed;
   const catalog =
-    version >= 10
-      ? mathCatalogV10()
-      : version >= 9
-        ? mathCatalogV9()
-        : v8
-          ? mathCatalogV8()
-          : mathShapes(mathByDomain().flat(), refined);
+    version >= 11
+      ? mathCatalogV11()
+      : version >= 10
+        ? mathCatalogV10()
+        : version >= 9
+          ? mathCatalogV9()
+          : v8
+            ? mathCatalogV8()
+            : mathShapes(mathByDomain().flat(), refined);
   const usedShapes = new Set(previous.map(mathShapeKey));
   const counts = MATH_COUNTS[moduleNumber];
   const domains = counts.flatMap((count, domain) => Array<number>(count).fill(domain)) as (
@@ -633,6 +714,20 @@ function shapeMathModule(
     number
   >;
   const chosen: ExamQuestion[] = [];
+  const lastUsed = (shape: MathShape) =>
+    !recent
+      ? 0
+      : version >= 11
+        ? Math.max(...shapeKeys(shape).map((key) => recent.get(key) ?? 0))
+        : (recent.get(shape.key) ?? 0);
+
+  const lastWorded = (shape: MathShape, domain: number) =>
+    recent && version >= 11
+      ? (similarlyWorded(catalog[domain]!).get(shape.key) ?? []).reduce(
+          (most, key) => Math.max(most, recent.get(key) ?? 0),
+          0,
+        )
+      : 0;
   const formNumber = seed % 104729 === 0 ? seed / 104729 : seed;
   order.forEach(({ domain }, slot) => {
     // v8: fewer easy questions in Module 1, and typed answers no longer fall on the easy slots.
@@ -692,7 +787,9 @@ function shapeMathModule(
       }))
       .sort(
         (a, b) =>
-          (recent?.get(a.shape.key) ?? 0) - (recent?.get(b.shape.key) ?? 0) || a.rank - b.rank,
+          lastUsed(a.shape) - lastUsed(b.shape) ||
+          lastWorded(a.shape, domain) - lastWorded(b.shape, domain) ||
+          a.rank - b.rank,
       )
       .map(({ shape }) => shape);
     const tiers = [
@@ -709,7 +806,7 @@ function shapeMathModule(
       let picked: ExamQuestion | undefined;
       for (const shape of ranked.filter(tier)) {
         const made = shape.make(
-          mix(seed, stage, slot, hashText(shape.key)) % 100003,
+          mix(realSeed, stage, slot, hashText(shape.key)) % 100003,
           difficulty,
           typed,
         );
@@ -738,8 +835,8 @@ function shapeMathModule(
       }
     }
   });
-  return (version >= 9 ? balanceTypedV9(chosen, seed, moduleNumber) : chosen)
-    .map((q, index) => ({ q, index }))
+  return (version >= 9 ? balanceTypedV9(chosen, realSeed, moduleNumber) : chosen)
+    .map((q, index) => ({ q, index: version >= 11 ? mix(realSeed, stage, index, 53) : index }))
     .sort(
       (a, b) =>
         DIFFICULTY_RANK[a.q.difficulty] - DIFFICULTY_RANK[b.q.difficulty] || a.index - b.index,

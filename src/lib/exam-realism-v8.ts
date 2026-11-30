@@ -308,6 +308,7 @@ export function readingModuleV8(
   hard: boolean,
   /** v10: how recently each question was used in earlier tests (higher is more recent). */
   recent?: ReadonlyMap<string, number>,
+  version = 8,
 ): ExamQuestion[] {
   const v10 = recent !== undefined;
   const age = (g: Group) =>
@@ -426,7 +427,7 @@ export function readingModuleV8(
       return {
         ...moveAnswer(q, positions[slot]!),
         skill: canonicalRwSkill(type),
-        id: `realism-v${v10 ? 10 : 8}-${stage}-${slot}-pick-${q.id}`,
+        id: `realism-v${v10 ? version : 8}-${stage}-${slot}-pick-${q.id}`,
       };
     },
   );

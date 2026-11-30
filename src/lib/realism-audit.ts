@@ -56,7 +56,7 @@ export function canonicalReadingType(q: ExamQuestion): RwType | undefined {
   return types[q.skill];
 }
 export function rwType(q: ExamQuestion): RwType {
-  if (/^(realism-v(?:[568]|10)-|reasoning-rw-v[56]-|v8-|v10-)/.test(q.id)) {
+  if (/^(realism-v(?:[568]|1[01])-|reasoning-rw-v[56]-|v8-|v10-)/.test(q.id)) {
     const explicit = canonicalReadingType(q);
     if (explicit) return explicit;
   }
