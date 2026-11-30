@@ -1,7 +1,7 @@
 /**
  * Limits for exam-locks.test.ts. Only the site owner may approve changing a number in this file.
- * Baseline: realism v9 (commit bdc62e7), measured 2026-11-30. Each limit allows about two points
- * of movement. To measure again, set LOCK_REPORT to a file path and run exam-locks.test.ts.
+ * Difficulty baseline: realism v9 (bdc62e7). Variety baseline: realism v10 (3729c26), tightened with
+ * the owner's approval on 2026-11-30. Each limit allows about two points of movement. To measure again, set LOCK_REPORT to a file path and run exam-locks.test.ts.
  */
 
 /** Lowest and highest allowed values. The measured v9 value is in the comment. */
@@ -24,22 +24,22 @@ export const DIFFICULTY_LOCK = {
  */
 export const VARIETY_LOCK = {
   english: {
-    test2: 9.5, // 7.4
-    test4: 16, // 13.9
-    test6: 21.5, // 19.4
-    test12: 65.5, // 63.4
-    exactTest6: 21, // 19.0, word-for-word repeats
+    test2: 2, // 0
+    test4: 2, // 0
+    test6: 5.7, // 3.7
+    test12: 28.4, // 26.4
+    exactTest6: 5.7, // 3.7, word-for-word repeats
     withinOneTest: 0, // repeats inside a single test
-    distinct: 450, // 461 different questions in 12 tests
+    distinct: 603, // 613 different questions in 12 tests
   },
   math: {
-    test2: 15.5, // 13.6
-    test4: 28.5, // 26.7
-    test6: 54.5, // 52.3
-    test12: 83.5, // 81.3
-    exactTest6: 13, // 10.8
+    test2: 10, // 8.0
+    test4: 13.9, // 11.9
+    test6: 29.8, // 27.8
+    test12: 67.9, // 65.9
+    exactTest6: 5.4, // 3.4
     withinOneTest: 0,
-    distinct: 282, // 290 different structures in 12 tests
+    distinct: 408, // 416 different structures in 12 tests
   },
 };
 
