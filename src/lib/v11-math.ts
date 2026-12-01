@@ -1,4 +1,4 @@
-import { V11_MATH_DATA } from "./v11-math-data";
+import { V11_MATH_DATA, reviewedWrong } from "./v11-math-data";
 import { V11_MATH_MORE } from "./v11-math-more";
 import { F, Q, co, frac, gcd, near, num, sg } from "./v11-kit";
 import type { ShapeFamily } from "./sat-style-math-families";
@@ -96,10 +96,14 @@ const ALGEBRA: ShapeFamily[] = [
       y = r.int(10, 30),
       R = p * x + (p / 2) * y;
     return Q(
-      `A stall sold ${x + y} pies in one day for a total of $${R}. Pies sold before noon cost $${p} each, and pies sold after noon cost half as much. How many pies were sold before noon?`,
-      x,
-      [y, x + y - Math.floor(R / p), x + 2],
-      `${p}n + ${p / 2}(${x + y} − n) = ${R} gives ${p / 2}n = ${R - (p / 2) * (x + y)}, so n = ${x}.`,
+      `A stall sold ${x + y} pies for $${R}. Each pie cost $${p} before noon and half as much afterward. If the stall had sold the same pies but charged 25% less before noon and 25% more afterward, how much less revenue, in dollars, would it have received?`,
+      frac(p * (2 * x - y), 8),
+      reviewedWrong(frac(p * (2 * x - y), 8), [
+        frac(p * (2 * x + y), 8),
+        frac(p * x, 4),
+        frac(p * y, 8),
+      ]),
+      `Let n pies be sold before noon. Then ${p}n + ${p / 2}(${x + y} − n) = ${R}, so n = ${x} and ${y} were sold afterward. The reduction is 0.25(${p * x}) − 0.25(${(p * y) / 2}) = ${frac(p * (2 * x - y), 8)} dollars.`,
       p * x + (p / 2) * y === R,
     );
   }),
@@ -153,10 +157,14 @@ const ALGEBRA: ShapeFamily[] = [
       k = a + t,
       c = b + m * t;
     return Q(
-      `The points (${num(a)}, ${num(b)}), (${num(a + d)}, ${num(b + m * d)}), and (k, ${num(c)}) lie on one line in the xy-plane. What is the value of k + ${num(c).startsWith("−") ? `(${num(c)})` : c}?`,
-      k + c,
-      [k, c, k - c === k + c ? k + c + 4 : k - c],
-      `The slope is ${num(m)}, so k − ${a < 0 ? `(${num(a)})` : a} = (${num(c)} − ${b < 0 ? `(${num(b)})` : b})/(${num(m)}) = ${t}. Then k = ${num(k)} and the sum is ${num(k + c)}.`,
+      `A line passes through (${num(a)}, ${num(b)}), (${num(a + d)}, ${num(b + m * d)}), and P(k, ${num(c)}). A second line is perpendicular to the first and passes through P. If the second line meets the y-axis at (0, h), what is the value of h?`,
+      frac((m * c + k) * Math.sign(m), Math.abs(m)),
+      reviewedWrong(frac((m * c + k) * Math.sign(m), Math.abs(m)), [
+        c,
+        frac((m * c - k) * Math.sign(m), Math.abs(m)),
+        c + m * k,
+      ]),
+      `The first slope is ${num(m)}. Thus k = ${num(a)} + (${num(c)} − (${num(b)}))/(${num(m)}) = ${num(k)}. The second slope is −1/(${num(m)}), so h = ${num(c)} + ${num(k)}/(${num(m)}) = ${frac((m * c + k) * Math.sign(m), Math.abs(m))}.`,
       (c - b) / (k - a) === m,
     );
   }),
@@ -714,10 +722,10 @@ const ADVANCED: ShapeFamily[] = [
       b = a + r.int(1, 5),
       c = r.int(1, 2);
     return Q(
-      `The graph of f(x) = (x − ${a})(x − ${b}) in the xy-plane is translated ${c} ${c === 1 ? "unit" : "units"} to the left to form the graph of the function g. What is the product of the zeros of g?`,
+      `The graph of f(x) = x² − ${a + b}x + ${a * b} in the xy-plane is translated ${c} ${c === 1 ? "unit" : "units"} to the left to form the graph of the function g. What is the product of the zeros of g?`,
       (a - c) * (b - c),
-      [a * b, (a + c) * (b + c), a * b - c],
-      `g(x) = (x − ${a - c})(x − ${b - c}), so the product of the zeros is ${(a - c) * (b - c)}.`,
+      reviewedWrong((a - c) * (b - c), [a * b, (a + c) * (b + c), a * b - c]),
+      `A left shift gives g(x) = f(x + ${c}). Its constant term is ${c * c} − ${a + b}(${c}) + ${a * b} = ${(a - c) * (b - c)}. Since the leading coefficient is 1, this constant is the product of the zeros.`,
       a - c + c === a,
     );
   }),
@@ -734,7 +742,7 @@ const ADVANCED: ShapeFamily[] = [
   }),
   F("combined-powers", 1, "a", (r) => {
     const x = r.int(2, 4),
-      g = r.int(1, 2),
+      g = r.int(2, 3),
       b = r.int(2, 3),
       N = b ** (x + g) - b ** x;
     return Q(
@@ -887,11 +895,11 @@ const ADVANCED: ShapeFamily[] = [
       P1 = (P0 * n) / d,
       P2 = (P1 * n) / d;
     return Q(
-      `The value of an investment increases by the same percent each year. Its value was $${P1} after 1 year and $${P2} after 2 years. What was its original value, in dollars?`,
+      `An account earns the same percent interest each year, and then a $${20} fee is deducted. Its balance after the first fee was $${P1 - 20}, and after the second fee it was $${P2 - (20 * n) / d - 20}. No deposits or withdrawals were made. What was the original balance, in dollars?`,
       P0,
-      [P1 - (P2 - P1) === P0 ? P0 + 50 : P1 - (P2 - P1), P2 - P1, P0 - 100],
-      `The value is multiplied by ${P2}/${P1} = ${n / d} each year, so the original value was ${P1}/${n / d} = ${P0}.`,
-      near(P2 / P1, P1 / P0),
+      reviewedWrong(P0, [P1 - (P2 - P1) === P0 ? P0 + 50 : P1 - (P2 - P1), P2 - P1, P0 - 100]),
+      `Let the annual multiplier be r. Then r(${P1 - 20}) − 20 = ${P2 - (20 * n) / d - 20}, so r = ${n / d}. Before the first fee the balance was ${P1}, so the initial balance was ${P1}/${n / d} = ${P0}.`,
+      near((P1 - 20) * (n / d) - 20, P2 - (20 * n) / d - 20) && near(P1 / (n / d), P0),
     );
   }),
   F("equal-heights-peak", 1, "a", (r) => {

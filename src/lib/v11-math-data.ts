@@ -1,6 +1,25 @@
 import type { ShapeFamily } from "./sat-style-math-families";
 import { F, Q, bars, frac, near, table } from "./v11-kit";
 
+/** Distinct numerical distractors for reviewed parameterized questions, including fractions. */
+export const reviewedWrong = (answer: number | string, candidates: (number | string)[]) => {
+  const parts = (value: number | string) => String(value).split("/").map(Number);
+  const value = (v: number | string) => {
+    const [n, d = 1] = parts(v);
+    return n! / d;
+  };
+  const [n, d = 1] = parts(answer);
+  const seen = new Set([value(answer).toFixed(9)]);
+  return [...candidates, frac(n! + d, d), frac(n! - d, d), frac(n! + 2 * d, d)]
+    .filter((candidate) => {
+      const key = value(candidate).toFixed(9);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, 3);
+};
+
 /** Original table and graph families: v10 reused a small set of charts in this domain. */
 export const V11_MATH_DATA: ShapeFamily[] = [
   // ---------- advanced ----------
@@ -14,11 +33,11 @@ export const V11_MATH_DATA: ShapeFamily[] = [
       p = x * m,
       q = y * m;
     return Q(
-      `The table shows how students in two grades travel to school, where n is a constant. The fraction of students who walk is the same in both grades. How many students are in grade 11 altogether?`,
-      p + q,
-      [p, x + y + p, q + x],
-      `In grade 10 the ratio of walkers to riders is ${x} to ${y}. In grade 11, ${p} walkers require n = ${p}(${y})/${x} = ${q} riders, so there are ${p + q} students.`,
-      near(x / (x + y), p / (p + q)),
+      `The table shows how students in two grades travel to school, where n is a constant. The fraction who walk is the same in both grades. If a student who rides is selected at random from the two grades combined, what is the probability that the student is in grade 11?`,
+      frac(q, y + q),
+      reviewedWrong(frac(q, y + q), [frac(p, x + y + p + q), frac(q, p + q), frac(y, y + q)]),
+      `Equal walking fractions give n = ${p}(${y})/${x} = ${q}. There are ${y} + ${q} = ${y + q} riders in all, of whom ${q} are in grade 11, so the probability is ${frac(q, y + q)}.`,
+      near(x / (x + y), p / (p + q)) && near(q / (y + q), m / (1 + m)),
       table("Travel to school", ["", "Walk", "Ride"], ["Grade 10", x, y], ["Grade 11", p, "n"]),
     );
   }),
@@ -27,16 +46,24 @@ export const V11_MATH_DATA: ShapeFamily[] = [
       n2 = r.int(8, 15),
       n3 = r.int(5, 12),
       m1 = r.int(70, 80),
-      m2 = r.int(74, 88),
+      m2 = r.int(m1 + 2, 88),
       m3 = r.int(60, 70),
       k = r.int(1, 3);
     const total = n1 * m1 + n2 * m2 + n3 * m3 + k * (n1 + n2 + n3);
     return Q(
-      `The table gives the number of students and the mean score in each of three classes. After each student in all three classes received ${k} extra ${k === 1 ? "point" : "points"}, what was the total of all the students' scores?`,
-      total,
-      [total - k * (n1 + n2 + n3), (n1 + n2 + n3) * (m1 + m2 + m3), total + k],
-      `The totals were ${n1 * m1} + ${n2 * m2} + ${n3 * m3} = ${total - k * (n1 + n2 + n3)}. Adding ${k} for each of ${n1 + n2 + n3} students gives ${total}.`,
-      n1 * (m1 + k) + n2 * (m2 + k) + n3 * (m3 + k) === total,
+      `The table gives the number of students and the mean score in each of three classes. The third class's scores were each increased by the same amount so that the mean for all three classes combined became ${m2 + k}. How many points were added to each third-class score?`,
+      frac((m2 + k) * (n1 + n2 + n3) - (total - k * (n1 + n2 + n3)), n3),
+      reviewedWrong(frac((m2 + k) * (n1 + n2 + n3) - (total - k * (n1 + n2 + n3)), n3), [
+        m2 + k - m3,
+        k,
+        frac((m2 + k) * (n1 + n2 + n3) - (total - k * (n1 + n2 + n3)), n1 + n2 + n3),
+      ]),
+      `The original total is ${n1 * m1} + ${n2 * m2} + ${n3 * m3} = ${total - k * (n1 + n2 + n3)}. The target total is ${m2 + k}(${n1 + n2 + n3}). Only ${n3} scores change, so the increase per score is ${frac((m2 + k) * (n1 + n2 + n3) - (total - k * (n1 + n2 + n3)), n3)}.`,
+      near(
+        (n1 * m1 + n2 * m2 + n3 * m3 + ((m2 + k) * (n1 + n2 + n3) - (total - k * (n1 + n2 + n3)))) /
+          (n1 + n2 + n3),
+        m2 + k,
+      ),
       table(
         "Scores by class",
         ["Class", "Students", "Mean score"],
@@ -69,17 +96,17 @@ export const V11_MATH_DATA: ShapeFamily[] = [
       na = (a * (100 + p)) / 100,
       nb = (b * (100 - q)) / 100;
     return Q(
-      `The table shows a company's sales in two regions and the percent by which each changed the next year. What was the company's total change in sales from the first year to the second, in thousands of dollars? (A decrease is negative.)`,
-      na + nb - a - b,
-      [
-        ((a + b) * (p - q)) / 100 === na + nb - a - b ? na : ((a + b) * (p - q)) / 100,
-        (a * p) / 100 + (b * q) / 100,
-        na + nb,
-      ],
-      `North changed by 0.${p}(${a}) = ${(a * p) / 100}, and South by −0.${q}(${b}) = −${(b * q) / 100}. The total change is ${(a * p) / 100 - (b * q) / 100}.`
+      `The table shows a company's sales in two regions and the percent by which each changed the next year. To restore the original combined sales total, by what percent would second-year South sales need to change if second-year North sales stayed fixed? (A decrease is negative.)`,
+      frac(100 * (a + b - na - nb), nb),
+      reviewedWrong(frac(100 * (a + b - na - nb), nb), [
+        frac(100 * (na + nb - a - b), nb),
+        frac(100 * (a + b - na - nb), a + b),
+        frac(100 * (a + b - na - nb), b),
+      ]),
+      `Second-year sales are ${na} in North and ${nb} in South. To reach ${a + b} in total with North fixed, South must change by ${a + b - na - nb}. Relative to its current sales of ${nb}, this is ${frac(100 * (a + b - na - nb), nb)}%.`
         .replace(/= -/g, "= −")
         .replace(/is -/g, "is −"),
-      near(na + nb - a - b, (a * p) / 100 - (b * q) / 100),
+      near(na + nb * (1 + (a + b - na - nb) / nb), a + b),
       table(
         "Sales by region",
         ["Region", "First-year sales ($1,000s)", "Change"],
@@ -95,15 +122,15 @@ export const V11_MATH_DATA: ShapeFamily[] = [
       d = r.int(12, 30),
       n = a + b + c + d;
     return Q(
-      `The table classifies the members of an orchestra. One member is selected at random. What is the probability that the member plays a string instrument, has played for more than 5 years, or both?`,
-      frac(a + b + d, n),
-      [
-        frac(a + b + b + d, n),
-        frac(b, n),
-        frac(a + b, n) === frac(a + b + d, n) ? "1/7" : frac(a + b, n),
-      ],
-      `The members who satisfy at least one condition number ${a} + ${b} + ${d} = ${a + b + d} of ${n}.`,
-      near((a + b + (b + d) - b) / n, (a + b + d) / n),
+      `The table classifies the members of an orchestra. One member is selected at random from those who play a string instrument, have played for more than 5 years, or both. What is the probability that the selected member satisfies exactly one of these two conditions?`,
+      frac(a + d, a + b + d),
+      reviewedWrong(frac(a + d, a + b + d), [
+        frac(a + d, n),
+        frac(b, a + b + d),
+        frac(a + b + d, n),
+      ]),
+      `The eligible group contains ${a} + ${b} + ${d} = ${a + b + d} members. Exactly one condition holds for ${a} + ${d} = ${a + d} of them; the ${b} experienced string players satisfy both and are excluded from the numerator. The probability is ${frac(a + d, a + b + d)}.`,
+      near((a + d) / (a + b + d), 1 - b / (a + b + d)),
       table(
         "Orchestra members",
         ["", "5 years or fewer", "More than 5 years"],
@@ -117,20 +144,13 @@ export const V11_MATH_DATA: ShapeFamily[] = [
       b = 10 * r.int(3, 9),
       p = r.int(40, 90),
       q = r.int(100, 200),
-      total = a * p + b * q,
-      d = total / (a + b);
+      total = a * p + b * q;
     return Q(
-      `The table gives the area and population density of two districts. If the two districts are combined, how many people live in the combined district?`,
-      total,
-      [
-        (a + b) * (p + q),
-        Math.round((a + b) * ((p + q) / 2)) === total
-          ? total + 50
-          : Math.round((a + b) * ((p + q) / 2)),
-        a * q + b * p === total ? total + 100 : a * q + b * p,
-      ],
-      `The populations are ${a}(${p}) = ${a * p} and ${b}(${q}) = ${b * q}, for a total of ${total}.`,
-      near(d * (a + b), total),
+      `The table gives the area and population density of two districts. They merge and add an uninhabited parcel whose area is half the area of East. How many new residents must then move in to give the enlarged district a population density of ${q} people per square kilometer?`,
+      q * (a + b + a / 2) - total,
+      reviewedWrong(q * (a + b + a / 2) - total, [q * (a + b) - total, q * (a + b + a / 2), total]),
+      `The existing population is ${a}(${p}) + ${b}(${q}) = ${total}. The enlarged area is ${a} + ${b} + ${a / 2} = ${a + b + a / 2}. At density ${q}, it needs ${q * (a + b + a / 2)} residents, so ${q * (a + b + a / 2) - total} must move in.`,
+      near((total + q * (a + b + a / 2) - total) / (a + b + a / 2), q),
       table(
         "Districts",
         ["District", "Area (km²)", "People per km²"],
@@ -253,18 +273,15 @@ export const V11_MATH_DATA: ShapeFamily[] = [
     const before = p * n,
       after = (before * (100 + up) * (100 - down)) / 10000;
     return Q(
-      `The table shows last year's price and sales of a backpack. This year the price is ${up}% higher, and the number sold is ${down}% lower. How much did revenue change from last year to this year, in dollars? (A decrease is negative.)`,
-      after - before,
-      [
-        (before * (up - down)) / 100 === after - before ? after : (before * (up - down)) / 100,
-        before,
-        (before * up) / 100,
-      ],
-      `Revenue was ${p}(${n}) = ${before}. It is multiplied by ${(100 + up) / 100} × ${(100 - down) / 100}, which gives ${after}, a change of ${after - before}.`.replace(
-        "of -",
-        "of −",
-      ),
-      near(p * (1 + up / 100) * (n * (1 - down / 100)), after),
+      `The table shows last year's price and sales of a backpack. This year the price is ${up}% higher and the number sold is ${down}% lower. By what percent must this year's price change to restore last year's revenue if this year's number sold stays fixed? (A decrease is negative.)`,
+      frac(100 * (before - after), after),
+      reviewedWrong(frac(100 * (before - after), after), [
+        down - up,
+        frac(100 * (before - after), before),
+        frac(100 * (after - before), after),
+      ]),
+      `Last year's revenue was ${p}(${n}) = ${before}. This year's is ${before}(${(100 + up) / 100})(${(100 - down) / 100}) = ${after}. With quantity fixed, price must be multiplied by ${before}/${after}, so its percent change is 100(${before}/${after} − 1) = ${frac(100 * (before - after), after)}.`,
+      near(after * (1 + (before - after) / after), before),
       table("Backpack sales last year", ["", "Last year"], ["Price ($)", p], ["Number sold", n]),
     );
   }),
@@ -275,13 +292,13 @@ export const V11_MATH_DATA: ShapeFamily[] = [
       c = m - r.int(0, 4),
       x = 4 * m - a - b - c,
       k = r.int(2, 5),
-      y = 5 * (m + k) - 4 * m;
+      y = 5 * (m + k) - 4 * m - x;
     return Q(
-      `The table shows the points a player scored in four games, where x is a constant. The player's mean for these games is ${m}. How many points must the player score in a fifth game to raise the mean to ${m + k}?`,
+      `The table shows a player's scores in four games, with a mean of ${m}. The entry x was later found to be half the actual third-game score and was corrected. What fifth-game score would make the mean of the five corrected scores ${m + k}?`,
       y,
-      [x === y ? y + 3 : x, m + k, y - m],
-      `The four games total ${4 * m}. Five games with a mean of ${m + k} total ${5 * (m + k)}, so the fifth score must be ${y}.`,
-      near((a + b + c + x + y) / 5, m + k),
+      reviewedWrong(y, [x === y ? y + 3 : x, m + k, y - m]),
+      `The listed total is 4(${m}) = ${4 * m}, giving x = ${4 * m} − ${a + b + c} = ${x}. Correcting x to 2x raises the total to ${4 * m + x}. Five games must total ${5 * (m + k)}, so the fifth score is ${y}.`,
+      near((a + b + c + 2 * x + y) / 5, m + k),
       table("Points by game", ["Game", "Points"], ["1", a], ["2", b], ["3", "x"], ["4", c]),
     );
   }),
@@ -486,16 +503,16 @@ export const V11_MATH_DATA: ShapeFamily[] = [
       c = r.int(14, 38),
       d = r.int(9, 30);
     return Q(
-      `The table summarizes the plants in a greenhouse. Some of the values are not shown. How many of the plants are indoor plants that are flowering?`,
+      `The table summarizes the ${a + b + c + d} plants in a greenhouse. Some of the values are not shown. How many of the plants are indoor plants that are flowering?`,
       d,
       [a, a + b - c === d ? d + 4 : Math.abs(a + b - c), b + d],
-      `There are ${b + d} indoor plants in all, and ${b} are not flowering, so ${d} are flowering.`,
+      `The outdoor total is ${a} + ${c} = ${a + c}, leaving ${a + b + c + d} − ${a + c} = ${b + d} indoor plants. Of these, ${b} are not flowering, so ${d} are flowering.`,
       b + d - b === d,
       table(
         "Greenhouse plants",
         ["", "Flowering", "Not flowering", "Total"],
         ["Outdoor", a, c, a + c],
-        ["Indoor", "", b, b + d],
+        ["Indoor", "", b, ""],
       ),
     );
   }),

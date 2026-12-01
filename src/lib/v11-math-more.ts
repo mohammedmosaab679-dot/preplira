@@ -1,5 +1,6 @@
 import type { ShapeFamily } from "./sat-style-math-families";
 import { F, Q, bars, frac, near, num, table } from "./v11-kit";
+import { reviewedWrong } from "./v11-math-data";
 
 /** Families for the places in the v11 cycle that still ran short. */
 const TRIPLES = [
@@ -149,10 +150,10 @@ export const V11_MATH_MORE: ShapeFamily[] = [
       p = u * w,
       h = r.int(1, 4);
     return Q(
-      `In the xy-plane, the graph of y = (x − ${h})⁴ − ${u * u + w * w}(x − ${h})² + ${p * p} crosses the x-axis at four points. What is the sum of the x-coordinates of the four points?`,
-      4 * h,
-      [h, 2 * h, s],
-      `With m = (x − ${h})², m = ${u * u} or m = ${w * w}. The solutions are ${h} ± ${u} and ${h} ± ${w}, whose sum is ${4 * h}.`,
+      `In the xy-plane, the graph of y = (x − ${h})⁴ − ${u * u + w * w}(x − ${h})² + ${p * p} crosses the x-axis at four points. What is the distance between the two intersection points with the greatest x-coordinates?`,
+      w - u,
+      reviewedWrong(w - u, [s, 2 * w, 2 * u]),
+      `Set m = (x − ${h})². Factoring m² − ${u * u + w * w}m + ${p * p} gives m = ${u * u} or ${w * w}. Thus x = ${h} ± ${u} or ${h} ± ${w}. The two greatest are ${h + w} and ${h + u}, a distance of ${w - u}.`,
       u ** 4 - (u * u + w * w) * u * u + p * p === 0,
     );
   }),
@@ -285,10 +286,10 @@ export const V11_MATH_MORE: ShapeFamily[] = [
       v = [m - 4, m + 5, m - 2, m + 1, m],
       s = [v[2]!, v[0]!, v[1]!, v[4]!, v[3]!];
     return Q(
-      `The bar graph shows the rainfall, in centimeters, for five months. The mean for the five months is ${m} centimeters. By how many centimeters did the wettest month exceed the mean?`,
+      `The bar graph shows the rainfall, in centimeters, for five months. By how many centimeters did the wettest month exceed the mean rainfall for all five months?`,
       5,
       [9, 1, 4],
-      `The greatest value is ${m + 5}, and ${m + 5} − ${m} = 5.`,
+      `The five values total ${5 * m}, so their mean is ${m}. The greatest value is ${m + 5}, which exceeds the mean by 5 centimeters.`,
       v.reduce((x, y) => x + y, 0) === 5 * m,
       bars(
         "Monthly rainfall",
@@ -385,11 +386,18 @@ export const V11_MATH_MORE: ShapeFamily[] = [
       x = r.pick([10, 20]),
       newF = (T * f) / 100 + (T * x) / 100;
     return Q(
-      `The table shows the percent of a club's $${T} budget that goes to each use. The club adds $${(T * x) / 100} to its budget and spends all of the added money on food. How many dollars does the club now spend on food for every $${100 + x} in its budget?`,
-      f + x,
-      [f, Math.round((f * (100 + x)) / 100), f + 2 * x],
-      `Food spending is ${(T * f) / 100} + ${(T * x) / 100} = ${newF} of a budget of ${(T * (100 + x)) / 100}. Per $${100 + x}, that is ${f + x}.`,
-      near((newF / ((T * (100 + x)) / 100)) * (100 + x), f + x),
+      `The table shows the original allocation of a club's $${T} budget. The club increases its total budget by ${x}% and spends all the added money on food. By what percent has food's share of the total budget increased relative to its original share?`,
+      frac(100 * x * (100 - f), f * (100 + x)),
+      reviewedWrong(frac(100 * x * (100 - f), f * (100 + x)), [
+        x,
+        frac(100 * x, f),
+        frac(x * (100 - f), 100 + x),
+      ]),
+      `The new food share is ${newF}/${(T * (100 + x)) / 100} = ${f + x}/${100 + x}. Subtract the original share ${f}/100, divide by ${f}/100, and multiply by 100. This gives ${frac(100 * x * (100 - f), f * (100 + x))}%, rather than the change in percentage points.`,
+      near(
+        (newF / ((T * (100 + x)) / 100) / (f / 100) - 1) * 100,
+        (100 * x * (100 - f)) / (f * (100 + x)),
+      ),
       table(
         "Club budget",
         ["Use", "Percent of budget"],
@@ -410,10 +418,10 @@ export const V11_MATH_MORE: ShapeFamily[] = [
       add = k * (a + b + c);
     const total = a * x + b * y + c * z;
     return Q(
-      `The table shows the number of books read by each of ${a + b + c} club members. One member's count is corrected to a greater number, which raises the mean by exactly ${k}. By how many books was that member's count increased?`,
+      `The table shows the number of books read by each club member. One member's count is corrected upward, and the mean for all members becomes ${frac(total + add, a + b + c)} books. By how many books was that member's count increased?`,
       add,
-      [k, total === add ? total + 5 : total, add - k],
-      `Raising the mean of ${a + b + c} values by ${k} raises the total by ${a + b + c}(${k}) = ${add}.`,
+      reviewedWrong(add, [k, total === add ? total + 5 : total, add - k]),
+      `There are ${a} + ${b} + ${c} = ${a + b + c} members. Their listed total is ${a}(${x}) + ${b}(${y}) + ${c}(${z}) = ${total}. The corrected mean implies a total of ${total + add}, so the one count increased by ${total + add} − ${total} = ${add}.`,
       near((total + add) / (a + b + c) - total / (a + b + c), k),
       table("Books read", ["Books", "Members"], [`${x}`, a], [`${y}`, b], [`${z}`, c]),
     );
@@ -425,11 +433,22 @@ export const V11_MATH_MORE: ShapeFamily[] = [
       e2 = r.int(1, 3),
       off = [1, -1, e1, 0, -1, -e2, 1, 0];
     return Q(
-      `The scatterplot shows the age and the mass of eight calves, along with the line of best fit y = ${m}x + ${b}. The actual masses at ages 3 and 6 are ${m * 3 + b + e1} and ${m * 6 + b - e2}. By how much does the first exceed its predicted value, plus by how much does the second fall below its predicted value?`,
-      e1 + e2,
-      [e1 - e2 === e1 + e2 ? 9 : Math.abs(e1 - e2), e1 + e2 + m, m * 3],
-      `The predicted values are ${m * 3 + b} and ${m * 6 + b}, so the differences are ${e1} and ${e2}, with sum ${e1 + e2}.`,
-      m * 3 + b + e1 - (m * 3 + b) === e1,
+      `The scatterplot shows calf masses and the fitted line y = ${m}x + ${b}. At ages 3 and 6 weeks the actual masses are ${m * 3 + b + e1} and ${m * 6 + b - e2} kilograms. The line is shifted vertically, keeping its slope, until the two signed prediction errors have sum zero. What is its new y-intercept?`,
+      frac(2 * b + e1 - e2, 2),
+      reviewedWrong(frac(2 * b + e1 - e2, 2), [
+        b + e1 - e2,
+        frac(2 * b - e1 + e2, 2),
+        frac(e1 + e2, 2),
+      ]),
+      `The original signed errors are ${e1} and −${e2}. Raising the line by d changes their sum to ${e1 - e2} − 2d. Thus d = ${frac(e1 - e2, 2)}. Adding this shift to the original intercept of ${b} gives ${frac(2 * b + e1 - e2, 2)}.`,
+      near(
+        m * 3 +
+          b +
+          e1 -
+          (m * 3 + (2 * b + e1 - e2) / 2) +
+          (m * 6 + b - e2 - (m * 6 + (2 * b + e1 - e2) / 2)),
+        0,
+      ),
       {
         kind: "scatter",
         xLabel: "Age of calf (weeks)",
