@@ -66,7 +66,7 @@ export function mathDemandV15(q: ExamQuestion): ExamQuestion {
     const answer = up - intercept / slope;
     return replace(
       q,
-      `In the xy-plane, a line passes through (2, ${2 * slope + intercept}) and (5, ${5 * slope + intercept}). The line is reflected across y = x, then translated ${up} units up. What is the y-coordinate of the point where the final line crosses the y-axis?`,
+      `In the xy-plane, a line passes through (2, ${2 * slope + intercept}) and (5, ${5 * slope + intercept}). The line is reflected across the line y = x and then translated ${up} units up. What is the y-coordinate of the point where the final line crosses the y-axis?`,
       answer,
       [up + intercept / slope, up - intercept, answer + slope],
       `The slope is (${5 * slope + intercept} − ${2 * slope + intercept})/(5 − 2) = ${slope}, so the original y-intercept is ${intercept}. Reflection swaps x and y: x = ${slope}y + ${intercept}. At x = 0, y = ${signed(-intercept / slope)}. Translating up ${up} units gives ${answer}.`,

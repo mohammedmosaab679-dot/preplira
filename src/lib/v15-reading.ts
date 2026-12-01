@@ -18,7 +18,7 @@ const WRONG: Record<string, readonly [string, string, string]> = {
     "Adult males fed well as nestlings sang more complex songs than males fed poorly, but this gap vanished when males of equal current health were compared.",
   ],
   "evidence-text-14": [
-    "Small exposed fragments lost more species than large exposed fragments, though the edges of both were equally dry.",
+    "Small exposed fragments lost more species than large exposed fragments, whose centers lay much farther from any edge.",
     "Small protected fragments lost more species than large protected fragments, but fewer than otherwise similar fragments whose edges remained exposed.",
     "Small protected fragments retained their species despite receiving as much sunlight at their centers as similar small exposed fragments.",
   ],
@@ -48,7 +48,7 @@ const WRONG: Record<string, readonly [string, string, string]> = {
     "their printing required reporting even though their sales were not recorded.",
   ],
   "inference-23": [
-    "using shell weight alone to choose the first drop's height.",
+    "dropping it from two meters first and then from five.",
     "treating every shell as thick regardless of its appearance before the drop.",
     "detecting hidden cracks and lowering the first drop to avoid unnecessary effort.",
   ],
@@ -65,7 +65,7 @@ const WRONG: Record<string, readonly [string, string, string]> = {
   "cross-text-26": [
     "He would say that it correctly explains borrowings made where another language is used in courts and schools.",
     "He would say that it overlooks borrowings replacing existing words after the things those words named had disappeared.",
-    "He would say that it correctly explains borrowings but underestimates how often borrowed words replace a language's earlier vocabulary.",
+    "He would say that it correctly describes borrowed words but underestimates how many of them name animals, foods, and tools.",
   ],
   "cross-text-27": [
     "The city stood beside a marsh, but surviving texts describe agreements with neighboring cities rather than withdrawals during attacks.",
