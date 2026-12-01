@@ -2,6 +2,7 @@ import { V10_MATH } from "./v10-math";
 import { V11_MATH } from "./v11-math";
 import { V13_MATH } from "./v13-math";
 import { keepInV13, mathWordingV13 } from "./v13-wording";
+import { answerStandsOut, mathWordingV14 } from "./v14-wording";
 import { mathWordingV12, OUT_OF_SCOPE_V12 } from "./v12-wording";
 import { V9_MATH, demandShapeV9, balanceTypedV9 } from "./v9-math";
 import { COMPARISON_READING } from "./comparison-reading";
@@ -278,12 +279,12 @@ export function realisticModuleV2(
   seed: number,
   stage: number,
   hard: boolean,
-  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 = 2,
+  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 = 2,
 ): ExamQuestion[] {
   if (!questions.length) return questions;
   const recent =
     version >= 10
-      ? recentlyUsed(questions, seed, stage, hard, version as 10 | 11 | 12 | 13)
+      ? recentlyUsed(questions, seed, stage, hard, version as 10 | 11 | 12 | 13 | 14)
       : undefined;
   if (version >= 8 && stage < 2)
     return readingModuleV8(readingByType(6), previous, seed, stage, hard, recent, version);
@@ -596,6 +597,22 @@ function mathCatalogV13() {
   ));
 }
 
+let catalogV14: MathShape[][] | undefined;
+/** v14: the v13 structures with natural wording, and numbers that do not give the answer away. */
+function mathCatalogV14() {
+  return (catalogV14 ??= mathCatalogV13().map((shapes) =>
+    shapes.map((shape) => ({
+      ...shape,
+      make: (variant: number, difficulty: Difficulty, typed: boolean) => {
+        let q = shape.make(variant, difficulty, typed);
+        for (let next = 1; q && answerStandsOut(q) && next <= 8; next++)
+          q = shape.make(variant + next * 10007, difficulty, typed) ?? q;
+        return q && mathWordingV14(q);
+      },
+    })),
+  ));
+}
+
 /**
  * v10 variety: tests are numbered in groups of twenty-four. Within a group, each test is built knowing
  * what the earlier ones used, so a question returns only when nothing unused of its kind is left,
@@ -623,11 +640,12 @@ const wordingOf = (prompt: string) =>
       .split(/\s+/)
       .filter((word) => word.length > 2 || word === "#"),
   );
-function similarlyWorded(shapes: MathShape[]) {
+function similarlyWorded(shapes: MathShape[], worded = shapes) {
   const known = wordingGroups.get(shapes);
   if (known) return known;
-  const samples = shapes.map((shape) => {
-    const made = shape.make(101, [...shape.difficulties][0]!, false);
+  // v14 judges resemblance by the wording it started from; rewording alone should not steer selection.
+  const samples = shapes.map((shape, index) => {
+    const made = worded[index]!.make(101, [...shape.difficulties][0]!, false);
     return { keys: shapeKeys(shape), words: wordingOf(made?.prompt ?? shape.key) };
   });
   const result = new Map<string, string[]>();
@@ -668,7 +686,7 @@ function recentlyUsed(
   seed: number,
   stage: number,
   hard: boolean,
-  version: 10 | 11 | 12 | 13,
+  version: 10 | 11 | 12 | 13 | 14,
 ): ReadonlyMap<string, number> {
   const paper = seed % 104729 === 0;
   const form = paper ? seed / 104729 : seed;
@@ -731,19 +749,21 @@ function shapeMathModule(
   // v11 chooses structures by place in the cycle; the real seed still sets every number.
   const seed = version >= 11 ? mathCycle(realSeed) : realSeed;
   const catalog =
-    version >= 13
-      ? mathCatalogV13()
-      : version >= 12
-        ? mathCatalogV12()
-        : version >= 11
-          ? mathCatalogV11()
-          : version >= 10
-            ? mathCatalogV10()
-            : version >= 9
-              ? mathCatalogV9()
-              : v8
-                ? mathCatalogV8()
-                : mathShapes(mathByDomain().flat(), refined);
+    version >= 14
+      ? mathCatalogV14()
+      : version >= 13
+        ? mathCatalogV13()
+        : version >= 12
+          ? mathCatalogV12()
+          : version >= 11
+            ? mathCatalogV11()
+            : version >= 10
+              ? mathCatalogV10()
+              : version >= 9
+                ? mathCatalogV9()
+                : v8
+                  ? mathCatalogV8()
+                  : mathShapes(mathByDomain().flat(), refined);
   const usedShapes = new Set(previous.map(mathShapeKey));
   const counts = MATH_COUNTS[moduleNumber];
   const domains = counts.flatMap((count, domain) => Array<number>(count).fill(domain)) as (
@@ -768,10 +788,12 @@ function shapeMathModule(
 
   const lastWorded = (shape: MathShape, domain: number) =>
     recent && version >= 11
-      ? (similarlyWorded(catalog[domain]!).get(shape.key) ?? []).reduce(
-          (most, key) => Math.max(most, recent.get(key) ?? 0),
-          0,
-        )
+      ? (
+          similarlyWorded(
+            catalog[domain]!,
+            version >= 14 ? mathCatalogV13()[domain]! : undefined,
+          ).get(shape.key) ?? []
+        ).reduce((most, key) => Math.max(most, recent.get(key) ?? 0), 0)
       : 0;
   const formNumber = seed % 104729 === 0 ? seed / 104729 : seed;
   order.forEach(({ domain }, slot) => {
