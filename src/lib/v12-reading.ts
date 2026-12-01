@@ -177,7 +177,7 @@ const words: Short[] = [
     "a",
     "Campaigning for a third term in a city whose bridges were closed for repair, the mayor announced an ambitious plan. The mayor's promise to lower taxes while improving every public service was greeted with ___. Even her supporters asked which of the two she intended to abandon.",
     "skepticism",
-    "cynicism",
+    "complacency",
     "ambivalence",
     "resignation",
     "Supporters' doubts show skepticism.",
