@@ -280,11 +280,13 @@ export function realisticModuleV2(
   stage: number,
   hard: boolean,
   version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 = 2,
+  /** v14 English: whether the first tests of a group also avoid the end of the group before. */
+  carry = true,
 ): ExamQuestion[] {
   if (!questions.length) return questions;
   const recent =
     version >= 10
-      ? recentlyUsed(questions, seed, stage, hard, version as 10 | 11 | 12 | 13 | 14)
+      ? recentlyUsed(questions, seed, stage, hard, version as 10 | 11 | 12 | 13 | 14, carry)
       : undefined;
   if (version >= 8 && stage < 2)
     return readingModuleV8(readingByType(6), previous, seed, stage, hard, recent, version);
@@ -681,12 +683,15 @@ function shapeKeys(shape: MathShape) {
   return keys;
 }
 const builtModules = new Map<string, ExamQuestion[]>();
+/** How many tests at the end of a group the next group starts out avoiding. */
+const CARRIED = 6;
 function recentlyUsed(
   questions: ExamQuestion[],
   seed: number,
   stage: number,
   hard: boolean,
   version: 10 | 11 | 12 | 13 | 14,
+  carry: boolean,
 ): ReadonlyMap<string, number> {
   const paper = seed % 104729 === 0;
   const form = paper ? seed / 104729 : seed;
@@ -696,22 +701,34 @@ function recentlyUsed(
   const position = cycle ? mathCycle(seed) : 0;
   const path = stage === one ? true : hard;
   const used = new Map<string, number>();
-  const build = (at: number, at2: number, strong: boolean): ExamQuestion[] => {
-    const key = `${version}|${at}|${at2}|${strong}`;
+  const build = (at: number, at2: number, strong: boolean, linked = carry): ExamQuestion[] => {
+    const key = `${version}|${at}|${at2}|${strong}|${linked}`;
     const known = builtModules.get(key);
     if (known) return known;
-    const before = at2 === one ? [] : build(at, one, true);
-    const made = realisticModuleV2(questions, before, at, at2, strong, version);
+    const before = at2 === one ? [] : build(at, one, true, linked);
+    const made = realisticModuleV2(questions, before, at, at2, strong, version, linked);
     if (builtModules.size > 400) builtModules.clear();
     builtModules.set(key, made);
     return made;
   };
+  // The end of the group before, rebuilt without a link of its own so that the chain stops there.
+  const linkedTests = version >= 14 && stage < 2 && carry && form - first < CARRIED ? CARRIED : 0;
+  for (let i = 0; i < linkedTests; i++) {
+    const other = first - CARRIED + i;
+    if (other < 1) continue;
+    const otherSeed = paper ? other * 104729 : other;
+    for (const q of [
+      ...build(otherSeed, one, true, false),
+      ...build(otherSeed, one + 1, path, false),
+    ])
+      used.set(q.id.split("-pick-").at(-1)!, i + 1);
+  }
   for (let other = cycle ? 1 : first; other < (cycle ? position : form); other++) {
     const otherSeed = !cycle && paper ? other * 104729 : other;
     for (const q of [...build(otherSeed, one, true), ...build(otherSeed, one + 1, path)])
       used.set(
         stage < 2 ? q.id.split("-pick-").at(-1)! : mathShapeKey(q),
-        cycle ? other : other - first + 1,
+        cycle ? other : linkedTests + other - first + 1,
       );
   }
   return used;

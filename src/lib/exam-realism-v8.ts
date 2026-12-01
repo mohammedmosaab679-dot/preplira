@@ -7,6 +7,9 @@ import { canonicalRwSkill } from "./sat-style-reading";
 import { V10_DATA, V10_READING } from "./v10-reading";
 import { V12_READING } from "./v12-reading";
 import { retiredInV12, standardWording } from "./v12-wording";
+import { V14_DATA } from "./v14-data";
+import { V14_LANGUAGE } from "./v14-language";
+import { V14_READING } from "./v14-reading";
 import { V8_DATA } from "./v8-data";
 import { V8_GRAMMAR } from "./v8-grammar";
 import { V8_LANGUAGE } from "./v8-language";
@@ -243,7 +246,7 @@ function template(q: ExamQuestion) {
 }
 type Group = { key: string; items: ExamQuestion[]; words: number; tier: Difficulty };
 const groupCache = new Map<number, Map<RwType, Group[]>>();
-function grouped(base: Map<RwType, ExamQuestion[]>, pool: 8 | 10 | 12) {
+function grouped(base: Map<RwType, ExamQuestion[]>, pool: 8 | 10 | 12 | 14) {
   const v10 = pool >= 10;
   const v12 = pool >= 12;
   const known = groupCache.get(pool);
@@ -280,9 +283,13 @@ function grouped(base: Map<RwType, ExamQuestion[]>, pool: 8 | 10 | 12) {
   };
   for (const q of [...V8_READING, ...V8_LONG_READING, ...V8_LANGUAGE, ...V8_GRAMMAR])
     add(q, reviewedReadingType(q));
+  if (pool >= 14) for (const q of [...V14_READING, ...V14_LANGUAGE]) add(q, reviewedReadingType(q));
   if (v12) for (const q of V12_READING) add(q, reviewedReadingType(q));
   if (v10) for (const q of V10_READING) add(q, reviewedReadingType(q));
-  for (const q of v10 ? [...V8_DATA, ...V10_DATA] : V8_DATA) {
+  for (const q of [
+    ...(v10 ? [...V8_DATA, ...V10_DATA] : V8_DATA),
+    ...(pool >= 14 ? V14_DATA : []),
+  ]) {
     const list = result.get("evidence-data") ?? [];
     result.set("evidence-data", list);
     list.push({ key: q.id, items: [q], words: wordCount(q.passage), tier: q.difficulty });
@@ -323,7 +330,7 @@ export function readingModuleV8(
   const age = (g: Group) =>
     recent ? g.items.reduce((most, q) => Math.max(most, recent.get(q.id) ?? 0), 0) : 0;
   const v12 = version >= 12;
-  const pool = grouped(base, v12 ? 12 : v10 ? 10 : 8);
+  const pool = grouped(base, version >= 14 ? 14 : v12 ? 12 : v10 ? 10 : 8);
   // v12: a few passages per test are literary prose or poetry.
   let literaryLeft = v12 ? (stage === 0 ? 2 : 1) : 0;
   // The literary pool lasts about fifteen tests; only later tests in a group may reuse it.

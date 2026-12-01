@@ -10,6 +10,10 @@ import {
   prepareRealisticExam,
   type ExamState,
 } from "@/lib/exam-engine";
+import { reviewedReadingType } from "@/lib/exam-selection";
+import { V14_DATA } from "@/lib/v14-data";
+import { V14_LANGUAGE } from "@/lib/v14-language";
+import { V14_READING } from "@/lib/v14-reading";
 import { answerStandsOut, mathWordingV14, REWORDED_V14 } from "@/lib/v14-wording";
 
 function sit(start: ExamState, strong = true, version: 13 | 14 = 14) {
@@ -79,18 +83,6 @@ describe("v14 Math wording", { timeout: 900000 }, () => {
     const odd = all.filter(answerStandsOut).length;
     expect(odd / all.length).toBeLessThan(0.01);
   });
-  it("keeps English exactly as it was in v13", () => {
-    for (const n of [5, 44, 301]) {
-      const read = (version: 13 | 14) =>
-        prepareRealisticExam(createFreeExam("full", n, 0), version).modules[0]!.map((q) => [
-          q.passage,
-          q.prompt,
-          q.choices,
-          q.answer,
-        ]);
-      expect(read(14)).toEqual(read(13));
-    }
-  });
   it("does not depend on the order opened and grades exactly", () => {
     const ids = (n: number) => examQuestions(sit(createFreeExam("full", n, 0))).map((q) => q.id);
     const late = ids(12);
@@ -108,5 +100,59 @@ describe("v14 Math wording", { timeout: 900000 }, () => {
       });
       expect(grade.correct).toBe(strong ? questions.length : 0);
     }
+  });
+});
+
+describe("v14 English", { timeout: 900000 }, () => {
+  const items = [...V14_DATA, ...V14_LANGUAGE, ...V14_READING];
+  const words = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
+  it("is well formed", () => {
+    expect(items.length).toBeGreaterThanOrEqual(100);
+    expect(new Set(items.map((q) => q.id)).size).toBe(items.length);
+    expect(new Set(items.map((q) => q.passage)).size).toBe(items.length);
+    for (const q of items) {
+      expect(new Set(q.choices.map((c) => c.trim())).size, q.id).toBe(4);
+      expect(q.id).toContain(reviewedReadingType(q));
+      expect(words(q.passage), q.id).toBeGreaterThanOrEqual(20);
+      expect(words(q.passage), q.id).toBeLessThanOrEqual(150);
+      expect(q.explanation, q.id).not.toMatch(/ [Cc]hoice [A-D][ .,]/);
+      const blanks = q.passage.match(/___/g)?.length ?? 0;
+      if (/completes? the (text|statement)/.test(q.prompt))
+        expect(blanks, q.id).toBeLessThanOrEqual(1);
+      const quoted = /sentence “([^”]+)”/.exec(q.prompt);
+      if (quoted) expect(q.passage, q.id).toContain(quoted[1]);
+    }
+    for (const q of V14_DATA) expect(q.figure, q.id).toBeTruthy();
+  });
+  it("does not give the answer away by length", () => {
+    const long = items.filter((q) => words(q.choices[0]!) > 4);
+    const longest = long.filter((q) => {
+      const sizes = q.choices.map((c) => c.length);
+      return sizes[Number(q.answer)] === Math.max(...sizes);
+    });
+    expect(longest.length / long.length).toBeLessThan(0.4);
+  });
+  it("uses the new questions and brings little back, even between groups of tests", () => {
+    const seen = new Set<string>();
+    let fresh = 0;
+    for (const first of [1, 21, 90, 310]) {
+      const before = new Set<string>();
+      let repeats = 0;
+      for (let i = 0; i < 8; i++) {
+        const exam = sit(createFreeExam("full", first + i, 0));
+        for (const q of [...exam.modules[0]!, ...exam.modules[1]!]) {
+          const id = q.id.split("-pick-").at(-1)!;
+          if (id.startsWith("v14-")) {
+            seen.add(id);
+            fresh++;
+          }
+          if (before.has(id)) repeats++;
+          before.add(id);
+        }
+      }
+      expect(repeats / (8 * 54)).toBeLessThan(0.06);
+    }
+    expect(fresh).toBeGreaterThan(100);
+    expect(seen.size).toBeGreaterThan(60);
   });
 });
