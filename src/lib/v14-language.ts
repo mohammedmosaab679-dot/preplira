@@ -39,7 +39,7 @@ const form: Short[] = [
     "The plural subject “foundations,” which follows the verb, agrees with “lie.”",
   ],
   [
-    "a",
+    "s",
     "Photographs taken from the air were expensive to print, and the expedition waited years for a publisher. By the time its pictures finally appeared in 1931, the great glacier that they showed ___ by nearly a mile, so that readers were looking at a landscape that no longer existed.",
     "had retreated",
     "has retreated",
@@ -48,7 +48,7 @@ const form: Short[] = [
     "The past perfect tense marks an event completed before another past event.",
   ],
   [
-    "a",
+    "s",
     "The date on the treaty appears in only one surviving copy, and there it has been smudged. Had the clerk who made that copy waited a moment longer for the ink to dry, scholars ___ a century arguing over whether the second numeral is a one or a seven.",
     "would not have spent",
     "will not have spent",
@@ -66,7 +66,7 @@ const form: Short[] = [
     "The comparison must be between roots and roots, so the plural “those of” is required.",
   ],
   [
-    "a",
+    "s",
     "For forty years the boats of the two islands had quarreled over the same narrow channel. The agreement that their councils reached in 1884 not only divided the channel between them but also ___ a joint court, the first of its kind in the region, to hear any complaints that might follow.",
     "established",
     "establishing",
@@ -84,7 +84,7 @@ const form: Short[] = [
     "Parallel structure after “less … than” requires an infinitive matching “to decide.”",
   ],
   [
-    "a",
+    "s",
     "Two sisters, both of them novelists, lived for thirty years at opposite ends of the same street. The ___ to their publishers, which were gathered into a single volume last spring, show that each believed the other to be the more successful writer.",
     "sisters' letters",
     "sister's letters",
@@ -102,7 +102,7 @@ const form: Short[] = [
     "Opening with “Not until” requires inverted word order in the main clause.",
   ],
   [
-    "a",
+    "s",
     "Failing eyesight rarely ends a musical career, but it can change the way in which music is written. The composer Henrike Aalto, who had been able to see only the largest shapes since an illness in her fifties, ___ her final quartet by singing each of its parts to a student.",
     "completed",
     "completing",
@@ -129,7 +129,7 @@ const form: Short[] = [
     "The singular subject “number” agrees with “has.”",
   ],
   [
-    "a",
+    "s",
     "Large telescopes take so long to design and build that the people who propose them are often near the end of their careers when the first pictures arrive. When the observatory on the northern ridge begins operating in 2041, its founders ___ on the project for more than three decades.",
     "will have worked",
     "have worked",
@@ -249,7 +249,7 @@ const boundaries: Short[] = [
     "A comma follows the long introductory clause that begins with “Although.”",
   ],
   [
-    "a",
+    "s",
     "The orchard behind the monastery was planted before any of the present walls were built. Its oldest trees no longer bear ___ the gardener will not hear of cutting them down, since their hollow trunks are the only place in the valley where the small owl is known to nest.",
     "fruit, but",
     "fruit but,",
@@ -444,7 +444,7 @@ const words: Short[] = [
 
 const transitions: Short[] = [
   [
-    "a",
+    "s",
     "The codex is usually described as the work of a single scribe, and at a glance its pages do look uniform. Measured closely, however, the letters on the first forty leaves lean slightly to the right, while those on the rest stand upright. ___ the ink changes at the same point, from a brown made with oak galls to a black made with soot.",
     "What is more,",
     "Even so,",
@@ -471,7 +471,7 @@ const transitions: Short[] = [
     "The final clause strengthens the preceding claim, as “indeed” signals.",
   ],
   [
-    "a",
+    "s",
     "Honey from the cliffs of the gorge has been sold for centuries as a cure for nearly everything, and most of the claims made for it have been disproved. Laboratory tests have shown that it has no effect on fevers, headaches, or poor sleep. ___ it does slow the growth of certain bacteria, and one hospital now uses it to dress burns.",
     "That said,",
     "Therefore,",
@@ -533,7 +533,7 @@ const synthesis: V8Row[] = [
   ],
   [
     "synthesis",
-    "a",
+    "s",
     notes(
       "two kinds of traditional boat",
       "The coracle is a small round boat that was used on rivers in Wales.",

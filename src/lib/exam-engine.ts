@@ -2,6 +2,7 @@ import { isMathGeometry, mathHash } from "./varied-math";
 import { PACK_GEOMETRY_QUESTIONS } from "./geometry-practice-questions";
 import { realisticModule } from "./exam-realism";
 import { realisticModuleV2 } from "./exam-realism-v2";
+import { mathDemandV14 } from "./v14-difficulty";
 import type { ExamQuestion as RealismQuestion } from "./exam-bank";
 
 /** The module pass for each realism version; saved sittings keep the version they started with. */
@@ -13,7 +14,10 @@ function realismPass(version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
     seed: number,
     stage: number,
     hard: boolean,
-  ) => realisticModuleV2(questions, previous, seed, stage, hard, version);
+  ) => {
+    const selected = realisticModuleV2(questions, previous, seed, stage, hard, version);
+    return version === 14 && stage === 4 ? selected.map(mathDemandV14) : selected;
+  };
 }
 import { SOLID_GEOMETRY_QUESTIONS } from "./solid-geometry-questions";
 import type { Confidence } from "./confidence";
