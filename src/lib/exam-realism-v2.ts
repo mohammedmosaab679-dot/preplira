@@ -279,14 +279,14 @@ export function realisticModuleV2(
   seed: number,
   stage: number,
   hard: boolean,
-  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 = 2,
+  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 = 2,
   /** v14 English: whether the first tests of a group also avoid the end of the group before. */
   carry = true,
 ): ExamQuestion[] {
   if (!questions.length) return questions;
   const recent =
     version >= 10
-      ? recentlyUsed(questions, seed, stage, hard, version as 10 | 11 | 12 | 13 | 14, carry)
+      ? recentlyUsed(questions, seed, stage, hard, version as 10 | 11 | 12 | 13 | 14 | 15, carry)
       : undefined;
   if (version >= 8 && stage < 2)
     return readingModuleV8(readingByType(6), previous, seed, stage, hard, recent, version);
@@ -690,7 +690,7 @@ function recentlyUsed(
   seed: number,
   stage: number,
   hard: boolean,
-  version: 10 | 11 | 12 | 13 | 14,
+  version: 10 | 11 | 12 | 13 | 14 | 15,
   carry: boolean,
 ): ReadonlyMap<string, number> {
   const paper = seed % 104729 === 0;

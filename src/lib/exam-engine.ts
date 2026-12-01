@@ -3,10 +3,12 @@ import { PACK_GEOMETRY_QUESTIONS } from "./geometry-practice-questions";
 import { realisticModule } from "./exam-realism";
 import { realisticModuleV2 } from "./exam-realism-v2";
 import { mathDemandV14 } from "./v14-difficulty";
+import { mathDemandV15 } from "./v15-math";
+import { readingDemandV15 } from "./v15-reading";
 import type { ExamQuestion as RealismQuestion } from "./exam-bank";
 
 /** The module pass for each realism version; saved sittings keep the version they started with. */
-function realismPass(version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14) {
+function realismPass(version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15) {
   if (version === 1) return realisticModule;
   return (
     questions: RealismQuestion[],
@@ -16,7 +18,11 @@ function realismPass(version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
     hard: boolean,
   ) => {
     const selected = realisticModuleV2(questions, previous, seed, stage, hard, version);
-    return version === 14 && stage === 4 ? selected.map(mathDemandV14) : selected;
+    if (stage === 4 && version >= 14) {
+      const demand = selected.map(mathDemandV14);
+      return version === 15 ? demand.map(mathDemandV15) : demand;
+    }
+    return version === 15 && stage < 2 ? selected.map(readingDemandV15) : selected;
   };
 }
 import { SOLID_GEOMETRY_QUESTIONS } from "./solid-geometry-questions";
@@ -61,7 +67,7 @@ export type ExamState = {
   variedModules?: true;
   sourcedPractice?: true;
   solidGeometry?: true | 2;
-  realistic?: true | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14;
+  realistic?: true | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
   stage: number;
   mode?: ExamMode;
   modules: Record<string, ExamQuestion[]>;
@@ -387,7 +393,7 @@ export function markForSolidGeometry(exam: ExamState): ExamState {
 /** Realism pass for a newly started session; version 1 is kept for re-grading older sittings. */
 export function prepareRealisticExam(
   exam: ExamState,
-  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 = 14,
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 = 15,
 ): ExamState {
   if (exam.privatePaper || exam.realistic) return exam;
   const pass = realismPass(version);
