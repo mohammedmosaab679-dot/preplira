@@ -807,8 +807,9 @@ const CORE: ShapeFamily[] = [
   G("tower-on-platform", 3, "a", (r) => {
     const p = r.int(2, 4),
       s = p + r.int(1, 3),
-      k = r.int(5, 9),
-      f = p * r.int(2, 3),
+      tall = r.int(2, 3),
+      k = tall + 2 * r.int(2, 4),
+      f = p * tall,
       height = p * k - f,
       shadow = frac(3 * height * s, 2 * p);
     return Q(
