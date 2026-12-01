@@ -1,6 +1,33 @@
 import { F, Q, frac, near, num, type CheckedDraft } from "./v11-kit";
 import type { FamilyRandom, ShapeFamily } from "./sat-style-math-families";
 
+/** Keep reviewed numerical choices distinct, nonnegative, and integral when the answer is integral. */
+export const v13Wrong = (answer: number | string, candidates: (number | string)[]) => {
+  const read = (v: number | string) => {
+    const [n, d = 1] = String(v).split("/").map(Number);
+    return n! / d;
+  };
+  const target = read(answer);
+  const [n, d = 1] = String(answer).split("/").map(Number);
+  const seen = new Set([target.toFixed(9)]);
+  const fallback = [1, -1, 2, -2, 3, 4].map((offset) => frac(n! + offset * d, d));
+  return [...candidates, ...fallback]
+    .filter((candidate) => {
+      const value = read(candidate),
+        key = value.toFixed(9);
+      if (
+        !Number.isFinite(value) ||
+        value < 0 ||
+        (Number.isInteger(target) && !Number.isInteger(value)) ||
+        seen.has(key)
+      )
+        return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, 3);
+};
+
 /** Realism v13: problems set in real situations, so fewer questions read like bare templates. */
 const G = (
   id: string,
@@ -64,26 +91,38 @@ export const V13_MATH_CONTEXT: ShapeFamily[] = [
       blank = r.int(2, 6),
       n = right + wrong + blank,
       p = r.int(4, 5),
-      s = p * right - wrong;
+      s = p * right - wrong,
+      corrected = r.int(1, wrong - 1),
+      revised = s + (p + 1) * corrected,
+      remaining = wrong - corrected;
     return Q(
-      `A contest has ${n} questions. Each correct answer earns ${p} points, each incorrect answer loses 1 point, and questions left blank earn nothing. A contestant left ${blank} questions blank and earned ${s} points. How many questions did the contestant answer correctly?`,
-      right,
-      [wrong, right + 1, right - 2],
-      `With c correct, ${p}c − (${n - blank} − c) = ${s}, so ${p + 1}c = ${s + n - blank} and c = ${right}.`,
-      p * right - (n - blank - right) === s,
+      `A contest has ${n} questions. A correct answer earns ${p} points, an incorrect answer loses 1 point, and a blank earns nothing. A contestant left ${blank} questions blank and scored ${s}. After some incorrect answers were changed to correct answers, the score became ${revised}, with the blanks unchanged. How many incorrect answers remained?`,
+      remaining,
+      v13Wrong(remaining, [wrong, corrected, right]),
+      `Initially, ${p}c − (${n - blank} − c) = ${s} gives ${right} correct and ${wrong} incorrect. Each correction gains ${p + 1} points, so ${revised - s}/${p + 1} = ${corrected} answers were corrected. Thus ${remaining} incorrect answers remained.`,
+      p * right - wrong === s &&
+        p * (right + corrected) - remaining === revised &&
+        right + corrected + remaining + blank === n,
     );
   }),
   G("paint-parts", 0, "a", (r) => {
     const k = r.int(2, 6),
       p = r.int(1, 2),
       q = p + r.int(1, 3),
-      add = (q - p) * k;
+      kept = r.int(1, k - 1),
+      add = (q - p) * kept,
+      removed = (p + q) * (k - kept);
     return Q(
-      `A painter has ${(p + q) * k} liters of green paint that was made by mixing blue and yellow paint in the ratio ${p} to ${q}. How many liters of blue paint must be added so that the mixture contains equal amounts of blue and yellow?`,
-      add,
-      [q * k, p * k === add ? add + 1 : p * k, add + k],
-      `The paint contains ${p * k} liters of blue and ${q * k} liters of yellow, so ${q * k} − ${p * k} = ${add} liters of blue must be added.`,
-      p * k + add === q * k,
+      `A painter has ${(p + q) * k} liters of green paint made by mixing blue and yellow paint in the ratio ${p} to ${q}. Some well-mixed paint is poured away. Adding ${add} liters of pure blue paint then gives equal amounts of blue and yellow. How many liters were poured away?`,
+      removed,
+      v13Wrong(removed, [(p + q) * kept, (q - p) * (k - kept), removed + add]),
+      `The paint left has ${p}t liters of blue and ${q}t liters of yellow. Equality after adding blue gives (${q} − ${p})t = ${add}, so t = ${kept}. The amount poured away is ${(p + q) * k} − ${(p + q) * kept} = ${removed} liters.`,
+      near(
+        (((p + q) * k - removed) * p) / (p + q) + add,
+        (((p + q) * k - removed) * q) / (p + q),
+      ) &&
+        removed > 0 &&
+        removed < (p + q) * k,
     );
   }),
   G("warehouse-sales", 0, "a", (r) => {
@@ -401,16 +440,16 @@ export const V13_MATH_CONTEXT: ShapeFamily[] = [
     );
   }),
   G("repeated-dose", 1, "a", (r) => {
-    const d = 4 * r.int(10, 40),
+    const d = 16 * r.int(10, 40),
       a = d,
       b = a / 2 + d,
       c = b / 2 + d;
     return Q(
-      `A patient takes a dose of ${d} milligrams of a medicine at the same time each day. During each day, half of the medicine in the patient's body is removed. How many milligrams of the medicine are in the patient's body immediately after the third dose?`,
-      c,
-      [3 * d, c - d, b],
-      `After the second dose there are ${d / 2} + ${d} = ${b} milligrams, and after the third ${b / 2} + ${d} = ${c}.`,
-      near(d * (1 + 0.5 + 0.25), c),
+      `A model assumes that half the medicine in a patient's body is removed each day. Equal doses are taken at the same time daily, starting with none in the body. Immediately after the third dose there are ${c} milligrams. The fourth dose is missed. How many milligrams are present immediately after the fifth dose?`,
+      (23 * d) / 16,
+      v13Wrong((23 * d) / 16, [c / 4, c / 2 + d, c + d]),
+      `If each dose is d, the amount after the third is (1 + 1/2 + 1/4)d = ${c}, so d = ${d}. Missing the fourth leaves ${c / 2}. One day later, the fifth dose gives ${c / 4} + ${d} = ${(23 * d) / 16} milligrams.`,
+      near(c, d + (d + d / 2) / 2) && near(c / 2 / 2 + d, (23 * d) / 16),
     );
   }),
   G("ladder-of-lengths", 1, "a", (r) => {
@@ -461,13 +500,14 @@ export const V13_MATH_CONTEXT: ShapeFamily[] = [
   G("doubling-ahead", 1, "a", (r) => {
     const d = r.int(3, 8),
       k = r.int(2, 4),
-      t = d * r.int(4, 7);
+      t = d * r.int(6, 9);
     return Q(
-      `The area of a pond covered by a plant doubles every ${d} days, and the pond is completely covered after ${t} days. After how many days was exactly ${frac(1, 2 ** k)} of the pond covered?`,
-      t - d * k,
-      [frac(t, 2 ** k) === `${t - d * k}` ? t - k : t - k, t - d, t - d * k - d],
-      `Going back ${k} doubling periods from day ${t} gives day ${t} − ${d * k} = ${t - d * k}.`,
-      near(2 ** ((t - d * k - t) / d), 1 / 2 ** k),
+      `A plant's coverage of a pond doubles at equal time intervals. On day ${t - d * k}, exactly ${frac(1, 2 ** k)} of the pond is covered. On day ${t - d}, half is covered. At this rate, on what day will the pond first be completely covered?`,
+      t,
+      v13Wrong(t, [t - d, t - d * k, t + d]),
+      `The coverage grows by a factor of ${2 ** (k - 1)} between the observations, or ${k - 1} doublings in ${d * (k - 1)} days. Each doubling takes ${d} days. One more doubling after day ${t - d} covers the pond on day ${t}.`,
+      near((1 / 2 ** k) * 2 ** ((t - d - (t - d * k)) / d), 1 / 2) &&
+        near(0.5 * 2 ** ((t - (t - d)) / d), 1),
     );
   }),
   G("sprinkler-arc", 1, "a", (r) => {

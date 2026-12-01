@@ -1,6 +1,6 @@
 import { F, Q, co, frac, near, num, sg, type CheckedDraft } from "./v11-kit";
 import type { FamilyRandom, ShapeFamily } from "./sat-style-math-families";
-import { V13_MATH_CONTEXT } from "./v13-math-context";
+import { V13_MATH_CONTEXT, v13Wrong } from "./v13-math-context";
 
 /**
  * Realism v13: original problems that take fresh numbers every time. They replace older problems
@@ -115,13 +115,16 @@ const CORE: ShapeFamily[] = [
       c1 = -r.int(2, 8),
       c2 = r.int(8, 18),
       c3 = c2 + r.int(5, 15),
-      f = (c: number) => m * c + b;
+      f = (c: number) => m * c + b,
+      scale = r.int(2, 4),
+      offset = r.int(10, 25),
+      shown = scale * f(c3) - offset;
     return Q(
-      `A sensor converts a temperature in degrees Celsius to a reading by a linear rule. At ${num(c1)}°C its reading is ${num(f(c1))}, and at ${c2}°C its reading is ${f(c2)}. At what temperature, in degrees Celsius, is its reading ${f(c3)}?`,
+      `A sensor's reading varies linearly with temperature. It reads ${num(f(c1))} at ${num(c1)}°C and ${f(c2)} at ${c2}°C. A display multiplies the sensor's reading by ${scale} and then subtracts ${offset}. At what temperature, in degrees Celsius, does the display show ${shown}?`,
       c3,
-      [c3 + m, f(c3) - f(c2), c3 - 2],
-      `The reading rises ${f(c2) - f(c1)} over ${c2 - c1} degrees, or ${m} per degree. From ${f(c2)} to ${f(c3)} is ${f(c3) - f(c2)}, or ${c3 - c2} more degrees, so the temperature is ${c3}.`,
-      (f(c2) - f(c1)) / (c2 - c1) === m,
+      v13Wrong(c3, [c3 + m, f(c3) - f(c2), c3 - 2]),
+      `The sensor's rate is (${f(c2)} − (${num(f(c1))}))/(${c2} − (${num(c1)})) = ${m} per degree. A display of ${shown} requires a sensor reading of (${shown} + ${offset})/${scale} = ${f(c3)}. This is ${f(c3) - f(c2)} above the reading at ${c2}°C, giving ${c3}°C.`,
+      near((f(c2) - f(c1)) / (c2 - c1), m) && scale * (m * c3 + b) - offset === shown,
     );
   }),
   G("least-input-for-output", 0, "a", (r) => {
@@ -142,16 +145,18 @@ const CORE: ShapeFamily[] = [
   }),
   G("monthly-batches", 0, "a", (r) => {
     const f = 10 * r.int(15, 45),
-      c = r.int(18, 36),
+      c = 5 * r.int(4, 8),
       n1 = r.int(20, 40),
       n2 = n1 + r.int(8, 16),
-      n3 = n2 + r.int(5, 12);
+      n3 = n2 + r.int(5, 12),
+      rebate = 5 * r.int(2, 8),
+      due = f + (6 * c * n3) / 5;
     return Q(
-      `A testing center pays a fixed monthly charge and a constant fee for each sample it tests. In one month it tested ${n1} samples and paid $${f + c * n1}. In another month it tested ${n2} samples and paid $${f + c * n2}. How much will it pay, in dollars, in a month in which it tests ${n3} samples?`,
-      f + c * n3,
-      [c * n3, f + c * n3 + c, f + c * (n3 - 2)],
-      `The fee is (${f + c * n2} − ${f + c * n1})/${n2 - n1} = ${c} per sample, so the cost is ${f + c * n2} + ${c}(${n3 - n2}) = ${f + c * n3}.`,
-      (c * n2 - c * n1) / (n2 - n1) === c,
+      `A testing center pays a fixed monthly charge plus a fee per sample. It paid $${f + c * n1} for ${n1} samples and $${f + c * n2 - rebate} for ${n2} samples, the latter after a one-time $${rebate} rebate. Next month only the per-sample fee rises 20%. What will ${n3} samples cost, in dollars, without a rebate?`,
+      due,
+      v13Wrong(due, [f + c * n3, (6 * c * n3) / 5, due + rebate]),
+      `Restore the rebate to get a second bill of ${f + c * n2}. The fee is (${f + c * n2} − ${f + c * n1})/${n2 - n1} = ${c}, leaving a fixed charge of ${f}. The new fee is 1.2(${c}) = ${(6 * c) / 5}, so the bill is ${due}.`,
+      near((f + c * n2 - (f + c * n1)) / (n2 - n1), c) && near(due - f, c * n3 * 1.2),
     );
   }),
   G("press-or-printer", 0, "a", (r) => {
@@ -159,13 +164,18 @@ const CORE: ShapeFamily[] = [
       a = r.int(10, 18),
       b = a + d,
       n = r.int(120, 360),
-      R = (d * n) / 100;
+      discount = r.pick([5, 10]),
+      R = d + ((d - discount) * (n - 100)) / 100,
+      shop = (quantity: number) =>
+        (b * Math.min(100, quantity) + (b - discount) * Math.max(0, quantity - 100)) / 100;
     return Q(
-      `A club can print flyers on a rented machine for a $${Number.isInteger(R) ? R : R.toFixed(2)} rental charge plus $0.${a} per flyer, or it can order flyers from a shop for $0.${b} each with no other charge. What is the least number of flyers for which renting the machine costs less in total than ordering from the shop?`,
+      `A club can rent a printer for $${R.toFixed(2)} plus $0.${a} per flyer. A shop charges $0.${b} for each of the first 100 flyers and $0.${b - discount} for each additional flyer. What is the least number of flyers for which renting costs less than ordering from the shop?`,
       n + 1,
-      [n, n - 1, n + 2],
-      `Renting costs less when ${(d / 100).toFixed(2)}f > ${Number.isInteger(R) ? R : R.toFixed(2)}, or f > ${n}, so the least number is ${n + 1}.`,
-      near((d * n) / 100, R),
+      v13Wrong(n + 1, [n, n - 1, n + 2]),
+      `For more than 100 flyers, the shop costs ${b} + ${(b - discount) / 100}(f − 100). Comparing with ${R.toFixed(2)} + ${a / 100}f gives f > ${n}. Renting is still more expensive at 100 flyers, so the first whole number is ${n + 1}.`,
+      near(R + (a * n) / 100, shop(n)) &&
+        R + (a * (n + 1)) / 100 < shop(n + 1) &&
+        R + a > shop(100),
     );
   }),
   G("through-midpoint", 0, "a", (r) => {
@@ -189,22 +199,14 @@ const CORE: ShapeFamily[] = [
       m = r.int(1, 4),
       x = r.int(2, 8),
       t = r.int(1, 9),
-      b = t,
+      b = t === m * x ? t + 1 : t,
       up = k * m * x - k * b;
-    if (up === 0)
-      return Q(
-        `In the xy-plane, the line y = −${co(m)}x + ${b} is stretched so that every y-coordinate is multiplied by ${k}. At what x-coordinate does the resulting line meet the line y = ${-0 + k * b - k * m}?`,
-        1,
-        [2, k, m + 2],
-        `The stretched line is y = −${k * m}x + ${k * b}, which equals ${k * b - k * m} when x = 1.`,
-        true,
-      );
     return Q(
       `In the xy-plane, every point on the line y = −${co(m)}x + ${b} is moved so that its y-coordinate is multiplied by ${k}, and the resulting line is then translated ${Math.abs(up)} units ${up > 0 ? "up" : "down"}. At what x-coordinate does the final line cross the x-axis?`,
       x,
-      [x + 1, x + k, b === x ? x + 4 : b],
+      v13Wrong(x, [x + 1, x + k, b]),
       `The final line is y = −${k * m}x + ${k * b} ${sg(up)}, so ${k * m}x = ${k * b + up} and x = ${x}.`,
-      -k * m * x + k * b + up === 0,
+      up !== 0 && -k * m * x + k * b + up === 0 && -k * m * (x + 1) + k * b + up !== 0,
     );
   }),
   // ---------- Advanced Math ----------
@@ -324,15 +326,16 @@ const CORE: ShapeFamily[] = [
       k = r.int(2, 6),
       t1 = r.int(1, 4),
       g = r.int(2, 4),
-      A = k * q * q,
-      B = k * p * q,
-      C = k * p * p;
+      A = k * q * q * q,
+      B = k * p * q * q,
+      C = k * p * p * p,
+      lost = B - C;
     return Q(
-      `The amount of a substance in a sample decreases by the same percent every hour. The sample contains ${A} grams after ${t1} ${t1 === 1 ? "hour" : "hours"} and ${B} grams after ${t1 + g} hours. How many grams does it contain after ${t1 + 2 * g} hours?`,
-      C,
-      [2 * B - A > 0 && 2 * B - A !== C ? 2 * B - A : C + 2, A - B, C + k],
-      `Every ${g} hours the amount is multiplied by ${B}/${A} = ${frac(p, q)}, so after ${t1 + 2 * g} hours it is ${B} × ${frac(p, q)} = ${C}.`,
-      B * B === A * C,
+      `A sample decreases in mass by the same percent every hour. It contains ${A} grams after ${t1} ${t1 === 1 ? "hour" : "hours"} and ${B} grams after ${t1 + g} hours. How many grams are lost between hour ${t1 + g} and hour ${t1 + 3 * g}?`,
+      lost,
+      v13Wrong(lost, [A - B, C, 2 * (A - B)]),
+      `Each ${g}-hour interval multiplies the mass by ${B}/${A} = ${frac(p, q)}. Two more such intervals leave ${B}(${frac(p, q)})² = ${C} grams. The mass lost over those intervals is ${B} − ${C} = ${lost} grams.`,
+      near(B / A, p / q) && near(B * (B / A) ** 2, C) && lost === B - C && lost > 0,
     );
   }),
   G("two-pumps-hours", 1, "a", (r) => {
@@ -453,11 +456,13 @@ const CORE: ShapeFamily[] = [
       c = r.int(30, 70),
       v = c - a * (h - q) ** 2;
     return Q(
-      `The quadratic function f is defined by f(x) = −${co(a)}(x − ${h})² + ${c}. If the domain of f is restricted to ${p} ≤ x ≤ ${q}, what is the greatest value of f(x)?`,
+      `The function f is defined by f(x) = −a(x − ${h})² + ${c}, where a is a positive constant. Given that f(${p}) = ${num(c - a * (h - p) ** 2)}, what is the greatest value of f(x) on the interval ${p} ≤ x ≤ ${q}?`,
       v,
-      [c, c - a * (h - p) ** 2, v + a],
-      `The vertex is at x = ${h}, outside the domain, and f increases up to it, so the greatest value is f(${q}) = ${c} − ${a}(${(h - q) ** 2}) = ${v}.`,
-      [p, q - 1].every((x) => -a * (x - h) ** 2 + c <= v),
+      v13Wrong(v, [c, Math.abs(c - a * (h - p) ** 2), v + a]),
+      `Using f(${p}), ${c} − a(${h - p})² = ${num(c - a * (h - p) ** 2)}, so a = ${a}. Since a > 0, the function increases up to x = ${h}, beyond the interval. Its greatest allowed value is f(${q}) = ${c} − ${a}(${(h - q) ** 2}) = ${v}.`,
+      q < h &&
+        near((c - (c - a * (h - p) ** 2)) / (h - p) ** 2, a) &&
+        [p, q - 1].every((x) => -a * (x - h) ** 2 + c <= v),
     );
   }),
   G("brightness-distance", 1, "a", (r) => {
@@ -802,14 +807,18 @@ const CORE: ShapeFamily[] = [
   G("tower-on-platform", 3, "a", (r) => {
     const p = r.int(2, 4),
       s = p + r.int(1, 3),
-      k = r.int(4, 9),
-      f = r.int(2, 5);
+      k = r.int(5, 9),
+      f = p * r.int(2, 3),
+      height = p * k - f,
+      shadow = frac(3 * height * s, 2 * p);
     return Q(
-      `On level ground, a vertical post ${p} meters tall casts a shadow ${s} meters long. At the same time, a statue and the ${f}-meter platform on which it stands together cast a shadow ${s * k} meters long. How tall is the statue alone, in meters?`,
-      p * k - f,
-      [p * k, s * k - f, p * k + f],
-      `By similar triangles, the statue and platform together are ${s * k} × ${p}/${s} = ${p * k} meters tall, so the statue is ${p * k} − ${f} = ${p * k - f} meters tall.`,
-      near((p / s) * s * k, p * k) && p * k > f,
+      `A ${p}-meter post casts a ${s}-meter shadow. A statue on a ${f}-meter platform casts a ${s * k}-meter shadow at the same time. The statue is moved to a platform half as tall as the statue itself. With the sun unchanged, how long is the new shadow, in meters?`,
+      shadow,
+      v13Wrong(shadow, [s * k, frac(height * s, p), frac((height + f / 2) * s, p)]),
+      `Similar triangles give an original total height of ${s * k}(${p}/${s}) = ${p * k}, so the statue is ${height} meters tall. The new total height is 3/2 of this, or ${frac(3 * height, 2)}. Its shadow is ${frac(3 * height, 2)}(${s}/${p}) = ${shadow} meters.`,
+      height > 0 &&
+        near(((height + f) * s) / p, s * k) &&
+        near(((height + height / 2) * s) / p, (3 * height * s) / (2 * p)),
     );
   }),
 ];
