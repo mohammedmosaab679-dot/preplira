@@ -1,6 +1,6 @@
 import type { ShapeFamily } from "./sat-style-math-families";
 import { F, Q, bars, frac, near, num, table } from "./v11-kit";
-import { reviewedWrong } from "./v11-math-data";
+import { reviewedWrong, wholeNumbers } from "./v11-math-data";
 
 /** Families for the places in the v11 cycle that still ran short. */
 const TRIPLES = [
@@ -380,19 +380,27 @@ export const V11_MATH_MORE: ShapeFamily[] = [
     );
   }),
   F("budget-share-shift", 2, "a", (r) => {
-    const f = 5 * r.int(4, 8),
+    // Shares and increases for which the relative change is a whole percent.
+    const [f, x] = r.pick([
+        [20, 25],
+        [25, 25],
+        [40, 25],
+        [50, 25],
+        [25, 20],
+        [40, 20],
+        [25, 50],
+        [40, 50],
+      ] as const),
       g = 5 * r.int(2, 4),
       T = 200 * r.int(3, 8),
-      x = r.pick([10, 20]),
       newF = (T * f) / 100 + (T * x) / 100;
     return Q(
       `The table shows the original allocation of a club's $${T} budget. The club increases its total budget by ${x}% and spends all the added money on food. By what percent has food's share of the total budget increased relative to its original share?`,
       frac(100 * x * (100 - f), f * (100 + x)),
-      reviewedWrong(frac(100 * x * (100 - f), f * (100 + x)), [
-        x,
-        frac(100 * x, f),
-        frac(x * (100 - f), 100 + x),
-      ]),
+      reviewedWrong(
+        frac(100 * x * (100 - f), f * (100 + x)),
+        wholeNumbers([x, frac(100 * x, f), frac(x * (100 - f), 100 + x), f + x]),
+      ),
       `The new food share is ${newF}/${(T * (100 + x)) / 100} = ${f + x}/${100 + x}. Subtract the original share ${f}/100, divide by ${f}/100, and multiply by 100. This gives ${frac(100 * x * (100 - f), f * (100 + x))}%, rather than the change in percentage points.`,
       near(
         (newF / ((T * (100 + x)) / 100) / (f / 100) - 1) * 100,

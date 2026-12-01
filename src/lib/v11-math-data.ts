@@ -20,6 +20,34 @@ export const reviewedWrong = (answer: number | string, candidates: (number | str
     .slice(0, 3);
 };
 
+/** Whole-number candidates only, so a whole-number answer does not stand out. */
+export const wholeNumbers = (candidates: (number | string)[]) =>
+  candidates.filter((candidate) => Number.isInteger(Number(candidate)));
+/** Sales figures whose restoring change is a whole, nonzero percent. */
+const SALES_CASES = [200, 300, 400, 500].flatMap((a) =>
+  [200, 300, 400, 500, 600].flatMap((b) =>
+    [10, 20, 30, 40].flatMap((p) =>
+      [10, 20, 30]
+        .filter((q) => {
+          const change = b * q - a * p;
+          return change !== 0 && (100 * change) % (b * (100 - q)) === 0;
+        })
+        .map((q) => [a, b, p, q] as const),
+    ),
+  ),
+);
+/** Price and sales changes whose restoring price change is a whole, nonzero percent. */
+const REVENUE_CASES = [
+  [25, 36],
+  [60, 50],
+  [25, 60],
+  [25, 50],
+  [25, 68],
+  [100, 60],
+  [150, 50],
+  [100, 75],
+] as const;
+
 /** Original table and graph families: v10 reused a small set of charts in this domain. */
 export const V11_MATH_DATA: ShapeFamily[] = [
   // ---------- advanced ----------
@@ -35,19 +63,26 @@ export const V11_MATH_DATA: ShapeFamily[] = [
     return Q(
       `The table shows how students in two grades travel to school, where n is a constant. The fraction who walk is the same in both grades. If a student who rides is selected at random from the two grades combined, what is the probability that the student is in grade 11?`,
       frac(q, y + q),
-      reviewedWrong(frac(q, y + q), [frac(p, x + y + p + q), frac(q, p + q), frac(y, y + q)]),
+      reviewedWrong(frac(q, y + q), [
+        frac(p, x + y + p + q),
+        frac(q, p + q),
+        frac(y, y + q),
+        frac(x, x + y),
+        frac(p, p + q + y),
+      ]),
       `Equal walking fractions give n = ${p}(${y})/${x} = ${q}. There are ${y} + ${q} = ${y + q} riders in all, of whom ${q} are in grade 11, so the probability is ${frac(q, y + q)}.`,
       near(x / (x + y), p / (p + q)) && near(q / (y + q), m / (1 + m)),
       table("Travel to school", ["", "Walk", "Ride"], ["Grade 10", x, y], ["Grade 11", p, "n"]),
     );
   }),
   F("combined-class-mean", 2, "a", (r) => {
-    const n1 = r.int(10, 18),
-      n2 = r.int(8, 15),
-      n3 = r.int(5, 12),
-      m1 = r.int(70, 80),
-      m2 = r.int(m1 + 2, 88),
-      m3 = r.int(60, 70),
+    // Class sizes are multiples of the third, so the points added are a whole number.
+    const n3 = r.int(6, 10),
+      n1 = n3 * r.int(1, 2),
+      n2 = n3 * r.int(1, 2),
+      m1 = r.int(70, 78),
+      m2 = m1 + r.int(2, 5),
+      m3 = r.int(64, 69),
       k = r.int(1, 3);
     const total = n1 * m1 + n2 * m2 + n3 * m3 + k * (n1 + n2 + n3);
     return Q(
@@ -55,6 +90,8 @@ export const V11_MATH_DATA: ShapeFamily[] = [
       frac((m2 + k) * (n1 + n2 + n3) - (total - k * (n1 + n2 + n3)), n3),
       reviewedWrong(frac((m2 + k) * (n1 + n2 + n3) - (total - k * (n1 + n2 + n3)), n3), [
         m2 + k - m3,
+        m2 + k - m3 + k,
+        (n1 / n3) * (m2 + k - m1),
         k,
         frac((m2 + k) * (n1 + n2 + n3) - (total - k * (n1 + n2 + n3)), n1 + n2 + n3),
       ]),
@@ -89,20 +126,22 @@ export const V11_MATH_DATA: ShapeFamily[] = [
     );
   }),
   F("regional-change", 2, "a", (r) => {
-    const a = 100 * r.int(2, 5),
-      b = 100 * r.int(2, 6),
-      p = 10 * r.int(1, 4),
-      q = 10 * r.int(1, 3),
+    const [a, b, p, q] = r.pick(SALES_CASES),
       na = (a * (100 + p)) / 100,
       nb = (b * (100 - q)) / 100;
     return Q(
       `The table shows a company's sales in two regions and the percent by which each changed the next year. To restore the original combined sales total, by what percent would second-year South sales need to change if second-year North sales stayed fixed? (A decrease is negative.)`,
       frac(100 * (a + b - na - nb), nb),
-      reviewedWrong(frac(100 * (a + b - na - nb), nb), [
-        frac(100 * (na + nb - a - b), nb),
-        frac(100 * (a + b - na - nb), a + b),
-        frac(100 * (a + b - na - nb), b),
-      ]),
+      reviewedWrong(
+        frac(100 * (a + b - na - nb), nb),
+        wholeNumbers([
+          frac(100 * (na + nb - a - b), nb),
+          frac(100 * (a + b - na - nb), a + b),
+          frac(100 * (a + b - na - nb), b),
+          q - p,
+          q,
+        ]),
+      ),
       `Second-year sales are ${na} in North and ${nb} in South. To reach ${a + b} in total with North fixed, South must change by ${a + b - na - nb}. Relative to its current sales of ${nb}, this is ${frac(100 * (a + b - na - nb), nb)}%.`
         .replace(/= -/g, "= −")
         .replace(/is -/g, "is −"),
@@ -116,10 +155,10 @@ export const V11_MATH_DATA: ShapeFamily[] = [
     );
   }),
   F("union-from-table", 2, "a", (r) => {
-    const a = r.int(8, 20),
-      b = r.int(10, 25),
-      c = r.int(6, 18),
-      d = r.int(12, 30),
+    const a = r.int(3, 8),
+      b = r.int(2, 8),
+      c = r.int(4, 12),
+      d = r.int(3, 9),
       n = a + b + c + d;
     return Q(
       `The table classifies the members of an orchestra. One member is selected at random from those who play a string instrument, have played for more than 5 years, or both. What is the probability that the selected member satisfies exactly one of these two conditions?`,
@@ -128,6 +167,11 @@ export const V11_MATH_DATA: ShapeFamily[] = [
         frac(a + d, n),
         frac(b, a + b + d),
         frac(a + b + d, n),
+        frac(d, a + b + d),
+        frac(a, a + b + d),
+        frac(a + b, a + b + d),
+        frac(b, n),
+        frac(a, n),
       ]),
       `The eligible group contains ${a} + ${b} + ${d} = ${a + b + d} members. Exactly one condition holds for ${a} + ${d} = ${a + d} of them; the ${b} experienced string players satisfy both and are excluded from the numerator. The probability is ${frac(a + d, a + b + d)}.`,
       near((a + d) / (a + b + d), 1 - b / (a + b + d)),
@@ -266,20 +310,23 @@ export const V11_MATH_DATA: ShapeFamily[] = [
     );
   }),
   F("revenue-change-table", 2, "a", (r) => {
-    const p = 10 * r.int(2, 6),
-      n = 10 * r.int(4, 9),
-      up = r.pick([10, 20, 25]),
-      down = r.pick([10, 20]);
+    const p = 4 * r.int(5, 15),
+      n = 100 * r.int(1, 4),
+      [up, down] = r.pick(REVENUE_CASES);
     const before = p * n,
       after = (before * (100 + up) * (100 - down)) / 10000;
     return Q(
       `The table shows last year's price and sales of a backpack. This year the price is ${up}% higher and the number sold is ${down}% lower. By what percent must this year's price change to restore last year's revenue if this year's number sold stays fixed? (A decrease is negative.)`,
       frac(100 * (before - after), after),
-      reviewedWrong(frac(100 * (before - after), after), [
-        down - up,
-        frac(100 * (before - after), before),
-        frac(100 * (after - before), after),
-      ]),
+      reviewedWrong(
+        frac(100 * (before - after), after),
+        wholeNumbers([
+          down - up,
+          frac(100 * (before - after), before),
+          frac(100 * (after - before), after),
+          down,
+        ]),
+      ),
       `Last year's revenue was ${p}(${n}) = ${before}. This year's is ${before}(${(100 + up) / 100})(${(100 - down) / 100}) = ${after}. With quantity fixed, price must be multiplied by ${before}/${after}, so its percent change is 100(${before}/${after} − 1) = ${frac(100 * (before - after), after)}.`,
       near(after * (1 + (before - after) / after), before),
       table("Backpack sales last year", ["", "Last year"], ["Price ($)", p], ["Number sold", n]),
