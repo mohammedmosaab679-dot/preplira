@@ -190,9 +190,9 @@ const data: [ExamFigure, "s" | "a", string, string, string, string, string, stri
     "The company that supplies a road crew with boots has always bought the canvas pair because it costs the least. The crew's manager has proposed buying stitched leather boots instead. He concedes that they cost the most by far and that, unlike the others, they need to be repaired. Nevertheless, he argues, a company that replaces each pair as soon as it wears out will spend the least by buying stitched leather, because ___",
     COMPLETE("table"),
     "it costs $4 per month of use when repairs are included, whereas canvas costs $5 per month.",
-    "The purchase price of stitched leather is $180, and its $60 repair bill is greater than the $45 purchase price of canvas.",
-    "Stitched leather needs $60 of repairs during its useful life, whereas neither canvas nor glued leather needs any expenditure on repairs during its useful life.",
-    "Canvas costs half as much as glued leather at purchase, while stitched leather requires repairs whose cost is greater than canvas's purchase price.",
+    "its purchase price is $180, and its repairs cost $60, more than the $45 purchase price of canvas.",
+    "it needs $60 of repairs during its useful life, whereas canvas and glued leather need none at all.",
+    "canvas costs half as much as glued leather does, and stitched leather costs twice as much as that.",
     "Total cost per month is (180 + 60)/60 = 4 for stitched leather and 45/9 = 5 for canvas, the choice being replaced.",
   ],
   [

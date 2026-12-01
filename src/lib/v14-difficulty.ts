@@ -21,7 +21,7 @@ export function mathDemandV14(q: ExamQuestion): ExamQuestion {
       q,
       `The system x + y = ${sum} and 2x − 3y = ${signed(second)} has solution (a, b). If ka + 2b = ${target}, what is the value of k?`,
       k,
-      [a, b, a + b],
+      [a, a + b, k + b],
       `Multiplying the first equation by 3 and adding the second gives 5a = ${3 * sum + second}, so a = ${a} and b = ${sum} − ${a} = ${b}. Then ${a}k + ${2 * b} = ${target}, giving k = ${k}.`,
     );
   }
