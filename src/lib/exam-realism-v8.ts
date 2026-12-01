@@ -5,6 +5,8 @@ import { practicePromptKey } from "./practice-variety";
 import type { RwType } from "./realism-audit";
 import { canonicalRwSkill } from "./sat-style-reading";
 import { V10_DATA, V10_READING } from "./v10-reading";
+import { V12_READING } from "./v12-reading";
+import { retiredInV12, standardWording } from "./v12-wording";
 import { V8_DATA } from "./v8-data";
 import { V8_GRAMMAR } from "./v8-grammar";
 import { V8_LANGUAGE } from "./v8-language";
@@ -103,6 +105,8 @@ const LENGTH_TYPES = new Set<RwType>([
   "evidence-text",
   "inference",
 ]);
+/** Types that may use a literary passage in v12. */
+const LITERARY_TYPES = new Set<RwType>(["structure", "central", "inference"]);
 const LONG_WORDS = 95;
 const MEDIUM_WORDS = 55;
 const MODULE_ONE_ADVANCED = 12;
@@ -238,13 +242,17 @@ function template(q: ExamQuestion) {
   return undefined;
 }
 type Group = { key: string; items: ExamQuestion[]; words: number; tier: Difficulty };
-const groupCache = new Map<boolean, Map<RwType, Group[]>>();
-function grouped(base: Map<RwType, ExamQuestion[]>, v10: boolean) {
-  const known = groupCache.get(v10);
+const groupCache = new Map<number, Map<RwType, Group[]>>();
+function grouped(base: Map<RwType, ExamQuestion[]>, pool: 8 | 10 | 12) {
+  const v10 = pool >= 10;
+  const v12 = pool >= 12;
+  const known = groupCache.get(pool);
   if (known) return known;
   const result = new Map<RwType, Group[]>();
   const seen = new Set<string>();
-  const add = (original: ExamQuestion, type: RwType) => {
+  const add = (source: ExamQuestion, type: RwType) => {
+    if (v12 && retiredInV12(source, type)) return;
+    const original = v12 ? standardWording(source, type) : source;
     // These short pairs have one clearly supported choice, so they are medium practice.
     const q =
       type === "cross-text" &&
@@ -272,6 +280,7 @@ function grouped(base: Map<RwType, ExamQuestion[]>, v10: boolean) {
   };
   for (const q of [...V8_READING, ...V8_LONG_READING, ...V8_LANGUAGE, ...V8_GRAMMAR])
     add(q, reviewedReadingType(q));
+  if (v12) for (const q of V12_READING) add(q, reviewedReadingType(q));
   if (v10) for (const q of V10_READING) add(q, reviewedReadingType(q));
   for (const q of v10 ? [...V8_DATA, ...V10_DATA] : V8_DATA) {
     const list = result.get("evidence-data") ?? [];
@@ -279,7 +288,7 @@ function grouped(base: Map<RwType, ExamQuestion[]>, v10: boolean) {
     list.push({ key: q.id, items: [q], words: wordCount(q.passage), tier: q.difficulty });
   }
   for (const [type, questions] of base) for (const q of questions) add(q, type);
-  groupCache.set(v10, result);
+  groupCache.set(pool, result);
   return result;
 }
 
@@ -313,7 +322,13 @@ export function readingModuleV8(
   const v10 = recent !== undefined;
   const age = (g: Group) =>
     recent ? g.items.reduce((most, q) => Math.max(most, recent.get(q.id) ?? 0), 0) : 0;
-  const pool = grouped(base, v10);
+  const v12 = version >= 12;
+  const pool = grouped(base, v12 ? 12 : v10 ? 10 : 8);
+  // v12: a few passages per test are literary prose or poetry.
+  let literaryLeft = v12 ? (stage === 0 ? 2 : 1) : 0;
+  // The literary pool lasts about fifteen tests; only later tests in a group may reuse it.
+  const reuseLiterary = (((formOf(seed) - 1) % 24) + 24) % 24 >= 15;
+  const isLiterary = (g: Group) => g.key.startsWith("v12-literary-");
   const form = formOf(seed);
   const tracker = distinctTracker(previous);
   const second = stage === 1;
@@ -377,8 +392,20 @@ export function readingModuleV8(
           : length === "medium"
             ? g.words >= MEDIUM_WORDS && g.words < LONG_WORDS
             : g.words < LONG_WORDS;
-      const search = (tier: Difficulty, exact: boolean, level: number, unused = false) => {
-        const list = all.filter((g) => g.tier === tier && (!exact || fits(g)));
+      const search = (
+        tier: Difficulty,
+        exact: boolean,
+        level: number,
+        unused = false,
+        only?: (g: Group) => boolean,
+      ) => {
+        const list = all.filter(
+          (g) =>
+            g.tier === tier &&
+            (!exact || fits(g)) &&
+            // Literary passages are kept for their own places so that every test has some.
+            (only ? only(g) : !v12 || level >= 4 || !isLiterary(g)),
+        );
         if (!list.length) return undefined;
         const epoch = Math.floor(turn / list.length);
         const ordered = [...list].sort((a, b) => shuffleRank(a.key, 7) - shuffleRank(b.key, 7));
@@ -400,6 +427,11 @@ export function readingModuleV8(
         return undefined;
       };
       let found: { group: Group; q: ExamQuestion } | undefined;
+      if (literaryLeft > 0 && LITERARY_TYPES.has(type))
+        for (let level = 0; level <= 1 && !found; level++)
+          found =
+            search(wanted, measured, level, true, isLiterary) ??
+            (reuseLiterary ? search(wanted, measured, level, false, isLiterary) : undefined);
       // v10: anything unused of the requested kind comes before anything already seen.
       for (let level = 0; v10 && level <= 2 && !found; level++)
         found = search(wanted, measured, level, true);
@@ -415,6 +447,7 @@ export function readingModuleV8(
       }
       const { group, q } = found;
       usedGroups.add(group.key);
+      if (isLiterary(group)) literaryLeft--;
       tracker.add(q);
       if (q.difficulty === "advanced") advancedLeft--;
       const answer = repeatedAnswer(q, type);

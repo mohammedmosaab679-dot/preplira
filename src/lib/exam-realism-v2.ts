@@ -1,5 +1,6 @@
 import { V10_MATH } from "./v10-math";
 import { V11_MATH } from "./v11-math";
+import { mathWordingV12, OUT_OF_SCOPE_V12 } from "./v12-wording";
 import { V9_MATH, demandShapeV9, balanceTypedV9 } from "./v9-math";
 import { COMPARISON_READING } from "./comparison-reading";
 import { distinctTracker } from "./exam-distinct";
@@ -275,11 +276,11 @@ export function realisticModuleV2(
   seed: number,
   stage: number,
   hard: boolean,
-  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 = 2,
+  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 = 2,
 ): ExamQuestion[] {
   if (!questions.length) return questions;
   const recent =
-    version >= 10 ? recentlyUsed(questions, seed, stage, hard, version as 10 | 11) : undefined;
+    version >= 10 ? recentlyUsed(questions, seed, stage, hard, version as 10 | 11 | 12) : undefined;
   if (version >= 8 && stage < 2)
     return readingModuleV8(readingByType(6), previous, seed, stage, hard, recent, version);
   const v3 = version >= 3;
@@ -555,6 +556,22 @@ function mathCatalogV11() {
   return (catalogV11 = next);
 }
 
+let catalogV12: MathShape[][] | undefined;
+function mathCatalogV12() {
+  if (catalogV12) return catalogV12;
+  return (catalogV12 = mathCatalogV11().map((shapes) =>
+    shapes
+      .filter((shape) => !OUT_OF_SCOPE_V12.has(shape.key))
+      .map((shape) => ({
+        ...shape,
+        make: (variant: number, difficulty: Difficulty, typed: boolean) => {
+          const q = shape.make(variant, difficulty, typed);
+          return q && mathWordingV12(q);
+        },
+      })),
+  ));
+}
+
 /**
  * v10 variety: tests are numbered in groups of twenty-four. Within a group, each test is built knowing
  * what the earlier ones used, so a question returns only when nothing unused of its kind is left,
@@ -627,7 +644,7 @@ function recentlyUsed(
   seed: number,
   stage: number,
   hard: boolean,
-  version: 10 | 11,
+  version: 10 | 11 | 12,
 ): ReadonlyMap<string, number> {
   const paper = seed % 104729 === 0;
   const form = paper ? seed / 104729 : seed;
@@ -690,15 +707,17 @@ function shapeMathModule(
   // v11 chooses structures by place in the cycle; the real seed still sets every number.
   const seed = version >= 11 ? mathCycle(realSeed) : realSeed;
   const catalog =
-    version >= 11
-      ? mathCatalogV11()
-      : version >= 10
-        ? mathCatalogV10()
-        : version >= 9
-          ? mathCatalogV9()
-          : v8
-            ? mathCatalogV8()
-            : mathShapes(mathByDomain().flat(), refined);
+    version >= 12
+      ? mathCatalogV12()
+      : version >= 11
+        ? mathCatalogV11()
+        : version >= 10
+          ? mathCatalogV10()
+          : version >= 9
+            ? mathCatalogV9()
+            : v8
+              ? mathCatalogV8()
+              : mathShapes(mathByDomain().flat(), refined);
   const usedShapes = new Set(previous.map(mathShapeKey));
   const counts = MATH_COUNTS[moduleNumber];
   const domains = counts.flatMap((count, domain) => Array<number>(count).fill(domain)) as (
