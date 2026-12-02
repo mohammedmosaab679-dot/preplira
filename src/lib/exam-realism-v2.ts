@@ -6,6 +6,7 @@ import { answerStandsOut, mathWordingV14 } from "./v14-wording";
 import { V16_MATH } from "./v16-math";
 import { V17_MATH } from "./v17-math";
 import { V18_MATH } from "./v18-math";
+import { V18_MATH_HARD } from "./v18-math-hard";
 import { mathWordingV12, OUT_OF_SCOPE_V12 } from "./v12-wording";
 import { V9_MATH, demandShapeV9, balanceTypedV9 } from "./v9-math";
 import { COMPARISON_READING } from "./comparison-reading";
@@ -646,9 +647,9 @@ function mathCatalogV17() {
   return (catalogV17 ??= withFamilies(mathCatalogV16(), V17_MATH));
 }
 let catalogV18: MathShape[][] | undefined;
-/** v18: v17 plus problems read from tables, bar graphs and graphs in the xy-plane. */
+/** v18: v17 plus problems read from tables, bar graphs and graphs in the xy-plane, and hard structures. */
 function mathCatalogV18() {
-  return (catalogV18 ??= withFamilies(mathCatalogV17(), V18_MATH));
+  return (catalogV18 ??= withFamilies(mathCatalogV17(), [...V18_MATH, ...V18_MATH_HARD]));
 }
 function withFamilies(catalog: MathShape[][], families: typeof V16_MATH) {
   const next = catalog.map((shapes) => [...shapes]);
