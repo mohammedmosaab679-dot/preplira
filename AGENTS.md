@@ -41,3 +41,17 @@ Two AIs work on the exams. The owner decided the split; follow it even when a re
   the tree has uncommitted work you did not make, stop and tell the owner. Finish by committing.
 - **Both:** English stays hard and long with a mix of lengths; Math stays multistep and complex; both stay at
   real SAT level and scope. Content is original. Publish only when the owner says so.
+
+## Running the loop without copy-paste
+
+The owner asked that Claude hand work to Codex directly instead of through pasted messages.
+
+- Claude finishes its part, commits, then starts Codex with the command-line tool, for example
+  `codex exec -s workspace-write -o <report file> "<brief>"`. The brief names the version, the files Codex may
+  change and the numbers that must not move, as in the pasted briefs before.
+- Codex works alone in the folder while that command runs, commits, and writes its report. Claude does not edit
+  files until Codex has finished.
+- Claude then checks Codex's commit, fixes problems inside its own area, rates the result and stops for the
+  owner. The owner still decides whether to publish.
+- Codex starts only from a brief Claude writes for the owner's request. Neither AI starts the other in a loop
+  that runs on by itself.
