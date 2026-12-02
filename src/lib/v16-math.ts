@@ -122,11 +122,11 @@ export const V16_MATH: ShapeFamily[] = [
     const p = 1000 * r.int(12, 40),
       d = r.pick([8, 12, 15, 18, 22] as const);
     return Q(
-      `The value, in dollars, of a delivery van t years after it was bought is modeled by V(t) = ${grouped(p)}(0.${100 - d})ᵗ. By what percent does the model predict the value of the van decreases each year?`,
+      `The value, in dollars, of a delivery van t years after it was bought is modeled by V(t) = ${grouped(p)}(1 − r/100)ᵗ, where r is a constant. One year after it was bought, the van's value was $${grouped((p * (100 - d)) / 100)}. What is the value of r?`,
       d,
       W(d, [100 - d, d + 10, d - 5]),
-      `Each year the value is multiplied by 0.${100 - d}, or ${100 - d}% of its value, a decrease of ${d}%.`,
-      true,
+      `${p}(1 − r/100) = ${(p * (100 - d)) / 100} gives 1 − r/100 = ${(100 - d) / 100}, so r/100 = ${d / 100} and r = ${d}.`,
+      near(p * (1 - d / 100), (p * (100 - d)) / 100),
     );
   }),
   G("two-year-factor", 1, "s", (r) => {
@@ -276,12 +276,14 @@ export const V16_MATH: ShapeFamily[] = [
   G("doubling-meets-quadrupling", 1, "a", (r) => {
     const t = r.int(2, 5),
       b = 25 * r.int(1, 4);
+    const delay = r.int(1, 3),
+      initial = b * 2 ** (t + delay);
     return Q(
-      `Two apps were launched on the same day. The number of users of the first app t months after launch is ${grouped(b * 2 ** t)}(2)ᵗ, and the number of users of the second app is ${b}(4)ᵗ. After how many months will the two apps have the same number of users?`,
-      t,
-      W(t, [2 * t, t + 1, t - 1 > 0 ? t - 1 : t + 2]),
-      `${b * 2 ** t}(2)ᵗ = ${b}(4)ᵗ gives ${2 ** t} = 4ᵗ/2ᵗ = 2ᵗ, so t = ${t}.`,
-      true,
+      `An app launched with ${grouped(initial)} users, and its number of users doubles each month. A second app launched ${delay} months later with ${b} users, and its number of users quadruples each month. How many months after the second app's launch will it have half as many users as the first app?`,
+      t + 2 * delay - 1,
+      W(t + 2 * delay - 1, [t - 1, t + 2 * delay, t + 2 * delay + 1]),
+      `If x months have passed since the second launch, the first app has ${initial}(2)^(x + ${delay}) users. Thus ${b}(4)^x = ${initial}(2)^(x + ${delay})/2 gives 2^x = 2^${t + 2 * delay - 1}, so x = ${t + 2 * delay - 1}.`,
+      b * 4 ** (t + 2 * delay - 1) === (initial * 2 ** (t + 3 * delay - 1)) / 2,
     );
   }),
   G("app-growth-form", 1, "a", (r) => {
@@ -290,11 +292,11 @@ export const V16_MATH: ShapeFamily[] = [
     const per = 60 / m;
     const right = `${p}(${2 ** per})^h`;
     return Q(
-      `A sample contains ${p} bacteria, and the number of bacteria doubles every ${m} minutes. Which expression gives the number of bacteria h hours later?`,
+      `The number of bacteria in a sample doubles at a constant time interval. At 10:00 a.m. the sample contains ${p * 2} bacteria, and at ${m === 10 ? "10:20" : m === 15 ? "10:30" : m === 20 ? "10:40" : "11:00"} a.m. it contains ${p * 8} bacteria. Which expression gives the number of bacteria h hours after the sample contained ${p} bacteria?`,
       right,
       [`${p}(2)^h`, `${p}(2)^(${m}h)`, `${p}(${per})(2)^h`],
-      `In one hour there are 60/${m} = ${per} doublings, so the count is multiplied by 2^${per} = ${2 ** per} each hour.`,
-      true,
+      `The count increases by a factor of ${p * 8}/${p * 2} = 4 in ${2 * m} minutes, so two doublings take ${2 * m} minutes. One doubling takes ${m} minutes, giving 60/${m} = ${per} doublings per hour. Starting at ${p}, the count is ${p}(2)^(${per}h) = ${right}.`,
+      near(2 ** ((2 * m) / m), (p * 8) / (p * 2)) && per * m === 60,
     );
   }),
   G("profit-integer-range", 1, "a", (r) => {
@@ -318,23 +320,25 @@ export const V16_MATH: ShapeFamily[] = [
       B = p + 3 * add * (p / 1000);
     const diff = Math.round(Math.abs(B - A));
     return Q(
-      `Plan A begins with ${money(p)} and grows by 10% each year, compounded once a year. Plan B begins with the same amount and grows by ${money(add * (p / 1000))} each year. After 3 years, how much more, in dollars, does ${B > A ? "plan B" : "plan A"} hold than the other plan?`,
+      `Plans A and B begin with the same amount of money. Plan A grows by 10% each year, compounded once a year, and holds ${money(p * 1.21)} after 2 years. Plan B grows by ${money(add * (p / 1000))} each year. After 3 years, how much more, in dollars, does ${B > A ? "plan B" : "plan A"} hold than the other plan?`,
       diff,
-      W(diff, [Math.round(Math.abs(p * 1.3 - B)), Math.round(A - p), diff + Math.round(p / 100)]),
-      `Plan A: ${p}(1.1)³ = ${A}. Plan B: ${p} + 3(${add * (p / 1000)}) = ${B}. The difference is ${diff}.`,
-      near(A, Math.round(A)) && diff > 0,
+      W(diff, [diff - p / 1000, diff + p / 1000, Math.round(Math.abs(p * 1.3 - B))]),
+      `The starting amount is ${p * 1.21}/(1.1)² = ${p}. Plan A: ${p}(1.1)³ = ${A}. Plan B: ${p} + 3(${add * (p / 1000)}) = ${B}. The difference is ${diff}.`,
+      near(p * 1.1 ** 2, p * 1.21) && near(A, Math.round(A)) && diff > 0,
     );
   }),
   G("half-every-hours", 1, "a", (r) => {
     const k = r.int(2, 4),
       m = r.int(4, 6),
-      end = 25 * r.int(2, 8);
+      end = 75 * r.int(2, 8);
+    const initial = (end * 2 ** m * 4) / 3,
+      answer = k * (m + 1);
     return Q(
-      `A tank holds ${grouped(end * 2 ** m)} liters of water, and half of the water that remains drains out every ${k} hours. After how many hours will the tank first hold ${end} liters?`,
-      k * m,
-      W(k * m, [m, k * (m + 1), (end * 2 ** m) / end / k]),
-      `${end * 2 ** m}/${end} = ${2 ** m} = 2^${m}, so ${m} halvings of ${k} hours each, or ${k * m} hours, are needed.`,
-      true,
+      `A tank holds ${grouped(initial)} liters of water. During the first ${k} hours, one-fourth of this water drains out. After that, half of the water remaining drains out every ${k} hours. How many hours after draining begins will the tank first hold ${end} liters?`,
+      answer,
+      W(answer, [m, k * m, answer + k]),
+      `After ${k} hours, the tank holds (3/4)(${initial}) = ${end * 2 ** m} liters. The ratio ${end * 2 ** m}/${end} = 2^${m} requires ${m} halvings. These take ${k * m} more hours, so the total is ${k} + ${k * m} = ${answer} hours.`,
+      Number.isInteger(initial) && near(((initial * 3) / 4) * 2 ** -m, end),
     );
   }),
   G("shared-solution", 1, "a", (r) => {
@@ -360,11 +364,12 @@ export const V16_MATH: ShapeFamily[] = [
       total = (hi - lo) * m,
       cheap = (hi - price) * m;
     return Q(
-      `A café blends coffee that costs $${lo} per pound with coffee that costs $${hi} per pound to make ${total} pounds of a blend worth $${price} per pound. How many pounds of the $${lo} coffee are in the blend?`,
+      `A café makes ${total} pounds of a uniform blend using coffee worth $${lo} per pound and coffee worth $${hi} per pound. Half of the blend is sold and replaced with the same weight of the $${hi} coffee. The resulting blend is worth $${(price + hi) / 2} per pound. How many pounds of the $${lo} coffee were in the original blend?`,
       cheap,
-      W(cheap, [total - cheap, total / 2, cheap + 10]),
-      `${lo}c + ${hi}(${total} − c) = ${price}(${total}) gives ${hi - lo}c = ${hi * total - price * total}, so c = ${cheap}.`,
-      cheap !== total / 2,
+      W(cheap, [cheap - m, cheap + m, total - cheap]),
+      `If the original blend was worth v dollars per pound, (v + ${hi})/2 = ${(price + hi) / 2}, so v = ${price}. Then ${lo}c + ${hi}(${total} − c) = ${price}(${total}) gives ${hi - lo}c = ${hi * total - price * total}, so c = ${cheap}.`,
+      cheap !== total / 2 &&
+        near(((lo * cheap) / 2 + hi * (total - cheap / 2)) / total, (price + hi) / 2),
     );
   }),
   G("rides-and-tickets", 0, "a", (r) => {
@@ -373,16 +378,13 @@ export const V16_MATH: ShapeFamily[] = [
       x = r.int(4, 10),
       y = r.int(3, 9),
       bonus = r.int(2, 5);
+    const answer = (a + bonus) * x + (b - 1) * y;
     return Q(
-      `At a fair, each small ride costs ${a} tickets and each large ride costs ${b} tickets. Mari went on ${x + y} rides and used ${a * x + b * y} tickets. If she had gone on ${bonus} more large rides instead of ${bonus} of the small ones, how many tickets would she have used?`,
-      a * (x - bonus) + b * (y + bonus),
-      W(a * (x - bonus) + b * (y + bonus), [
-        a * x + b * y,
-        a * x + b * y + b * bonus,
-        a * x + b * y + a * bonus,
-      ]),
-      `With s small and l large rides, s + l = ${x + y} and ${a}s + ${b}l = ${a * x + b * y}, so s = ${x} and l = ${y}. Swapping ${bonus} rides adds ${bonus}(${b} − ${a}) = ${bonus * (b - a)} tickets, for ${a * (x - bonus) + b * (y + bonus)}.`,
-      bonus < x,
+      `At a fair, each small ride costs ${a} tickets and each large ride costs ${b} tickets. Mari went on ${x + y} rides and used ${a * x + b * y} tickets. If each small ride had cost ${a + bonus} tickets and each large ride had cost ${b - 1} tickets, how many tickets would the same rides have cost?`,
+      answer,
+      W(answer, [answer - x, answer + y, answer + bonus * x]),
+      `With s small and l large rides, s + l = ${x + y} and ${a}s + ${b}l = ${a * x + b * y}, so s = ${x} and l = ${y}. At the new prices, the cost is ${a + bonus}(${x}) + ${b - 1}(${y}) = ${answer} tickets.`,
+      bonus < x && answer === a * x + b * y + bonus * x - y,
     );
   }),
   // ---------- Problem-Solving and Data Analysis ----------
