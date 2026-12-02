@@ -3,21 +3,28 @@ import type { FamilyRandom, ShapeFamily } from "./sat-style-math-families";
 import { v13Wrong } from "./v13-math-context";
 
 /**
- * Round 6 of realism v18: hard Math structures, each needing a relationship the prompt does not
+ * Round 7 of realism v18: five Math structures, each needing a relationship the prompt does not
  * name (a sum of roots, a cofunction identity, a vertex form, a radian measure, a difference
- * quotient) before any arithmetic. Wrong choices are the results of named slips. Labels are
- * proposals for the difficulty review. A version that fails its own check is thrown out.
+ * quotient) before any arithmetic. Wrong choices are the results of named slips. Labels reflect
+ * the round-seven difficulty review. A version that fails its own check is thrown out.
  */
 const H = (
   id: string,
   domain: 0 | 1 | 2 | 3,
   make: (r: FamilyRandom) => CheckedDraft,
 ): ShapeFamily => ({
-  ...F(id, domain, "a", (r) => {
-    const draft = make(r);
-    if (!draft.ok) throw new Error(`v18-${id} failed its check`);
-    return draft;
-  }),
+  ...F(
+    id,
+    domain,
+    ["cofunction-angles", "radian-sector-area", "rate-of-change-coefficient"].includes(id)
+      ? "s"
+      : "a",
+    (r) => {
+      const draft = make(r);
+      if (!draft.ok) throw new Error(`v18-${id} failed its check`);
+      return draft;
+    },
+  ),
   id: `v18-${id}`,
 });
 const W = v13Wrong;

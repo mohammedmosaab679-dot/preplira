@@ -12,14 +12,24 @@ const read = (v: number | string) => {
 /** A seeded stand-in for the exam's random source, so every family is tried on many numbers. */
 function seeded(seed: number) {
   let s = seed >>> 0 || 1;
-  const next = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+  const next = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 2 ** 32;
   return {
     int: (min: number, max: number) => min + Math.floor(next() * (max - min + 1)),
-    pick: <T,>(items: readonly T[]) => items[Math.floor(next() * items.length)]!,
+    pick: <T>(items: readonly T[]) => items[Math.floor(next() * items.length)]!,
   };
 }
 
 describe("v18 round 7 English: unstated logic", () => {
+  it("pins all six reviewed standard labels", () => {
+    expect(V18_UNSTATED_LOGIC.map((q) => [q.id, q.difficulty])).toEqual([
+      ["v18-unstated-evidence-text-0", "standard"],
+      ["v18-unstated-inference-1", "standard"],
+      ["v18-unstated-evidence-text-2", "standard"],
+      ["v18-unstated-inference-3", "standard"],
+      ["v18-unstated-inference-4", "standard"],
+      ["v18-unstated-cross-text-5", "standard"],
+    ]);
+  });
   it("is well formed, long and does not give the answer away by length", () => {
     expect(V18_UNSTATED_LOGIC).toHaveLength(6);
     for (const q of V18_UNSTATED_LOGIC) {
@@ -42,6 +52,15 @@ describe("v18 round 7 English: unstated logic", () => {
 });
 
 describe("v18 round 7 Math: hard structures", () => {
+  it("pins the two advanced structures and three routine standard structures", () => {
+    expect(V18_MATH_HARD.map((f) => [f.id, f.difficulty])).toEqual([
+      ["v18-line-parabola-y-sum", "advanced"],
+      ["v18-cofunction-angles", "standard"],
+      ["v18-vertex-coefficient-sum", "advanced"],
+      ["v18-radian-sector-area", "standard"],
+      ["v18-rate-of-change-coefficient", "standard"],
+    ]);
+  });
   it("every family builds valid, distinct choices with the key checked independently", () => {
     expect(V18_MATH_HARD).toHaveLength(5);
     for (const family of V18_MATH_HARD) {
@@ -60,9 +79,10 @@ describe("v18 round 7 Math: hard structures", () => {
         const p = draft.prompt;
         const answer = read(draft.answer);
         if (family.id.endsWith("line-parabola-y-sum")) {
-          const [, b, c, m, d] = /y = x² ([−+] \d+)x ([−+] \d+) and the graph of y = (\d*)x ([−+] \d+)/
-            .exec(p)!
-            .map((t) => Number(String(t).replace("− ", "-").replace("+ ", "")));
+          const [, b, c, m, d] =
+            /y = x² ([−+] \d+)x ([−+] \d+) and the graph of y = (\d*)x ([−+] \d+)/
+              .exec(p)!
+              .map((t) => Number(String(t).replace("− ", "-").replace("+ ", "")));
           const mm = !m || Number.isNaN(m) ? 1 : m;
           // Solve both intersections numerically and add their y-values.
           const B = b! - mm,
@@ -85,9 +105,10 @@ describe("v18 round 7 Math: hard structures", () => {
           expect((f(q1!) - f(p1!)) / (q1! - p1!)).toBeCloseTo(rate!, 6);
         }
         if (family.id.endsWith("vertex-coefficient-sum")) {
-          const [, h, k, c] = /vertex at \((−?\d+), (−?\d+)\) and crosses the y-axis at \(0, (−?\d+)\)/
-            .exec(p)!
-            .map((t) => Number(String(t).replace("−", "-")));
+          const [, h, k, c] =
+            /vertex at \((−?\d+), (−?\d+)\) and crosses the y-axis at \(0, (−?\d+)\)/
+              .exec(p)!
+              .map((t) => Number(String(t).replace("−", "-")));
           const a = (c! - k!) / (h! * h!);
           expect(a * (1 - h!) ** 2 + k!).toBeCloseTo(answer, 6);
         }
