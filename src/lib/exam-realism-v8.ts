@@ -122,6 +122,19 @@ const LENGTH_TYPES = new Set<RwType>([
 ]);
 /** Types that may use a literary passage in v12. */
 const LITERARY_TYPES = new Set<RwType>(["structure", "central", "inference"]);
+/** Accepted model hard items (reports/v18-exemplars.md and the round 13 review). */
+const V18_MODEL_ENGLISH = new Set([
+  "extended-rw-long-statistical-museum",
+  "reviewed-rw-focus-unseen-birdsong",
+  "extended-rw-long-copies",
+  "extended-rw-reef",
+  "v18-exemplar-evidence-text-0",
+  "v18-exemplar-evidence-text-2",
+  "v18-exemplar-inference-4",
+  "v18-exemplar-cross-text-7",
+  "v18-exemplar-cross-text-8",
+]);
+const V18_MODEL_ENGLISH_SLOTS = 3;
 const LONG_WORDS = 95;
 const MEDIUM_WORDS = 55;
 const MODULE_ONE_ADVANCED = 12;
@@ -367,6 +380,10 @@ export function readingModuleV8(
   const reuseLiterary = (((formOf(seed) - 1) % 24) + 24) % 24 >= 15;
   // v18 adds original literary passages of its own; older pools never contain them.
   const isLiterary = (g: Group) => /^v1[28]-(hard-)?literary-/.test(g.key);
+  // v18: hard Module 2 reaches first for the questions the difficulty review accepted as model
+  // hard items, on its first few hard slots; unused questions still come before seen ones.
+  let modelsLeft = version >= 18 && stage === 1 && hard ? V18_MODEL_ENGLISH_SLOTS : 0;
+  const isModel = (g: Group) => g.items.some((q) => V18_MODEL_ENGLISH.has(q.id));
   const form = formOf(seed);
   const tracker = distinctTracker(previous);
   const second = stage === 1;
@@ -470,6 +487,9 @@ export function readingModuleV8(
           found =
             search(wanted, measured, level, true, isLiterary) ??
             (reuseLiterary ? search(wanted, measured, level, false, isLiterary) : undefined);
+      if (modelsLeft > 0 && wanted === "advanced")
+        for (let level = 0; level <= 1 && !found; level++)
+          found = search(wanted, measured, level, true, isModel);
       // v10: anything unused of the requested kind comes before anything already seen.
       for (let level = 0; v10 && level <= 2 && !found; level++)
         found = search(wanted, measured, level, true);
@@ -486,6 +506,7 @@ export function readingModuleV8(
       const { group, q } = found;
       usedGroups.add(group.key);
       if (isLiterary(group)) literaryLeft--;
+      if (modelsLeft > 0 && isModel(group)) modelsLeft--;
       tracker.add(q);
       if (q.difficulty === "advanced") advancedLeft--;
       const answer = repeatedAnswer(q, type);
