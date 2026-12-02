@@ -9,6 +9,7 @@ import { V18_MATH } from "./v18-math";
 import { V18_MATH_HARD } from "./v18-math-hard";
 import { V18_MATH_ROUND8 } from "./v18-math-round8";
 import { V18_MATH_ROUND13 } from "./v18-math-round13";
+import { V18_MATH_ROUND14 } from "./v18-math-round14";
 import { mathWordingV12, OUT_OF_SCOPE_V12 } from "./v12-wording";
 import { V9_MATH, demandShapeV9, balanceTypedV9 } from "./v9-math";
 import { COMPARISON_READING } from "./comparison-reading";
@@ -651,7 +652,7 @@ function mathCatalogV17() {
 let catalogV18: MathShape[][] | undefined;
 /** v18: v17 plus problems read from tables, bar graphs and graphs in the xy-plane, and hard structures. */
 function mathCatalogV18() {
-  return (catalogV18 ??= withFamilies(mathCatalogV17(), [...V18_MATH, ...V18_MATH_HARD, ...V18_MATH_ROUND8, ...V18_MATH_ROUND13]));
+  return (catalogV18 ??= withFamilies(mathCatalogV17(), [...V18_MATH, ...V18_MATH_HARD, ...V18_MATH_ROUND8, ...V18_MATH_ROUND13, ...V18_MATH_ROUND14]));
 }
 function withFamilies(catalog: MathShape[][], families: typeof V16_MATH) {
   const next = catalog.map((shapes) => [...shapes]);
