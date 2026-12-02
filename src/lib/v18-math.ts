@@ -61,6 +61,8 @@ const parabolaGraph = (h: number, k: number, a: number, marked: [number, number]
   };
 };
 
+// Label review: routine statistics, separate proportions, line shifts, and basic trig are standard.
+// The three advanced families receive their v18 reasoning overlay after selection in either module.
 export const V18_MATH: ShapeFamily[] = [
   // ---------- Problem-Solving and Data Analysis ----------
   G("club-two-way", 2, "s", (r) => {
@@ -105,7 +107,7 @@ export const V18_MATH: ShapeFamily[] = [
       bars("Bicycles sold", ...years.map((y, i) => [y, vals[i]!] as [string, number])),
     );
   }),
-  G("mean-minus-median-bars", 2, "a", (r) => {
+  G("mean-minus-median-bars", 2, "s", (r) => {
     const med = r.int(20, 40),
       v = [med - r.int(4, 9), med - r.int(1, 3), med, med + r.int(1, 4)];
     // The largest day is chosen so that the five values have a whole-number mean.
@@ -147,7 +149,7 @@ export const V18_MATH: ShapeFamily[] = [
       table("Factory output", ["Shift", "Hours", "Units"], ["Day", h1, u1], ["Night", h2, u2]),
     );
   }),
-  G("expected-from-strata", 2, "a", (r) => {
+  G("expected-from-strata", 2, "s", (r) => {
     const n1 = 100 * r.int(4, 12),
       n2 = 100 * r.int(4, 12),
       s1 = 40,
@@ -232,7 +234,7 @@ export const V18_MATH: ShapeFamily[] = [
     );
   }),
   // ---------- Algebra ----------
-  G("line-shift-graph", 0, "a", (r) => {
+  G("line-shift-graph", 0, "s", (r) => {
     const slope = r.pick([1, 2, -1, -2] as const),
       b = r.int(-3, 3),
       up = r.int(2, 5),
@@ -289,7 +291,7 @@ export const V18_MATH: ShapeFamily[] = [
     );
   }),
   // ---------- Geometry and Trigonometry ----------
-  G("ramp-table-angle", 3, "a", (r) => {
+  G("ramp-table-angle", 3, "s", (r) => {
     const [o, a, h] = r.pick([
       [3, 4, 5],
       [5, 12, 13],

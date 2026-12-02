@@ -12,10 +12,12 @@ const MAIN = "Which choice best states the main idea of the text?";
 const INFER = "Which choice most logically completes the text?";
 const SUPPORT = "Which choice is most strongly supported by the information in the text?";
 
+// Direct summaries, explicit sequences, and the stated egg mechanism are standard.
+// The four advanced rows require interpretation of an example or competing explanations.
 const rows: V8Row[] = [
   [
     "structure",
-    "a",
+    "s",
     "In 1858 the city of Merrow dug its first sewer, a brick tunnel that carried waste straight into the river. Twenty years later, when the river had become too foul to fish, engineers moved the outlet a mile downstream. In 1902 a second town grew up around the new outlet and petitioned the state, which ordered the sewage diverted into settling ponds. The ponds overflowed in heavy rain, and in 1931 Merrow finally built a plant that treated the water before releasing it. Each solution, the city's historian notes, worked until someone lived where its problem had been sent.",
     STRUCTURE,
     "It traces a sequence of remedies, each prompted by the shortcomings of the last, and ends with a remark that explains the pattern.",
@@ -26,7 +28,7 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "Night-blooming jasmine in the hothouse at Kerr was losing its flowers before they opened. The gardener first suspected the soil and replaced it; the buds kept falling. She then raised the humidity, which made no difference, and moved the plants nearer the glass, which made matters worse. Only when she began recording the hour at which buds fell did she notice that every loss followed a night on which the heating had switched off at midnight. The plants, it turned out, were not short of anything in particular. They were being chilled for a few hours at the moment the flowers most needed warmth.",
     STRUCTURE,
     "It presents a problem, recounts several attempted remedies that failed, and then describes how a closer observation revealed its cause.",
@@ -37,7 +39,7 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "Two villages on the same lake have fished it for centuries, and both depend on the same species of whitefish. In Osen, the catch is shared by drawing lots each spring for the right to fish particular coves. In Lind, any family may fish anywhere, but only on alternate days. Outsiders who expect one system to have exhausted the lake are disappointed: surveys show the fish equally abundant on both shores. What the two rules share, the anthropologist Mirja Holm points out, is not their method but their effect. Each guarantees that no one can take fish at every place on every day.",
     STRUCTURE,
     "It describes two different arrangements, notes that their outcomes are alike, and then identifies what accounts for the similarity.",
@@ -59,7 +61,7 @@ const rows: V8Row[] = [
   ],
   [
     "central",
-    "a",
+    "s",
     "Many people find that a tune they dislike will not leave them alone, and psychologists have long wondered why. One explanation held that such tunes are simply the most repetitive ones. To test it, researcher Lena Okafor asked volunteers to rate songs and then report, over the following week, which ones they could not stop hearing. Repetition, she found, predicted almost nothing. What did predict a song's persistence was whether its melody broke off in an unusual place, leaving a phrase unresolved. The mind, Okafor suggests, keeps returning to a tune not because it has heard it often but because it is still waiting for the tune to finish.",
     MAIN,
     "A study suggested that a tune stays in mind because it leaves a melody unresolved, not because it is heard often.",
@@ -70,7 +72,7 @@ const rows: V8Row[] = [
   ],
   [
     "central",
-    "a",
+    "s",
     "A dictionary of 1920 defines a forest as land covered mostly by trees. By that definition, the mangrove swamps along the southern coast are forests, and so are the citrus orchards inland. Ecologist Taro Bjorn finds the result revealing. An orchard has more trees per acre than many swamps do, yet no ecologist would treat the two as the same kind of place: the orchard's trees are a single age and species, planted in rows and cleared of everything beneath them. Bjorn argues that a definition built only on what covers the ground misses what makes a forest a forest, which is the variety of living things that the trees make room for.",
     MAIN,
     "Bjorn uses an example to argue that a forest should be defined by the life it supports rather than by the trees that cover it.",
@@ -81,14 +83,14 @@ const rows: V8Row[] = [
   ],
   [
     "inference",
-    "a",
-    "Archaeologists working at a hill fort found that its outer wall had been built in two stages: a lower course of fitted stones and, above it, a rougher course of rubble. A coin sealed beneath the rubble was minted in a year when the region is known to have been at peace for a generation. Because the rubble required far less skill to lay than the fitted stones did, ___",
+    "s",
+    "Archaeologists working at a hill fort found that its outer wall had been built in two stages: a lower course of fitted stones and, above it, a rougher course of rubble. A coin sealed beneath the rubble was minted in 412, so the rubble cannot have been laid before that year. Records show that the fort's company of trained masons was disbanded in 405 and never replaced. Since the rubble required far less skill to lay than the fitted stones did, the archaeologists concluded that ___",
     INFER,
-    "the upper course may have been added in haste by less skilled builders, though no attack was expected.",
-    "the upper course was probably built during a war, when skilled builders were too busy elsewhere to work on the fort.",
-    "the coin must have been placed beneath the rubble long after the upper course was completed by its builders.",
-    "the fitted stones were probably laid after the rubble, since skilled work usually follows the rougher work.",
-    "The coin dates the rubble to a peaceful period, so haste or lack of skill, not war, is the likelier explanation.",
+    "the upper course was probably added after the trained masons had left, by builders with less skill.",
+    "the upper course was probably laid by the trained masons in the years before their company disbanded.",
+    "the coin was probably placed beneath the rubble by the same masons who had laid the fitted stones.",
+    "the fitted stones were probably laid after the rubble, since skilled work usually follows rough work.",
+    "The coin shows the rubble was laid in 412 or later, after the masons were gone, so less skilled builders added it.",
   ],
   [
     "inference",
@@ -103,7 +105,7 @@ const rows: V8Row[] = [
   ],
   [
     "inference",
-    "a",
+    "s",
     "Some birds that nest on cliffs lay eggs shaped like pears, pointed at one end, and for a century it was said that the shape keeps an egg from rolling off a ledge: a pointed egg, when pushed, swings in a tight circle. Biologist Saoirse Lund measured how such eggs actually roll and found that the circle is far too wide to save an egg near an edge. She did find, however, that a pear-shaped egg rests with more of its surface on the rock, which spreads its weight when an adult bird stands on it. Lund's findings suggest that the shape of these eggs is better explained by ___",
     INFER,
     "the protection it gives against breaking under pressure than by the way the eggs roll.",
@@ -147,4 +149,85 @@ const rows: V8Row[] = [
   ],
 ];
 
-export const V18_READING = v8Items("reading", rows, "v18");
+/** Harder questions: each turns on what evidence can and cannot show, not on a stated summary. */
+const hard: V8Row[] = [
+  [
+    "inference",
+    "a",
+    "Museums often judge an exhibit by how long visitors stay in front of it. When the Harlan Museum moved its most famous painting from a quiet side gallery to the main hall, the average time visitors spent before it fell from four minutes to under two. The curator, Ines Varga, was not alarmed. The side gallery had been reached only by visitors who sought the painting out, she noted, while the main hall is crossed by nearly everyone on the way to the café. If Varga is correct, the drop in viewing time most likely indicates that ___",
+    INFER,
+    "the painting is now seen by many people who would not have sought it out, not that it holds each viewer's attention less well.",
+    "the painting holds visitors' attention less well in the main hall because it competes there with the noise of the crowds.",
+    "the visitors who sought out the painting in the side gallery now spend less time in front of it than they did before.",
+    "the main hall's location near the café discourages the visitors who are most interested in art from entering the museum.",
+    "A new, mostly casual audience lowers the average without showing that any viewer pays less attention.",
+  ],
+  [
+    "inference",
+    "a",
+    "Biologists who count songbirds by listening at dawn have recorded a steady decline in one species of warbler over twenty years. Over the same period, the number of people living within earshot of the survey sites has doubled, and traffic noise at dawn has risen sharply. Ornithologist Pell Okonkwo notes that warblers sing at a pitch that is easily masked by engine noise, and that the surveys count birds only by their songs. Okonkwo's observations suggest that the recorded decline ___",
+    INFER,
+    "may partly reflect how hard the birds have become to hear, rather than only a fall in their actual numbers.",
+    "must have been caused by the noise itself, which drove the warblers away from the areas near the survey sites.",
+    "cannot be real, since the warblers would be counted accurately if the surveys were moved to quieter sites.",
+    "is likely smaller than the decline of other species, whose songs are not masked as easily by the traffic.",
+    "Counting by song while noise masks song means fewer recorded birds need not mean fewer birds.",
+  ],
+  [
+    "evidence-text",
+    "a",
+    "In a town where many old houses have lead pipes, children whose homes were tested had higher blood lead levels on average than children whose homes were not tested. A council member concluded that testing a home somehow increases a child's exposure. Public health officer Dalia Ferro proposes a different explanation: the town offered free testing first to households that had reported discolored water, a sign of corroding pipes, so the tested homes were the ones most likely to have lead in their water to begin with.",
+    "Which finding, if true, would most directly support Ferro's explanation?",
+    "Among households that reported discolored water, children's blood lead levels were similar whether or not the home was tested.",
+    "Among households that were tested, children's blood lead levels were higher in homes that had older pipes than in newer homes.",
+    "Among all households in the town, those with lead pipes reported discolored water more often than those with other pipes.",
+    "Among households that were not tested, few reported discolored water, and most of them had pipes that were recently replaced.",
+    "If testing made no difference once discoloration is held constant, the tested group's higher levels came from who was tested.",
+  ],
+  [
+    "evidence-text",
+    "a",
+    "A historian has argued that a medieval chronicle, long attributed to a single monk, was in fact written by two people: the first wrote the entries through 1140, and a second continued them. Her evidence is a change in vocabulary. After 1140, the chronicle uses a different word for the town's market and refers to the abbot by name rather than by title. A critic replies that one writer's habits can change over thirty years, and that the abbot himself changed in 1140, when a new abbot whom the monk might have known personally took office.",
+    "Which finding, if true, would most directly weaken the critic's reply?",
+    "Entries written after 1140 also spell several common words differently, in a way that matches a different monastery's school.",
+    "Entries written after 1140 mention the new abbot more often than earlier entries mention the abbot who held the office before.",
+    "Entries written before 1140 use the same word for the market that other chronicles of that region used throughout the century.",
+    "Entries written before 1140 refer to the earlier abbot by name in two places where he is described as a personal friend of the writer.",
+    "Spelling taught at a different school cannot be explained by a new abbot or by a single writer's drift.",
+  ],
+  [
+    "structure",
+    "a",
+    "In 1911 the engineer Hester Quaile proposed a bridge across the Tarn gorge that would hang from cables rather than rest on arches. The city's commissioners rejected it as reckless, and for thirty years no bridge was built at all. When one was finally completed in 1946, it was a cable bridge almost identical to Quaile's design, and the commissioners of that year praised its daring. Histories of the bridge usually present this as a story of a visionary ahead of her time. The records of the city treasury suggest something less flattering to everyone: in 1911 the city could not have paid for any bridge, and the commissioners needed a reason other than cost to refuse one.",
+    "Which choice best describes the function of the last sentence in the text as a whole?",
+    "It offers evidence that the design was rejected for a financial reason that the commissioners did not state.",
+    "It offers evidence that the commissioners of 1911 judged the design more accurately than those of 1946.",
+    "It explains why the bridge built in 1946 was so similar to the one that Quaile proposed in 1911.",
+    "It confirms the usual account by showing that Quaile's design was too costly for the city of 1911.",
+    "The treasury records suggest that “reckless” was a cover for an unaffordable project.",
+  ],
+  [
+    "central",
+    "a",
+    "Ice cores from glaciers record the dust that fell on them each year, and researchers have used them to date ancient droughts: a dusty layer, they reason, marks a dry year on the plains upwind. Geologist Tomas Vrba agrees that dust and drought are related but warns against reading the record year by year. Dust reaches a glacier only when a dry year coincides with strong winds from the right direction, and the winds vary far more from year to year than rainfall does. A single dusty layer, he concludes, is good evidence of a windy year; only a long run of dusty layers is good evidence of a drought.",
+    MAIN,
+    "Because the dust record depends heavily on wind, it reveals long droughts more reliably than it reveals individual dry years.",
+    "Because the dust record depends on rainfall, it reveals individual dry years more reliably than it reveals long droughts.",
+    "Because winds vary from year to year, ice cores cannot be used to learn anything about droughts on the plains upwind.",
+    "Because dry years are common on the plains, most of the dust found in ice cores was carried there by strong winds.",
+    "Single layers mainly track wind; only a long run of layers reliably indicates drought.",
+  ],
+  [
+    "cross-text",
+    "a",
+    "Text 1\nAfter a city lowered its speed limit from 30 to 20 miles per hour on residential streets, injuries to pedestrians fell by a third. Traffic engineers credit the lower limit: at slower speeds, drivers have more time to stop, and collisions that do occur are less severe.\n\nText 2\nTransportation researcher Kofi Lindahl studied the same city and found that most drivers' speeds fell by only about two miles per hour after the change. Nearly all of the decline in injuries, he found, occurred on the few streets where the city had also narrowed the road and added raised crossings. Lindahl does not doubt that slower driving prevents injuries; he doubts that a sign, by itself, produces much of it.",
+    "Based on the texts, how would Lindahl (Text 2) most likely respond to the explanation in Text 1?",
+    "He would accept that slower speeds reduce injuries but argue that the decline came mainly from changes to the streets, not from the new limit.",
+    "He would argue that the decline in injuries was too small to be credited to any change that the city made to its residential streets.",
+    "He would accept that the lower limit caused the decline but argue that drivers slowed down far more than the engineers have assumed.",
+    "He would argue that slower speeds do not reduce injuries, since drivers' speeds fell by only about two miles per hour after the change.",
+    "Lindahl keeps the speed-injury link but locates the cause in road changes, since speeds barely fell elsewhere.",
+  ],
+];
+
+export const V18_READING = v8Items("reading", [...rows, ...hard], "v18");
