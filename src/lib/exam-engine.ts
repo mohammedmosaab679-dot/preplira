@@ -5,6 +5,7 @@ import { realisticModuleV2 } from "./exam-realism-v2";
 import { mathDemandV14 } from "./v14-difficulty";
 import { mathDemandV15 } from "./v15-math";
 import { readingDemandV15 } from "./v15-reading";
+import { readingDemandV17 } from "./v17-reading";
 import type { ExamQuestion as RealismQuestion } from "./exam-bank";
 
 /** The module pass for each realism version; saved sittings keep the version they started with. */
@@ -24,7 +25,11 @@ function realismPass(
       const demand = selected.map(mathDemandV14);
       return version >= 15 ? demand.map(mathDemandV15) : demand;
     }
-    return version >= 15 && stage < 2 ? selected.map(readingDemandV15) : selected;
+    if (version >= 15 && stage < 2) {
+      const demand = selected.map(readingDemandV15);
+      return version >= 17 ? demand.map(readingDemandV17) : demand;
+    }
+    return selected;
   };
 }
 import { SOLID_GEOMETRY_QUESTIONS } from "./solid-geometry-questions";

@@ -11,6 +11,7 @@ import {
 } from "@/lib/exam-engine";
 import { familyShape } from "@/lib/math-shapes";
 import { V17_MATH } from "@/lib/v17-math";
+import { V17_READING_DISTRACTORS } from "@/lib/v17-reading";
 
 function sit(start: ExamState, strong = true, version: 16 | 17 = 17) {
   let exam = prepareRealisticExam(start, version);
@@ -41,7 +42,7 @@ describe("v17 Math families", () => {
 });
 
 describe("v17 sittings", { timeout: 900000 }, () => {
-  it("use the new problems, keep English as in v16 and grade exactly", () => {
+  it("use the new problems, preserve v16 English except reviewed v17 distractors and grade exactly", () => {
     let used = 0;
     for (let n = 1; n <= 12; n++)
       for (const start of [createFreeExam("full", n, 0), createAdaptiveExam("full", n * 3, 0)]) {
@@ -50,10 +51,25 @@ describe("v17 sittings", { timeout: 900000 }, () => {
           q.id.includes("v17-"),
         ).length;
         const before = sit(start, true, 16);
-        for (const stage of [0, 1])
-          expect(next.modules[stage]!.map((q) => [q.passage, q.prompt, q.choices])).toEqual(
-            before.modules[stage]!.map((q) => [q.passage, q.prompt, q.choices]),
+        for (const stage of [0, 1]) {
+          // Preserve the full source question and selection order; only named wrong slots may change.
+          const sourceId = (id: string) => id.split("-pick-").at(-1)!;
+          expect(next.modules[stage]!.map((q) => ({ ...q, id: sourceId(q.id) }))).toEqual(
+            before.modules[stage]!.map((q) => {
+              const wrong = V17_READING_DISTRACTORS[sourceId(q.id)];
+              let index = 0;
+              return {
+                ...q,
+                id: sourceId(q.id),
+                choices: wrong
+                  ? q.choices.map((choice, i) =>
+                      i === Number(q.answer) ? choice : wrong[index++]!,
+                    )
+                  : q.choices,
+              };
+            }),
           );
+        }
       }
     expect(used).toBeGreaterThan(6);
     for (const strong of [true, false]) {
