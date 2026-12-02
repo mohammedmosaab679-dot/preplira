@@ -20,6 +20,7 @@ import { V18_CLOSE_CHOICES } from "./v18-close-choices";
 import { V18_SUBTLE_ENGLISH } from "./v18-subtle-english";
 import { V18_INTEGRATED_ENGLISH } from "./v18-integrated-english";
 import { V18_MECHANISM_ENGLISH } from "./v18-mechanism-english";
+import { V18_INTERDEPENDENT_ENGLISH } from "./v18-interdependent-english";
 import { V8_DATA } from "./v8-data";
 import { V8_GRAMMAR } from "./v8-grammar";
 import { V8_LANGUAGE } from "./v8-language";
@@ -306,6 +307,7 @@ function grouped(base: Map<RwType, ExamQuestion[]>, pool: 8 | 10 | 12 | 14 | 18)
       ...V18_SUBTLE_ENGLISH,
       ...V18_INTEGRATED_ENGLISH,
       ...V18_MECHANISM_ENGLISH,
+      ...V18_INTERDEPENDENT_ENGLISH,
     ])
       add(q, reviewedReadingType(q));
   if (v12) for (const q of V12_READING) add(q, reviewedReadingType(q));
