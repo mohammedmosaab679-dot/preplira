@@ -143,6 +143,26 @@ describe("v18 English review", () => {
       }
     },
   );
+  it.each([
+    ["v18-reading-inference-6", "standard"],
+    ["v18-reading-inference-12", "standard"],
+    ["v18-reading-inference-13", "standard"],
+    ["v18-reading-evidence-text-14", "advanced"],
+    ["v18-reading-evidence-text-15", "advanced"],
+    ["v18-reading-structure-16", "standard"],
+    ["v18-reading-central-17", "standard"],
+    ["v18-reading-cross-text-18", "standard"],
+  ])("pins the second-pass label and option balance for %s", (id, difficulty) => {
+    const q = V18_READING.find((q) => q.id === id);
+    expect(q, id).toBeDefined();
+    expect(q!.difficulty, id).toBe(difficulty);
+    expect(q!.choices).toHaveLength(4);
+    expect(new Set(q!.choices.map((s) => s.trim().toLowerCase())).size).toBe(4);
+    const correct = q!.choices[Number(q!.answer)]!;
+    for (const [index, choice] of q!.choices.entries())
+      if (index !== Number(q!.answer))
+        expect(correct.length, id).toBeLessThanOrEqual(1.08 * choice.length);
+  });
   it("does not touch Math, numeric questions or unreviewed items", () => {
     const q = sources.get("v14-language-synthesis-59")!;
     expect(readingDemandV18({ ...q, section: "math" }).choices).toEqual(q.choices);
@@ -156,11 +176,11 @@ const answerOf = (q: ExamQuestion) =>
   numeric(q.input === "number" ? q.answer : q.choices[Number(q.answer)]!);
 const families = [...V16_MATH, ...V17_MATH, ...V18_MATH];
 describe("v18 Math review", () => {
-  it("reviews all 11 proposed Math labels and all 12 English labels", () => {
-    // The first 12 reading questions are the ones reviewed in this pass; later ones await review.
-    const reviewed = V18_READING.slice(0, 12);
+  it("reviews all 11 proposed Math labels and all 19 English labels", () => {
+    // Both review passes cover the complete unreleased v18 reading pool.
+    const reviewed = V18_READING;
     expect(V18_MATH).toHaveLength(11);
-    expect(reviewed).toHaveLength(12);
+    expect(reviewed).toHaveLength(19);
     expect(V18_MATH.filter((f) => f.difficulty === "advanced").map((f) => f.id)).toEqual([
       "v18-two-shift-rate-table",
       "v18-table-exponential",
@@ -171,6 +191,8 @@ describe("v18 Math review", () => {
       "v18-reading-inference-7",
       "v18-reading-evidence-text-9",
       "v18-reading-cross-text-10",
+      "v18-reading-evidence-text-14",
+      "v18-reading-evidence-text-15",
     ]);
   });
   it("relabels cups only in v18 and in either Math module", () => {
