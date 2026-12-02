@@ -8,7 +8,8 @@ import { v8Items, type V8Row } from "./v8-items";
  * meant to capture, keeping the direction of a bias, separating a purpose from an effect, and
  * telling an author's design from a narrator's. Each closest wrong choice keeps a real part of the
  * evidence and fails on one specific comparison, scope, purpose or causal distinction; caution is
- * not reserved for the key. Labels are proposals for the difficulty review.
+ * not reserved for the key. Reviewed labels distinguish advanced comparisons and evidence
+ * reinterpretation from more direct standard applications.
  */
 const INFER = "Which choice most logically completes the text?";
 const MAIN = "Which choice best states the main idea of the text?";
@@ -19,7 +20,7 @@ const rows: V8Row[] = [
     "a",
     "A regional hospital tested whether a phone call from a nurse during the week after patients went home would reduce the share of patients who had to return to the hospital within a month. As patients left, a lottery assigned each one either to receive a call or not, and the two groups were similar in age and in the illnesses for which they had been treated. Nurses could not reach about a third of the patients assigned to receive a call, often because those patients had already become ill again or had no working phone. When comparing how often patients in the two groups returned, the hospital’s analysts kept every patient in the group to which the lottery had assigned them, whether or not a nurse had reached the patient.",
     "Which finding, if true, would most directly support the claim that the calls reduced returns to the hospital?",
-    "Patients assigned to receive a call returned less often than patients assigned to no call, including those whom nurses could not reach.",
+    "The assigned-call group had a lower return rate than the no-call group, counting all patients in their lottery groups.",
     "Patients whom nurses reached returned less often than patients assigned to no call, once patients who could not be reached were set aside.",
     "Patients whom nurses reached returned less often than patients in the same group whom the nurses had tried but failed to reach by phone.",
     "Most patients whom nurses reached said that the call had answered questions they had about taking their medicines once they were home.",
@@ -27,7 +28,7 @@ const rows: V8Row[] = [
   ],
   [
     "evidence-text",
-    "a",
+    "s",
     "After a city began letting drivers pay for downtown parking through a phone app that sends a text message shortly before the paid time runs out, the number of parking tickets written downtown fell by 30 percent over the following year. Parking rates and the hours during which payment was required did not change. Transportation officials concluded that drivers were overstaying their paid time less often. A council member pointed out that during the same year the city moved nearly half of its downtown parking officers to other neighborhoods, leaving fewer officers to notice cars that had overstayed. Tickets, she noted, record only the violations that an officer happens to see.",
     "Which finding, if true, would most directly support the officials’ conclusion?",
     "Sensors in downtown spaces, which record how long each car stays whether or not an officer passes by, showed fewer cars overstaying.",
@@ -45,11 +46,11 @@ const rows: V8Row[] = [
     "Bilingual children from families with lower incomes responded about as quickly on the task as bilingual children from wealthier families.",
     "Children who spoke one language and then learned a second one at school became faster on the task over the following two years.",
     "Bilingual children reported finding the task easier and more enjoyable than the children who spoke only one language reported finding it.",
-    "Ignoring distractors matters only when the side arrows point the other way. An equal lead when they agree suggests the bilingual children were simply faster overall. The income and second-language findings would strengthen the claim, not weaken it.",
+    "Opposing side arrows provide the stronger test of ignoring conflicting information. An equal lead when the arrows agree suggests a general speed advantage rather than a specific advantage in attention control. The income finding weakens the proposed income confound; improvement after language learning is compatible with the claim but does not isolate it from development or practice.",
   ],
   [
     "evidence-text",
-    "a",
+    "s",
     "Archaeologists have long debated why the residents of an ancient hilltop town built a massive stone wall around it. Both sides agree that it was built within a single generation. Some argue that the wall was meant to impress merchants arriving on the trade road that approached the town from the east. Others argue that it was meant to keep out raiders, who, records from neighboring towns suggest, usually traveled by river and came ashore at a landing west of the hill, out of sight of the road.",
     "Which finding, if true, would most directly support the second group’s argument?",
     "The wall was built thickest and highest along the western side of the hill, facing the river landing rather than the road.",
@@ -71,7 +72,7 @@ const rows: V8Row[] = [
   ],
   [
     "inference",
-    "a",
+    "s",
     "In 2010, divers surveying a river counted an average of 14 freshwater mussels per square meter of riverbed. When the survey was repeated in 2023 at the same sites, they counted an average of 9. Both surveys were carried out in late summer, when the river is at its lowest. The two surveys did not use quite the same method, however. In 2010, divers searched each square meter for five minutes; in 2023, they searched each one for ten minutes, and longer searches are known to turn up more of the small mussels that bury themselves in sand. No other differences between the two surveys’ methods have been identified. These points suggest that the number of mussels at the sites ___",
     INFER,
     "probably declined at least as much as the two surveys’ averages indicate, and perhaps by even more than that.",
@@ -82,7 +83,7 @@ const rows: V8Row[] = [
   ],
   [
     "inference",
-    "a",
+    "s",
     "In 1901 a city passed a law requiring that every room in newly built apartment buildings have a window opening to the outside air. Reformers who campaigned for the law hoped it would reduce disease among the city’s poorest families. Builders complied with the law, and inspectors found few violations. In the years that followed, rents in the new buildings rose well above what most of those families could pay, and many of them moved instead into the cellars of older buildings, which the law did not cover. These developments suggest that ___",
     INFER,
     "the law may have improved new apartments without improving the housing of many of the families it was meant to help.",
@@ -115,7 +116,7 @@ const rows: V8Row[] = [
   ],
   [
     "central",
-    "a",
+    "s",
     "Many nineteenth-century engineers believed that diseases such as cholera spread through foul-smelling air rising from waste. That belief was wrong: cholera spreads mainly through drinking water contaminated by waste. Yet the sewer systems these engineers built to carry waste, and its smell, away from city streets also kept waste out of the wells and rivers from which residents drew water. Over the following decades, cities across Europe and North America built similar systems. Historian Lucia Ferrante argues that the steep fall in cholera deaths that followed owed a great deal to these sewers.",
     MAIN,
     "Ferrante holds that sewers built for a mistaken reason still helped reduce cholera by keeping waste out of drinking water.",
@@ -129,7 +130,7 @@ const rows: V8Row[] = [
 const literary: V8Row[] = [
   [
     "inference",
-    "a",
+    "s",
     "In Mara Okafor’s novel The Salt Year, the narrator insists that she remembers the summer of her father’s illness exactly; she was twelve that year, and the novel, which critics have praised for its vivid sense of place, covers only those few months. Yet she reports, word for word, conversations held in rooms that she says she never entered. Okafor’s surviving drafts show that she revised the novel for six years and corrected even small errors in dates and place names, but she left these passages unchanged in every draft. These details suggest that ___",
     INFER,
     "Okafor meant for readers to question how reliable the narrator’s account of that summer is.",
@@ -140,7 +141,7 @@ const literary: V8Row[] = [
   ],
   [
     "central",
-    "a",
+    "s",
     "Years after leaving, Ines returns to the town where she grew up. She had braced herself for the river to seem smaller; everyone said that the places of childhood shrink. Standing on the bridge, she found that it did. The water she remembered as wide and loud now slid past quietly, a stone’s throw across. She smiled at her own memory, which had made a giant of an ordinary stream. Then she noticed the new concrete wall along the far bank, and the strip of lawn and benches behind it, where the shallows and reed beds used to be.",
     MAIN,
     "Ines assumes her memory has exaggerated the river until she sees evidence that the river itself has been narrowed.",
@@ -153,12 +154,12 @@ const literary: V8Row[] = [
 
 /**
  * Variety supply: the literary structure slot exhausts its pool late in a 24-test group, which
- * accounted for a quarter of the test-12 repeats. Two original passages widen it.
+ * accounted for a quarter of the test-12 repeats. Six original passages widen it.
  */
 const supply: V8Row[] = [
   [
     "structure",
-    "a",
+    "s",
     "Every morning for forty years, Tomas had unlocked the bakery at four, lit the ovens, and set out the same six trays in the same order. His daughter, who would take over the shop in the spring, kept suggesting changes: a new oven, a later opening, a menu of pastries he could not pronounce. He listened, nodded, and changed nothing; his customers, most of whom had known him for decades, never asked for anything new. On his last morning, though, he arrived at four as usual and lit the ovens, and then he sat down at the small table by the window and waited, the trays still stacked and empty, for her to come in and decide what they should hold.",
     "Which choice best describes the overall structure of the text?",
     "It presents a long-held routine and a refusal to alter it, then shows the character leaving part of it for another to finish.",
@@ -180,18 +181,18 @@ const supply: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "The letter arrived on a Tuesday, addressed in her brother’s careful handwriting, and Mira did not open it. Her brother had not written to her in nine years. She propped it against the sugar bowl, where it stayed, untouched, through breakfast and supper and the long evening after. On Wednesday she moved it to the windowsill so that she could read the address in better light. On Thursday she dusted it and set a small vase of garden flowers beside it. On Friday, when a neighbor asked whether there had been any news from the city, Mira said that there had been, that it was good news, and that she would tell her all about it soon.",
     "Which choice best describes the overall structure of the text?",
-    "It follows a character’s daily handling of a letter she never opens, then shows her telling a neighbor what it says.",
+    "It follows a character’s daily handling of an unopened letter, then shows her claiming that it contains good news.",
     "It describes a letter’s arrival, then explains why the character is afraid of the news that her brother has sent.",
     "It contrasts a character’s patience with a neighbor’s curiosity, then reveals what the letter actually contained.",
     "It describes a character’s repeated attempts to read a letter, then shows her sharing its good news with a neighbor.",
-    "Each day Mira moves or tends the sealed letter without opening it, and at the end she tells the neighbor its news is good. Her fear is never explained, the contents are never revealed, and she never tries to read it.",
+    "Each day Mira moves or tends the sealed letter without opening it, and at the end she claims its news is good without knowing its contents. Her fear is never explained, the contents are never revealed, and she never tries to read it.",
   ],
   [
     "structure",
-    "a",
+    "s",
     "For most of the concert, from her seat in the tenth row, Ruth watched the conductor rather than the players: the lift of his left hand before the horns came in, the slight bow of his head when the strings grew quiet. She had played under him for eleven years, until she retired in the spring, and knew each gesture before he made it. The program was one she could have hummed from memory, but she did not try to follow the music; she followed him. In the last movement, though, he lowered both hands and simply listened, and the orchestra, with no one to follow, played on exactly as he had taught them. Ruth, seated that night among the audience, found that she had stopped watching him at all.",
     "Which choice best describes the overall structure of the text?",
     "It details a character’s habit of watching a conductor’s gestures, then shows the habit lapsing once the orchestra plays on without them.",
@@ -202,7 +203,7 @@ const supply: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "The map of the county that hung in Professor Lindqvist’s office was a century old, and visitors often pointed out its errors: a lake drawn twice its true size, a road that had never been built, a village placed on the wrong side of the river. Lindqvist would agree with each correction and then ask the visitor to look again. She had bought the map at an estate sale as a student, and for years she, too, had thought of it as a curiosity. The oversized lake, she explained, showed where the mapmaker’s employer owned land; the road, a plan that the county had later abandoned; the misplaced village, the side of the river on which its people had once paid their taxes.",
     "Which choice best describes the overall structure of the text?",
     "It lists apparent errors in an old map, then reinterprets each one as a record of something other than the shape of the land.",
@@ -213,7 +214,7 @@ const supply: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "At the auction, the bidding for the painted chest began slowly. A dealer offered a modest sum; a collector raised it; the room settled into the polite rhythm of a sale that would soon be over. Then an elderly man near the back, who had not bid on anything all morning, raised his card and kept it raised, without looking at the auctioneer, while the price climbed past anything the chest could be worth. When the hammer fell, he lowered the card, folded his hands, and asked one of the attendants whether the initials carved inside the lid were still there.",
     "Which choice best describes the overall structure of the text?",
     "It shows an ordinary sale interrupted by one bidder’s persistence, then hints at a personal reason for his interest in the chest.",

@@ -22,16 +22,31 @@ const value = (v: number | string) => {
 const ints = (s: string) => [...s.replace(/−\s?/g, "-").matchAll(/-?\d+/g)].map((m) => Number(m[0]));
 
 describe("v18 round 13 English: modeled on the accepted advanced exemplars", () => {
-  it("pins the proposed labels, keys and requested mix", () => {
+  it("pins the reviewed labels, keys and requested mix", () => {
     expect(V18_EXEMPLAR_ENGLISH).toHaveLength(12);
-    expect(V18_EXEMPLAR_ENGLISH.every((q) => q.difficulty === "advanced")).toBe(true);
+    // Same exemplar threshold: assigned analysis, measurement specificity, two biased samples,
+    // and cross-text reinterpretations qualify; direct matches and simple reversals are standard.
+    expect(V18_EXEMPLAR_ENGLISH.map((q) => [q.id, q.difficulty, q.answer])).toEqual([
+      ["v18-exemplar-evidence-text-0", "advanced", "1"],
+      ["v18-exemplar-evidence-text-1", "standard", "0"],
+      ["v18-exemplar-evidence-text-2", "advanced", "3"],
+      ["v18-exemplar-evidence-text-3", "standard", "2"],
+      ["v18-exemplar-inference-4", "advanced", "1"],
+      ["v18-exemplar-inference-5", "standard", "0"],
+      ["v18-exemplar-inference-6", "standard", "3"],
+      ["v18-exemplar-cross-text-7", "advanced", "2"],
+      ["v18-exemplar-cross-text-8", "advanced", "1"],
+      ["v18-exemplar-central-9", "standard", "0"],
+      ["v18-literary-exemplar-inference-0", "standard", "1"],
+      ["v18-literary-exemplar-central-1", "standard", "0"],
+    ]);
     const types = V18_EXEMPLAR_ENGLISH.map((q) => reviewedReadingType(q));
     const count = (t: string) => types.filter((x) => x === t).length;
     expect([count("inference"), count("evidence-text"), count("cross-text"), count("central")]).toEqual([
       4, 4, 2, 2,
     ]);
     expect(V18_EXEMPLAR_ENGLISH.map((q) => q.choices[Number(q.answer)]!.slice(0, 40))).toEqual([
-      "Patients assigned to receive a call retu",
+      "The assigned-call group had a lower retu",
       "Sensors in downtown spaces, which record",
       "The bilingual children were faster by ab",
       "The wall was built thickest and highest ",
@@ -59,12 +74,12 @@ describe("v18 round 13 English: modeled on the accepted advanced exemplars", () 
 
   it("adds six literary structure passages as variety supply", () => {
     expect(V18_LITERARY_SUPPLY.map((q) => [q.id, q.difficulty, reviewedReadingType(q)])).toEqual([
-      ["v18-literary-supply-structure-0", "advanced", "structure"],
+      ["v18-literary-supply-structure-0", "standard", "structure"],
       ["v18-literary-supply-structure-1", "standard", "structure"],
-      ["v18-literary-supply-structure-2", "advanced", "structure"],
-      ["v18-literary-supply-structure-3", "advanced", "structure"],
-      ["v18-literary-supply-structure-4", "advanced", "structure"],
-      ["v18-literary-supply-structure-5", "advanced", "structure"],
+      ["v18-literary-supply-structure-2", "standard", "structure"],
+      ["v18-literary-supply-structure-3", "standard", "structure"],
+      ["v18-literary-supply-structure-4", "standard", "structure"],
+      ["v18-literary-supply-structure-5", "standard", "structure"],
     ]);
     for (const q of V18_LITERARY_SUPPLY) {
       expect(words(q.passage), q.id).toBeGreaterThanOrEqual(80);
@@ -100,7 +115,7 @@ describe("v18 round 13 Math: answers checked by an independent solver", () => {
     expect(new Set([d.answer, ...d.wrong].map((v) => value(v).toFixed(9))).size).toBe(4);
   };
 
-  it("proposes one advanced structure per domain", () => {
+  it("retains one reviewed advanced structure per domain", () => {
     expect(V18_MATH_ROUND13.map((f) => [f.id, f.domain, f.difficulty])).toEqual([
       ["v18-allowance-plan-crossing", 0, "advanced"],
       ["v18-double-root-parameter-range", 1, "advanced"],
