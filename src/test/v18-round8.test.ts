@@ -19,6 +19,15 @@ function seeded(seed: number) {
 }
 
 describe("v18 round 8 English: close wrong choices", () => {
+  it("pins the five reviewed standard labels", () => {
+    expect(V18_CLOSE_CHOICES.map((q) => [q.id, q.difficulty])).toEqual([
+      ["v18-close-inference-0", "standard"],
+      ["v18-close-evidence-text-1", "standard"],
+      ["v18-close-cross-text-2", "standard"],
+      ["v18-close-central-3", "standard"],
+      ["v18-close-structure-4", "standard"],
+    ]);
+  });
   it("has long passages and no answer given away by length", () => {
     expect(V18_CLOSE_CHOICES).toHaveLength(5);
     for (const q of V18_CLOSE_CHOICES) {
@@ -35,6 +44,14 @@ describe("v18 round 8 English: close wrong choices", () => {
 });
 
 describe("v18 round 8 Math: answers checked another way", () => {
+  it("pins the three advanced structures and the routine shifted substitution", () => {
+    expect(V18_MATH_ROUND8.map((f) => [f.id, f.difficulty])).toEqual([
+      ["v18-shifted-input-value", "standard"],
+      ["v18-reversed-conditional", "advanced"],
+      ["v18-constrained-product-maximum", "advanced"],
+      ["v18-other-intersection-height", "advanced"],
+    ]);
+  });
   it("every family builds four distinct choices and an independently verified key", () => {
     expect(V18_MATH_ROUND8).toHaveLength(4);
     for (const family of V18_MATH_ROUND8) {

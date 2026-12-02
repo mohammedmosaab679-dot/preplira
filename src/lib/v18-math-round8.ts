@@ -5,15 +5,16 @@ import { v13Wrong } from "./v13-math-context";
 /**
  * Round 8 of realism v18: hard Math whose requested value is reached only by another route — an
  * input that must be found first, a reversed conditional, a vertex that is never mentioned, or a
- * product of roots. Labels are proposals for the difficulty review. A version that fails its own
- * check is thrown out.
+ * product of roots. Reviewed labels retain three advanced structures; shifting an input before
+ * substitution is standard. A version that fails its own check is thrown out.
  */
 const H = (
   id: string,
   domain: 0 | 1 | 2 | 3,
+  level: "s" | "a",
   make: (r: FamilyRandom) => CheckedDraft,
 ): ShapeFamily => ({
-  ...F(id, domain, "a", (r) => {
+  ...F(id, domain, level, (r) => {
     const draft = make(r);
     if (!draft.ok) throw new Error(`v18-${id} failed its check`);
     return draft;
@@ -25,7 +26,7 @@ const term = (n: number) => (n === 1 ? "+ x" : n === -1 ? "− x" : `${sg(n)}x`)
 
 export const V18_MATH_ROUND8: ShapeFamily[] = [
   // f is given only through f(x + c), so f(k) needs the input x = k − c.
-  H("shifted-input-value", 1, (r) => {
+  H("shifted-input-value", 1, "s", (r) => {
     const c = r.pick([2, 3, 4, 5] as const),
       a = r.pick([1, 2, 3] as const),
       b = r.int(-6, 6),
@@ -43,7 +44,7 @@ export const V18_MATH_ROUND8: ShapeFamily[] = [
     );
   }),
   // P(Spanish | French) from P(French | Spanish) and P(French | not Spanish).
-  H("reversed-conditional", 2, (r) => {
+  H("reversed-conditional", 2, "a", (r) => {
     const p = r.pick([20, 25, 40, 50, 60] as const),
       q = r.pick([20, 30, 40, 50] as const),
       s = r.pick([5, 10, 15, 20] as const);
@@ -59,7 +60,7 @@ export const V18_MATH_ROUND8: ShapeFamily[] = [
     );
   }),
   // Substituting the constraint makes xy a downward parabola; its vertex gives the maximum.
-  H("constrained-product-maximum", 1, (r) => {
+  H("constrained-product-maximum", 1, "a", (r) => {
     const a = r.pick([1, 2, 3] as const),
       b = r.pick([2, 3, 4, 5] as const),
       t = r.int(2, 6);
@@ -74,7 +75,7 @@ export const V18_MATH_ROUND8: ShapeFamily[] = [
     );
   }),
   // The two intersection x-values multiply to −k, so the second follows from the first.
-  H("other-intersection-height", 1, (r) => {
+  H("other-intersection-height", 1, "a", (r) => {
     const p = r.pick([1, 2, 3, 4] as const),
       q = -r.int(2, 8);
     const k = -p * q,
