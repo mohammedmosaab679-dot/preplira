@@ -16,6 +16,7 @@ import { V18_READING } from "./v18-reading";
 import { V18_HARD_ENGLISH } from "./v18-hard-english";
 import { V18_REPLACEMENTS } from "./v18-replacements";
 import { V18_UNSTATED_LOGIC } from "./v18-unstated-logic";
+import { V18_CLOSE_CHOICES } from "./v18-close-choices";
 import { V8_DATA } from "./v8-data";
 import { V8_GRAMMAR } from "./v8-grammar";
 import { V8_LANGUAGE } from "./v8-language";
@@ -298,6 +299,7 @@ function grouped(base: Map<RwType, ExamQuestion[]>, pool: 8 | 10 | 12 | 14 | 18)
       ...V18_REPLACEMENTS,
       ...V18_HARD_ENGLISH,
       ...V18_UNSTATED_LOGIC,
+      ...V18_CLOSE_CHOICES,
     ])
       add(q, reviewedReadingType(q));
   if (v12) for (const q of V12_READING) add(q, reviewedReadingType(q));
