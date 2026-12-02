@@ -34,7 +34,7 @@ const alike = (a: Set<string>, b: Set<string>) => {
   return shared / Math.max(1, Math.min(a.size, b.size));
 };
 
-function sit(start: ExamState, strong: boolean, version: 6 | 15 = 15) {
+function sit(start: ExamState, strong: boolean, version: 6 | 16 = 16) {
   let exam = prepareRealisticExam(start, version);
   while (exam.stage < 5) {
     for (const q of exam.modules[exam.stage] ?? []) exam.answers[q.id] = strong ? q.answer : "x";
@@ -107,7 +107,7 @@ describe("Same-test repeats", { timeout: 900000 }, () => {
         questionIds: questions.map((q) => q.id),
       });
       expect(grade.correct).toBe(right);
-      expect(questions.every((q) => q.id.startsWith("realism-v15-"))).toBe(true);
+      expect(questions.every((q) => q.id.startsWith("realism-v16-"))).toBe(true);
     }
   });
 });
