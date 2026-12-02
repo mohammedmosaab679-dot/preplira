@@ -180,7 +180,7 @@ const literary: V8Row[] = [
     "The almanac on the kitchen shelf had predicted, as it did every year, a long and bitter winter, and the Kowalskis had prepared accordingly: extra wood stacked against the barn, the cellar filled with jars of beans and peaches, the windows sealed with strips of felt. December came in mild. So did January. By February, with the woodpile barely touched and the felt curling at the edges, Mr. Kowalski took the almanac down from its shelf, studied its cover for a long moment, and put it back exactly where it had been, ready for the following year.",
     "Which choice best describes the overall structure of the text?",
     "It describes careful preparations based on a prediction, then shows the prediction failing without ending the family’s reliance on it.",
-    "It describes careful preparations based on a prediction, then shows the family deciding to stop relying on such predictions.",
+    "It describes careful preparations based on a prediction, then shows the family deciding to stop relying on such predictions from now on.",
     "It describes a family’s preparations for winter, then explains how a mild winter left the family short of food and firewood.",
     "It describes careful preparations based on a prediction, then shows the prediction proving correct late in the winter after all.",
     "The family prepares for the predicted hard winter, the winter stays mild, and Mr. Kowalski returns the almanac to its place for next year. He does not give it up, nothing runs short, and the prediction never comes true.",
