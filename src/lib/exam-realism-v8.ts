@@ -13,6 +13,7 @@ import { V14_READING } from "./v14-reading";
 import { V18_EVIDENCE } from "./v18-evidence";
 import { V18_LANGUAGE } from "./v18-language";
 import { V18_READING } from "./v18-reading";
+import { V18_REPLACEMENTS } from "./v18-replacements";
 import { V8_DATA } from "./v8-data";
 import { V8_GRAMMAR } from "./v8-grammar";
 import { V8_LANGUAGE } from "./v8-language";
@@ -288,7 +289,12 @@ function grouped(base: Map<RwType, ExamQuestion[]>, pool: 8 | 10 | 12 | 14 | 18)
     add(q, reviewedReadingType(q));
   if (pool >= 14) for (const q of [...V14_READING, ...V14_LANGUAGE]) add(q, reviewedReadingType(q));
   if (pool >= 18)
-    for (const q of [...V18_READING, ...V18_LANGUAGE, ...V18_EVIDENCE.filter((e) => !e.figure)])
+    for (const q of [
+      ...V18_READING,
+      ...V18_LANGUAGE,
+      ...V18_EVIDENCE.filter((e) => !e.figure),
+      ...V18_REPLACEMENTS,
+    ])
       add(q, reviewedReadingType(q));
   if (v12) for (const q of V12_READING) add(q, reviewedReadingType(q));
   if (v10) for (const q of V10_READING) add(q, reviewedReadingType(q));
@@ -342,7 +348,8 @@ export function readingModuleV8(
   let literaryLeft = v12 ? (stage === 0 ? 2 : 1) : 0;
   // The literary pool lasts about fifteen tests; only later tests in a group may reuse it.
   const reuseLiterary = (((formOf(seed) - 1) % 24) + 24) % 24 >= 15;
-  const isLiterary = (g: Group) => g.key.startsWith("v12-literary-");
+  // v18 adds original literary passages of its own; older pools never contain them.
+  const isLiterary = (g: Group) => /^v1[28]-literary-/.test(g.key);
   const form = formOf(seed);
   const tracker = distinctTracker(previous);
   const second = stage === 1;
