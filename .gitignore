@@ -36,3 +36,8 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Local agent tooling, review reports and research notes (kept on disk, not in git)
+.claude/
+reports/
+research_notes/
