@@ -1,17 +1,16 @@
 import { v8Items, type V8Row } from "./v8-items";
 
 /**
- * Round 10 of realism v18: long English questions that require combining evidence from separate
- * parts of a passage to choose between two plausible explanations. Each close wrong choice fits
- * one piece of the evidence but not another piece stated elsewhere, so only a reader who holds
- * both pieces together reaches the key. Labels are proposals for the difficulty review.
+ * Round 10 of realism v18: long English questions contrasting explanations or weighing details.
+ * Reviewed as standard: the lake and library items combine evidence with explicit cues;
+ * the cross-text and main-idea items chiefly restate an explicit causal or rhetorical contrast.
  */
 const INFER = "Which choice most logically completes the text?";
 
 const rows: V8Row[] = [
   [
     "inference",
-    "a",
+    "s",
     "In the sediment of a highland lake, the layers laid down between about 1,200 and 1,000 years ago contain far less charcoal than the older and younger layers do. Charcoal in such lakes comes mostly from fires that farmers set to clear land, though some falls after lightning ignites dry forest. Pollen preserved in the same layers shows that cereal crops were grown around the lake throughout the period, and tree pollen does not increase, as it would if abandoned fields had returned to forest. Tree rings from the region record an unusually long run of wet summers during those same two centuries. Taken together, these findings suggest that the drop in charcoal ___",
     INFER,
     "more likely reflects fewer fires burning in wetter conditions than any decline in the farming carried on around the lake.",
@@ -22,7 +21,7 @@ const rows: V8Row[] = [
   ],
   [
     "evidence-text",
-    "a",
+    "s",
     "In the year after a city’s public libraries stopped charging fines for late returns, the number of children’s books borrowed from its branches rose by 30 percent over the previous year. Library officials credited families who had previously stayed away for fear of fines. A trustee suggested instead that existing borrowers, no longer worried about fines, simply checked out more books on each visit. In the same year, the libraries also extended their weekend hours at most branches, which some staff members believe drew in new visitors on their own.",
     "Which finding, if true, would most strongly support the officials’ explanation over both the trustee’s explanation and the extended hours?",
     "Most of the rise came from newly registered cardholders, and it was as large at branches whose hours did not change as at branches with longer hours.",
@@ -33,7 +32,7 @@ const rows: V8Row[] = [
   ],
   [
     "cross-text",
-    "a",
+    "s",
     "Text 1\nA team of public health researchers compared neighborhoods across a large city and found that children in neighborhoods with more street trees were less likely to be diagnosed with asthma. The researchers suggested that trees improve children’s health by filtering pollutants from the air.\n\nText 2\nEpidemiologist Leah Moran notes that tree pollen can itself trigger asthma attacks in some children. In her own analysis of the same city, the link between street trees and lower asthma rates disappeared once she accounted for household income: wealthier neighborhoods had both more trees and less exposure to traffic and industrial pollution.",
     "Based on the texts, how would Moran (Text 2) most likely respond to the suggestion in Text 1?",
     "She would argue that the pattern may not reflect any effect of trees, since it could arise from other differences between wealthier and poorer neighborhoods.",
@@ -44,7 +43,7 @@ const rows: V8Row[] = [
   ],
   [
     "central",
-    "a",
+    "s",
     "Historian Tomás Reyes does not deny that the telegraph sped the spread of news in the nineteenth century; reports that once took weeks to cross an ocean could arrive within hours. Speed alone, he argues, did not change how newspapers covered distant events. For decades editors printed long, delayed letters from their own correspondents alongside brief telegraphed bulletins, and readers, judging from surviving letters to the editor, trusted the slower reports more. What changed coverage, Reyes contends, was the later rise of news agencies that sold the same telegraphed stories to hundreds of papers, which made brief, uniform reports the norm.",
     "Which choice best states the main idea of the text?",
     "Reyes holds that the telegraph’s speed changed coverage less than the later practice of selling identical reports to many papers.",
