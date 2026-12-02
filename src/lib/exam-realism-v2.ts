@@ -5,6 +5,7 @@ import { keepInV13, mathWordingV13 } from "./v13-wording";
 import { answerStandsOut, mathWordingV14 } from "./v14-wording";
 import { V16_MATH } from "./v16-math";
 import { V17_MATH } from "./v17-math";
+import { V18_MATH } from "./v18-math";
 import { mathWordingV12, OUT_OF_SCOPE_V12 } from "./v12-wording";
 import { V9_MATH, demandShapeV9, balanceTypedV9 } from "./v9-math";
 import { COMPARISON_READING } from "./comparison-reading";
@@ -281,7 +282,7 @@ export function realisticModuleV2(
   seed: number,
   stage: number,
   hard: boolean,
-  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 = 2,
+  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 = 2,
   /** v14 English: whether the first tests of a group also avoid the end of the group before. */
   carry = true,
 ): ExamQuestion[] {
@@ -293,7 +294,7 @@ export function realisticModuleV2(
           seed,
           stage,
           hard,
-          version as 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17,
+          version as 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18,
           carry,
         )
       : undefined;
@@ -644,11 +645,17 @@ function mathCatalogV16() {
 function mathCatalogV17() {
   return (catalogV17 ??= withFamilies(mathCatalogV16(), V17_MATH));
 }
+let catalogV18: MathShape[][] | undefined;
+/** v18: v17 plus problems read from tables, bar graphs and graphs in the xy-plane. */
+function mathCatalogV18() {
+  return (catalogV18 ??= withFamilies(mathCatalogV17(), V18_MATH));
+}
 function withFamilies(catalog: MathShape[][], families: typeof V16_MATH) {
   const next = catalog.map((shapes) => [...shapes]);
   for (const f of families) {
     const plain = familyShape(f.id, f.domain, f.difficulty, f.make);
-    plain.figure = false;
+    // Families with a table or graph count toward each module's figures.
+    plain.figure = Boolean(plain.make(1, f.difficulty, false)?.figure);
     next[f.domain]!.push({
       ...plain,
       make: (variant: number, difficulty: Difficulty, typed: boolean) => {
@@ -737,7 +744,7 @@ function recentlyUsed(
   seed: number,
   stage: number,
   hard: boolean,
-  version: 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17,
+  version: 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18,
   carry: boolean,
 ): ReadonlyMap<string, number> {
   const paper = seed % 104729 === 0;
@@ -813,25 +820,27 @@ function shapeMathModule(
   // v11 chooses structures by place in the cycle; the real seed still sets every number.
   const seed = version >= 11 ? mathCycle(realSeed) : realSeed;
   const catalog =
-    version >= 17
-      ? mathCatalogV17()
-      : version >= 16
-        ? mathCatalogV16()
-        : version >= 14
-          ? mathCatalogV14()
-          : version >= 13
-            ? mathCatalogV13()
-            : version >= 12
-              ? mathCatalogV12()
-              : version >= 11
-                ? mathCatalogV11()
-                : version >= 10
-                  ? mathCatalogV10()
-                  : version >= 9
-                    ? mathCatalogV9()
-                    : v8
-                      ? mathCatalogV8()
-                      : mathShapes(mathByDomain().flat(), refined);
+    version >= 18
+      ? mathCatalogV18()
+      : version >= 17
+        ? mathCatalogV17()
+        : version >= 16
+          ? mathCatalogV16()
+          : version >= 14
+            ? mathCatalogV14()
+            : version >= 13
+              ? mathCatalogV13()
+              : version >= 12
+                ? mathCatalogV12()
+                : version >= 11
+                  ? mathCatalogV11()
+                  : version >= 10
+                    ? mathCatalogV10()
+                    : version >= 9
+                      ? mathCatalogV9()
+                      : v8
+                        ? mathCatalogV8()
+                        : mathShapes(mathByDomain().flat(), refined);
   const usedShapes = new Set(previous.map(mathShapeKey));
   const counts = MATH_COUNTS[moduleNumber];
   const domains = counts.flatMap((count, domain) => Array<number>(count).fill(domain)) as (
