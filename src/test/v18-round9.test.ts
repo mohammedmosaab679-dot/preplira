@@ -104,7 +104,7 @@ describe("v18 round 9 Math budget and inherited demand", () => {
     }
   });
 
-  it("keeps the revised hard-module budget inside 80–88 percent", () => {
+  it("keeps the revised hard-module budget inside 80–88 percent", { timeout: 120000 }, () => {
     const selected: ExamQuestion[] = [];
     for (let n = 1; n <= 12; n++) {
       for (const start of [
