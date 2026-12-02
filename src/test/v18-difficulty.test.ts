@@ -177,8 +177,8 @@ const answerOf = (q: ExamQuestion) =>
 const families = [...V16_MATH, ...V17_MATH, ...V18_MATH];
 describe("v18 Math review", () => {
   it("reviews all 11 proposed Math labels and all 19 English labels", () => {
-    // Both review passes cover the complete unreleased v18 reading pool.
-    const reviewed = V18_READING;
+    // Both review passes covered the first 19 v18 reading questions; later ones await review.
+    const reviewed = V18_READING.slice(0, 19);
     expect(V18_MATH).toHaveLength(11);
     expect(reviewed).toHaveLength(19);
     expect(V18_MATH.filter((f) => f.difficulty === "advanced").map((f) => f.id)).toEqual([

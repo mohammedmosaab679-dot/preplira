@@ -176,7 +176,7 @@ const hard: V8Row[] = [
   [
     "evidence-text",
     "a",
-    "In a town where many old houses have lead pipes, children whose homes were tested had higher blood lead levels on average than children whose homes were not tested. A council member concluded that testing a home somehow increases a child's exposure. Public health officer Dalia Ferro proposes a different explanation: the town offered free testing first to households that had reported discolored water, a sign of corroding pipes, so the tested homes were the ones most likely to have lead in their water to begin with.",
+    "In a town where many old houses have lead pipes, children whose homes were tested had higher blood lead levels on average than children whose homes were not tested. A council member noted that drawing water samples can disturb corroded pipes and loosen lead particles, and concluded that the testing itself had raised the children's exposure. Public health officer Dalia Ferro proposes a different explanation: the town offered free testing first to households that had reported discolored water, a sign of corroding pipes, so the tested homes were the ones most likely to have lead in their water to begin with.",
     "Which finding, if true, would most directly support Ferro's explanation?",
     "Among households that reported discolored water, children's blood lead levels were similar whether or not the home was tested.",
     "Among households that were tested, children's blood lead levels were higher in homes that had older pipes than in newer homes.",
@@ -230,4 +230,41 @@ const hard: V8Row[] = [
   ],
 ];
 
-export const V18_READING = v8Items("reading", [...rows, ...hard], "v18");
+/** Paired texts whose relationship is something other than "same effect, different cause". */
+const paired: V8Row[] = [
+  [
+    "cross-text",
+    "a",
+    "Text 1\nArchaeologist Rania Saleh argues that the shell beads found at an inland site were traded from the coast, three hundred kilometers away. Her case rests on the shells' chemistry: their oxygen isotopes match those of shells from coastal waters, not from the lakes near the site.\n\nText 2\nGeochemist Ola Brandt has questioned many claims about ancient trade, which she thinks rely too often on the style of an object rather than its substance. Shape and decoration, she points out, can be copied anywhere; the composition of a material cannot. Claims that trace an object to its source by what it is made of, she argues, are the only ones that can carry real weight.",
+    "Based on the texts, how would Brandt (Text 2) most likely regard Saleh's approach in Text 1?",
+    "As the kind of evidence she considers sound, since it relies on the material's composition rather than on its style.",
+    "As the kind of evidence she distrusts, since the beads' shape and decoration could have been copied at the site.",
+    "As unnecessary, since the distance between the site and the coast already shows that the beads were traded.",
+    "As incomplete, since isotopes reveal where a shell grew but not who carried the finished beads inland.",
+    "Saleh's argument rests on composition, exactly the kind of evidence Brandt says can carry weight.",
+  ],
+  [
+    "cross-text",
+    "a",
+    "Text 1\nEcologist Jun Takeda expects the city's new wetland park to cool the surrounding blocks. Open water and wet soil, he notes, absorb heat during the day and release it slowly, so summer afternoons near the park should be noticeably cooler than they were when the land was a parking lot.\n\nText 2\nClimatologist Maren Holt agrees that the wetland will absorb heat by day. But she points out that the same stored heat is released at night, when the city most needs to cool off. She predicts that the blocks near the park will see cooler afternoons, as Takeda expects, but also warmer nights than before.",
+    "Based on the texts, how would Holt (Text 2) most likely respond to Takeda's expectation in Text 1?",
+    "She would accept it but argue that it overlooks an effect at another time of day that partly offsets the benefit he describes.",
+    "She would reject it, arguing that the wetland will make both the afternoons and the nights near the park warmer than before.",
+    "She would accept it and argue that the cooling effect he describes will also extend through the night near the park.",
+    "She would reject it, arguing that open water and wet soil absorb too little heat to change the temperature of nearby blocks.",
+    "Holt grants the cooler afternoons but adds warmer nights, a competing consequence Takeda leaves out.",
+  ],
+  [
+    "cross-text",
+    "a",
+    "Text 1\nLinguist Teodor Marsh found that children in the town of Velka who heard two languages at home began to speak a few months later than children who heard one. He concludes that learning two languages at once delays the start of speech.\n\nText 2\nPsychologist Aiyana Price studied bilingual children in six countries, including some where nearly every household speaks two languages. She found no delay in the age at which they began to speak. Price notes that in Velka, bilingual families are mostly recent arrivals, many of whom had moved during their children's infancy.",
+    "Based on the texts, how would Price (Text 2) most likely respond to Marsh's conclusion in Text 1?",
+    "She would suggest that his finding may reflect circumstances particular to Velka's families rather than bilingualism in general.",
+    "She would suggest that his finding confirms her own, since both studies found that bilingual children spoke at similar ages.",
+    "She would argue that his finding shows that moving to a new country delays speech more than learning two languages does.",
+    "She would argue that his finding is unreliable, since children in Velka are not exposed to two languages at home as he claims.",
+    "Price's wider study finds no delay and points to a confound in Velka, limiting Marsh's conclusion to its local setting.",
+  ],
+];
+
+export const V18_READING = v8Items("reading", [...rows, ...hard, ...paired], "v18");

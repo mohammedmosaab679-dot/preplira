@@ -10,6 +10,7 @@ import { retiredInV12, standardWording } from "./v12-wording";
 import { V14_DATA } from "./v14-data";
 import { V14_LANGUAGE } from "./v14-language";
 import { V14_READING } from "./v14-reading";
+import { V18_LANGUAGE } from "./v18-language";
 import { V18_READING } from "./v18-reading";
 import { V8_DATA } from "./v8-data";
 import { V8_GRAMMAR } from "./v8-grammar";
@@ -285,7 +286,7 @@ function grouped(base: Map<RwType, ExamQuestion[]>, pool: 8 | 10 | 12 | 14 | 18)
   for (const q of [...V8_READING, ...V8_LONG_READING, ...V8_LANGUAGE, ...V8_GRAMMAR])
     add(q, reviewedReadingType(q));
   if (pool >= 14) for (const q of [...V14_READING, ...V14_LANGUAGE]) add(q, reviewedReadingType(q));
-  if (pool >= 18) for (const q of V18_READING) add(q, reviewedReadingType(q));
+  if (pool >= 18) for (const q of [...V18_READING, ...V18_LANGUAGE]) add(q, reviewedReadingType(q));
   if (v12) for (const q of V12_READING) add(q, reviewedReadingType(q));
   if (v10) for (const q of V10_READING) add(q, reviewedReadingType(q));
   for (const q of [
