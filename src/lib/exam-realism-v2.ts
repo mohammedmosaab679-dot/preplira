@@ -4,6 +4,7 @@ import { V13_MATH } from "./v13-math";
 import { keepInV13, mathWordingV13 } from "./v13-wording";
 import { answerStandsOut, mathWordingV14 } from "./v14-wording";
 import { V16_MATH } from "./v16-math";
+import { V17_MATH } from "./v17-math";
 import { mathWordingV12, OUT_OF_SCOPE_V12 } from "./v12-wording";
 import { V9_MATH, demandShapeV9, balanceTypedV9 } from "./v9-math";
 import { COMPARISON_READING } from "./comparison-reading";
@@ -280,7 +281,7 @@ export function realisticModuleV2(
   seed: number,
   stage: number,
   hard: boolean,
-  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 = 2,
+  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 = 2,
   /** v14 English: whether the first tests of a group also avoid the end of the group before. */
   carry = true,
 ): ExamQuestion[] {
@@ -292,7 +293,7 @@ export function realisticModuleV2(
           seed,
           stage,
           hard,
-          version as 10 | 11 | 12 | 13 | 14 | 15 | 16,
+          version as 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17,
           carry,
         )
       : undefined;
@@ -634,11 +635,18 @@ function startingText(shapes: MathShape[], domain: number) {
   return made;
 }
 let catalogV16: MathShape[][] | undefined;
+let catalogV17: MathShape[][] | undefined;
 /** v16: the v14 structures plus situational Advanced Math, with the same wording and checks. */
 function mathCatalogV16() {
-  if (catalogV16) return catalogV16;
-  const next = mathCatalogV14().map((shapes) => [...shapes]);
-  for (const f of V16_MATH) {
+  return (catalogV16 ??= withFamilies(mathCatalogV14(), V16_MATH));
+}
+/** v17: v16 plus longer problems that combine two or three facts. */
+function mathCatalogV17() {
+  return (catalogV17 ??= withFamilies(mathCatalogV16(), V17_MATH));
+}
+function withFamilies(catalog: MathShape[][], families: typeof V16_MATH) {
+  const next = catalog.map((shapes) => [...shapes]);
+  for (const f of families) {
     const plain = familyShape(f.id, f.domain, f.difficulty, f.make);
     plain.figure = false;
     next[f.domain]!.push({
@@ -651,7 +659,7 @@ function mathCatalogV16() {
       },
     });
   }
-  return (catalogV16 = next);
+  return next;
 }
 
 /**
@@ -729,7 +737,7 @@ function recentlyUsed(
   seed: number,
   stage: number,
   hard: boolean,
-  version: 10 | 11 | 12 | 13 | 14 | 15 | 16,
+  version: 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17,
   carry: boolean,
 ): ReadonlyMap<string, number> {
   const paper = seed % 104729 === 0;
@@ -805,23 +813,25 @@ function shapeMathModule(
   // v11 chooses structures by place in the cycle; the real seed still sets every number.
   const seed = version >= 11 ? mathCycle(realSeed) : realSeed;
   const catalog =
-    version >= 16
-      ? mathCatalogV16()
-      : version >= 14
-        ? mathCatalogV14()
-        : version >= 13
-          ? mathCatalogV13()
-          : version >= 12
-            ? mathCatalogV12()
-            : version >= 11
-              ? mathCatalogV11()
-              : version >= 10
-                ? mathCatalogV10()
-                : version >= 9
-                  ? mathCatalogV9()
-                  : v8
-                    ? mathCatalogV8()
-                    : mathShapes(mathByDomain().flat(), refined);
+    version >= 17
+      ? mathCatalogV17()
+      : version >= 16
+        ? mathCatalogV16()
+        : version >= 14
+          ? mathCatalogV14()
+          : version >= 13
+            ? mathCatalogV13()
+            : version >= 12
+              ? mathCatalogV12()
+              : version >= 11
+                ? mathCatalogV11()
+                : version >= 10
+                  ? mathCatalogV10()
+                  : version >= 9
+                    ? mathCatalogV9()
+                    : v8
+                      ? mathCatalogV8()
+                      : mathShapes(mathByDomain().flat(), refined);
   const usedShapes = new Set(previous.map(mathShapeKey));
   const counts = MATH_COUNTS[moduleNumber];
   const domains = counts.flatMap((count, domain) => Array<number>(count).fill(domain)) as (

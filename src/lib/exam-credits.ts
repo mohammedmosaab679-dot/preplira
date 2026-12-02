@@ -39,39 +39,41 @@ export function gradeCreditExam(input: {
   questionIds: string[];
 }) {
   const ids = new Set(input.questionIds);
-  const realismVersion = input.questionIds.some((id) => id.startsWith("realism-v16-"))
-    ? 16
-    : input.questionIds.some((id) => id.startsWith("realism-v15-"))
-      ? 15
-      : input.questionIds.some((id) => id.startsWith("realism-v14-"))
-        ? 14
-        : input.questionIds.some((id) => id.startsWith("realism-v13-"))
-          ? 13
-          : input.questionIds.some((id) => id.startsWith("realism-v12-"))
-            ? 12
-            : input.questionIds.some((id) => id.startsWith("realism-v11-"))
-              ? 11
-              : input.questionIds.some((id) => id.startsWith("realism-v10-"))
-                ? 10
-                : input.questionIds.some((id) => id.startsWith("realism-v9-"))
-                  ? 9
-                  : input.questionIds.some((id) => id.startsWith("realism-v8-"))
-                    ? 8
-                    : input.questionIds.some((id) => id.startsWith("realism-v7-"))
-                      ? 7
-                      : input.questionIds.some((id) => id.startsWith("realism-v6-"))
-                        ? 6
-                        : input.questionIds.some((id) => id.startsWith("realism-v5-"))
-                          ? 5
-                          : input.questionIds.some((id) => id.startsWith("realism-v4-"))
-                            ? 4
-                            : input.questionIds.some((id) => id.startsWith("realism-v3-"))
-                              ? 3
-                              : input.questionIds.some((id) => id.startsWith("realism-v2-"))
-                                ? 2
-                                : input.questionIds.some((id) => id.startsWith("realism-v1-"))
-                                  ? 1
-                                  : 0;
+  const realismVersion = input.questionIds.some((id) => id.startsWith("realism-v17-"))
+    ? 17
+    : input.questionIds.some((id) => id.startsWith("realism-v16-"))
+      ? 16
+      : input.questionIds.some((id) => id.startsWith("realism-v15-"))
+        ? 15
+        : input.questionIds.some((id) => id.startsWith("realism-v14-"))
+          ? 14
+          : input.questionIds.some((id) => id.startsWith("realism-v13-"))
+            ? 13
+            : input.questionIds.some((id) => id.startsWith("realism-v12-"))
+              ? 12
+              : input.questionIds.some((id) => id.startsWith("realism-v11-"))
+                ? 11
+                : input.questionIds.some((id) => id.startsWith("realism-v10-"))
+                  ? 10
+                  : input.questionIds.some((id) => id.startsWith("realism-v9-"))
+                    ? 9
+                    : input.questionIds.some((id) => id.startsWith("realism-v8-"))
+                      ? 8
+                      : input.questionIds.some((id) => id.startsWith("realism-v7-"))
+                        ? 7
+                        : input.questionIds.some((id) => id.startsWith("realism-v6-"))
+                          ? 6
+                          : input.questionIds.some((id) => id.startsWith("realism-v5-"))
+                            ? 5
+                            : input.questionIds.some((id) => id.startsWith("realism-v4-"))
+                              ? 4
+                              : input.questionIds.some((id) => id.startsWith("realism-v3-"))
+                                ? 3
+                                : input.questionIds.some((id) => id.startsWith("realism-v2-"))
+                                  ? 2
+                                  : input.questionIds.some((id) => id.startsWith("realism-v1-"))
+                                    ? 1
+                                    : 0;
   const realistic = realismVersion > 0;
   const solidGeometry = input.questionIds.some(isPackGeometryQuestion)
     ? 2
@@ -116,7 +118,7 @@ export function gradeCreditExam(input: {
             ? prepareRealisticExam(
                 expanded,
                 realismVersion as
-                  1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16,
+                  1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17,
               )
             : expanded),
           answers: input.answers,
@@ -135,7 +137,8 @@ export function gradeCreditExam(input: {
       if (realistic)
         exam = prepareRealisticExam(
           exam,
-          realismVersion as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16,
+          realismVersion as
+            1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17,
         );
       exam.answers = input.answers;
       while (exam.stage < 5) exam = advanceExam(exam, 0);
@@ -143,7 +146,7 @@ export function gradeCreditExam(input: {
       return;
     }
     const rotated = input.questionIds.some((id) =>
-      /(?:^|realism-v(?:[1-9]|1[0123456])-\d-\d+-)(rw-rotation|math-family-rotation)-/.test(id),
+      /(?:^|realism-v(?:[1-9]|1[01234567])-\d-\d+-)(rw-rotation|math-family-rotation)-/.test(id),
     );
     for (const varied of rotated ? [true] : [false, true]) {
       const catalog = input.adaptive
@@ -156,7 +159,7 @@ export function gradeCreditExam(input: {
             ? prepareRealisticExam(
                 catalog,
                 realismVersion as
-                  1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16,
+                  1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17,
               )
             : catalog),
           answers: input.answers,
@@ -176,7 +179,8 @@ export function gradeCreditExam(input: {
         if (realistic)
           exam = prepareRealisticExam(
             exam,
-            realismVersion as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16,
+            realismVersion as
+              1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17,
           );
         exam.answers = input.answers;
         while (exam.stage < 5) exam = advanceExam(exam, 0);
