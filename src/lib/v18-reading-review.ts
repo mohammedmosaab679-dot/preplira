@@ -507,9 +507,21 @@ export const V18_READING_DISTRACTORS: Record<string, readonly [string, string, s
   ],
 };
 
+/** Routine inherited items: verdicts apply only after v18 selection. */
+export const V18_READING_STANDARD = [
+  "v8-language-form-43",
+  "rw-q-843cd1f9",
+  "v8-grammar-form-41",
+  "sat-style-rw-transition-9-0-advanced",
+  "reasoning-rw-v5-14",
+] as const;
+
 export function readingDemandV18(q: ExamQuestion): ExamQuestion {
   if (q.section !== "rw" || q.input !== "choice") return q;
-  const wrong = V18_READING_DISTRACTORS[q.id.split("-pick-").at(-1)!];
+  const sourceId = q.id.split("-pick-").at(-1)!;
+  if ((V18_READING_STANDARD as readonly string[]).includes(sourceId))
+    q = { ...q, difficulty: "standard" };
+  const wrong = V18_READING_DISTRACTORS[sourceId];
   if (!wrong) return q;
   let index = 0;
   return {

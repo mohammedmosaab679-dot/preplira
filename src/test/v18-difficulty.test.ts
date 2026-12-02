@@ -12,12 +12,19 @@ import { REASONING_READING } from "@/lib/reasoning-reading";
 import { COMPARISON_READING } from "@/lib/comparison-reading";
 import { REFINED_READING } from "@/lib/refined-reading";
 import { V18_READING } from "@/lib/v18-reading";
+import { V18_LANGUAGE } from "@/lib/v18-language";
+import { V8_GRAMMAR } from "@/lib/v8-grammar";
+import { buildMathVariants } from "@/lib/math-practice-variants";
 import { V16_MATH } from "@/lib/v16-math";
 import { V17_MATH } from "@/lib/v17-math";
 import { V18_MATH } from "@/lib/v18-math";
 import { readingDemandV15 } from "@/lib/v15-reading";
 import { readingDemandV17 } from "@/lib/v17-reading";
-import { readingDemandV18, V18_READING_DISTRACTORS } from "@/lib/v18-reading-review";
+import {
+  readingDemandV18,
+  V18_READING_DISTRACTORS,
+  V18_READING_STANDARD,
+} from "@/lib/v18-reading-review";
 import { mathDemandV18, V18_MATH_STRENGTHENED } from "@/lib/v18-math-review";
 import { familyShape } from "@/lib/math-shapes";
 import { gradeCreditExam } from "@/lib/exam-credits";
@@ -103,6 +110,56 @@ const lengthReview = [
 ];
 
 describe("v18 English review", () => {
+  it("pins all round-three language and paired-text verdicts and option lengths", () => {
+    expect(V18_LANGUAGE).toHaveLength(18);
+    expect(V18_LANGUAGE.filter((q) => q.difficulty === "advanced").map((q) => q.id)).toEqual([
+      "v18-language-form-0",
+      "v18-language-boundaries-8",
+    ]);
+    const paired = V18_READING.slice(19);
+    expect(paired.map((q) => q.id)).toEqual([
+      "v18-reading-cross-text-19",
+      "v18-reading-cross-text-20",
+      "v18-reading-cross-text-21",
+    ]);
+    for (const q of [...V18_LANGUAGE, ...paired]) {
+      if (!q.id.endsWith("form-0") && !q.id.endsWith("boundaries-8"))
+        expect(q.difficulty, q.id).toBe("standard");
+      expect(new Set(q.choices).size, q.id).toBe(4);
+      const correct = q.choices[Number(q.answer)]!;
+      for (const [i, choice] of q.choices.entries())
+        if (i !== Number(q.answer))
+          expect(correct.length, q.id).toBeLessThanOrEqual(1.08 * choice.length);
+    }
+    const reef = V18_LANGUAGE.find((q) => q.id === "v18-language-boundaries-9")!;
+    expect(reef.choices.some((c) => c.includes("while"))).toBe(false);
+    const bridge = V18_LANGUAGE.find((q) => q.id === "v18-language-transition-15")!;
+    expect(bridge.choices).not.toContain("As a result,");
+    const stake = V18_LANGUAGE.find((q) => q.id === "v18-language-boundaries-12")!;
+    expect(stake.choices.some((c) => c.includes("and,"))).toBe(false);
+  });
+  it("pins inherited English relabels after selection without changing source objects", () => {
+    expect(V18_READING_STANDARD).toEqual([
+      "v8-language-form-43",
+      "rw-q-843cd1f9",
+      "v8-grammar-form-41",
+      "sat-style-rw-transition-9-0-advanced",
+      "reasoning-rw-v5-14",
+    ]);
+    for (const id of V18_READING_STANDARD) {
+      const source = [...V8_LANGUAGE, ...READING_BANK, ...V8_GRAMMAR, ...REASONING_READING].find(
+        (q) => q.id === id,
+      );
+      // The generated SAT-style template has no standalone bank row.
+      const q = source ?? { ...V8_LANGUAGE[0]!, id, difficulty: "advanced" as const };
+      expect(q.difficulty).toBe("advanced");
+      for (const selected of [q, { ...q, id: `realism-v18-test-pick-${id}` }]) {
+        const snapshot = structuredClone(selected);
+        expect(readingDemandV18(selected)).toEqual({ ...selected, difficulty: "standard" });
+        expect(selected).toEqual(snapshot);
+      }
+    }
+  });
   it("covers all remaining length-report rows", () => {
     expect(lengthReview).toHaveLength(51);
     for (const id of lengthReview) expect(V18_READING_DISTRACTORS[id], id).toBeDefined();
@@ -176,6 +233,51 @@ const answerOf = (q: ExamQuestion) =>
   numeric(q.input === "number" ? q.answer : q.choices[Number(q.answer)]!);
 const families = [...V16_MATH, ...V17_MATH, ...V18_MATH];
 describe("v18 Math review", () => {
+  it("relabels routine ratio-linear and parallel-chord variants only after selection", () => {
+    const variants = buildMathVariants().filter((q) =>
+      /variant-math-(ratio-linear|parallel-chords)-/.test(q.id),
+    );
+    expect(variants.some((q) => q.id === "variant-math-ratio-linear-32")).toBe(true);
+    for (const q of variants) {
+      expect(q.difficulty).toBe("advanced");
+      for (const moduleTwo of [true, false]) {
+        const selected = { ...q, id: `realism-v18-test-pick-${q.id}` };
+        expect(mathDemandV18(selected, moduleTwo)).toEqual({ ...selected, difficulty: "standard" });
+        expect(mathDemandV18(q, moduleTwo)).toEqual({ ...q, difficulty: "standard" });
+      }
+      expect(q.difficulty).toBe("advanced");
+    }
+  });
+  it("uses independently computed mistaken results for removed-value distractors", () => {
+    const f = V17_MATH.find((f) => f.id === "v17-removed-value")!;
+    const shape = familyShape(f.id, f.domain, f.difficulty, f.make);
+    let checked = 0;
+    for (let seed = 1; seed <= 150; seed++) {
+      const before = shape.make(seed * 31, f.difficulty, false);
+      if (!before) continue;
+      const snapshot = structuredClone(before);
+      const [n, mean, remaining, after, gap] = before.prompt.match(/\d+/g)!.map(Number);
+      const totalRemoved = n! * mean! - remaining! * after!;
+      const lower = (totalRemoved - gap!) / 2;
+      for (const position of [0, 1, 2, 3]) {
+        const choices = before.choices.filter((_, i) => i !== Number(before.answer));
+        choices.splice(position, 0, String(lower));
+        const selected = { ...before, choices, answer: String(position) };
+        const q = mathDemandV18(selected);
+        expect({ ...q, choices: selected.choices }).toEqual(selected);
+        expect(q.choices[position]).toBe(String(lower));
+        expect(q.choices.filter((_, i) => i !== position).map(numeric)).toEqual([
+          lower + gap!,
+          (mean! + after!) / 2,
+          n! * mean! - (n! - 1) * after!,
+        ]);
+        expect(new Set(q.choices).size).toBe(4);
+      }
+      expect(before).toEqual(snapshot);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(60);
+  });
   it("reviews all 11 proposed Math labels and all 19 English labels", () => {
     // Both review passes covered the first 19 v18 reading questions; later ones await review.
     const reviewed = V18_READING.slice(0, 19);

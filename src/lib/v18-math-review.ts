@@ -8,10 +8,51 @@ export const V18_MATH_STRENGTHENED = [
   "v17-chord-sixty",
 ] as const;
 
+/** All numeric variants of these inherited families have routine demand. */
+export const V18_MATH_STANDARD = [
+  "variant-math-ratio-linear-",
+  "variant-math-parallel-chords-",
+] as const;
+
 /** Runs after selection and the older demand passes. Never changes the selected family or its id. */
 export function mathDemandV18(q: ExamQuestion, moduleTwo = true): ExamQuestion {
   if (q.section !== "math") return q;
   if (q.id.includes("v17-cups-into-tank")) return { ...q, difficulty: "standard" };
+  if (V18_MATH_STANDARD.some((id) => q.id.split("-pick-").at(-1)!.startsWith(id)))
+    return { ...q, difficulty: "standard" };
+  if (q.id.includes("v17-removed-value") && q.input === "choice") {
+    const m =
+      /mean score of (\d+) students is (\d+).*remaining (\d+) scores is (\d+).*differ by (\d+) points/.exec(
+        q.prompt,
+      );
+    if (m) {
+      const [, nText, meanText, remainingText, afterText, gapText] = m;
+      const n = Number(nText),
+        mean = Number(meanText),
+        remaining = Number(remainingText),
+        after = Number(afterText),
+        gap = Number(gapText);
+      const sum = n * mean - remaining * after;
+      const lower = (sum - gap) / 2;
+      // Higher removed score; average of the two means; total if only one score left.
+      const wrong = [(sum + gap) / 2, (mean + after) / 2, n * mean - (n - 1) * after];
+      const correct = q.choices[Number(q.answer)]!;
+      if (
+        remaining === n - 2 &&
+        lower === Number(correct.replace("−", "-")) &&
+        new Set([lower, ...wrong]).size === 4
+      ) {
+        let index = 0;
+        return {
+          ...q,
+          choices: q.choices.map((choice, i) =>
+            i === Number(q.answer) ? choice : signed(wrong[index++]!),
+          ),
+        };
+      }
+    }
+    return q;
+  }
   // New v18 families must justify their advanced label in either module.
   // Earlier families receive the extra demand only in Module 2.
   const newFamily = V18_MATH_STRENGTHENED.some((id) => id.startsWith("v18-") && q.id.includes(id));
