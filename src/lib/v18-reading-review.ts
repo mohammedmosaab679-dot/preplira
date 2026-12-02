@@ -514,6 +514,8 @@ export const V18_READING_STANDARD = [
   "v8-grammar-form-41",
   "sat-style-rw-transition-9-0-advanced",
   "reasoning-rw-v5-14",
+  "v8-grammar-form-46",
+  "v8-grammar-transition-57",
 ] as const;
 
 export function readingDemandV18(q: ExamQuestion): ExamQuestion {

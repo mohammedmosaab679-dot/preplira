@@ -1,5 +1,7 @@
 import type { ExamQuestion } from "./exam-bank";
 
+export const V18_MATH_ROUND4 = ["no-solution-system", "variant-math-area-rate-"] as const;
+
 export const V18_MATH_STRENGTHENED = [
   "v18-two-shift-rate-table",
   "v18-table-exponential",
@@ -53,10 +55,72 @@ export function mathDemandV18(q: ExamQuestion, moduleTwo = true): ExamQuestion {
     }
     return q;
   }
+  // Keep the proportional-system answer from always being the largest option.
+  if (q.id.includes("infinite-system-sum") && q.input === "choice") {
+    const m = /system (\d+)x \+ (\d+)y = (\d+) and kx \+ (\d+)y = m/.exec(q.prompt);
+    if (m) {
+      const [, p0, b0, c0, scaled0] = m;
+      const p = Number(p0),
+        b = Number(b0),
+        c = Number(c0),
+        scale = Number(scaled0) / b;
+      const answer = scale * (p + c);
+      // Omit m; add the scaled y-coefficient; omit k (or omit scaling k if p = c).
+      const wrong = [scale * p, scale * (p + b + c), p === c ? p : scale * c];
+      if (
+        Number(q.choices[Number(q.answer)]) === answer &&
+        new Set([answer, ...wrong]).size === 4
+      ) {
+        let i = 0;
+        return {
+          ...q,
+          choices: q.choices.map((v, j) => (j === Number(q.answer) ? v : signed(wrong[i++]!))),
+        };
+      }
+    }
+  }
   // New v18 families must justify their advanced label in either module.
   // Earlier families receive the extra demand only in Module 2.
   const newFamily = V18_MATH_STRENGTHENED.some((id) => id.startsWith("v18-") && q.id.includes(id));
   if ((!moduleTwo && !newFamily) || q.difficulty !== "advanced") return q;
+  if (q.id.includes("no-solution-system")) {
+    const m = /equations (\d+)x \+ (\d+)y = (\d+) and (\d+)x \+ ny/.exec(q.prompt);
+    if (!m) return q;
+    const [, a0, b0, c0, scaled0] = m;
+    const a = Number(a0),
+      b = Number(b0),
+      c = Number(c0),
+      scale = Number(scaled0) / a;
+    const parallel = b * scale,
+      u = 2 + (c % 4),
+      v = u + parallel;
+    return replace(
+      q,
+      `For the system ${a}x + ${b}y = ${c} and ${a * scale}x + (n² − ${u + v}n + ${u * v + parallel})y = ${c * scale} + n − ${v}, n is a constant. For what value of n does the system have no solution?`,
+      u,
+      [-u, v, u + v],
+      `For parallel lines, the y-coefficient must be ${parallel}. Thus n² − ${u + v}n + ${u * v} = 0, so n = ${u} or n = ${v}. At n = ${v}, the second equation is ${scale} times the first and there are infinitely many solutions. At n = ${u}, the right side differs by ${u - v}, so there is no solution. The answer is ${u}.`,
+      Number.isInteger(scale) && scale > 0 && parallel > 0,
+    );
+  }
+  if (q.id.includes("variant-math-area-rate-")) {
+    const m = /poster measures (\d+) by (\d+) centimeters/.exec(q.prompt);
+    if (!m) return q;
+    const width = Number(m[1]),
+      length = Number(m[2]),
+      gap = length - width;
+    const u = Math.floor(gap / 3),
+      v = gap - u,
+      gain = u * v;
+    return replace(
+      q,
+      `A rectangular poster is ${width} centimeters wide and ${length} centimeters long. Its width is increased by t centimeters and its length is decreased by t centimeters, where t > 0. The new area is ${gain} square centimeters greater than the original area. What is the larger possible new width, in centimeters?`,
+      width + v,
+      [width + u, width + gap, v],
+      `The area change is (${width} + t)(${length} − t) − ${width}(${length}) = ${gap}t − t². Set this equal to ${gain}: t² − ${gap}t + ${gain} = (t − ${u})(t − ${v}) = 0. Both lengths stay positive. The larger new width is ${width} + ${v} = ${width + v}.`,
+      u > 0 && v > u && length > v,
+    );
+  }
   if (q.id.includes("v18-two-shift-rate-table") && q.figure?.kind === "table") {
     const [day, night] = q.figure.rows;
     if (!day || !night) return q;

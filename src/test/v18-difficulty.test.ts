@@ -13,6 +13,7 @@ import { COMPARISON_READING } from "@/lib/comparison-reading";
 import { REFINED_READING } from "@/lib/refined-reading";
 import { V18_READING } from "@/lib/v18-reading";
 import { V18_LANGUAGE } from "@/lib/v18-language";
+import { V18_EVIDENCE } from "@/lib/v18-evidence";
 import { V8_GRAMMAR } from "@/lib/v8-grammar";
 import { buildMathVariants } from "@/lib/math-practice-variants";
 import { V16_MATH } from "@/lib/v16-math";
@@ -27,6 +28,8 @@ import {
 } from "@/lib/v18-reading-review";
 import { mathDemandV18, V18_MATH_STRENGTHENED } from "@/lib/v18-math-review";
 import { familyShape } from "@/lib/math-shapes";
+import { SHAPE_FAMILIES } from "@/lib/sat-style-math-families";
+import { freshMultiStepFamilies } from "@/lib/fresh-exam";
 import { gradeCreditExam } from "@/lib/exam-credits";
 import {
   advanceExam,
@@ -110,6 +113,34 @@ const lengthReview = [
 ];
 
 describe("v18 English review", () => {
+  it("pins all ten round-four evidence verdicts and balanced options", () => {
+    expect(V18_EVIDENCE).toHaveLength(10);
+    expect(V18_EVIDENCE.filter((q) => q.difficulty === "advanced").map((q) => q.id)).toEqual([
+      "v18-evidence-inference-5",
+      "v18-evidence-data-hard-evidence-data-0",
+    ]);
+    for (const q of V18_EVIDENCE) {
+      expect(new Set(q.choices).size, q.id).toBe(4);
+      const correct = q.choices[Number(q.answer)]!;
+      for (const [i, choice] of q.choices.entries())
+        if (i !== Number(q.answer))
+          expect(correct.length, q.id).toBeLessThanOrEqual(1.08 * choice.length);
+    }
+    const desk = V18_EVIDENCE[2]!;
+    expect(desk.choices.some((c) => c.includes("just as often"))).toBe(true);
+    expect(V18_EVIDENCE[3]!.passage).toContain("adjust their songs");
+    expect(V18_EVIDENCE[7]!.explanation).toContain("does not guarantee");
+    const drug = V18_EVIDENCE[8]!;
+    expect(drug.figure?.kind).toBe("table");
+    if (drug.figure?.kind === "table") {
+      expect(drug.figure.rows.map((r) => r.values)).toEqual([
+        ["45 of 50", "15 of 50", "60 of 100"],
+        ["18 of 20", "24 of 80", "42 of 100"],
+      ]);
+      expect(45 / 50).toBe(18 / 20);
+      expect(15 / 50).toBe(24 / 80);
+    }
+  });
   it("pins all round-three language and paired-text verdicts and option lengths", () => {
     expect(V18_LANGUAGE).toHaveLength(18);
     expect(V18_LANGUAGE.filter((q) => q.difficulty === "advanced").map((q) => q.id)).toEqual([
@@ -145,6 +176,8 @@ describe("v18 English review", () => {
       "v8-grammar-form-41",
       "sat-style-rw-transition-9-0-advanced",
       "reasoning-rw-v5-14",
+      "v8-grammar-form-46",
+      "v8-grammar-transition-57",
     ]);
     for (const id of V18_READING_STANDARD) {
       const source = [...V8_LANGUAGE, ...READING_BANK, ...V8_GRAMMAR, ...REASONING_READING].find(
@@ -233,6 +266,114 @@ const answerOf = (q: ExamQuestion) =>
   numeric(q.input === "number" ? q.answer : q.choices[Number(q.answer)]!);
 const families = [...V16_MATH, ...V17_MATH, ...V18_MATH];
 describe("v18 Math review", () => {
+  it("checks every area-change variant by enumerating feasible dimension changes", () => {
+    const variants = buildMathVariants().filter((q) => q.id.startsWith("variant-math-area-rate-"));
+    expect(variants).toHaveLength(160);
+    for (const before of variants) {
+      const snapshot = structuredClone(before);
+      const [width, length] = before.prompt.match(/\d+/g)!.map(Number) as [number, number];
+      const selected = { ...before, id: `realism-v18-test-pick-${before.id}` };
+      const q = mathDemandV18(selected);
+      const gain = Number(/new area is (\d+)/.exec(q.prompt)![1]);
+      const widths = Array.from({ length: length - 1 }, (_, i) => i + 1)
+        .filter((t) => (width + t) * (length - t) === width * length + gain)
+        .map((t) => width + t);
+      expect(widths).toHaveLength(2);
+      expect(answerOf(q)).toBe(Math.max(...widths));
+      expect(mathDemandV18(selected, false)).toBe(selected);
+      expect(before).toEqual(snapshot);
+      if (q.input === "choice") {
+        const options = q.choices.map(numeric);
+        expect(new Set(options).size).toBe(4);
+        expect(options.every(Number.isInteger)).toBe(true);
+        expect(answerOf(q)).toBeGreaterThan(Math.min(...options));
+        expect(answerOf(q)).toBeLessThan(Math.max(...options));
+      }
+    }
+  });
+  it("distinguishes parallel inconsistent systems from coincident lines for every answer position", () => {
+    const f = SHAPE_FAMILIES.find((f) => f.id === "no-solution-system")!;
+    const shape = familyShape(f.id, f.domain, f.difficulty, f.make);
+    for (const typed of [true, false])
+      for (let seed = 1; seed <= 100; seed++) {
+        const before = shape.make(seed * 31, "advanced", typed)!;
+        const snapshot = structuredClone(before);
+        for (const position of typed ? [0] : [0, 1, 2, 3]) {
+          const selected = typed ? before : { ...before, answer: String(position) };
+          const q = mathDemandV18(selected);
+          expect(q.prompt).not.toBe(before.prompt);
+          expect(mathDemandV18(selected, false)).toBe(selected);
+          const m =
+            /system (\d+)x \+ (\d+)y = (\d+) and (\d+)x \+ \(n² − (\d+)n \+ (\d+)\)y = (\d+) \+ n − (\d+)/.exec(
+              q.prompt,
+            )!;
+          expect(m).toBeTruthy();
+          const [a, b, c, d, sum, constant, rhs, offset] = m.slice(1).map(Number) as [
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+          ];
+          const inconsistent: number[] = [],
+            coincident: number[] = [];
+          for (let n = -100; n <= 100; n++) {
+            const coefficient = n * n - sum * n + constant;
+            if (a * coefficient === b * d) {
+              if (a * (rhs + n - offset) === c * d) coincident.push(n);
+              else inconsistent.push(n);
+            }
+          }
+          expect(inconsistent).toEqual([answerOf(q)]);
+          expect(coincident).toHaveLength(1);
+          if (!typed) {
+            expect(q.answer).toBe(String(position));
+            const options = q.choices.map(numeric);
+            expect(new Set(options).size).toBe(4);
+            expect(options.every(Number.isInteger)).toBe(true);
+            expect(options).toContain(coincident[0]);
+            expect(answerOf(q)).toBeGreaterThan(Math.min(...options));
+            expect(answerOf(q)).toBeLessThan(Math.max(...options));
+          }
+        }
+        expect(before).toEqual(snapshot);
+      }
+  });
+  it("uses error-derived infinite-system choices with options on both sides of the key", () => {
+    const f = freshMultiStepFamilies().find((f) => f.id === "infinite-system-sum")!;
+    const shape = familyShape("multi-infinite-system-sum", 0, "advanced", f.make);
+    for (let seed = 1; seed <= 150; seed++) {
+      const before = shape.make(seed * 31, "advanced", false)!;
+      const [p, b, c, scaled] = before.prompt.match(/\d+/g)!.map(Number) as [
+        number,
+        number,
+        number,
+        number,
+      ];
+      const scale = scaled / b;
+      for (const position of [0, 1, 2, 3]) {
+        const correct = before.choices[Number(before.answer)]!;
+        const choices = before.choices.filter((_, i) => i !== Number(before.answer));
+        choices.splice(position, 0, correct);
+        const selected = { ...before, choices, answer: String(position) };
+        const q = mathDemandV18(selected);
+        expect({ ...q, choices: selected.choices }).toEqual(selected);
+        expect(answerOf(q)).toBe(scale * (p + c));
+        expect(q.choices.filter((_, i) => i !== position).map(numeric)).toEqual([
+          scale * p,
+          scale * (p + b + c),
+          p === c ? p : scale * c,
+        ]);
+        expect(new Set(q.choices).size).toBe(4);
+        expect(q.choices.map(numeric).every(Number.isInteger)).toBe(true);
+        expect(answerOf(q)).toBeGreaterThan(Math.min(...q.choices.map(numeric)));
+        expect(answerOf(q)).toBeLessThan(Math.max(...q.choices.map(numeric)));
+      }
+    }
+  });
   it("relabels routine ratio-linear and parallel-chord variants only after selection", () => {
     const variants = buildMathVariants().filter((q) =>
       /variant-math-(ratio-linear|parallel-chords)-/.test(q.id),
