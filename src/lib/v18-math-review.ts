@@ -14,6 +14,10 @@ export const V18_MATH_STRENGTHENED = [
 export const V18_MATH_STANDARD = [
   "variant-math-ratio-linear-",
   "variant-math-parallel-chords-",
+  "multi-complementary-trig",
+  "v6-chord-radius",
+  "v10-least-integer-fractions",
+  "v11-intercept-ratio",
 ] as const;
 
 /** Runs after selection and the older demand passes. Never changes the selected family or its id. */
