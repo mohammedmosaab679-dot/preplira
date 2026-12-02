@@ -181,7 +181,7 @@ const literary: V8Row[] = [
     "Which choice best describes the overall structure of the text?",
     "It describes careful preparations based on a prediction, then shows the prediction failing without ending the family’s reliance on it.",
     "It describes careful preparations based on a prediction, then shows the family deciding to stop relying on such predictions from now on.",
-    "It describes a family’s preparations for winter, then explains how a mild winter left the family short of food and firewood.",
+    "It describes a family’s preparations for winter, then explains how a mild winter left the family short of both food and firewood by spring.",
     "It describes careful preparations based on a prediction, then shows the prediction proving correct late in the winter after all.",
     "The family prepares for the predicted hard winter, the winter stays mild, and Mr. Kowalski returns the almanac to its place for next year. He does not give it up, nothing runs short, and the prediction never comes true.",
   ],
