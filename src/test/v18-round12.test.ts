@@ -4,13 +4,16 @@ import { V18_INTERDEPENDENT_ENGLISH } from "@/lib/v18-interdependent-english";
 
 const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
-describe("v18 round 12 English: findings that each rule out a different rival", () => {
-  it("pins the proposed advanced labels and keys", () => {
+describe("v18 round 12 English: reviewed demand and answer validity", () => {
+  // Review: totals plus subgroup rates already imply the enrollment shift; the portrait
+  // needs only a straightforward date interval; the bird key still wins without the
+  // learning-window sentence; the wolf traps add claims neither finding establishes.
+  it("pins the reviewed standard labels and unchanged keys", () => {
     expect(V18_INTERDEPENDENT_ENGLISH.map((q) => [q.id, q.difficulty, q.answer])).toEqual([
-      ["v18-interdependent-inference-0", "advanced", "1"],
-      ["v18-interdependent-inference-1", "advanced", "0"],
-      ["v18-interdependent-evidence-text-2", "advanced", "3"],
-      ["v18-interdependent-cross-text-3", "advanced", "2"],
+      ["v18-interdependent-inference-0", "standard", "1"],
+      ["v18-interdependent-inference-1", "standard", "0"],
+      ["v18-interdependent-evidence-text-2", "standard", "3"],
+      ["v18-interdependent-cross-text-3", "standard", "2"],
     ]);
     expect(V18_INTERDEPENDENT_ENGLISH.map((q) => q.choices[Number(q.answer)])).toEqual([
       "more likely reflects a change in which students took the course than a failure of the tutoring to help the students in it.",
