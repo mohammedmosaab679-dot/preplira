@@ -117,7 +117,7 @@ const data: DataRow[] = [
       ["Drug A", "45 of 50", "15 of 50", "60 of 100"],
       ["Drug B", "18 of 20", "24 of 80", "42 of 100"],
     ),
-    "A hospital compared two drugs for the same illness. Because 60 of 100 patients given drug A recovered within a week but only 42 of 100 given drug B did, an administrator proposed using only drug A. A physician objected that the comparison was misleading, because the two drugs had not been given to similar patients.",
+    "A hospital compared two drugs for the same illness, using records that classify each patient’s case as mild or severe at admission. Because 60 of 100 patients given drug A recovered within a week but only 42 of 100 given drug B did, an administrator proposed using only drug A. A physician objected that the comparison was misleading, because the two drugs had not been given to similar patients.",
     "Which choice best describes data from the table that support the physician's objection?",
     "Drug B was given mostly to severe cases, and within each kind of case the two drugs had the same rate of recovery.",
     "Drug A was given to 100 patients and drug B to 100 patients, and more patients recovered with drug A than with drug B.",
