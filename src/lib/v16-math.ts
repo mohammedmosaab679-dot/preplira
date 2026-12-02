@@ -279,7 +279,7 @@ export const V16_MATH: ShapeFamily[] = [
     const delay = r.int(1, 3),
       initial = b * 2 ** (t + delay);
     return Q(
-      `An app launched with ${grouped(initial)} users, and its number of users doubles each month. A second app launched ${delay} months later with ${b} users, and its number of users quadruples each month. How many months after the second app's launch will it have half as many users as the first app?`,
+      `An app launched with ${grouped(initial)} users, and its number of users doubles each month. A second app launched ${delay} ${delay === 1 ? "month" : "months"} later with ${b} users, and its number of users quadruples each month. How many months after the second app's launch will it have half as many users as the first app?`,
       t + 2 * delay - 1,
       W(t + 2 * delay - 1, [t - 1, t + 2 * delay, t + 2 * delay + 1]),
       `If x months have passed since the second launch, the first app has ${initial}(2)^(x + ${delay}) users. Thus ${b}(4)^x = ${initial}(2)^(x + ${delay})/2 gives 2^x = 2^${t + 2 * delay - 1}, so x = ${t + 2 * delay - 1}.`,
@@ -292,7 +292,7 @@ export const V16_MATH: ShapeFamily[] = [
     const per = 60 / m;
     const right = `${p}(${2 ** per})^h`;
     return Q(
-      `The number of bacteria in a sample doubles at a constant time interval. At 10:00 a.m. the sample contains ${p * 2} bacteria, and at ${m === 10 ? "10:20" : m === 15 ? "10:30" : m === 20 ? "10:40" : "11:00"} a.m. it contains ${p * 8} bacteria. Which expression gives the number of bacteria h hours after the sample contained ${p} bacteria?`,
+      `The number of bacteria in a sample doubles at a constant time interval. At 10:00 a.m. the sample contains ${grouped(p * 2)} bacteria, and at ${m === 10 ? "10:20" : m === 15 ? "10:30" : m === 20 ? "10:40" : "11:00"} a.m. it contains ${grouped(p * 8)} bacteria. Which expression gives the number of bacteria h hours after the sample contained ${p} bacteria?`,
       right,
       [`${p}(2)^h`, `${p}(2)^(${m}h)`, `${p}(${per})(2)^h`],
       `The count increases by a factor of ${p * 8}/${p * 2} = 4 in ${2 * m} minutes, so two doublings take ${2 * m} minutes. One doubling takes ${m} minutes, giving 60/${m} = ${per} doublings per hour. Starting at ${p}, the count is ${p}(2)^(${per}h) = ${right}.`,
@@ -364,7 +364,7 @@ export const V16_MATH: ShapeFamily[] = [
       total = (hi - lo) * m,
       cheap = (hi - price) * m;
     return Q(
-      `A café makes ${total} pounds of a uniform blend using coffee worth $${lo} per pound and coffee worth $${hi} per pound. Half of the blend is sold and replaced with the same weight of the $${hi} coffee. The resulting blend is worth $${(price + hi) / 2} per pound. How many pounds of the $${lo} coffee were in the original blend?`,
+      `A café makes ${total} pounds of a uniform blend using coffee worth $${lo} per pound and coffee worth $${hi} per pound. Half of the blend is sold and replaced with the same weight of the $${hi} coffee. The resulting blend is worth $${((price + hi) / 2).toFixed((price + hi) % 2 ? 2 : 0)} per pound. How many pounds of the $${lo} coffee were in the original blend?`,
       cheap,
       W(cheap, [cheap - m, cheap + m, total - cheap]),
       `If the original blend was worth v dollars per pound, (v + ${hi})/2 = ${(price + hi) / 2}, so v = ${price}. Then ${lo}c + ${hi}(${total} − c) = ${price}(${total}) gives ${hi - lo}c = ${hi * total - price * total}, so c = ${cheap}.`,

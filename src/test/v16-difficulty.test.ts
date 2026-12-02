@@ -51,7 +51,7 @@ describe("v16 difficulty review", () => {
           const m = /V\(t\) = (\d+).*value was \$(\d+)/.exec(text)!;
           expected = 100 * (1 - Number(m[2]) / Number(m[1]));
         } else if (name === "doubling-meets-quadrupling") {
-          const m = /with (\d+) users.*launched (\d+) months later with (\d+) users/.exec(text)!;
+          const m = /with (\d+) users.*launched (\d+) months? later with (\d+) users/.exec(text)!;
           expected = Math.log2(Number(m[1]) / Number(m[3])) + Number(m[2]) - 1;
         } else if (name === "app-growth-form") {
           const m =
