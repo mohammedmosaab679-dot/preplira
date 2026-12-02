@@ -148,7 +148,7 @@ const literary: V8Row[] = [
     "Which choice best describes the overall structure of the text?",
     "It presents a common view of the ferry, then describes a recurring situation in which that view no longer holds.",
     "It presents a common view of the ferry, then argues that the view is mistaken because the ferry is busy all year.",
-    "It describes the ferry’s history, then explains why the town closes the bridge downstream each spring.",
+    "It describes the ferry’s long history, then explains why the town closes the bridge downstream every spring.",
     "It presents a common view of the ferry, then shows that the ferryman himself shares that view of his work.",
     "The guidebook’s description is granted for most of the year, then the spring floods make the ferry essential. The view is limited, not refuted for the whole year; the bridge closing is not explained; Abel’s view is never given.",
   ],
