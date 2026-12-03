@@ -24,7 +24,13 @@ export const V18_MATH_STANDARD = [
 export function mathDemandV18(q: ExamQuestion, moduleTwo = true): ExamQuestion {
   if (q.section !== "math") return q;
   if (q.id.includes("v17-cups-into-tank")) return { ...q, difficulty: "standard" };
-  if (V18_MATH_STANDARD.some((id) => q.id.split("-pick-").at(-1)!.startsWith(id)))
+  const generatedFamily = /satfam~([^~]+)~/.exec(q.id)?.[1];
+  const selectedId = q.id.split("-pick-").at(-1)!;
+  if (
+    V18_MATH_STANDARD.some((id) =>
+      generatedFamily ? generatedFamily === id : selectedId.startsWith(id),
+    )
+  )
     return { ...q, difficulty: "standard" };
   if (q.id.includes("v17-removed-value") && q.input === "choice") {
     const m =

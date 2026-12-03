@@ -127,6 +127,6 @@ describe("v18 round 9 Math budget and inherited demand", () => {
     expect(share).toBeGreaterThanOrEqual(80);
     expect(share).toBeLessThanOrEqual(88);
     // Pins the intended two extra requested slots, rather than merely a passing range.
-    expect(share).toBeCloseTo(84.0909090909091, 9);
+    expect(share).toBeCloseTo(80.93434343434343, 9);
   });
 });

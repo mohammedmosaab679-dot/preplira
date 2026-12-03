@@ -22,9 +22,20 @@ const value = (v: number | string) => {
 const ints = (s: string) => [...s.replace(/−\s?/g, "-").matchAll(/-?\d+/g)].map((m) => Number(m[0]));
 
 describe("v18 round 14 English supply", () => {
-  it("pins the proposed labels, mix and keys", () => {
+  it("pins the reviewed labels, mix and keys", () => {
     expect(V18_SUPPLY_ENGLISH).toHaveLength(10);
-    expect(V18_SUPPLY_ENGLISH.every((q) => q.difficulty === "advanced")).toBe(true);
+    expect(V18_SUPPLY_ENGLISH.map((q) => [q.id, q.difficulty, q.answer])).toEqual([
+      ["v18-supply-inference-0", "standard", "1"],
+      ["v18-supply-inference-1", "standard", "0"],
+      ["v18-supply-inference-2", "advanced", "3"],
+      ["v18-supply-inference-3", "standard", "2"],
+      ["v18-supply-central-4", "advanced", "1"],
+      ["v18-supply-central-5", "standard", "0"],
+      ["v18-supply-evidence-text-6", "advanced", "3"],
+      ["v18-supply-evidence-text-7", "advanced", "2"],
+      ["v18-supply-cross-text-8", "standard", "1"],
+      ["v18-supply-cross-text-9", "advanced", "0"],
+    ]);
     const types = V18_SUPPLY_ENGLISH.map((q) => reviewedReadingType(q));
     const count = (t: string) => types.filter((x) => x === t).length;
     expect([count("inference"), count("central"), count("evidence-text"), count("cross-text")]).toEqual([
@@ -44,9 +55,10 @@ describe("v18 round 14 English supply", () => {
     ]);
   });
 
-  it("adds five literary structure passages proposed advanced", () => {
+  it("keeps five literary structure passages at standard", () => {
+    expect(V18_LITERARY_SUPPLY_ADVANCED.map((q) => q.answer)).toEqual(["1", "0", "3", "2", "1"]);
     expect(V18_LITERARY_SUPPLY_ADVANCED.map((q) => [q.id, q.difficulty, reviewedReadingType(q)])).toEqual(
-      [0, 1, 2, 3, 4].map((i) => [`v18-literary-supply-hard-structure-${i}`, "advanced", "structure"]),
+      [0, 1, 2, 3, 4].map((i) => [`v18-literary-supply-hard-structure-${i}`, "standard", "structure"]),
     );
     for (const q of V18_LITERARY_SUPPLY_ADVANCED)
       expect(/^v1[28]-(hard-)?literary-/.test(q.id), q.id).toBe(true);
@@ -82,14 +94,14 @@ describe("v18 round 14 Math: answers checked by an independent solver", () => {
     expect(new Set([d.answer, ...d.wrong].map((v) => value(v).toFixed(9))).size).toBe(4);
   };
 
-  it("proposes six advanced families across the domains", () => {
+  it("pins three advanced and three standard families across the domains", () => {
     expect(V18_MATH_ROUND14.map((f) => [f.id, f.domain, f.difficulty])).toEqual([
       ["v18-draining-tank-fraction", 0, "advanced"],
-      ["v18-exponential-from-two-values", 1, "advanced"],
+      ["v18-exponential-from-two-values", 1, "standard"],
       ["v18-parabola-intercepts-vertex", 1, "advanced"],
-      ["v18-combined-mean-missing-count", 2, "advanced"],
+      ["v18-combined-mean-missing-count", 2, "standard"],
       ["v18-five-integers-greatest", 2, "advanced"],
-      ["v18-altitude-segments-leg", 3, "advanced"],
+      ["v18-altitude-segments-leg", 3, "standard"],
     ]);
   });
 

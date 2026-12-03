@@ -7,8 +7,9 @@ import { v13Wrong } from "./v13-math-context";
  * review accepted. Each builds a model or recovers a hidden quantity before the asked value
  * follows: a linear model from two readings, an exponential base from two values, a parabola's
  * scale from its intercepts, a group size from a combined mean, the extreme member of a
- * constrained data set, and a leg from the segments an altitude makes. Labels are proposals for
- * the difficulty review. A version that fails its own check is thrown out.
+ * constrained data set, and a leg from the segments an altitude makes. Round 14 review retains
+ * three advanced families and three standard families. A version that fails its own check is
+ * thrown out.
  */
 const H = (
   id: string,
@@ -44,7 +45,7 @@ export const V18_MATH_ROUND14: ShapeFamily[] = [
     );
   }),
   // f(3)/f(1) = b², so b and then a = f(0) follow.
-  H("exponential-from-two-values", 1, "a", (r) => {
+  H("exponential-from-two-values", 1, "s", (r) => {
     const a = r.pick([2, 3, 4, 5, 6, 8] as const),
       b = r.pick([2, 3, 4] as const),
       far = r.pick([3, 4] as const);
@@ -75,7 +76,7 @@ export const V18_MATH_ROUND14: ShapeFamily[] = [
     );
   }),
   // a(x − z) = b(z − y): the two sections balance around the combined mean.
-  H("combined-mean-missing-count", 2, "a", (r) => {
+  H("combined-mean-missing-count", 2, "s", (r) => {
     const a = r.pick([12, 15, 16, 18, 20, 24, 30] as const),
       z = r.int(70, 84),
       d1 = r.int(2, 8),
@@ -105,7 +106,7 @@ export const V18_MATH_ROUND14: ShapeFamily[] = [
     );
   }),
   // Triangles ACD and ABC are similar, so AC² = AD × AB.
-  H("altitude-segments-leg", 3, "a", (r) => {
+  H("altitude-segments-leg", 3, "s", (r) => {
     const [p0, q0] = r.pick([
       [9, 16],
       [16, 9],
