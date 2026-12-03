@@ -296,7 +296,8 @@ describe("Dated international practice", () => {
     const newText = new Set<string>();
     expect(datedFormTitle(DATED_PRACTICE_FORMS[0])).toBe("August 2025(original)Int");
     for (const form of TIMED_DATED_FORMS) {
-      const exam = finish(createDatedPracticeExam(form.id, 0));
+      // First editions: the December second edition is a fixed form tested in december-forecast.test.ts.
+      const exam = finish(createDatedPracticeExam(form.id, 0, true, true, false));
       const questions = examQuestions(exam);
       expect([0, 1, 3, 4].map((stage) => exam.modules[stage]?.length)).toEqual([27, 27, 22, 22]);
       expect(new Set(questions.map((q) => q.id)).size).toBe(98);

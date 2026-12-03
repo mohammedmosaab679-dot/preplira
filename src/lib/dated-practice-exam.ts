@@ -18,7 +18,7 @@ import { V18_COPIES_ENGLISH } from "./v18-copies-english";
 import { V18_MATH_ROUND13 } from "./v18-math-round13";
 import { V18_MATH_ROUND14 } from "./v18-math-round14";
 import { moduleRotationKey, varyReadingModule } from "./exam-module-rotation";
-import { createFreeExam, type ExamState } from "./exam-engine";
+import { createFreeExam, prepareRealisticExam, type ExamState } from "./exam-engine";
 import { HARD_READING_QUESTIONS } from "./extended-reading";
 
 const FIRST_DATED_SEED = 1_500_000_000;
@@ -144,40 +144,46 @@ export function createDatedPracticeExam(
   };
 }
 
+
 /**
  * December 2026 forecast, second edition (reports/December 2026 SAT test patterns.md).
- * A fixed form, the same for every student. Compared with the first edition it:
- *  - keeps every Reading and Writing passage within the official 25-150 words;
- *  - fills hard Module 2's reading block with questions the difficulty review accepted as advanced,
- *    weighted toward the types test-takers report as hardest (inferences, textual and data
- *    evidence), with one cross-text pair, in the official domain order;
- *  - removes repeated Math structures and adds the most-reported hard quadratic pattern (a
- *    parameter fixed by a double root and a stated range) and a piecewise model, while keeping
- *    hard Math Module 2 lighter than the regular hard module, as fall 2026 reports describe.
- * The first edition keeps its own seed, so attempts started on it still regenerate exactly.
+ * A fixed form, the same for every student. It starts from the first edition put through the v18
+ * realism pass (so every slot carries v18-quality questions and official passage lengths), then:
+ *  - fills hard Reading and Writing Module 2's reading slots, in official domain order, with
+ *    questions the difficulty review accepted as advanced, weighted toward the types test-takers
+ *    report as hardest (three inferences, two textual-evidence items), keeping the realism pass's
+ *    cross-text pair and two data items;
+ *  - adds the most-reported hard quadratic pattern (a parameter fixed by a double root and a stated
+ *    range) and swaps two hard Math Module 2 items for strong standard ones, so hard Math is lighter
+ *    than the regular hard module, as fall 2026 reports describe; no Math structure repeats.
+ * The result is marked as already realistic, so neither the start screen nor grading runs the
+ * realism pass on it again. The first edition keeps its own seeds and still regenerates exactly.
  */
 export const FORECAST_SECOND_EDITION_SEED = 1_502_000_000;
 
-const FORECAST_READING_IDS = {
-  structure: ["v18-copies-structure-6", "v18-final-structure-3", "v18-copies-structure-19"],
-  central: ["v18-supply4-central-9"],
-  evidenceText: ["v18-exemplar-evidence-text-2", "v18-supply-evidence-text-6"],
-  inference: ["v18-supply2-inference-0", "v18-supply3-inference-2", "v18-exemplar-inference-4"],
-};
+const READING_TYPES = new Set([
+  "structure",
+  "cross-text",
+  "central",
+  "evidence-text",
+  "evidence-data",
+  "inference",
+]);
 
 /**
- * The owner's standard keeps hard Module 2 reading long (see LONG_EXAM_PASSAGE_WORDS), while the
+ * The owner's standard keeps hard Module 2 reading long (LONG_EXAM_PASSAGE_WORDS), while the
  * official limit is 150 words. These December-only copies add one neutral context sentence so each
- * passage lands between 130 and 150 words; the evidence, choices and keys are unchanged. The shared
- * v18 items stay as they are (their fingerprint is released).
+ * passage lands between 130 and 150 words; evidence, choices and keys are unchanged. The shared v18
+ * items stay as they are, because v18's fingerprint is released.
  */
 const FORECAST_CONTEXT: Record<string, (passage: string) => string> = {
-  "v18-copies-structure-6": (p) =>
-    "The league has recognized official statistics since its founding in 1901, but its earliest records survive only in the newspapers that covered its games. " + p,
   "v18-final-structure-3": (p) =>
     "The sonatas, written over a period of twelve years, are among the composer’s most frequently performed works. " + p,
-  "v18-copies-structure-19": (p) =>
-    "Such a catalog helps engineers estimate how often strong earthquakes recur in the region, which in turn shapes the building codes its cities adopt for new hospitals, schools, and bridges. " + p,
+  "v18-supply4-cross-text-7": (p) =>
+    p.replace(
+      "Ridgeway serves about 9,000 students in twelve schools.",
+      "Ridgeway serves about 9,000 students in twelve schools and adopted the curriculum in all of them in the same year.",
+    ),
   "v18-supply4-central-9": (p) =>
     "Estimating the populations of ancient cities is difficult, because few kept records of how many people lived in them, so archaeologists usually have to work from the physical remains of their buildings and streets. " + p,
   "v18-exemplar-evidence-text-2": (p) =>
@@ -193,24 +199,12 @@ const FORECAST_CONTEXT: Record<string, (passage: string) => string> = {
       "over nearly a century.",
       "over nearly a century. Most of these lawsuits were heard in the town’s small commercial court.",
     ),
-  "dated-rw-6-1": (p) =>
-    p
-      .replace(
-        "tested three hull designs.",
-        "tested three hull designs. Each of the three designs was run fifty times along a straight course in an indoor tank, where the water was kept still and no wind reached the hulls.",
-      )
-      .replace(
-        "recommended it for use on calm lakes.",
-        "recommended it for use on calm lakes. The team noted that the narrow hull also used the least battery power per run in every trial.",
-      )
-      .replace(
-        "tested the same designs outdoors.",
-        "tested the same designs outdoors, over a week on a large reservoir where the wind usually rises sharply around midday.",
-      ),
 };
 
+const baseId = (id: string) => id.replace(/^realism-v\d+-\d-\d+-pick-/, "");
+
 const withForecastContext = (q: ExamQuestion): ExamQuestion => {
-  const extend = FORECAST_CONTEXT[q.id];
+  const extend = FORECAST_CONTEXT[baseId(q.id)];
   if (!extend) return q;
   const passage = extend(q.passage);
   if (passage === q.passage) throw new Error(`December forecast: context did not apply to ${q.id}`);
@@ -241,77 +235,67 @@ function forecastFamily(id: string, input: ExamQuestion["input"], salt: number):
 }
 
 export function createDecemberForecastExam(now = Date.now()): ExamState {
-  const first = createDatedPracticeExam(DECEMBER_FORECAST_FORM.id, now, true, false, false);
+  const firstEdition = createDatedPracticeExam(DECEMBER_FORECAST_FORM.id, now, true, false, false);
+  const { variedModules: _unused, ...plain } = firstEdition;
+  const base = prepareRealisticExam({ ...plain, seed: FORECAST_SECOND_EDITION_SEED }, 18);
   const supply = forecastSupply();
-  const pick = (ids: readonly string[]) =>
+  const pick = (...ids: string[]) =>
     ids.map((id) => {
       const q = supply.get(id);
       if (!q) throw new Error(`December forecast: missing ${id}`);
       return q;
     });
 
-  // Reading and Writing Module 2: the reading block in official order (Craft and Structure, then
-  // Information and Ideas). The first edition's cross-text pair and two data items stay.
-  const reading = [...first.modules[1]!];
-  const block = reading.flatMap((q, slot) => (englishQuestionOrder(q) === 1 ? [slot] : []));
+  // Reading and Writing Module 2: the reading slots in official order (Craft and Structure, then
+  // Information and Ideas).
+  const reading = [...base.modules[1]!];
+  const slots = reading.flatMap((q, slot) => (READING_TYPES.has(reviewedReadingType(q)) ? [slot] : []));
   const kept = (type: string, count: number) =>
-    reading.filter((q) => englishQuestionOrder(q) === 1 && reviewedReadingType(q) === type).slice(0, count);
+    reading.filter((q) => reviewedReadingType(q) === type).slice(0, count);
   const ordered = [
-    ...pick(FORECAST_READING_IDS.structure),
+    ...pick("v18-final-structure-3"),
     ...kept("cross-text", 1),
-    ...pick(FORECAST_READING_IDS.central),
-    ...pick(FORECAST_READING_IDS.evidenceText),
+    ...pick("v18-supply4-central-9", "v18-exemplar-evidence-text-2", "v18-supply-evidence-text-6"),
     ...kept("evidence-data", 2),
-    ...pick(FORECAST_READING_IDS.inference),
+    ...pick("v18-supply2-inference-0", "v18-supply3-inference-2", "v18-exemplar-inference-4"),
   ];
-  if (ordered.length !== block.length)
-    throw new Error(`December forecast: ${ordered.length} reading items for ${block.length} slots`);
-  block.forEach((slot, index) => {
+  if (ordered.length !== slots.length)
+    throw new Error(`December forecast: ${ordered.length} reading items for ${slots.length} slots`);
+  slots.forEach((slot, index) => {
     reading[slot] = withForecastContext(ordered[index]!);
   });
 
-  // Math: replace any structure that repeats within the test, then add the discriminant pattern.
-  const mathOne = [...first.modules[3]!];
-  const mathTwo = [...first.modules[4]!];
-  // Repeats inside Module 1 get standard families; the first repeat in Module 2 gets a hard Algebra
-  // family; any further Module 2 repeat keeps its hard version and replaces its Module 1 twin
-  // instead, so the hard module keeps its Algebra and no scenario appears twice in one module.
-  const firstModuleFixes = ["combined-mean-missing-count", "exponential-from-two-values"];
-  const secondModuleFixes = ["draining-tank-fraction"];
-  const twinFixes = ["allowance-plan-crossing"];
+  // Math Module 2: the discriminant pattern on the first hard Advanced Math slot, and two hard items
+  // traded for strong standard ones. Accepted model families stay.
+  const mathOne = [...base.modules[3]!];
+  const mathTwo = [...base.modules[4]!];
   let salt = 0;
-  const seenOne = new Map<string, number>();
-  mathOne.forEach((q, slot) => {
-    if (seenOne.has(mathShapeKey(q)) && firstModuleFixes.length)
-      mathOne[slot] = forecastFamily(firstModuleFixes.shift()!, q.input, salt++);
-    seenOne.set(mathShapeKey(mathOne[slot]!), slot);
-  });
-  const seenTwo = new Set<string>();
+  const swap = (domain: RegExp, family: string) => {
+    const slot = mathTwo.findIndex(
+      (q) => q.difficulty === "advanced" && domain.test(q.skill) && !mathShapeKey(q).startsWith("v18-"),
+    );
+    if (slot < 0) throw new Error(`December forecast: no slot for ${family}`);
+    mathTwo[slot] = forecastFamily(family, mathTwo[slot]!.input, salt++);
+  };
+  swap(/advanced/i, "double-root-parameter-range");
+  swap(/problem-solving|data/i, "combined-mean-missing-count");
+  swap(/geometry|trigonometry/i, "altitude-segments-leg");
+  // Any structure that also appears in Module 1 is replaced, so nothing repeats within the test.
+  const firstKeys = new Set(mathOne.map(mathShapeKey));
   mathTwo.forEach((q, slot) => {
-    const key = mathShapeKey(q);
-    const twin = seenOne.get(key);
-    if (seenTwo.has(key) || (twin !== undefined && secondModuleFixes.length)) {
-      mathTwo[slot] = forecastFamily(secondModuleFixes.shift() ?? twinFixes[0]!, q.input, salt++);
-    } else if (twin !== undefined && twinFixes.length) {
-      mathOne[twin] = forecastFamily(twinFixes.shift()!, mathOne[twin]!.input, salt++);
-    }
-    seenTwo.add(mathShapeKey(mathTwo[slot]!));
+    if (firstKeys.has(mathShapeKey(q))) mathTwo[slot] = forecastFamily("draining-tank-fraction", q.input, salt++);
   });
-  const quadratic = mathTwo.findIndex(
-    (q) => q.difficulty === "standard" && /advanced/i.test(q.skill) && q.input === "choice",
-  );
-  if (quadratic >= 0) mathTwo[quadratic] = forecastFamily("double-root-parameter-range", "choice", salt++);
-  mathOne.sort((a, b) => difficulty[a.difficulty] - difficulty[b.difficulty]);
   mathTwo.sort((a, b) => difficulty[a.difficulty] - difficulty[b.difficulty]);
 
-  const { variedModules: _unused, ...rest } = first;
   return {
-    ...rest,
-    modules: { ...first.modules, 1: reading, 3: mathOne, 4: mathTwo },
+    ...base,
+    modules: { ...base.modules, 1: reading, 3: mathOne, 4: mathTwo },
     datedForm: DECEMBER_FORECAST_FORM.id,
     seed: FORECAST_SECOND_EDITION_SEED,
+    realistic: 18,
   };
 }
+
 
 export function datedExamFromSeed(mode: string, seed: number, variedModules = true) {
   if (mode !== "full") return undefined;

@@ -39,7 +39,8 @@ describe("Module rotation", { timeout: 120000 }, () => {
     const catalogs = exams[0]!.map((_, index) => exams.map((set) => set[index]!));
     for (const catalog of [
       ...catalogs,
-      TIMED_DATED_FORMS.map((form) => createDatedPracticeExam(form.id)),
+      // First editions rotate; the December second edition is fixed (december-forecast.test.ts).
+      TIMED_DATED_FORMS.map((form) => createDatedPracticeExam(form.id, Date.now(), true, true, false)),
     ]) {
       const boundaries = new Set<number>();
       const lengths = new Set<number>();
