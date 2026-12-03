@@ -59,7 +59,7 @@ export const datedFormTitle = (form: PracticeForm) =>
 
 export const datedFormNotice = (form: PracticeForm) =>
   form.id === DECEMBER_FORECAST_FORM.id
-    ? "Free unofficial practice forecast for December 5, 2026. The questions are original practice."
+    ? "Free unofficial practice for December 5, 2026, modeled on College Board's published SAT format and recent test-taker reports. All questions are original; it does not predict or reproduce actual test questions. Not affiliated with or endorsed by College Board. SAT is a trademark of College Board."
     : DATED_PRACTICE_NOTICE;
 
 type ReadingSpec = [

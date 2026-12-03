@@ -1,10 +1,22 @@
 import { englishQuestionOrder, type ExamQuestion } from "./exam-bank";
 import {
+  DECEMBER_FORECAST_FORM,
   TIMED_DATED_FORMS,
   datedMath,
   datedReading,
   type DatedFormId,
 } from "./dated-practice-content";
+import { reviewedReadingType } from "./exam-selection";
+import { familyShape, mathShapeKey } from "./math-shapes";
+import { V18_EXEMPLAR_ENGLISH } from "./v18-exemplar-english";
+import { V18_SUPPLY_ENGLISH } from "./v18-supply-english";
+import { V18_SUPPLY2_ENGLISH } from "./v18-supply2-english";
+import { V18_SUPPLY3_ENGLISH } from "./v18-supply3-english";
+import { V18_SUPPLY4_ENGLISH } from "./v18-supply4-english";
+import { V18_FINAL_ENGLISH } from "./v18-final-english";
+import { V18_COPIES_ENGLISH } from "./v18-copies-english";
+import { V18_MATH_ROUND13 } from "./v18-math-round13";
+import { V18_MATH_ROUND14 } from "./v18-math-round14";
 import { moduleRotationKey, varyReadingModule } from "./exam-module-rotation";
 import { createFreeExam, type ExamState } from "./exam-engine";
 import { HARD_READING_QUESTIONS } from "./extended-reading";
@@ -40,7 +52,10 @@ export function createDatedPracticeExam(
   now = Date.now(),
   reviewed = true,
   variedModules = true,
+  secondEdition = true,
 ): ExamState {
+  if (paper === DECEMBER_FORECAST_FORM.id && reviewed && secondEdition)
+    return createDecemberForecastExam(now);
   const index = TIMED_DATED_FORMS.findIndex((form) => form.id === paper);
   const form = TIMED_DATED_FORMS[index]!;
   const base = createFreeExam("full", form.base, now, false);
@@ -129,11 +144,181 @@ export function createDatedPracticeExam(
   };
 }
 
+/**
+ * December 2026 forecast, second edition (reports/December 2026 SAT test patterns.md).
+ * A fixed form, the same for every student. Compared with the first edition it:
+ *  - keeps every Reading and Writing passage within the official 25-150 words;
+ *  - fills hard Module 2's reading block with questions the difficulty review accepted as advanced,
+ *    weighted toward the types test-takers report as hardest (inferences, textual and data
+ *    evidence), with one cross-text pair, in the official domain order;
+ *  - removes repeated Math structures and adds the most-reported hard quadratic pattern (a
+ *    parameter fixed by a double root and a stated range) and a piecewise model, while keeping
+ *    hard Math Module 2 lighter than the regular hard module, as fall 2026 reports describe.
+ * The first edition keeps its own seed, so attempts started on it still regenerate exactly.
+ */
+export const FORECAST_SECOND_EDITION_SEED = 1_502_000_000;
+
+const FORECAST_READING_IDS = {
+  structure: ["v18-copies-structure-6", "v18-final-structure-3", "v18-copies-structure-19"],
+  central: ["v18-supply4-central-9"],
+  evidenceText: ["v18-exemplar-evidence-text-2", "v18-supply-evidence-text-6"],
+  inference: ["v18-supply2-inference-0", "v18-supply3-inference-2", "v18-exemplar-inference-4"],
+};
+
+/**
+ * The owner's standard keeps hard Module 2 reading long (see LONG_EXAM_PASSAGE_WORDS), while the
+ * official limit is 150 words. These December-only copies add one neutral context sentence so each
+ * passage lands between 130 and 150 words; the evidence, choices and keys are unchanged. The shared
+ * v18 items stay as they are (their fingerprint is released).
+ */
+const FORECAST_CONTEXT: Record<string, (passage: string) => string> = {
+  "v18-copies-structure-6": (p) =>
+    "The league has recognized official statistics since its founding in 1901, but its earliest records survive only in the newspapers that covered its games. " + p,
+  "v18-final-structure-3": (p) =>
+    "The sonatas, written over a period of twelve years, are among the composer’s most frequently performed works. " + p,
+  "v18-copies-structure-19": (p) =>
+    "Such a catalog helps engineers estimate how often strong earthquakes recur in the region, which in turn shapes the building codes its cities adopt for new hospitals, schools, and bridges. " + p,
+  "v18-supply4-central-9": (p) =>
+    "Estimating the populations of ancient cities is difficult, because few kept records of how many people lived in them, so archaeologists usually have to work from the physical remains of their buildings and streets. " + p,
+  "v18-exemplar-evidence-text-2": (p) =>
+    "The task, often called a flanker task, has been used in hundreds of studies of attention in both children and adults. " + p,
+  "v18-supply-evidence-text-6": (p) =>
+    "The school’s six-month program teaches web development, data analysis, and the basics of designing software for mobile devices, and most of its graduates take jobs at companies in nearby cities. " + p,
+  "v18-supply2-inference-0": (p) =>
+    "The condition is treatable but often causes no noticeable symptoms in its early stages. " + p,
+  "v18-supply3-inference-2": (p) =>
+    "The intersection joins two state highways at a four-way stop, and traffic through it has grown steadily since a large distribution center opened nearby in 2019. " + p,
+  "v18-exemplar-inference-4": (p) =>
+    p.replace(
+      "over nearly a century.",
+      "over nearly a century. Most of these lawsuits were heard in the town’s small commercial court.",
+    ),
+  "dated-rw-6-1": (p) =>
+    p
+      .replace(
+        "tested three hull designs.",
+        "tested three hull designs. Each of the three designs was run fifty times along a straight course in an indoor tank, where the water was kept still and no wind reached the hulls.",
+      )
+      .replace(
+        "recommended it for use on calm lakes.",
+        "recommended it for use on calm lakes. The team noted that the narrow hull also used the least battery power per run in every trial.",
+      )
+      .replace(
+        "tested the same designs outdoors.",
+        "tested the same designs outdoors, over a week on a large reservoir where the wind usually rises sharply around midday.",
+      ),
+};
+
+const withForecastContext = (q: ExamQuestion): ExamQuestion => {
+  const extend = FORECAST_CONTEXT[q.id];
+  if (!extend) return q;
+  const passage = extend(q.passage);
+  if (passage === q.passage) throw new Error(`December forecast: context did not apply to ${q.id}`);
+  return { ...q, id: `${q.id}-december`, passage };
+};
+
+const forecastSupply = () =>
+  new Map(
+    [
+      ...V18_EXEMPLAR_ENGLISH,
+      ...V18_SUPPLY_ENGLISH,
+      ...V18_SUPPLY2_ENGLISH,
+      ...V18_SUPPLY3_ENGLISH,
+      ...V18_SUPPLY4_ENGLISH,
+      ...V18_FINAL_ENGLISH,
+      ...V18_COPIES_ENGLISH,
+    ].map((q) => [q.id, q]),
+  );
+
+function forecastFamily(id: string, input: ExamQuestion["input"], salt: number): ExamQuestion {
+  const family = [...V18_MATH_ROUND13, ...V18_MATH_ROUND14].find((f) => f.id === `v18-${id}`)!;
+  const shape = familyShape(family.id, family.domain, family.difficulty, family.make);
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const made = shape.make(5_120_000 + salt * 101 + attempt, family.difficulty, input === "number");
+    if (made) return made;
+  }
+  throw new Error(`December forecast: ${id} produced no question`);
+}
+
+export function createDecemberForecastExam(now = Date.now()): ExamState {
+  const first = createDatedPracticeExam(DECEMBER_FORECAST_FORM.id, now, true, false, false);
+  const supply = forecastSupply();
+  const pick = (ids: readonly string[]) =>
+    ids.map((id) => {
+      const q = supply.get(id);
+      if (!q) throw new Error(`December forecast: missing ${id}`);
+      return q;
+    });
+
+  // Reading and Writing Module 2: the reading block in official order (Craft and Structure, then
+  // Information and Ideas). The first edition's cross-text pair and two data items stay.
+  const reading = [...first.modules[1]!];
+  const block = reading.flatMap((q, slot) => (englishQuestionOrder(q) === 1 ? [slot] : []));
+  const kept = (type: string, count: number) =>
+    reading.filter((q) => englishQuestionOrder(q) === 1 && reviewedReadingType(q) === type).slice(0, count);
+  const ordered = [
+    ...pick(FORECAST_READING_IDS.structure),
+    ...kept("cross-text", 1),
+    ...pick(FORECAST_READING_IDS.central),
+    ...pick(FORECAST_READING_IDS.evidenceText),
+    ...kept("evidence-data", 2),
+    ...pick(FORECAST_READING_IDS.inference),
+  ];
+  if (ordered.length !== block.length)
+    throw new Error(`December forecast: ${ordered.length} reading items for ${block.length} slots`);
+  block.forEach((slot, index) => {
+    reading[slot] = withForecastContext(ordered[index]!);
+  });
+
+  // Math: replace any structure that repeats within the test, then add the discriminant pattern.
+  const mathOne = [...first.modules[3]!];
+  const mathTwo = [...first.modules[4]!];
+  // Repeats inside Module 1 get standard families; the first repeat in Module 2 gets a hard Algebra
+  // family; any further Module 2 repeat keeps its hard version and replaces its Module 1 twin
+  // instead, so the hard module keeps its Algebra and no scenario appears twice in one module.
+  const firstModuleFixes = ["combined-mean-missing-count", "exponential-from-two-values"];
+  const secondModuleFixes = ["draining-tank-fraction"];
+  const twinFixes = ["allowance-plan-crossing"];
+  let salt = 0;
+  const seenOne = new Map<string, number>();
+  mathOne.forEach((q, slot) => {
+    if (seenOne.has(mathShapeKey(q)) && firstModuleFixes.length)
+      mathOne[slot] = forecastFamily(firstModuleFixes.shift()!, q.input, salt++);
+    seenOne.set(mathShapeKey(mathOne[slot]!), slot);
+  });
+  const seenTwo = new Set<string>();
+  mathTwo.forEach((q, slot) => {
+    const key = mathShapeKey(q);
+    const twin = seenOne.get(key);
+    if (seenTwo.has(key) || (twin !== undefined && secondModuleFixes.length)) {
+      mathTwo[slot] = forecastFamily(secondModuleFixes.shift() ?? twinFixes[0]!, q.input, salt++);
+    } else if (twin !== undefined && twinFixes.length) {
+      mathOne[twin] = forecastFamily(twinFixes.shift()!, mathOne[twin]!.input, salt++);
+    }
+    seenTwo.add(mathShapeKey(mathTwo[slot]!));
+  });
+  const quadratic = mathTwo.findIndex(
+    (q) => q.difficulty === "standard" && /advanced/i.test(q.skill) && q.input === "choice",
+  );
+  if (quadratic >= 0) mathTwo[quadratic] = forecastFamily("double-root-parameter-range", "choice", salt++);
+  mathOne.sort((a, b) => difficulty[a.difficulty] - difficulty[b.difficulty]);
+  mathTwo.sort((a, b) => difficulty[a.difficulty] - difficulty[b.difficulty]);
+
+  const { variedModules: _unused, ...rest } = first;
+  return {
+    ...rest,
+    modules: { ...first.modules, 1: reading, 3: mathOne, 4: mathTwo },
+    datedForm: DECEMBER_FORECAST_FORM.id,
+    seed: FORECAST_SECOND_EDITION_SEED,
+  };
+}
+
 export function datedExamFromSeed(mode: string, seed: number, variedModules = true) {
   if (mode !== "full") return undefined;
+  if (seed === FORECAST_SECOND_EDITION_SEED) return createDecemberForecastExam(0);
   const reviewed = seed >= FIRST_REVIEWED_DATED_SEED;
   const form = TIMED_DATED_FORMS[seed - (reviewed ? FIRST_REVIEWED_DATED_SEED : FIRST_DATED_SEED)];
-  return form ? createDatedPracticeExam(form.id, 0, reviewed, variedModules) : undefined;
+  return form ? createDatedPracticeExam(form.id, 0, reviewed, variedModules, false) : undefined;
 }
 
 // The packet and public recaps inform the skills. These scenarios and values are original.

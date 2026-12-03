@@ -60,6 +60,11 @@ function DecemberOutlook() {
             98 questions across four timed modules. Includes a harder second module in both
             subjects, worked solutions, and an estimated score.
           </p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            All questions are original practice modeled on College Board’s published format. They
+            do not predict or reproduce actual test questions. Not affiliated with or endorsed by
+            College Board. SAT is a trademark of College Board.
+          </p>
         </div>
         <Link
           to="/mock-exam"
@@ -96,10 +101,19 @@ function DecemberOutlook() {
       <section className="teacher-panel mt-6">
         <h2 className="font-display text-2xl">What the recent sittings suggest</h2>
         <p className="mt-3 text-sm leading-6">
-          October and November reports described time pressure on dense Reading & Writing passages
-          and multi-step Math questions. Students disagreed over which sitting felt harder. The
-          useful takeaway is to practice dense passages and a mixed set of late-module Math
-          questions with a timer.
+          In October and November, most students who posted about the test found the second Reading
+          & Writing module the hardest part: dense science passages, runs of graph and data
+          questions, less common vocabulary, and time pressure. Math reports were more mixed, and
+          many students found it easier than Reading & Writing. In the harder Math module, tutors
+          see more quadratics, such as finding a constant that gives exactly one solution, along
+          with circles, systems with no or infinitely many solutions, and multi-step word problems.
+        </p>
+        <p className="mt-3 text-sm leading-6">
+          This forecast follows that pattern. Its harder Reading & Writing module stresses
+          inference and evidence from text and data, with every passage kept within the official
+          25 to 150 words. Its harder Math module is a little lighter than our usual hard module but
+          still multi-step, with quadratic and modeling questions. No structure repeats within the
+          test.
         </p>
         <p className="mt-3 text-sm leading-6">
           The published format and domain mix are the strongest evidence. Student reports are
