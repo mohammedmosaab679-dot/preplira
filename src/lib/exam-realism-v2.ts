@@ -772,9 +772,12 @@ function recentlyUsed(
     return made;
   };
   // The end of the group before, rebuilt without a link of its own so that the chain stops there.
-  const linkedTests = version >= 14 && stage < 2 && carry && form - first < CARRIED ? CARRIED : 0;
+  // v18 English carries twelve tests across a group boundary, the window the repeat ceiling measures;
+  // with six, the seventh test of a group forgot the end of the group before.
+  const carried = version >= 18 ? 12 : CARRIED;
+  const linkedTests = version >= 14 && stage < 2 && carry && form - first < carried ? carried : 0;
   for (let i = 0; i < linkedTests; i++) {
-    const other = first - CARRIED + i;
+    const other = first - carried + i;
     if (other < 1) continue;
     const otherSeed = paper ? other * 104729 : other;
     for (const q of [
