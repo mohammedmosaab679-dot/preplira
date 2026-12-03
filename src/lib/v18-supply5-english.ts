@@ -16,7 +16,7 @@ const rows: V8Row[] = [
   [
     "structure",
     "a",
-    "In 1838 the naturalist Edmund Hale published a description of the song of the marsh warbler that ran to four pages. He recorded the song’s pitch against a tuning fork, timed its phrases with a pocket watch, and noted how it changed between dawn and dusk across two full summers. Later observers who used his account to identify warblers in the field often found that the birds they heard matched only half of it. Recordings made a century later showed that the birds Hale had studied belonged to two species that share the same marshes and look nearly identical, and that his four pages combined the songs of both.",
+    "In 1838 the naturalist Edmund Hale published a description of the song of the marsh warbler that ran to four pages. A clergyman by profession, he spent nearly every spring morning in the marshes near his parish. He recorded the song’s pitch against a tuning fork, timed its phrases with a pocket watch, and noted how it changed between dawn and dusk across two full summers. Later observers who used his account to identify warblers in the field often found that the birds they heard matched only half of it. Recordings made a century later showed that the birds Hale had studied belonged to two species that share the same marshes and look nearly identical, and that his four pages combined the songs of both.",
     "Which choice best describes the main purpose of the text?",
     "To show how a meticulous description could still mislead because it rested on an error about what was being described",
     "To argue that Hale’s methods of recording birdsong were too crude to produce a description that observers could rely on",

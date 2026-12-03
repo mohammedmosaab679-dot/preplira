@@ -16,7 +16,7 @@ const rows: V8Row[] = [
   [
     "inference",
     "a",
-    "A screening test for a rare blood condition correctly flags about 90 percent of people who have the condition. It also wrongly flags about 5 percent of people who do not have it. In one town, about 1 resident in 200 has the condition, and the town’s clinic has begun offering the test to every adult resident at routine checkups, regardless of symptoms. A doctor at the clinic warned colleagues that, given how uncommon the condition is in the town, they should be careful about what they tell residents whose results come back positive. The doctor’s warning suggests that, in this town, a positive result on its own ___",
+    "A screening test for a rare blood condition correctly flags about 90 percent of people who have the condition. It also wrongly flags about 5 percent of people who do not have it. In one town, about 1 resident in 200 has the condition, and the town’s clinic has begun offering the test, which is cheap and takes only a few minutes, to every adult resident at routine checkups, regardless of symptoms. A doctor at the clinic warned colleagues that, given how uncommon the condition is in the town, they should be careful about what they tell residents whose results come back positive. The doctor’s warning suggests that, in this town, a positive result on its own ___",
     INFER,
     "is more likely to come from a resident without the condition than from a resident who has it.",
     "means that the resident probably has the condition, since the test flags 90 percent of all cases.",
