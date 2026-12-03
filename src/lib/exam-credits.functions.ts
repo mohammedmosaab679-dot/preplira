@@ -11,7 +11,9 @@ export const claimExamCredits = createServerFn({ method: "POST" })
         seed: z.number().int().min(0).max(4294967295),
         adaptive: z.boolean(),
         startedAt: z.string().datetime(),
-        answers: z.record(z.string().max(60)).refine((a) => Object.keys(a).length <= 98),
+        answers: z
+          .record(z.string().max(256), z.string().max(60))
+          .refine((a) => Object.keys(a).length <= 98),
         questionIds: z.array(z.string().max(256)).min(44).max(98),
       })
       .parse(value),

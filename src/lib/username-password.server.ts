@@ -2,25 +2,8 @@ import { createClient } from "@supabase/supabase-js";
 import { getRequest, setResponseHeader } from "@tanstack/react-start/server";
 import { getPublicSupabaseConfig } from "@/integrations/supabase/client";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { AUTH_LIMITS, allowRequest } from "./rate-limit.server";
 import type { UsernamePasswordRequest } from "./username-password.functions";
-
-const signupBudget = new Map<string, number>();
-const windowMs = 10 * 60 * 1000;
-let resetsAt = 0;
-let signupCount = 0;
-
-function allowSignup(address: string, now: number) {
-  if (now >= resetsAt) {
-    resetsAt = now + windowMs;
-    signupBudget.clear();
-    signupCount = 0;
-  }
-  const count = signupBudget.get(address) ?? 0;
-  if (count >= 12 || signupCount >= 120) return false;
-  signupBudget.set(address, count + 1);
-  signupCount += 1;
-  return true;
-}
 
 export async function authenticateUsername(data: UsernamePasswordRequest) {
   const request = getRequest();
@@ -50,9 +33,23 @@ export async function authenticateUsername(data: UsernamePasswordRequest) {
   ).join("");
   // Undeliverable, server-only account identifier. A username never claims a real email.
   const email = `${privateId}@accounts.preplira.invalid`;
+  const address = request.headers.get("cf-connecting-ip") ?? "shared";
+
+  if (data.mode !== "signup") {
+    // Every sign-in reaches Supabase from the Worker's own addresses, so Supabase's per-IP limit is
+    // shared by all visitors. Limit each visitor's address and each account here first, so one
+    // client can neither use up that shared allowance nor keep guessing one account's password.
+    const allowed =
+      (await allowRequest(AUTH_LIMITS.loginPerIp, address)) &&
+      (await allowRequest(AUTH_LIMITS.loginPerAccount, privateId));
+    if (!allowed) return { error: "Too many sign-in attempts. Try again in a minute." };
+  }
 
   if (data.mode === "signup") {
-    if (!allowSignup(request.headers.get("cf-connecting-ip") ?? "shared", Date.now())) {
+    const allowed =
+      (await allowRequest(AUTH_LIMITS.signupPerIp, address)) &&
+      (await allowRequest(AUTH_LIMITS.signupTotal, "all"));
+    if (!allowed) {
       return { error: "Too many signup attempts. Try again in a few minutes." };
     }
     const { error } = await supabaseAdmin.auth.admin.createUser({
