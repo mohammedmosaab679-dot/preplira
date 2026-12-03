@@ -6,8 +6,9 @@ import { v8Items, type V8Row } from "./v8-items";
  * every choice describes the same moves in the passage, and they differ only in the role assigned
  * to them (an apparent objection that turns out consistent, an alternative a study is built to test
  * rather than one already ruled out, a cost that explains a switch rather than a change). The
- * figure-based items keep the accepted pattern of real figures put in the wrong role. Labels are
- * proposals for the difficulty review.
+ * figure-based items keep the accepted pattern of real figures put in the wrong role. Difficulty review:
+ * bleeding rates, staged traffic changes, curriculum comparison and corrected population retain
+ * advanced; the other eight are standard.
  */
 const INFER = "Which choice most logically completes the text?";
 const MAIN = "Which choice best states the main idea of the text?";
@@ -16,7 +17,7 @@ const OVERALL = "Which choice best describes the overall structure of the text?"
 const rows: V8Row[] = [
   [
     "structure",
-    "a",
+    "s",
     "Economist Lena Park argues that her city’s rule requiring large minimum lot sizes for new houses has raised home prices by limiting how many homes can be built. In the five years after the rule took effect, the number of new homes built in the city actually rose. Park notes, however, that construction rose much faster in neighboring cities without the rule, where demand for housing grew at a similar pace, and that most of her city’s new homes went up on the few large parcels that the rule did not affect. On this evidence, she concludes that the rule held construction below what it would otherwise have been.",
     "Which choice best describes the function of the second sentence in the overall structure of the text?",
     "It presents a fact that seems to undercut Park’s argument, which the rest of the text shows to be consistent with it.",
@@ -27,7 +28,7 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "For decades, art historians attributed the striking brightness of many Dutch landscape paintings made after 1650 to a new public taste for cheerful scenes. Conservator Anika Roos examined the paintings’ layers of paint under magnification. Many of the earlier landscapes, she found, had originally been just as bright: their blues had been made with smalt, a pigment that turns gray over the centuries, while later painters had switched to more stable blues for reasons of cost. The change that historians had read as a shift in taste, Roos argues, is largely a difference in how the paintings have aged.",
     OVERALL,
     "It presents a long-held explanation for a difference between paintings, then offers evidence that the difference is largely an effect of aging.",
@@ -38,7 +39,7 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "Ecologist Tomasz Wrona reports that the return of wolves to a mountain valley was followed by a sharp rise in the number of beaver dams along its streams. Wrona suspects that the wolves, by keeping elk away from the streams, allowed the willows that beavers eat to recover. He acknowledges that the valley also had several unusually wet years during the same period, which can favor willows directly. To separate the two possibilities, his team is now comparing willow growth along streams where elk still gather with growth along streams that elk now avoid, all of which received the same amount of rain.",
     "Which choice best describes the function of the third sentence in the overall structure of the text?",
     "It raises an alternative explanation that the study described in the final sentence is designed to test.",
@@ -49,7 +50,7 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "Many readers have taken the narrator of Elsa Varga’s novel The Orchard to be a stand-in for Varga herself, since both grew up on fruit farms and both left for the city at seventeen. Critic Jonas Hale points out that Varga’s letters describe her childhood farm as cheerful and prosperous, while the narrator’s farm is bleak and failing, and that the novel’s city chapters bear little resemblance to Varga’s own early years there. Rather than reading the novel as a disguised memoir, Hale suggests, readers might see Varga imagining the life she could have had if her family’s fortunes had gone the other way.",
     OVERALL,
     "It presents a common reading of a novel, notes evidence that complicates it, and then proposes a different reading of the novel.",
@@ -82,14 +83,14 @@ const rows: V8Row[] = [
   ],
   [
     "evidence-text",
-    "a",
+    "s",
     "A program that helps new companies get started reports that 70 percent of the companies it has accepted were still in business five years later, compared with 40 percent of all new companies in the region. The program credits its mentoring and its connections with investors. An economist points out that the program accepts only companies that are already earning money from customers when they apply, and that companies with paying customers survive more often than other new companies do. Each year the program receives far more qualified applications than it has room to accept and chooses among them by lottery.",
     "Which finding, if true, would most directly weaken the program’s claim?",
     "Companies already earning money that applied but lost the lottery survived about as often as the companies the program accepted.",
     "Companies that applied while not yet earning money survived much less often than the companies that the program accepted did.",
     "Companies in the program that received the most mentoring and the most investor contacts survived at the highest rates of all.",
     "Most of the companies the program accepted were founded by people who had started other companies before applying to it.",
-    "Applicants who were already earning money and lost only by lottery match the accepted companies in everything but the program, so equal survival points to selection. Weaker non-earning applicants differ in both ways; mentoring dose favors the program; founders’ experience is a different, unmeasured difference.",
+    "The lottery makes qualified applicants who lost a suitable comparison group for accepted companies, so similar survival weakens the claimed program benefit. Weaker non-earning applicants differ in both ways; mentoring dose favors the program; founders’ experience is a different, unmeasured difference.",
   ],
   [
     "cross-text",
@@ -104,7 +105,7 @@ const rows: V8Row[] = [
   ],
   [
     "cross-text",
-    "a",
+    "s",
     "Text 1\nOver the past twenty years, the number of people diagnosed each year with a certain type of thyroid cancer in one country has roughly tripled. Health writer Omar Haddad calls the trend an epidemic and urges research into what is causing so many more people to develop the disease.\n\nText 2\nEndocrinologist Sara Lindqvist notes that during the same twenty years, the yearly number of deaths from that type of cancer has not changed. Nearly all of the additional diagnoses, she found, involve very small tumors detected by ultrasound scans that doctors began ordering routinely for other reasons, tumors that in most patients never grow or cause symptoms.",
     "Based on the texts, how would Lindqvist (Text 2) most likely respond to Haddad’s claim in Text 1?",
     "She would say that the rise in diagnoses may reflect more detection of small tumors rather than more people developing dangerous cancers.",
@@ -130,18 +131,18 @@ const rows: V8Row[] = [
 const literary: V8Row[] = [
   [
     "structure",
-    "a",
+    "s",
     "Each evening Ilse’s father read the newspaper aloud at dinner, announcing prices, storms, and elections in the same unhurried voice, and Ilse and her brothers had long since stopped listening. One night in March he paused partway through an article, folded the paper, and set it beside his plate, and for the rest of the meal he talked instead about the orchard, the weather, and the price of new fence posts. Her mother glanced once at the folded paper and said nothing. Ilse noticed, as she cleared the table, that the article he had not finished was about the closing of the mill where he had worked for twenty years.",
     "Which choice best describes the function of the final sentence in the overall structure of the text?",
     "It reveals a likely reason for the break in routine that the preceding sentences describe without explaining.",
     "It explains why Ilse and her brothers had long since stopped listening to their father’s evening readings.",
     "It reveals that Ilse’s father had decided to stop reading the newspaper aloud at dinner from then on.",
     "It confirms that Ilse’s father had read the whole article to himself before setting the newspaper aside.",
-    "The father’s unexplained halt and change of subject are followed by the detail that the unfinished article concerned his mill’s closing, suggesting why. The sentence says nothing about the children’s inattention or future readings, and the article was left unfinished.",
+    "The father’s unexplained halt and change of subject are followed by the detail that the unfinished article concerned his mill’s closing, suggesting why. The sentence does not explain the children’s inattention, establish future readings, or say whether he read the whole article silently.",
   ],
   [
     "structure",
-    "a",
+    "s",
     "The new teacher, Mr. Abara, began the term by asking each student to name a book that they had disliked. Hands went up slowly at first, then quickly; by the end of the hour the board was crowded with titles, some of them books he had assigned to earlier classes. He copied the list into his notebook without comment and erased the board. Some of the students exchanged glances, and one asked whether the list would be graded; he said only that it would not. Three weeks later, when he handed out the first reading of the year, the students recognized it at once: it was the book that had appeared on the board more often than any other.",
     OVERALL,
     "It describes an unusual classroom request and its result, then reveals a later choice that uses that result in an unexpected way.",

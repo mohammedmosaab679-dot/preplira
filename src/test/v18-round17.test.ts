@@ -6,9 +6,12 @@ const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 const all = [...V18_SUPPLY4_ENGLISH, ...V18_LITERARY_SUPPLY4];
 
 describe("v18 round 17 English supply", () => {
-  it("pins the proposed labels, mix and keys", () => {
+  it("pins the reviewed labels, mix and keys", () => {
     expect(all).toHaveLength(12);
-    expect(all.every((q) => q.difficulty === "advanced")).toBe(true);
+    expect(all.map((q) => q.difficulty)).toEqual([
+      "standard", "standard", "standard", "standard", "advanced", "advanced",
+      "standard", "advanced", "standard", "advanced", "standard", "standard",
+    ]);
     expect(all.map((q) => reviewedReadingType(q))).toEqual([
       ...Array(4).fill("structure"),
       "inference",
