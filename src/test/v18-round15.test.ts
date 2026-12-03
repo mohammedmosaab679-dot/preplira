@@ -5,9 +5,12 @@ import { V18_SUPPLY2_ENGLISH } from "@/lib/v18-supply2-english";
 const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
 describe("v18 round 15 English supply", () => {
-  it("pins the proposed labels, mix and keys", () => {
+  it("pins the reviewed labels, mix and keys", () => {
     expect(V18_SUPPLY2_ENGLISH).toHaveLength(10);
-    expect(V18_SUPPLY2_ENGLISH.every((q) => q.difficulty === "advanced")).toBe(true);
+    expect(V18_SUPPLY2_ENGLISH.map((q) => q.difficulty)).toEqual([
+      "advanced", "standard", "standard", "standard", "standard",
+      "standard", "standard", "advanced", "standard", "standard",
+    ]);
     expect(V18_SUPPLY2_ENGLISH.map((q) => reviewedReadingType(q))).toEqual([
       "inference",
       "inference",
@@ -29,7 +32,7 @@ describe("v18 round 15 English supply", () => {
       "At sites where the numbe",
       "She would say that state",
       "He would say that much o",
-      "Measurements of thicknes",
+      "Thickness measurements r",
       "Ilić argues that early p",
     ]);
   });
