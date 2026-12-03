@@ -28,6 +28,7 @@ import { V18_SUPPLY3_ENGLISH } from "./v18-supply3-english";
 import { V18_LITERARY_SUPPLY4, V18_SUPPLY4_ENGLISH } from "./v18-supply4-english";
 import { V18_LITERARY_SUPPLY5, V18_SUPPLY5_ENGLISH } from "./v18-supply5-english";
 import { V18_FINAL_ENGLISH } from "./v18-final-english";
+import { V18_COPIES_ENGLISH } from "./v18-copies-english";
 import { V8_DATA } from "./v8-data";
 import { V8_GRAMMAR } from "./v8-grammar";
 import { V8_LANGUAGE } from "./v8-language";
@@ -365,6 +366,7 @@ function grouped(base: Map<RwType, ExamQuestion[]>, pool: 8 | 10 | 12 | 14 | 18)
       ...V18_SUPPLY5_ENGLISH,
       ...V18_LITERARY_SUPPLY5,
       ...V18_FINAL_ENGLISH,
+      ...V18_COPIES_ENGLISH,
     ])
       add(q, reviewedReadingType(q));
   if (v12) for (const q of V12_READING) add(q, reviewedReadingType(q));
