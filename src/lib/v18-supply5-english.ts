@@ -15,7 +15,7 @@ const MAIN = "Which choice best states the main idea of the text?";
 const rows: V8Row[] = [
   [
     "structure",
-    "a",
+    "s",
     "In 1838 the naturalist Edmund Hale published a description of the song of the marsh warbler that ran to four pages. A clergyman by profession, he spent nearly every spring morning in the marshes near his parish. He recorded the song’s pitch against a tuning fork, timed its phrases with a pocket watch, and noted how it changed between dawn and dusk across two full summers. Later observers who used his account to identify warblers in the field often found that the birds they heard matched only half of it. Recordings made a century later showed that the birds Hale had studied belonged to two species that share the same marshes and look nearly identical, and that his four pages combined the songs of both.",
     "Which choice best describes the main purpose of the text?",
     "To show how a meticulous description could still mislead because it rested on an error about what was being described",
@@ -26,7 +26,7 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "Linguist Ruth Okonkwo has observed that when one language borrows from another, it tends to take words for things well before it takes words for actions. English, for example, adopted the nouns tea and coffee from other languages centuries before it adopted any of their verbs. Japanese might seem to break the pattern, since it took dozens of English verbs, among them to sabotage and to date, within a few decades of sustained contact. In Japanese, though, such words are formed by attaching suru, meaning “to do,” to the borrowed word: sabotāju suru is, literally, “to do sabotage.”",
     "Which choice best describes the function of the discussion of Japanese in the text?",
     "It considers an apparent counterexample and supplies a detail suggesting that it in fact fits the pattern.",
@@ -37,7 +37,7 @@ const rows: V8Row[] = [
   ],
   [
     "inference",
-    "a",
+    "s",
     "The editors of a new dictionary of a regional language disagreed about the word kova. Older speakers use it to mean a harbor; younger speakers use it for any place where people wait, such as a bus stop or a station platform. One editor wanted to list only the older meaning, so that the dictionary would preserve the language’s traditional vocabulary. Another wanted to list only the newer meaning, so that the dictionary would help learners understand the speech they would actually hear. The final entry lists both meanings and marks the older one as used chiefly by speakers over sixty. Each editor could accept this entry because ___",
     INFER,
     "it kept the traditional meaning on record while also explaining the meaning that learners will mostly hear.",
@@ -48,7 +48,7 @@ const rows: V8Row[] = [
   ],
   [
     "cross-text",
-    "a",
+    "s",
     "Text 1\nHistorian Daniel Moreau argues that a national civil service law passed in the 1880s, which required many government clerks to be hired by competitive examination rather than appointed as political favors, was the work of reformers who persuaded lawmakers that examinations would produce more competent officials. They were right, he adds: within two decades, records show, errors in government accounts had fallen sharply.\n\nText 2\nHistorian Clara Wendt agrees that clerks hired by examination proved more competent. She notes, though, that the law passed only weeks after the governing party lost an election, and that the law protected clerks already in office, most of them that party’s appointees, from being dismissed.",
     "Based on the texts, how would Wendt (Text 2) most likely respond to Moreau’s argument in Text 1?",
     "She would accept his account of what the law achieved but question his account of why lawmakers passed it.",
@@ -59,7 +59,7 @@ const rows: V8Row[] = [
   ],
   [
     "inference",
-    "a",
+    "s",
     "A drug was tested on 20,000 patients undergoing a common surgery. Among patients given the drug, about 1 in every 1,000 developed a rare but serious complication, compared with about 2 in every 1,000 among patients given a placebo, and the drug’s maker advertised that it “cuts the risk in half.” The trial also found that about 5 percent of patients given the drug had side effects, most often several days of nausea, compared with 1 percent of those given the placebo. These results suggest that for every 1,000 surgical patients given the drug, it would ___",
     INFER,
     "prevent about one serious complication while causing side effects, such as nausea, in about forty additional patients.",
@@ -70,7 +70,7 @@ const rows: V8Row[] = [
   ],
   [
     "cross-text",
-    "a",
+    "s",
     "Text 1\nParish burial records from a medieval English town show that the average age at death of its residents was about 30. Historian Alan Price concludes that life in the town was so harsh that few of its people lived much past 40.\n\nText 2\nDemographer Fatima Rahman examined the same records more closely. About a third of the children born in the town, she found, died before the age of five. Residents who survived to the age of twenty, however, most often died in their fifties or sixties, and a good number lived into their seventies, records of their weddings and property showing them active well into later life.",
     "Based on the texts, how would Rahman (Text 2) most likely respond to Price’s conclusion in Text 1?",
     "She would say that the low average age reflects deaths in early childhood rather than short lives for adults.",
@@ -81,14 +81,14 @@ const rows: V8Row[] = [
   ],
   [
     "evidence-text",
-    "a",
+    "s",
     "In 2016 a city planted shade trees along forty of its residential streets. Over the next five summers, average afternoon temperatures on those streets fell by about 2.5°C compared with the summers before planting. City officials credited the trees. A climate scientist cautioned that the city as a whole had several unusually cool summers during the same period, and that the planted streets had been chosen partly because residents had petitioned for them, so they may differ from other streets in other ways. The city has temperature records for all of its residential streets going back to 2010.",
     "Which finding, if true, would most directly support the officials’ claim?",
     "Over the same summers, temperatures on the planted streets fell about 2°C more than on similar streets that received no trees.",
     "Over the five summers after planting, the city’s average afternoon temperature in summer was lower than in the summers before.",
     "In the summers after planting, the planted streets were about 2°C cooler in the afternoon than the streets with no new trees.",
     "Residents of the planted streets reported in surveys that their streets felt noticeably cooler in the summers after planting.",
-    "Comparing the change on planted streets with the change on similar unplanted streets over the same summers removes both the cool summers and fixed differences between streets. A citywide drop fits the weather, a single-time difference may predate the trees, and reports are not temperatures.",
+    "Comparing changes over the same summers accounts for shared weather and fixed differences between streets, giving stronger support than a post-planting level comparison; it does not rule out different trends between streets. A citywide drop fits the weather, a single-time difference may predate the trees, and reports are not temperatures.",
   ],
   [
     "central",
@@ -99,7 +99,7 @@ const rows: V8Row[] = [
     "The program raised participants’ grade averages by about 0.3 point, the difference between participants’ and others’ gains.",
     "The program had no effect on grades, since the students who joined had already been improving before the program began that year.",
     "Students who were already improving chose to join the program because they had heard from other students that its tutoring was effective.",
-    "Matching on earlier improvement shrinks the gap from 0.3 to 0.1 point, so a small effect may remain while most of the raw gap reflects who joined. The raw gap ignores that, the matched gap does not erase the effect, and joiners’ reasons are never given.",
+    "Matching on earlier improvement shrinks the gap from 0.3 to 0.1 point, so a small effect may remain while the raw comparison overstates the evidence for a benefit. The raw gap ignores that, the matched gap does not erase the effect, and joiners’ reasons are never given.",
   ],
 ];
 
@@ -107,7 +107,7 @@ const rows: V8Row[] = [
 const literary: V8Row[] = [
   [
     "inference",
-    "a",
+    "s",
     "My aunt Rosalind always described her garden as “a modest patch, really nothing at all,” and she said it again the first time I visited her, waving a gloved hand toward the window as if to apologize. The garden covered nearly two acres. It had a gardener who came three days a week, a greenhouse heated through the winter, and a long border of roses that had twice been photographed for a magazine, framed copies of which hung in her front hall. When I praised the roses, she shrugged and said that anyone could grow them. Based on the text, the narrator most likely regards the aunt’s description of her garden as ___",
     INFER,
     "a deliberate understatement that the aunt did not expect her listeners to take literally.",
@@ -118,7 +118,7 @@ const literary: V8Row[] = [
   ],
   [
     "inference",
-    "a",
+    "s",
     "When I was nine, my grandfather took me fishing at the reservoir every Saturday morning, and for years I believed that fishing was what he loved most. He caught almost nothing and never seemed to mind. He spent most of each morning untangling my line, baiting my hook, and listening to me explain whatever I had learned at school that week, and he always let me carry the bucket home, empty or not. Only after he died did my mother tell me that before I was born, he had not gone fishing in thirty years. The narrator now most likely believes that her grandfather ___",
     INFER,
     "went fishing chiefly to spend time with her rather than for the sake of the fishing itself.",

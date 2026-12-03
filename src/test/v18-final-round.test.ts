@@ -5,9 +5,11 @@ import { V18_FINAL_ENGLISH } from "@/lib/v18-final-english";
 const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
 describe("v18 final round: rhetorical items on the copies model", () => {
-  it("pins the proposed labels, type and keys", () => {
+  it("pins the reviewed labels, type and keys", () => {
     expect(V18_FINAL_ENGLISH).toHaveLength(6);
-    expect(V18_FINAL_ENGLISH.every((q) => q.difficulty === "advanced")).toBe(true);
+    expect(V18_FINAL_ENGLISH.map((q) => q.difficulty)).toEqual([
+      "advanced", "standard", "advanced", "advanced", "standard", "standard",
+    ]);
     expect(V18_FINAL_ENGLISH.every((q) => reviewedReadingType(q) === "structure")).toBe(true);
     expect(V18_FINAL_ENGLISH.every((q) => q.prompt.startsWith("Which choice best describes the relationship"))).toBe(true);
     expect(V18_FINAL_ENGLISH.map((q) => q.choices[Number(q.answer)]!.slice(0, 26))).toEqual([

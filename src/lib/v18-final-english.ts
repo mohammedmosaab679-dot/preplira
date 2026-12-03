@@ -24,7 +24,7 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "A translator preparing an English edition of a Portuguese novel must decide what to do with the many regional words its characters use for fish, winds, and boats. An earlier translation replaced each with the nearest English word, which made the book easy to read but erased the fact that the characters speak a dialect their relatives in the city find old-fashioned. A reviewer urged the new translator to keep every regional word and add a glossary. The translator instead keeps the regional words only in the dialogue of the fishing family, where the novel turns on how out of place they sound in the city, and translates them plainly in the narration, where they merely name things.",
     RELATION("the translator’s approach", "the reviewer’s suggestion"),
     "The translator keeps regional words where their sound matters to the story, as the reviewer wanted, but translates them plainly where they only name things.",
@@ -57,7 +57,7 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "A city planning to widen a crowded street must decide what to do with a row of century-old trees along one side. The engineers’ first plan removed all of them. A neighborhood group proposed keeping every tree and leaving the street at its current width. The final plan widens the street on the side without trees, removes the three trees whose roots had already cracked the sidewalk, and keeps the rest, because a city survey found that the trees’ shade lowers summer pavement temperatures enough to reduce repairs. Where the three trees stood, the plan adds young trees of the same species, which will take decades to give comparable shade.",
     RELATION("the final plan", "the neighborhood group’s proposal"),
     "The final plan keeps most trees, as the group wanted, but for their effect on repairs, while still widening the street and removing the trees already causing damage.",
@@ -68,7 +68,7 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "An archive digitizing recorded interviews with elderly residents of a mill town must decide what to do with long stretches in which speakers wander from the interviewer’s questions into unrelated memories. A volunteer proposed cutting those stretches so that listeners could find the answers quickly. The archivist instead keeps every recording whole and adds a written index marking where each question is answered, because historians have often found that the digressions hold details, such as the prices of goods or the names of streets that no longer exist, that no one thought to ask about. Listeners who want only the answers can skip straight to them using the index.",
     RELATION("the archivist’s decision", "the volunteer’s proposal"),
     "The archivist keeps the digressions for the details they hold, while meeting the volunteer’s concern about finding answers by adding an index.",
