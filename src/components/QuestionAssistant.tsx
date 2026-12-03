@@ -91,7 +91,10 @@ export function QuestionAssistant({
           Upload one SAT question or type it out. Get a hint, a worked explanation, or help checking
           your work.
         </p>
-        <ProFeatureGate title="AI Question Assistant is included in Pro.">
+        <ProFeatureGate
+          title="AI Question Assistant is included in Pro."
+          description="Ask the AI about any practice question: why the right answer works, where your reasoning slipped, and what to try next. The AI Chatbot stays free every month."
+        >
           <AssistantForm key={user.id + subject} subject={subject} userId={user.id} />
         </ProFeatureGate>
       </details>
@@ -408,7 +411,9 @@ function AssistantForm({ subject, userId }: { subject: Subject; userId: string }
           </section>
         )}
       </div>
-      <AiUsageMeter refreshKey={refresh} />
+      <div className="flex justify-end">
+        <AiUsageMeter refreshKey={refresh} />
+      </div>
     </div>
   );
 }

@@ -5,7 +5,12 @@ import {
   questionAssistantResponse,
   type QuestionAssistantReply,
 } from "./question-assistant";
-import { AI_MONTHLY_LIMIT } from "@/lib/ai-usage-limit";
+import {
+  AI_MONTHLY_LIMIT,
+  FREE_AI_MONTHLY_LIMIT,
+  PRO_ONLY_TOOL_MESSAGES,
+  chatCost,
+} from "@/lib/ai-usage-limit";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -14,31 +19,50 @@ import type { Question } from "./questions-core";
 
 type Fail = { error: string };
 
-async function consumeAiQuota(userId: string, feature: string): Promise<string | null> {
+const resetDay = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
+/**
+ * Charges `cost` units of AI allowance. Pro members draw on their shared monthly Pro allowance for
+ * every tool. Without Pro, the chatbot draws on the free monthly allowance, and every other AI
+ * tool returns its own message saying what it does and that it is part of Pro.
+ */
+async function consumeAiQuota(userId: string, feature: string, cost = 1): Promise<string | null> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { requirePro } = await import("./pro-access.server");
-  let subscription: Awaited<ReturnType<typeof requirePro>>;
+  const db = supabaseAdmin as unknown as SupabaseClient;
+  let subscription: Awaited<ReturnType<typeof requirePro>> | null = null;
   try {
-    subscription = await requirePro(supabaseAdmin as unknown as SupabaseClient, userId);
+    subscription = await requirePro(db, userId);
   } catch {
-    return "AI coaching is a Pro feature. An active membership is required.";
+    subscription = null;
   }
   try {
-    const { consumeMonthlyAiQuota } = await import("./monthly-ai-quota.server");
-    const allowed = await consumeMonthlyAiQuota(
-      supabaseAdmin as unknown as SupabaseClient,
-      userId,
-      feature,
-      subscription.current_period_end,
-    );
-    return allowed
-      ? null
-      : `You've used your ${AI_MONTHLY_LIMIT} Pro AI requests for this billing month. Your allowance resets at renewal.`;
+    const quota = await import("./monthly-ai-quota.server");
+    if (subscription) {
+      const allowed = await quota.consumeMonthlyAiQuota(
+        db,
+        userId,
+        feature,
+        subscription.current_period_end,
+        cost,
+      );
+      return allowed
+        ? null
+        : `You've used this billing month's Pro AI allowance. It resets on ${resetDay(subscription.current_period_end)}.`;
+    }
+    if (feature !== "chat")
+      return PRO_ONLY_TOOL_MESSAGES[feature] ?? "This AI tool is part of Pro. Upgrade to use it.";
+    const allowed = await quota.consumeFreeMonthlyAiQuota(db, userId, feature, cost);
+    if (allowed) return null;
+    const { resetsAt } = await quota.freeMonthlyAiSlots(userId);
+    return `You've used this month's free AI chatbot allowance. It resets on ${resetDay(resetsAt)}. Pro includes ${AI_MONTHLY_LIMIT} AI requests a month across every AI tool.`;
   } catch {
-    return "The AI coach usage check failed. Try again in a moment.";
+    return "The AI usage check failed. Try again in a moment.";
   }
 }
 export type AiUsage = {
+  plan: "free" | "pro";
   used: number;
   limit: number;
   nextAvailableAt: string | null;
@@ -50,22 +74,20 @@ export const getAiUsage = createServerFn({ method: "GET" })
   .handler(async ({ context }): Promise<AiUsage> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { requirePro } = await import("./pro-access.server");
-    const { monthlyAiSlots, readMonthlyAiUsage } = await import("./monthly-ai-quota.server");
-    const subscription = await requirePro(
-      supabaseAdmin as unknown as SupabaseClient,
-      context.userId,
-    );
-    const { ids, resetsAt } = await monthlyAiSlots(context.userId, subscription.current_period_end);
-    const rows = await readMonthlyAiUsage(
-      supabaseAdmin as unknown as SupabaseClient,
-      ids,
-      context.userId,
-    );
+    const { monthlyAiSlots, freeMonthlyAiSlots, readMonthlyAiUsage } =
+      await import("./monthly-ai-quota.server");
+    const db = supabaseAdmin as unknown as SupabaseClient;
+    const subscription = await requirePro(db, context.userId).catch(() => null);
+    const { ids, resetsAt } = subscription
+      ? await monthlyAiSlots(context.userId, subscription.current_period_end)
+      : await freeMonthlyAiSlots(context.userId);
+    const rows = await readMonthlyAiUsage(db, ids, context.userId);
     const byTool: Record<string, number> = {};
     for (const item of rows) byTool[item.feature] = (byTool[item.feature] ?? 0) + 1;
     return {
+      plan: subscription ? "pro" : "free",
       used: rows.length,
-      limit: AI_MONTHLY_LIMIT,
+      limit: subscription ? AI_MONTHLY_LIMIT : FREE_AI_MONTHLY_LIMIT,
       nextAvailableAt: resetsAt,
       byTool,
     };
@@ -90,7 +112,7 @@ export const askAiTutor = createServerFn({ method: "POST" })
       .parse(value),
   )
   .handler(async ({ data, context }): Promise<{ reply: string } | Fail> => {
-    const quotaError = await consumeAiQuota(context.userId, "chat");
+    const quotaError = await consumeAiQuota(context.userId, "chat", chatCost(data.messages));
     if (quotaError) return { error: quotaError };
     const { generateText, GatewayError } = await import("./ai-gateway.server");
     try {

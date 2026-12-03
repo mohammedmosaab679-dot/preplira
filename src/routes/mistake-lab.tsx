@@ -235,8 +235,13 @@ export function MistakeLab({
             }
           />
         ) : (
-          <ProFeatureGate title="Targeted AI drills are included in Pro.">
-            <AiUsageMeter refreshKey={busy} />
+          <ProFeatureGate
+            title="Targeted AI drills are included in Pro."
+            description="Mistake Lab turns the questions you miss into new practice drills aimed at the exact skill you got wrong. The AI Chatbot stays free every month."
+          >
+            <div className="mb-4 flex justify-end">
+              <AiUsageMeter refreshKey={busy} />
+            </div>
             <div className="grid gap-6">
               <form
                 onSubmit={submit}

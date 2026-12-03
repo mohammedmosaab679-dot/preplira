@@ -155,7 +155,7 @@ describe("Question Assistant", () => {
   it("blocks free accounts before consuming AI quota", async () => {
     mocks.requirePro.mockRejectedValue(new Error("Pro required"));
     await expect(askQuestionAssistant({ data: typed })).resolves.toMatchObject({
-      error: expect.stringContaining("Pro feature"),
+      error: expect.stringContaining("Question Assistant is part of Pro"),
     });
     expect(mocks.rpc).not.toHaveBeenCalled();
     expect(mocks.produce).not.toHaveBeenCalled();
@@ -172,6 +172,7 @@ describe("Question Assistant", () => {
       "student-id",
       "question-assistant",
       "2099-01-01T00:00:00Z",
+      1,
     );
     expect(mocks.produce.mock.calls[0]?.[2]).toMatchObject([image]);
     expect(mocks.produce.mock.calls[0]?.[1]).not.toContain(image.dataBase64);

@@ -126,9 +126,14 @@ export function ReviewPlanPage({
           {loading ? null : !user ? (
             <LoginGate what="get your AI review plan" returnTo="/review-plan" />
           ) : (
-            <ProFeatureGate title="Your personalized AI coaching plan is included in Pro.">
+            <ProFeatureGate
+              title="Your personalized AI coaching plan is included in Pro."
+              description="Get a weekly study plan built from your own results, showing which skills to practice first and how much time to give each. The AI Chatbot stays free every month."
+            >
               <div className="grid gap-6">
-                <AiUsageMeter refreshKey={busy} />
+                <div className="mb-4 flex justify-end">
+                  <AiUsageMeter refreshKey={busy} />
+                </div>
                 {focus && (
                   <div className="rounded-xl border border-line p-4 text-sm">
                     <strong>Focus from Question Assistant</strong>
