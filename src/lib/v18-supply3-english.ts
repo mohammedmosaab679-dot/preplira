@@ -5,8 +5,8 @@ import { v8Items, type V8Row } from "./v8-items";
  * often (screening, nurse staffing, soda tax, dog walking): the passage gives real figures or
  * findings, the key combines them correctly, and every wrong choice reuses one of those real
  * figures or findings in the wrong role: the wrong denominator, an unweighted average, a count read
- * as a rate, a subgroup ignored, a measure read as exact, or a residual erased. Labels are
- * proposals for the difficulty review.
+ * as a rate, a subgroup ignored, a measure read as exact, or a residual erased. Difficulty review:
+ * bike lanes, local drivers, hospitals and highway retain advanced; the other eight are standard.
  */
 const INFER = "Which choice most logically completes the text?";
 const MAIN = "Which choice best states the main idea of the text?";
@@ -14,7 +14,7 @@ const MAIN = "Which choice best states the main idea of the text?";
 const rows: V8Row[] = [
   [
     "inference",
-    "a",
+    "s",
     "A city mailed a survey about its public parks to 2,000 randomly chosen residents, and 30 percent of them returned it. Of those who responded, 80 percent said they were satisfied with the parks, a figure the parks department highlighted in its annual report. Because people who use the parks often were especially likely to respond, the department then telephoned a random sample of the residents who had not returned the survey; of those reached, 55 percent said they were satisfied. Treating the telephone sample as typical of everyone who did not respond, the share of all 2,000 residents who are satisfied with the parks is probably ___",
     INFER,
     "about 62 percent, since the residents who did not respond make up most of those surveyed.",
@@ -47,7 +47,7 @@ const rows: V8Row[] = [
   ],
   [
     "inference",
-    "a",
+    "s",
     "A medieval manuscript of sermons has long been dated to about 1200 on the basis of its handwriting, which resembles that of other manuscripts from that period. Radiocarbon tests on its parchment, which measure when the animals whose skins were used died, recently gave a date between 1150 and 1210. But historian Ines Varga has noticed that one of the sermons quotes, word for word, a treatise known to have been written in 1225. Parchment was costly, and scribes sometimes wrote on sheets that had been prepared and stored years earlier. These findings suggest that the manuscript ___",
     INFER,
     "was probably copied after 1225, possibly on parchment that had been prepared well before then.",
@@ -58,7 +58,7 @@ const rows: V8Row[] = [
   ],
   [
     "inference",
-    "a",
+    "s",
     "Residents of a farming town became alarmed when tests found an industrial solvent in their wells, and many blamed a factory that opened upstream in 2015. Town records show that the solvent first appeared in the town’s deep wells, which draw water from hundreds of feet underground, in 2012, and in its shallow wells in 2016. Geologists note that a spill at the surface typically reaches shallow wells within months but takes many years to seep down to the deep layer, and no other source of the solvent near the town has yet been identified. These findings suggest that the factory ___",
     INFER,
     "may account for the solvent in the shallow wells but probably not for the solvent in the deep wells.",
@@ -69,7 +69,7 @@ const rows: V8Row[] = [
   ],
   [
     "evidence-text",
-    "a",
+    "s",
     "Speakers of Tarvi, a language spoken in both the cities and the villages of a mountainous region, increasingly place verbs before their objects, reversing the language’s traditional order. The new order now appears in both speech and writing, though it remains rarer in formal writing. Linguist Hana Osei argues that the shift comes from city dwellers’ daily contact with a national language that uses verb-before-object order. Other linguists suggest that the shift is simply a change between generations, with each younger generation favoring the new order wherever it lives. Osei notes that Tarvi speakers in the cities are, on average, considerably younger than those in the villages.",
     "Which finding, if true, would most directly support Osei’s argument?",
     "Among speakers of the same age, city dwellers use the new order far more than villagers, and young and old villagers use it about equally.",
@@ -80,7 +80,7 @@ const rows: V8Row[] = [
   ],
   [
     "evidence-text",
-    "a",
+    "s",
     "A dating app advertises that 60 percent of couples who met through it were still together five years later, compared with 50 percent of couples who met in other ways, and it credits its matching system, which pairs users according to their answers to a long questionnaire about their values and habits. A sociologist reviewing the figures points out that couples who met through the app were, on average, older when they met than couples in the comparison group, which was drawn from a national survey of all couples who met during the same years.",
     "Which finding, if true, would most directly weaken the app’s claim?",
     "Among couples who met at the same age, those who met through the app stayed together about as often as those who met in other ways.",
@@ -102,7 +102,7 @@ const rows: V8Row[] = [
   ],
   [
     "cross-text",
-    "a",
+    "s",
     "Text 1\nIn a survey of 500 university students, those who reported using laptops during lectures had lower average exam scores than those who took notes by hand. The students were drawn from twelve different courses. The researchers conclude that taking notes on a laptop impairs learning.\n\nText 2\nPsychologist Daniel Brooks randomly assigned students in several lecture courses to take notes either by hand or on laptops. Among students whose laptops could reach the internet, laptop users scored lower than those writing by hand. Among students whose laptops had internet access blocked during lectures, the two groups scored about the same.",
     "Based on the texts, how would Brooks (Text 2) most likely respond to the conclusion in Text 1?",
     "He would say that the lower scores may come from going online during lectures rather than from typing notes on a laptop.",
@@ -113,7 +113,7 @@ const rows: V8Row[] = [
   ],
   [
     "cross-text",
-    "a",
+    "s",
     "Text 1\nTwo years after fishing was banned within a marine reserve, divers counted nearly twice as many grouper inside the reserve as before the ban. The researchers conclude that the reserve increased the region’s grouper population.\n\nText 2\nMarine biologist Lucía Ferrer tagged grouper both inside the reserve and in the surrounding waters, where fishing continued. Over the same two years, many grouper tagged outside the reserve moved into it, and counts in the surrounding waters fell by roughly as many fish as counts inside the reserve rose. Most of the tagged fish that entered the reserve stayed there for the rest of the study.",
     "Based on the texts, how would Ferrer (Text 2) most likely respond to the conclusion in Text 1?",
     "She would say that the reserve may have drawn grouper in from nearby rather than increasing their total number in the region.",
@@ -124,7 +124,7 @@ const rows: V8Row[] = [
   ],
   [
     "central",
-    "a",
+    "s",
     "Fifty companies in a city volunteered for a six-month trial of a four-day workweek. Pay stayed the same, and most of the companies cut meetings to fit their work into four days. Afterward, their employees reported, on average, 20 percent less burnout than before the trial. Company records, which do not depend on how employees describe themselves, showed that sick days fell by 8 percent over the same period. The researchers who ran the trial caution that companies willing to volunteer may have been unusually well managed, and that employees hoping to keep the shorter week may have described themselves favorably.",
     MAIN,
     "The trial was followed by less reported burnout and fewer sick days, though volunteering and self-reports may overstate its effect.",
@@ -142,7 +142,7 @@ const rows: V8Row[] = [
     "The highway increased the number of jobs in the region by about 10 percent, the gap between the two towns’ rates of job growth.",
     "The highway increased jobs in Millbrook by about 25 percent over the decade after it reached the town, as officials have claimed.",
     "The highway did not affect jobs in Millbrook, since a similar town that it bypassed also gained many jobs during that same decade.",
-    "Granton’s 15 percent shows much of Millbrook’s growth would have come anyway, and some of the rest moved from nearby towns, so the highway’s gain is smaller and partly a shift. The 10-point gap is not a regional effect, and Granton’s growth does not erase it.",
+    "Granton’s 15 percent suggests that some of Millbrook’s growth might have occurred without the highway, and some of the rest moved from nearby towns, so the highway’s gain is smaller and partly a shift. The 10-point gap is not a regional effect, and Granton’s growth does not erase it.",
   ],
 ];
 

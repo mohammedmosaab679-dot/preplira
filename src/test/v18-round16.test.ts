@@ -5,9 +5,13 @@ import { V18_SUPPLY3_ENGLISH } from "@/lib/v18-supply3-english";
 const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
 describe("v18 round 16 English supply", () => {
-  it("pins the proposed labels, mix and keys", () => {
+  it("pins the reviewed labels, mix and keys", () => {
     expect(V18_SUPPLY3_ENGLISH).toHaveLength(12);
-    expect(V18_SUPPLY3_ENGLISH.every((q) => q.difficulty === "advanced")).toBe(true);
+    expect(V18_SUPPLY3_ENGLISH.map((q) => q.difficulty)).toEqual([
+      "standard", "advanced", "advanced", "standard", "standard",
+      "standard", "standard", "advanced", "standard", "standard",
+      "standard", "advanced",
+    ]);
     expect(V18_SUPPLY3_ENGLISH.map((q) => reviewedReadingType(q))).toEqual([
       ...Array(5).fill("inference"),
       ...Array(2).fill("evidence-text"),
