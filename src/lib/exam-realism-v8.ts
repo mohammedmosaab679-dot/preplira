@@ -140,6 +140,8 @@ const V18_MODEL_ENGLISH = new Set([
   "v18-supply-evidence-text-6",
   "v18-supply-evidence-text-7",
   "v18-supply-cross-text-9",
+  "v18-supply2-inference-0",
+  "v18-supply2-cross-text-7",
 ]);
 const V18_MODEL_ENGLISH_SLOTS = 3;
 /**
