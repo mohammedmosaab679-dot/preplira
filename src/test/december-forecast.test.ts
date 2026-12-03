@@ -66,9 +66,16 @@ describe("December 2026 forecast", { timeout: 120000 }, () => {
     expect(exam.modules[4]!.filter((q) => q.input === "number").length).toBeGreaterThanOrEqual(4);
   });
 
-  it("keeps every Reading and Writing passage within the official limit of 150 words", () => {
-    for (const q of [...exam.modules[0]!, ...exam.modules[1]!])
+  it("keeps every Reading and Writing passage within the official 25 to 150 words", () => {
+    for (const q of [...exam.modules[0]!, ...exam.modules[1]!]) {
+      expect(words(q.passage), q.id).toBeGreaterThanOrEqual(25);
       expect(words(q.passage), q.id).toBeLessThanOrEqual(150);
+    }
+  });
+
+  it("leaves out the water-depth model that is negative at the start", () => {
+    const math = [...exam.modules[3]!, ...exam.modules[4]!];
+    expect(math.some((q) => /maximum-time/.test(mathShapeKey(q)))).toBe(false);
   });
 
   it("builds hard Reading and Writing reading from the hardest reported types, long and in official order", () => {

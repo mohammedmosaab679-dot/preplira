@@ -203,6 +203,26 @@ const FORECAST_CONTEXT: Record<string, (passage: string) => string> = {
 
 const baseId = (id: string) => id.replace(/^realism-v\d+-\d-\d+-pick-/, "");
 
+/**
+ * Shared questions the December form includes that need a December-only repair (Codex's review of
+ * the delivered form): a passage below the official 25 words gets a neutral phrase away from its
+ * blank, and a Math model whose scenario is physically impossible is replaced.
+ */
+const FORECAST_PASSAGE_FIXES: [from: string, to: string][] = [
+  ["The village market opens before sunrise.", "The village market opens before sunrise in the town square."],
+];
+const FORECAST_MATH_REPLACEMENTS: [shape: RegExp, families: string[]][] = [
+  // d(t) = −a(t − h)² + k is negative at t = 0 for these values: an impossible water depth. The
+  // first listed family not already in the test replaces it.
+  [/maximum-time/, ["exponential-from-two-values", "parabola-intercepts-vertex", "draining-tank-fraction"]],
+];
+
+function repairPassage(q: ExamQuestion): ExamQuestion {
+  for (const [from, to] of FORECAST_PASSAGE_FIXES)
+    if (q.passage.includes(from)) return { ...q, id: `${q.id}-december`, passage: q.passage.replace(from, to) };
+  return q;
+}
+
 const withForecastContext = (q: ExamQuestion): ExamQuestion => {
   const extend = FORECAST_CONTEXT[baseId(q.id)];
   if (!extend) return q;
@@ -285,11 +305,25 @@ export function createDecemberForecastExam(now = Date.now()): ExamState {
   mathTwo.forEach((q, slot) => {
     if (firstKeys.has(mathShapeKey(q))) mathTwo[slot] = forecastFamily("draining-tank-fraction", q.input, salt++);
   });
+  mathOne.forEach((q, slot) => {
+    const fix = FORECAST_MATH_REPLACEMENTS.find(([shape]) => shape.test(mathShapeKey(q)));
+    if (!fix) return;
+    const present = new Set([...mathOne, ...mathTwo].map(mathShapeKey));
+    const family = fix[1].find((id) => !present.has(`v18-${id}`));
+    if (!family) throw new Error(`December forecast: no replacement for ${mathShapeKey(q)}`);
+    mathOne[slot] = forecastFamily(family, q.input, salt++);
+  });
   mathTwo.sort((a, b) => difficulty[a.difficulty] - difficulty[b.difficulty]);
 
   return {
     ...base,
-    modules: { ...base.modules, 1: reading, 3: mathOne, 4: mathTwo },
+    modules: {
+      ...base.modules,
+      0: base.modules[0]!.map(repairPassage),
+      1: reading.map(repairPassage),
+      3: mathOne,
+      4: mathTwo,
+    },
     datedForm: DECEMBER_FORECAST_FORM.id,
     seed: FORECAST_SECOND_EDITION_SEED,
     realistic: 18,
