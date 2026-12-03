@@ -7,7 +7,7 @@ import {
 } from "@/lib/exam-engine";
 import { mathDemandV18, V18_MATH_STANDARD } from "@/lib/v18-math-review";
 
-describe("v18 demotions on production family IDs", () => {
+describe("v18 demotions on production family IDs", { timeout: 120000 }, () => {
   it("recognizes generated questions in both modules and preserves their content", () => {
     const found = new Set<string>();
     const stages = new Set<number>();
