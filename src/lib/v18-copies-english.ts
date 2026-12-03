@@ -48,7 +48,7 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "An archive restoring a 1927 silent film from three surviving prints must decide what to do where the prints differ. The film has not been shown complete since 1931. Some differences are damage: scratches, missing frames, and splices made by projectionists. Others are scenes the director recut for the film’s release abroad, changes documented in his letters to the studio. A critic proposed restoring only the original domestic version, as the one the director first intended. The archive instead restores the domestic version as its main release, issues the director’s foreign recut as a separate version, and repairs the damage in both.",
     RELATION("the archive’s approach", "the critic’s proposal"),
     "The archive restores the domestic version the critic favored while also keeping the director’s documented recut, and treats damage as something to repair.",
@@ -114,7 +114,7 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "An editor preparing the collected letters of a nineteenth-century novelist must decide what to do with letters that survive in two forms: the novelist’s handwritten drafts and the fair copies she actually mailed. Some differences are slips of the pen in the drafts. Others are passages she softened or removed before mailing, often criticisms of friends. A scholar proposed printing only the drafts, as the most candid record of her views. The editor instead prints the mailed letters as the texts her correspondents read, records the drafts’ removed passages in notes, and ignores the slips of the pen.",
     RELATION("the editor’s approach", "the scholar’s proposal"),
     "The editor prints what correspondents actually received while keeping the candid drafted passages the scholar valued in notes, setting aside mere slips.",
@@ -125,7 +125,7 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "A historian editing a household recipe book from the 1790s must decide how to present recipes whose measurements are inconsistent. Some inconsistencies are the writer’s own miscopyings, which she crossed out and rewrote. Others reflect older local units, such as a “dish” of flour, whose size differed from one household to another. A publisher proposed converting every measurement into modern units so that readers could cook from the book. The historian instead keeps the writer’s units in the text, gives modern equivalents in the margin wherever a unit’s size is known, and follows the writer’s own rewritings.",
     RELATION("the historian’s approach", "the publisher’s proposal"),
     "The historian keeps the original units as evidence while adding the modern equivalents the publisher wanted wherever their size is actually known.",
@@ -136,7 +136,7 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "Linguists building a searchable collection of transcribed conversations in a regional dialect must decide what to do with words the speakers pronounced in nonstandard ways. Some are slips of the tongue that speakers corrected at once. Others are regular features of the dialect, such as dropping the final consonant of certain words. A colleague proposed spelling every word in standard form so that a search for a word would find all of its uses. The linguists instead transcribe the dialect features as pronounced, tag each with its standard form for searching, and mark slips of the tongue but leave them out of the word counts.",
     RELATION("the linguists’ approach", "the colleague’s proposal"),
     "The linguists record dialect features as spoken while making them searchable as the colleague wanted, handling slips separately from features.",
@@ -147,7 +147,7 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "A national library digitizing a set of seventeenth-century maps must decide how to index place names that differ from modern ones. Some differences are engravers’ errors, such as letters reversed when the names were cut into the copper plates. Others reflect names that towns themselves used at the time and later changed. A volunteer proposed indexing each place only under its modern name so that users could find towns easily. The library instead indexes each place under both its historical and its modern name, corrects the engravers’ reversed letters in the index, and leaves the map images unaltered.",
     RELATION("the library’s approach", "the volunteer’s proposal"),
     "The library keeps the historical names as evidence while adding the modern names the volunteer wanted, correcting only engravers’ mistakes in the index.",
@@ -169,7 +169,7 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "Staff compiling a city’s ordinances into a single searchable code must decide what to do with older ordinances that conflict with newer ones. Some conflicts are drafting errors, such as a section number cited incorrectly. Others arose because the council amended an ordinance without repealing the original, so that both versions remain technically in force. A council member proposed printing only the newest version of each ordinance so that residents would not be confused. The staff instead print the newest version in the main code, list the unrepealed earlier versions in a note flagged for the council’s attention, and correct the drafting errors.",
     RELATION("the staff’s approach", "the council member’s proposal"),
     "The staff present the newest rules plainly, as the council member wanted, while flagging unrepealed versions that still have legal force, unlike drafting errors.",
@@ -180,7 +180,7 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "Astronomers combining two catalogs of star positions made a century apart must decide what to do with stars whose positions differ between them. Some differences are copying errors in the older catalog. Others reflect real motion: nearby stars drift measurably across the sky over a century, and their rates of drift are known from other studies. An assistant proposed keeping only the newer positions, since modern instruments are more precise. The astronomers instead give the newer positions in the main table, keep the older positions for stars whose differences match their known motion, and correct the copying errors.",
     RELATION("the astronomers’ approach", "the assistant’s proposal"),
     "The astronomers rely on the precise modern positions while keeping old ones that record real motion, which differ in kind from copying errors.",
@@ -191,8 +191,8 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
-    "A library digitizing a century of a local newspaper must decide what to do with text that its scanning software misread. Some misreadings come from smudged type that the software turned into nonsense. Others are spellings the paper itself used on purpose, such as older forms of street names that the city later changed. A volunteer proposed running every page through a modern spelling checker so that searches would work. The library instead corrects the software’s nonsense readings, keeps the paper’s own spellings, and links each older street name to its modern form for searching.",
+    "s",
+    "A library digitizing a century of a local newspaper must decide what to do with text that its scanning software flagged. Some flagged readings reflect smudged type that the software turned into nonsense. Others are spellings the paper itself used on purpose, such as older forms of street names that the city later changed. A volunteer proposed running every page through a modern spelling checker so that searches would work. The library instead corrects the software’s nonsense readings, keeps the paper’s own spellings, and links each older street name to its modern form for searching.",
     RELATION("the library’s approach", "the volunteer’s proposal"),
     "The library keeps the paper’s deliberate spellings while making them searchable as the volunteer wanted, correcting only the software’s misreadings.",
     "The library treats the paper’s older street spellings as misreadings by the software, correcting them while linking each one to its page image.",
@@ -202,7 +202,7 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "An editor preparing a new edition of an eighteenth-century play must decide what to do where the author’s manuscript and the prompt book used in the first production differ. Some differences are a copyist’s errors in the prompt book. Others are lines the actors changed in rehearsal, changes the author approved in a letter to the theater’s manager. A scholar proposed printing only the manuscript, as the author’s own text. The editor instead prints the approved rehearsal changes in the main text, gives the manuscript lines they replaced in notes, and corrects the copyist’s errors.",
     RELATION("the editor’s approach", "the scholar’s proposal"),
     "The editor follows the author’s approved changes over the manuscript the scholar preferred, keeping replaced lines visible and treating copying errors apart.",
