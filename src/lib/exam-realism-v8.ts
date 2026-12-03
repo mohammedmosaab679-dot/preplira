@@ -25,6 +25,7 @@ import { V18_EXEMPLAR_ENGLISH, V18_LITERARY_SUPPLY } from "./v18-exemplar-englis
 import { V18_LITERARY_SUPPLY_ADVANCED, V18_SUPPLY_ENGLISH } from "./v18-supply-english";
 import { V18_SUPPLY2_ENGLISH } from "./v18-supply2-english";
 import { V18_SUPPLY3_ENGLISH } from "./v18-supply3-english";
+import { V18_LITERARY_SUPPLY4, V18_SUPPLY4_ENGLISH } from "./v18-supply4-english";
 import { V8_DATA } from "./v8-data";
 import { V8_GRAMMAR } from "./v8-grammar";
 import { V8_LANGUAGE } from "./v8-language";
@@ -143,8 +144,12 @@ const V18_MODEL_ENGLISH = new Set([
   "v18-supply-cross-text-9",
   "v18-supply2-inference-0",
   "v18-supply2-cross-text-7",
+  "v18-supply3-inference-1",
+  "v18-supply3-inference-2",
+  "v18-supply3-cross-text-7",
+  "v18-supply3-central-11",
 ]);
-const V18_MODEL_ENGLISH_SLOTS = 3;
+const V18_MODEL_ENGLISH_SLOTS = 2;
 /**
  * A model item may return once this many tests have passed since its last use, so it never repeats
  * within twelve consecutive tests. The key matches RECENT_NOW in exam-realism-v2.ts, where the
@@ -345,6 +350,8 @@ function grouped(base: Map<RwType, ExamQuestion[]>, pool: 8 | 10 | 12 | 14 | 18)
       ...V18_LITERARY_SUPPLY_ADVANCED,
       ...V18_SUPPLY2_ENGLISH,
       ...V18_SUPPLY3_ENGLISH,
+      ...V18_SUPPLY4_ENGLISH,
+      ...V18_LITERARY_SUPPLY4,
     ])
       add(q, reviewedReadingType(q));
   if (v12) for (const q of V12_READING) add(q, reviewedReadingType(q));
