@@ -136,7 +136,7 @@ const rows: V8Row[] = [
   [
     "central",
     "a",
-    "When a new highway reached the town of Millbrook in 1995, jobs in the town grew by 25 percent over the following decade, and local officials have long credited the highway, pointing to the distribution warehouses built beside its exit. Economists studying the region found that Granton, a nearby town of similar size and industries that the highway bypassed, saw its jobs grow by 15 percent over the same decade. They also found that several of the firms that expanded in Millbrook had moved there from neighboring towns along the highway, where jobs fell as a result.",
+    "When a new highway reached the town of Millbrook in 1995, jobs in the town grew by 25 percent over the following decade, and local officials have long credited the highway, pointing to the distribution warehouses built beside its exit. Economists studying the region found that Granton, a nearby town of similar size and industries that the highway bypassed, saw its jobs grow by 15 percent over the same decade. The two towns lie in the same river valley, about thirty miles apart. They also found that several of the firms that expanded in Millbrook had moved there from neighboring towns along the highway, where jobs fell as a result.",
     MAIN,
     "The highway likely added some jobs in Millbrook, but fewer than its 25 percent growth implies, partly by drawing jobs from nearby towns.",
     "The highway increased the number of jobs in the region by about 10 percent, the gap between the two towns’ rates of job growth.",
