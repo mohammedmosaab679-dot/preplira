@@ -4,6 +4,12 @@ export const AI_DAILY_LIMIT = 10;
 export const AI_MONTHLY_LIMIT = 30;
 /** Free plan: AI chatbot allowance per UTC calendar month. */
 export const FREE_AI_MONTHLY_LIMIT = 20;
+/**
+ * Free plan, whole site: units of free chatbot use per UTC day, shared by every free account.
+ * Keeps the OpenAI bill predictable if free use spikes; Pro is not affected. The Worker
+ * variable FREE_AI_DAILY_SITE_LIMIT overrides it without a code change.
+ */
+export const FREE_AI_DAILY_SITE_LIMIT = 100;
 
 /** A chat with a long history sends more to the model, so it uses two units instead of one. */
 export function chatCost(messages: { content: string }[]) {

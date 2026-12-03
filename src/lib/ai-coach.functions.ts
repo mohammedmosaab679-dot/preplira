@@ -53,8 +53,13 @@ async function consumeAiQuota(userId: string, feature: string, cost = 1): Promis
     }
     if (feature !== "chat")
       return PRO_ONLY_TOOL_MESSAGES[feature] ?? "This AI tool is part of Pro. Upgrade to use it.";
+    const siteLimit = quota.freeSiteDailyLimit();
+    const site = await quota.claimFreeSiteDaily(db, userId, siteLimit, cost);
+    if (!site)
+      return "The free AI chatbot has reached today's limit for the whole site. It opens again tomorrow (UTC). Pro members can keep using every AI tool.";
     const allowed = await quota.consumeFreeMonthlyAiQuota(db, userId, feature, cost);
     if (allowed) return null;
+    await quota.releaseFreeSiteDaily(db, site);
     const { resetsAt } = await quota.freeMonthlyAiSlots(userId);
     return `You've used this month's free AI chatbot allowance. It resets on ${resetDay(resetsAt)}. Pro includes ${AI_MONTHLY_LIMIT} AI requests a month across every AI tool.`;
   } catch {
