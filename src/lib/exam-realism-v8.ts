@@ -134,8 +134,20 @@ const V18_MODEL_ENGLISH = new Set([
   "v18-exemplar-inference-4",
   "v18-exemplar-cross-text-7",
   "v18-exemplar-cross-text-8",
+  "v18-supply-inference-2",
+  "v18-supply-central-4",
+  "v18-supply-evidence-text-6",
+  "v18-supply-evidence-text-7",
+  "v18-supply-cross-text-9",
 ]);
 const V18_MODEL_ENGLISH_SLOTS = 3;
+/**
+ * A model item may return once this many tests have passed since its last use, so it never repeats
+ * within twelve consecutive tests. The key matches RECENT_NOW in exam-realism-v2.ts, where the
+ * recent-use map records the current test's own position.
+ */
+const V18_MODEL_ENGLISH_GAP = 12;
+const RECENT_NOW = "\u0000now";
 const LONG_WORDS = 95;
 const MEDIUM_WORDS = 55;
 const MODULE_ONE_ADVANCED = 12;
@@ -387,6 +399,9 @@ export function readingModuleV8(
   // hard items, on its first few hard slots; unused questions still come before seen ones.
   let modelsLeft = version >= 18 && stage === 1 && hard ? V18_MODEL_ENGLISH_SLOTS : 0;
   const isModel = (g: Group) => g.items.some((q) => V18_MODEL_ENGLISH.has(q.id));
+  const now = recent?.get(RECENT_NOW) ?? 0;
+  const reusableModel = (g: Group) =>
+    version >= 18 && isModel(g) && age(g) > 0 && now - age(g) >= V18_MODEL_ENGLISH_GAP;
   const form = formOf(seed);
   const tracker = distinctTracker(previous);
   const second = stage === 1;
@@ -471,7 +486,7 @@ export function readingModuleV8(
         let walk = ordered.map((_, i) => ordered[(start + i) % ordered.length]!);
         if (v10)
           walk = unused
-            ? walk.filter((g) => age(g) === 0)
+            ? walk.filter((g) => age(g) === 0 || (only === isModel && reusableModel(g)))
             : walk
                 .map((g, i) => ({ g, i, age: age(g) }))
                 .sort((a, b) => a.age - b.age || a.i - b.i)

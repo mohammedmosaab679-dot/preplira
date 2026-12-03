@@ -72,7 +72,8 @@ describe("v18 sittings", { timeout: 900000 }, () => {
       for (const start of [createFreeExam("full", n, 0), createAdaptiveExam("full", n * 3, 0)]) {
         const qs = examQuestions(sit(start));
         math += qs.filter((q) => q.id.includes("v18-")).filter((q) => q.section === "math").length;
-        english += qs.filter((q) => q.id.includes("v18-reading")).length;
+        // Any v18 English: later rounds and the model preference share these places with round 1.
+        english += qs.filter((q) => q.id.includes("v18-")).filter((q) => q.section === "rw").length;
       }
     expect(math).toBeGreaterThan(6);
     expect(english).toBeGreaterThan(6);

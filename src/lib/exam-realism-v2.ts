@@ -743,6 +743,8 @@ function shapeKeys(shape: MathShape) {
 const builtModules = new Map<string, ExamQuestion[]>();
 /** How many tests at the end of a group the next group starts out avoiding. */
 const CARRIED = 6;
+/** Key in the recent-use map (v18) holding the current test's own position. */
+export const RECENT_NOW = "\u0000now";
 function recentlyUsed(
   questions: ExamQuestion[],
   seed: number,
@@ -789,6 +791,9 @@ function recentlyUsed(
         cycle ? other : linkedTests + other - first + 1,
       );
   }
+  // v18: where this test itself stands on the same scale, so a selector can tell how long ago
+  // something was used. No question has this key.
+  if (version >= 18) used.set(RECENT_NOW, cycle ? position : linkedTests + form - first + 1);
   return used;
 }
 const MATH_COUNTS = { 1: [8, 7, 4, 3], 2: [7, 8, 3, 4] };
@@ -803,6 +808,27 @@ const hashText = (text: string) => {
  * exam (so exams differ), Module 2 never reuses a Module 1 shape, and each module keeps the
  * domain mix, four figures, about a quarter typed answers and an easy-to-hard order.
  */
+/**
+ * v18 distribution: families the difficulty review accepted as model hard questions
+ * (reports/v18-exemplars.md, v18-round13.md, v18-round14.md). On the first few hard slots of hard
+ * Module 2 they come first, and one used at least V18_MODEL_MATH_GAP tests ago counts as unused,
+ * always with new numbers. Everything else keeps the recent-use order.
+ */
+const V18_MODEL_MATH = new Set([
+  "v18-constrained-product-maximum",
+  "v18-other-intersection-height",
+  "v18-reversed-conditional",
+  "v18-allowance-plan-crossing",
+  "v18-double-root-parameter-range",
+  "v18-missing-group-conditional",
+  "v18-similar-area-segment",
+  "v18-draining-tank-fraction",
+  "v18-parabola-intercepts-vertex",
+  "v18-five-integers-greatest",
+]);
+const V18_MODEL_MATH_SLOTS = 3;
+const V18_MODEL_MATH_GAP = 3;
+
 function shapeMathModule(
   realSeed: number,
   stage: number,
@@ -881,6 +907,14 @@ function shapeMathModule(
         ).reduce((most, key) => Math.max(most, recent.get(key) ?? 0), 0)
       : 0;
   const formNumber = seed % 104729 === 0 ? seed / 104729 : seed;
+  let modelsLeft = version >= 18 && moduleNumber === 2 && hard ? V18_MODEL_MATH_SLOTS : 0;
+  const now = recent?.get(RECENT_NOW) ?? 0;
+  const isModel = (shape: MathShape) => modelsLeft > 0 && V18_MODEL_MATH.has(shape.key);
+  // An accepted model family used long enough ago counts as unused; others keep their recency.
+  const recency = (shape: MathShape) => {
+    const last = lastUsed(shape);
+    return isModel(shape) && last > 0 && now - last >= V18_MODEL_MATH_GAP ? 0 : last;
+  };
   order.forEach(({ domain }, slot) => {
     // v8: fewer easy questions in Module 1, and typed answers no longer fall on the easy slots.
     const difficulty: Difficulty =
@@ -941,7 +975,8 @@ function shapeMathModule(
       }))
       .sort(
         (a, b) =>
-          lastUsed(a.shape) - lastUsed(b.shape) ||
+          recency(a.shape) - recency(b.shape) ||
+          Number(!isModel(a.shape)) - Number(!isModel(b.shape)) ||
           lastWorded(a.shape, domain) - lastWorded(b.shape, domain) ||
           a.rank - b.rank,
       )
@@ -978,6 +1013,7 @@ function shapeMathModule(
         ) {
           picked = q;
           usedShapes.add(shape.key);
+          if (isModel(shape)) modelsLeft--;
           break;
         }
       }
