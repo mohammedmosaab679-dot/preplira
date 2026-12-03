@@ -159,8 +159,18 @@ const V18_MODEL_ENGLISH = new Set([
   "v18-final-structure-0",
   "v18-final-structure-2",
   "v18-final-structure-3",
-]);
-const V18_MODEL_ENGLISH_SLOTS = 2;
+  "v18-copies-structure-0",
+  "v18-copies-structure-1",
+  "v18-copies-structure-2",
+  "v18-copies-structure-4",
+  "v18-copies-structure-5",
+  "v18-copies-structure-6",
+  "v18-copies-structure-7",
+  "v18-copies-structure-8",
+  "v18-copies-structure-13",
+  "v18-copies-structure-18",
+  "v18-copies-structure-19",]);
+const V18_MODEL_ENGLISH_SLOTS = 3;
 /**
  * A model item may return once this many tests have passed since its last use, so it never repeats
  * within twelve consecutive tests. The key matches RECENT_NOW in exam-realism-v2.ts, where the
