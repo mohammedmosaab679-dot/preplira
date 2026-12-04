@@ -1,5 +1,5 @@
 import type { ExamQuestion, ExamSection } from "./exam-bank";
-import { TIMED_DATED_FORMS, datedFormTitle } from "./dated-practice-content";
+import { LEGACY_DATED_TITLES, TIMED_DATED_FORMS, datedFormTitle } from "./dated-practice-content";
 import { practicePromptKey } from "./practice-variety";
 import {
   difficultyAdjustedScore,
@@ -15,6 +15,7 @@ const timedSources = new Set([
   "Reading & Writing mock",
   "Math mock",
   ...TIMED_DATED_FORMS.map(datedFormTitle),
+  ...LEGACY_DATED_TITLES,
 ]);
 const drillSources = new Set([
   TOPIC_DRILL_SOURCE,

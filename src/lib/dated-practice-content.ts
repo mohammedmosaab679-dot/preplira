@@ -1,44 +1,50 @@
 import type { ExamQuestion } from "./exam-bank";
 
 export const DATED_PRACTICE_NOTICE =
-  "Unofficial exam · Waiting for permission to obtain the official material.";
+  "Unofficial practice test · Original questions modeled on what test-takers reported about this sitting. Not the official test, and not affiliated with College Board.";
 
 export const DATED_PRACTICE_FORMS = [
   {
     id: "august-2025",
     date: "August 2025",
     base: 527,
-    focus: "Academic vocabulary, inference, and graphical models.",
+    focus:
+      "Hard Module 2 English: inference, transitions, chart evidence. Math: quadratics, similar triangles, 3D surface area.",
   },
   {
     id: "november-2025",
     date: "November 2025",
     base: 538,
-    focus: "Comparing evidence, systems, and geometry.",
+    focus:
+      "Vocabulary judged on shades of meaning, logic-based transitions. Math: algebra chains, systems and percent.",
   },
   {
     id: "december-2025",
     date: "December 2025",
     base: 559,
-    focus: "Reading evidence, author purpose, and functions.",
+    focus:
+      "Inference, cross-text and graph evidence. Math: find-the-constant problems, exponentials, trigonometry.",
   },
   {
     id: "june-2026",
     date: "June 2026",
     base: 577,
-    focus: "Reading under time pressure, data analysis, and multi-step equations.",
+    focus:
+      "Dense passages and close-call inferences. Math: circles, solids, coefficient matching, percent chains.",
   },
   {
     id: "october-2026",
     date: "October 2026",
     base: 595,
-    focus: "Vocabulary, cross-text reasoning, and challenging Math.",
+    focus:
+      "Hard vocabulary and back-to-back data questions. Math: circle tangents, exponential models, special triangles.",
   },
   {
     id: "november-2026",
     date: "November 2026",
     base: 619,
-    focus: "Inference from scientific results and late-module geometry.",
+    focus:
+      "Technology-and-society passages, competing hypotheses. Math: solids, statements to judge, shifted functions.",
   },
 ] as const;
 
@@ -55,7 +61,9 @@ export type DatedFormId = PracticeForm["id"];
 export const datedFormTitle = (form: PracticeForm) =>
   form.id === DECEMBER_FORECAST_FORM.id
     ? "December 2026 SAT Forecast"
-    : form.date + "(original)Int";
+    : form.date + " SAT practice test";
+/** Titles saved with attempts before the second editions, still counted as timed tests. */
+export const LEGACY_DATED_TITLES = TIMED_DATED_FORMS.map((form) => form.date + "(original)Int");
 
 export const datedFormNotice = (form: PracticeForm) =>
   form.id === DECEMBER_FORECAST_FORM.id

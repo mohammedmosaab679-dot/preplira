@@ -42,9 +42,10 @@ export function PastPaperArchive() {
     <section id="past-paper-archive" className="mt-10 scroll-mt-28 border-t border-line pt-8">
       <h2 className="font-display text-3xl">Past-paper practice</h2>
       <p className="mt-3 text-sm leading-7 text-muted-foreground">
-        Each full-length Preplira practice exam draws on broad skills and difficulty reported around
-        the listed international sitting. Expect 98 questions, official SAT timing, and worked
-        explanations after you finish.
+        One full-length practice test for each recent sitting, built from what students and tutors
+        reported about it: the question types, topics and difficulty that stood out. Every question
+        is original. Expect 98 questions, official SAT timing, and worked explanations after you
+        finish.
       </p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {DATED_PRACTICE_FORMS.map((form) => (

@@ -294,7 +294,7 @@ describe("Desmos practice", () => {
 describe("Dated international practice", () => {
   it("builds six dated forms and the December forecast with four timed modules and server grading", () => {
     const newText = new Set<string>();
-    expect(datedFormTitle(DATED_PRACTICE_FORMS[0])).toBe("August 2025(original)Int");
+    expect(datedFormTitle(DATED_PRACTICE_FORMS[0])).toBe("August 2025 SAT practice test");
     for (const form of TIMED_DATED_FORMS) {
       // First editions: the December second edition is a fixed form tested in december-forecast.test.ts.
       const exam = finish(createDatedPracticeExam(form.id, 0, true, true, false));
