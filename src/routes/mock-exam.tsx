@@ -50,7 +50,8 @@ import { ChoiceReview } from "@/components/ChoiceReview";
 import { wrongChoiceReason } from "@/lib/choice-review";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
-import { startProExam } from "@/lib/pro-exams.functions";
+import { startFreeAdaptiveExam, startProExam } from "@/lib/pro-exams.functions";
+import { FREE_ADAPTIVE_TESTS, isFreeAdaptivePaper } from "@/lib/free-adaptive";
 import { useProAccess } from "@/hooks/use-pro-access";
 import { ProFeatureGate } from "@/components/ProFeatureGate";
 import { recordSeenExamQuestion } from "@/lib/fresh-test";
@@ -134,6 +135,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
   const isForecast = selectedDated?.id === DECEMBER_FORECAST_FORM.id;
   const { allowed: hasPro, checking: checkingPro } = useProAccess();
   const startPaid = useServerFn(startProExam);
+  const startFreeAdaptive = useServerFn(startFreeAdaptiveExam);
   const [starting, setStarting] = useState(false),
     [startError, setStartError] = useState("");
 
@@ -222,6 +224,11 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
     setNow(Date.now());
   }
 
+  // Without Pro, full-length Adaptive Tests 1–50 are free for signed-in students.
+  const freeAdaptive =
+    style === "adaptive" &&
+    !hasPro &&
+    isFreeAdaptivePaper(mode, Math.min(adaptiveFormLimit(mode), paper));
   const testLimit =
     style === "adaptive"
       ? adaptiveFormLimit(mode)
@@ -229,14 +236,18 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
         ? NEW_QUESTION_EXAMS
         : freeFormLimit(mode);
   const start = async () => {
-    if ((style === "adaptive" && !hasPro) || starting) return;
+    if ((style === "adaptive" && !hasPro && !(freeAdaptive && userId)) || starting) return;
     setStarting(true);
     setStartError("");
     try {
       startSession(
         style === "adaptive"
           ? markForSolidGeometry(
-              await startPaid({ data: { mode, paper: Math.min(adaptiveFormLimit(mode), paper) } }),
+              hasPro
+                ? await startPaid({
+                    data: { mode, paper: Math.min(adaptiveFormLimit(mode), paper) },
+                  })
+                : await startFreeAdaptive({ data: { paper } }),
             )
           : style === "fresh"
             ? createFreshExam(paper)
@@ -381,37 +392,39 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
             </div>
           </section>
         )}
-        {resume && (resume.adaptive === false || hasPro) && resume.stage < 5 && (
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-moss/25 bg-moss/10 p-5">
-            <span>
-              <strong className="text-sm">You have an exam in progress.</strong>
-              <span className="mt-1 block text-xs text-muted-foreground">
-                {STAGES[resume.stage]?.name} · {STAGES[resume.stage]?.module} · saved{" "}
-                {new Date(resume.startedAt).toLocaleDateString()}
-              </span>
-              {!resumable && (
-                <span className="mt-2 block text-sm">
-                  This attempt uses an older question set. Start a fresh attempt for the text
-                  version.
+        {resume &&
+          (resume.adaptive === false || resume.freeAdaptive || hasPro) &&
+          resume.stage < 5 && (
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-moss/25 bg-moss/10 p-5">
+              <span>
+                <strong className="text-sm">You have an exam in progress.</strong>
+                <span className="mt-1 block text-xs text-muted-foreground">
+                  {STAGES[resume.stage]?.name} · {STAGES[resume.stage]?.module} · saved{" "}
+                  {new Date(resume.startedAt).toLocaleDateString()}
                 </span>
+                {!resumable && (
+                  <span className="mt-2 block text-sm">
+                    This attempt uses an older question set. Start a fresh attempt for the text
+                    version.
+                  </span>
+                )}
+              </span>
+              {resumable && (
+                <button
+                  onClick={() => {
+                    setIndex(resumeQuestionIndex(resumable));
+                    setExam(resumable);
+                    setResume(null);
+                    setNow(Date.now());
+                  }}
+                  className="lab-button"
+                >
+                  <Play size={14} />
+                  Resume exam
+                </button>
               )}
-            </span>
-            {resumable && (
-              <button
-                onClick={() => {
-                  setIndex(resumeQuestionIndex(resumable));
-                  setExam(resumable);
-                  setResume(null);
-                  setNow(Date.now());
-                }}
-                className="lab-button"
-              >
-                <Play size={14} />
-                Resume exam
-              </button>
-            )}
-          </div>
-        )}
+            </div>
+          )}
         {!selectedDated && (
           <QuickStartExam key={userId ?? "guest"} userId={userId} onStart={startSession} />
         )}
@@ -487,7 +500,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
                   ? "A free full practice test. Everyone who picks the same test number gets the same questions, so you can compare with friends."
                   : style === "fresh"
                     ? "Full-length tests made only of questions that appear in no other Preplira test."
-                    : "Like the real SAT, the second module gets harder or easier depending on how you did in the first. Included with Pro."}
+                    : `Like the real SAT, the second module gets harder or easier depending on how you did in the first. Full-length Adaptive Tests 1–${FREE_ADAPTIVE_TESTS} are free with a free account; the rest are included with Pro.`}
               </p>
               {style === "adaptive" && (
                 <p className="mt-2 text-xs text-muted-foreground">
@@ -516,13 +529,19 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
                             ? "New Questions Exam"
                             : "Practice Test"}{" "}
                         {i + 1}
+                        {style === "adaptive" && !hasPro && isFreeAdaptivePaper(mode, i + 1)
+                          ? " · free"
+                          : ""}
                       </option>
                     ))}
                   </select>
                 </label>
               }
             </section>
-            <ExamAccess paid={style === "adaptive"}>
+            <ExamAccess
+              paid={style === "adaptive" && !freeAdaptive}
+              signIn={style === "adaptive" && freeAdaptive && !userId}
+            >
               {startError && (
                 <p role="alert" className="mb-4 text-sm text-tomato">
                   {startError}
@@ -680,7 +699,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
       </PageShell>
     );
 
-  if (exam.adaptive !== false && !checkingPro && !hasPro)
+  if (exam.adaptive !== false && !exam.freeAdaptive && !checkingPro && !hasPro)
     return (
       <PageShell kicker="Pro exams" title="Your saved exam is waiting.">
         <ProFeatureGate title="Continue your adaptive exam with Pro.">
@@ -688,7 +707,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
         </ProFeatureGate>
       </PageShell>
     );
-  if (exam.adaptive !== false && checkingPro)
+  if (exam.adaptive !== false && !exam.freeAdaptive && checkingPro)
     return (
       <PageShell kicker="Pro exams" title="Checking your membership…">
         <p>Your saved exam stays on this device.</p>
@@ -999,7 +1018,31 @@ function Metric({ name, value }: { name: string; value: string }) {
   );
 }
 
-function ExamAccess({ paid, children }: { paid: boolean; children: import("react").ReactNode }) {
+function ExamAccess({
+  paid,
+  signIn,
+  children,
+}: {
+  paid: boolean;
+  signIn: boolean;
+  children: import("react").ReactNode;
+}) {
+  if (signIn)
+    return (
+      <section className="lab-card p-6">
+        <h2 className="font-display text-2xl">Sign in to take this adaptive test free.</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Full-length Adaptive Tests 1–{FREE_ADAPTIVE_TESTS} are free with a free account.
+        </p>
+        <Link
+          to="/auth"
+          search={{ returnTo: "/mock-exam?style=adaptive" }}
+          className="lab-button mt-4"
+        >
+          Log in or create a free account
+        </Link>
+      </section>
+    );
   return paid ? (
     <ProFeatureGate title="Adaptive practice is included in Pro.">{children}</ProFeatureGate>
   ) : (

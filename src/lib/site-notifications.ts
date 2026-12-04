@@ -27,6 +27,13 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
+    id: "news-50-free-adaptive",
+    title: "50 adaptive tests are now free",
+    body: "Take full-length tests that adapt like the real SAT. Adaptive Tests 1–50 are free with a free account.",
+    kind: "New",
+    to: "/mock-exam",
+  },
+  {
     id: "news-free-ai-chatbot",
     title: "The AI tutor is free",
     body: "Ask the AI chatbot about any SAT question or strategy. Free accounts get a monthly allowance.",

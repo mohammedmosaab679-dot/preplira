@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { adaptiveFormLimit } from "./exam-engine";
+import { FREE_ADAPTIVE_TESTS } from "./free-adaptive";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 export const checkProExamAccess = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -31,6 +32,16 @@ export const startProExam = createServerFn({ method: "POST" })
     return data.mode === "full" || data.paper === undefined
       ? createAdaptiveExam(data.mode, data.paper)
       : createAdaptiveSectionExam(data.mode, data.paper);
+  });
+/** Adaptive Tests 1–50 (full length) for any signed-in student, without Pro. */
+export const startFreeAdaptiveExam = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((value: unknown) =>
+    z.object({ paper: z.number().int().min(1).max(FREE_ADAPTIVE_TESTS) }).parse(value),
+  )
+  .handler(async ({ data }) => {
+    const { createAdaptiveExam } = await import("./exam-engine");
+    return { ...createAdaptiveExam("full", data.paper), freeAdaptive: true as const };
   });
 export const getProPapers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

@@ -18,6 +18,7 @@ vi.mock("@/lib/pro-exams.functions", () => ({
   startProExam: async ({ data }: { data: { mode: "full" | "rw" | "math" } }) =>
     createExam(data.mode),
   getProPapers: async () => [],
+  startFreeAdaptiveExam: async () => ({ ...createExam("full"), freeAdaptive: true }),
 }));
 vi.mock("@/lib/exam-credits.functions", () => ({ claimExamCredits: vi.fn() }));
 vi.mock("@/components/PageShell", () => ({

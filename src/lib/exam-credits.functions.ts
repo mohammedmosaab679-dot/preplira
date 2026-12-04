@@ -27,7 +27,8 @@ export const claimExamCredits = createServerFn({ method: "POST" })
       .single();
     if (role.error || role.data.account_type !== "student")
       throw new Error("Only student accounts earn exam credits.");
-    if (data.adaptive) {
+    const { isFreeAdaptiveSeed } = await import("./free-adaptive");
+    if (data.adaptive && !isFreeAdaptiveSeed(data.mode, data.seed)) {
       const { requirePro } = await import("./pro-access.server");
       await requirePro(db, context.userId);
     }
