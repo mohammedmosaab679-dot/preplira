@@ -72,7 +72,7 @@ describe("v20 original-content and presentation repairs", () => {
       const b = a + gap, sum = a + b, product = a * b, tangent = -(gap ** 2) / 4;
       const q = mathWordingV20(fixture("v19-rational-hole-root",
         `(x² − ${sum}x + ${product})/(x − ${a}) = 0\nWhat is the sum of all real solutions to the given equation?`, "0", [String(b), String(a), String(sum), String(product)]));
-      expect(q.choices[Number(q.answer)]).toBe(String(tangent));
+      expect(q.choices[Number(q.answer)]).toBe(String(tangent).replace("-", "−"));
       expect(sum * sum - 4 * (product - tangent)).toBe(0);
       expect(sum / 2).not.toBe(a);
       expect(a * a - sum * a + product).toBe(0);
@@ -124,5 +124,41 @@ describe("v20 form compatibility", { timeout: 900000 }, () => {
         }
       }
     }
+  });
+  it("gives the root-gap and residual families a real reasoning step", () => {
+    for (let h = 3; h <= 7; h++) for (let d = 2; d <= 5; d++) {
+      const c = h * h - d * d;
+      const q = mathWordingV20(fixture("v19-quadratic-root-gap",
+        `x² − ${2 * h}x ${c < 0 ? "−" : "+"} ${Math.abs(c)} = 0\nThe solutions to the given equation are a and b, where a > b. What is (a − b)²?`,
+        "0", [String(4 * d * d), String(d * d), String(2 * h), String(h * h)]));
+      expect(q.prompt).toContain(`${2 * d} greater than the other`);
+      const key = Number(q.choices[Number(q.answer)]!.replace("−", "-").replace(",", ""));
+      const [r1, r2] = [h - d, h + d];
+      expect(r1 * r2).toBe(key);
+      expect(r2 - r1).toBe(2 * d);
+    }
+    const r = mathWordingV20(fixture("v19-residual-recovered-input",
+      "A line of best fit predicts y = 3x + 5. One observation has measured y-value 30 and residual 4, defined as observed minus predicted. What is the x-value of this observation?",
+      "0", ["7", "30", "26", "9.67"]));
+    // First point: x = 7. Second: x = 9 (shift 2), observed 30 − 4 = 26, predicted 32, residual −6.
+    expect(r.prompt).toContain("2 greater");
+    expect(r.prompt).toContain("4 less");
+    expect(r.choices[Number(r.answer)]).toBe("−6");
+    expect(new Set(r.choices).size).toBe(4);
+  });
+  it("replaces impossible distractors but keeps error-based ones", () => {
+    const p = mathWordingV20(fixture("v19-probability-complement",
+      "A bag contains 3 blue counters and 6 white counters. One counter is selected at random. What is the probability that it is white?",
+      "2", ["1/3", "1/2", "2/3", "2"]));
+    expect(p.choices.every(c => !/^\d+$/.test(c))).toBe(true);
+    expect(p.choices[Number(p.answer)]).toBe("2/3");
+    const s = mathWordingV20(fixture("v17-removed-value",
+      "The mean score of 11 students is 73. The two lowest-scoring students move to another seminar, and the mean of the remaining 9 scores is 81. The two students' scores differ by 8 points. What was the lower of those two scores?",
+      "1", ["−7", "33", "41", "77"]));
+    expect(s.choices.some(c => c.startsWith("−"))).toBe(false);
+    expect(s.choices[Number(s.answer)]).toBe("33");
+    const f = mathWordingV20(fixture("v10-input-for-output",
+      "The function p is defined by p(t) = 9t − 8. For what value of t is p(t) = 91?", "1", ["9", "11", "12", "811"]));
+    expect(f.choices).toContain("811");
   });
 });

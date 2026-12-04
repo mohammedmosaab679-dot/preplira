@@ -44,7 +44,8 @@ export function displayEquationsV20(prompt: string): string {
     .replace(/^If (.+ = .+) and (.+ = .+), (what .+)$/i,
       (_, first, second, question) => `${first}\n${second}\n\nIn the given system of equations, ${question.charAt(0).toLowerCase()}${question.slice(1)}`)
     .replace(/^What value of x (?:makes the equation (.+) true|satisfies the equation (.+))\?$/,
-      (_, a, b) => `${a ?? b}\n\nWhat value of x is the solution to the given equation?`)
+      // Keep the family's own verb, so different equation tasks do not collapse into one stem.
+      (_, a, b) => a ? `${a}\n\nWhat value of x makes the given equation true?` : `${b}\n\nWhat value of x satisfies the given equation?`)
     .replace(/^What is the (.+?) to (?:the equation )?(.+ = .+)\?$/,
       "$2\n\nWhat is the $1 to the given equation?")
     .replace(/^How many distinct real solutions does the equation (.+) have\?$/,
@@ -99,7 +100,7 @@ function replaceNumeric(q: ExamQuestion, prompt: string, answer: number, wrong: 
     const { acceptedAnswers: _accepted, ...rest } = q;
     return { ...rest, prompt, answer: String(answer), explanation };
   }
-  return { ...q, prompt, choices: [answer, ...wrong].map(String), answer: "0", explanation };
+  return { ...q, prompt, choices: [answer, ...wrong].map(v => (v < 0 ? `−${-v}` : String(v))), answer: "0", explanation };
 }
 
 /** Original-content repairs, applied after all inherited demand passes, only to v20 delivery. */
@@ -266,10 +267,37 @@ function familyRepairs(q: ExamQuestion): ExamQuestion {
         `Before the second train leaves, the first travels ${speed1 * delay} kilometers. The remaining separation is ${distance - speed1 * delay} kilometers and closes at ${speed1 + speed2} kilometers per hour, taking ${together} hours. The first train travels ${speed1}(${delay} + ${together}) = ${speed1 * (delay + together)} kilometers.`);
     }
   }
+  // Routine advanced items get the reasoning step the hard module calls for.
+  if (has("quadratic-root-gap")) {
+    const m = /^x² − (\d+)x ([+−]) (\d+) = 0/.exec(prompt);
+    if (m) {
+      const h = Number(m[1]) / 2, c = (m[2] === "−" ? -1 : 1) * Number(m[3]), d = Math.sqrt(h * h - c);
+      if (Number.isInteger(h) && Number.isInteger(d) && d > 0) {
+        return replaceNumeric(q,
+          `x² − ${2 * h}x + k = 0
+In the given equation, k is a constant. One solution to the equation is ${2 * d} greater than the other. What is the value of k?`,
+          c, [h * h + d * d, h * h - 4 * d * d, c === 0 ? h * h : d * d - h * h],
+          `The x-intercepts are the solutions to x² − ${2 * h}x + k = 0. Their sum is ${2 * h} and they are ${2 * d} apart, so they are ${h} − ${d} and ${h} + ${d}, that is, ${h - d} and ${h + d}. The product of the solutions is k, so k = (${h - d})(${h + d}) = ${c}.`);
+      }
+    }
+  }
+  if (has("residual-recovered-input")) {
+    const m = /predicts y = (\d+)x \+ (\d+)\. One observation has measured y-value (\d+) and residual (\d+),/.exec(prompt);
+    if (m) {
+      const [slope, , observed, residual] = m.slice(1).map(Number) as [number, number, number, number];
+      const shift = (observed % 3) + 2, drop = (observed % 4) + 2;
+      const answer = residual - slope * shift - drop;
+      return replaceNumeric(q,
+        `A line of best fit for a data set is y = ${slope}x + ${m[2]}. One data point has an observed y-value of ${observed} and a residual of ${residual}, where residual is observed value minus predicted value. A second data point has an x-value ${shift} greater than the first and an observed y-value ${drop} less than the first. What is the residual of the second data point?`,
+        answer, [residual - drop, residual + slope * shift - drop, residual - slope * shift + drop],
+        `Moving ${shift} units right raises the predicted value by ${slope}(${shift}) = ${slope * shift}, while the observed value falls by ${drop}. The residual changes by −${slope * shift} − ${drop}, so it is ${residual} − ${slope * shift + drop} = ${answer}.`);
+    }
+  }
   // Unit and parameter repairs apply to every numeric variant of these frames.
   prompt = prompt
     .replace("where b and c are constants, is expanded", "where b, c, and k are constants, is expanded")
-    .replace("where a and c are positive and b > 1", "where a, b, and c are constants, a and c are positive, and b > 1")
+    .replace(/^A model is (f\(t\) = .+?), where a and c are positive and b > 1\./,
+      "A quantity is modeled by $1, where a, b, and c are constants with a > 0, c > 0, and b > 1.")
     .replace("What is the product of the three weights, in kilograms?", "What is the product of the numerical values of the three weights when each weight is measured in kilograms?")
     .replace("in each of four categories", "on each of four days")
     .replace(/in the (\w+) category/g, "on $1")
@@ -295,10 +323,63 @@ function familyRepairs(q: ExamQuestion): ExamQuestion {
   return { ...q, prompt };
 }
 
+
+const formatChoice = (value: number, kind: string) =>
+  `${kind.startsWith("$") ? "$" : ""}${value < 0 ? "−" : ""}${Math.abs(value)}${kind.replace("$", "")}`;
+
+/**
+ * Replace wrong answers no student would consider: a probability above 1, a negative score or payment,
+ * or a value thousands of times the answer. Error-based distractors (such as plugging in the output)
+ * stay, since they are within a few dozen times the key.
+ */
+export function repairDistractorsV20(q: ExamQuestion, choices: string[]): string[] {
+  if (q.input !== "choice" || q.choiceFigures || choices.length !== 4) return choices;
+  const key = Number(q.answer);
+  const parsed = choices.map(numericChoiceV20);
+  const answer = parsed[key];
+  if (!answer || parsed.some(p => !p || p.kind !== answer.kind)) return choices;
+  const values = parsed.map(p => p!.value);
+  const question = q.prompt.split(/(?<=[.?!])\s+/).filter(Boolean).at(-1) ?? q.prompt;
+  const probability = /probability/i.test(question) && answer.value >= 0 && answer.value <= 1;
+  const nonNegative = probability || (
+    /\b(how many|how much|score|scores|length|liters|minutes|hours|centimeters|meters|feet|area|perimeter|distance|height|mass|cost|price|pay)\b/i.test(question) &&
+    !/negative|coordinate|constant|change|value of [a-z]\b/i.test(q.prompt) && answer.value >= 0);
+  const bad = (v: number) => (probability && v > 1) || (nonNegative && v < 0) ||
+    (Math.abs(v) > 1000 && Math.abs(v) > 30 * Math.max(1, Math.abs(answer.value)));
+  if (!values.some((v, i) => i !== key && bad(v))) return choices;
+  const out = [...choices];
+  const used = new Set(values);
+  values.forEach((v, i) => {
+    if (i === key || !bad(v)) return;
+    let candidates: { value: number; text: string }[];
+    if (probability && /\//.test(choices[key]!)) {
+      const den = Number(choices[key]!.split("/")[1]);
+      candidates = [den, 2 * den, 3 * den].flatMap(d => Array.from({ length: d - 1 }, (_, n) => n + 1)
+        .filter(n => gcd(n, d) === 1).map(n => ({ value: n / d, text: `${n}/${d}` })));
+    } else if (/[/π]/.test(choices[key]!)) {
+      candidates = [];
+    } else {
+      const k = answer.value;
+      const good = values.filter((w, j) => j !== key && !bad(w) && w !== k);
+      const gap = Math.min(...good.map(w => Math.abs(w - k)).filter(g => g > 0), Math.max(1, Math.round(Math.abs(k) * 0.25)));
+      const whole = Number.isInteger(k) && good.every(Number.isInteger);
+      candidates = [k + gap, k - gap, k + 2 * gap, k - 2 * gap, 2 * k, k / 2, k + 1, k - 1]
+        .filter(c => !whole || Number.isInteger(c))
+        .map(c => ({ value: c, text: formatChoice(c, answer.kind) }));
+    }
+    const pick = candidates.find(c => !used.has(c.value) && !bad(c.value) && (!nonNegative || c.value >= 0) &&
+      (!probability || (c.value > 0 && c.value < 1)));
+    if (!pick) return;
+    used.add(pick.value);
+    out[i] = pick.text;
+  });
+  return out;
+}
+
 export function mathWordingV20(original: ExamQuestion): ExamQuestion {
   if (original.section !== "math") return original;
   const q = familyRepairs(original);
-  const choices = q.choices.map(exactChoiceV20);
+  const choices = repairDistractorsV20(q, q.choices.map(exactChoiceV20));
   const order = choices.map((choice, index) => ({ choice, index, number: numericChoiceV20(choice) }));
   if (q.input === "choice" && !q.choiceFigures && order.length === 4 &&
       order.every(item => item.number && item.number.kind === order[0]!.number?.kind)) {
@@ -306,8 +387,6 @@ export function mathWordingV20(original: ExamQuestion): ExamQuestion {
   }
   let displayed = displayEquationsV20(q.prompt);
   // Distinct families keep distinct stems, so two different tasks in one module do not read alike.
-  if (q.id.includes("v10-radical-sum"))
-    displayed = displayed.replace("What is the solution to the given equation?", "What is the value of x that satisfies the given equation?");
   if (q.id.includes("v10-equation-in-sum"))
     displayed = displayed.replace(/In the given system of equations, what is the value of x \+ y \+ z\?$/,
       "For any solution (x, y, z) to the given system, what is the value of x + y + z?");
