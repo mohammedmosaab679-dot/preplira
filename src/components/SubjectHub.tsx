@@ -88,11 +88,13 @@ export function SubjectHub({
           ))}
         </div>
       </section>
-      {english && (
+      {
         <section className="mt-10">
-          <h2 className="font-display text-3xl">The complete English lesson shelf.</h2>
+          <h2 className="font-display text-3xl">
+            {english ? "The complete English lesson shelf." : "Math lessons."}
+          </h2>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {LESSONS.map((lesson) => (
+            {LESSONS.filter((lesson) => (lesson.category === "Math") !== english).map((lesson) => (
               <Link
                 key={lesson.slug}
                 to="/lesson/$slug"
@@ -108,7 +110,7 @@ export function SubjectHub({
             ))}
           </div>
         </section>
-      )}
+      }
       <section className="mt-9 grid gap-3 sm:grid-cols-2">
         <Link className="lab-card p-6" to="/real-exams">
           <FileText className="text-tomato" size={22} />

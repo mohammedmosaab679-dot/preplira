@@ -1,4 +1,4 @@
-export type LessonCategory = "Grammar" | "Reading" | "Expression" | "Strategy";
+export type LessonCategory = "Grammar" | "Reading" | "Expression" | "Strategy" | "Math";
 export type Lesson = {
   slug: string;
   title: string;
@@ -143,6 +143,42 @@ export const LESSONS: Lesson[] = [
     focus: "First pass · flagging · purposeful review",
     skillSlug: "craft-structure",
     summary: "Build a flexible module plan and know exactly what to do when a question stalls.",
+  },
+  {
+    slug: "linear-systems",
+    title: "Systems of linear equations",
+    minutes: 14,
+    category: "Math",
+    focus: "Elimination · no or infinitely many solutions",
+    skillSlug: "math",
+    summary: "Solve two-equation systems fast and tell how many solutions a system has.",
+  },
+  {
+    slug: "nonlinear-functions",
+    title: "Quadratic & exponential functions",
+    minutes: 16,
+    category: "Math",
+    focus: "Vertex form · completing the square · growth",
+    skillSlug: "math",
+    summary: "Read each form of a function for the feature the question asks about.",
+  },
+  {
+    slug: "percent-statistics",
+    title: "Percentages & data",
+    minutes: 14,
+    category: "Math",
+    focus: "Percent change · reverse percents · mean & median",
+    skillSlug: "math",
+    summary: "Track the base of every percent and see how changes move the mean and median.",
+  },
+  {
+    slug: "circles",
+    title: "Circles",
+    minutes: 14,
+    category: "Math",
+    focus: "Center-radius form · arcs · tangents",
+    skillSlug: "math",
+    summary: "Complete the square to read a circle, then use arcs, sectors and tangents.",
   },
 ];
 

@@ -36,11 +36,12 @@ describe("question bank quality", () => {
 });
 
 describe("learning content wiring", () => {
-  it("covers fourteen topics with full teaching and valid practice destinations", () => {
-    expect(LESSONS).toHaveLength(14);
+  it("covers eighteen topics with full teaching and valid practice destinations", () => {
+    expect(LESSONS).toHaveLength(18);
     for (const lesson of LESSONS) {
       expect(getLesson(lesson.slug)).toBe(lesson);
-      expect(getPracticeGroup(lesson.skillSlug)).not.toBeNull();
+      if (lesson.category === "Math") expect(lesson.skillSlug).toBe("math");
+      else expect(getPracticeGroup(lesson.skillSlug)).not.toBeNull();
       const content = LESSON_CONTENT[lesson.slug]!;
       expect(content.sections).toHaveLength(3);
       expect(content.method).toHaveLength(4);

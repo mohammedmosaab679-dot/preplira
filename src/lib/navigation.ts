@@ -1,3 +1,4 @@
+import { getLesson } from "./lessons";
 export const PRIMARY_NAV_ITEMS = [
   { label: "Dashboard", to: "/dashboard", description: "Progress, study plan and revision" },
   {
@@ -191,6 +192,8 @@ export const NAV_ITEMS = [
   },
 ] as const;
 
+const isMathLesson = (path: string) => getLesson(path.replace("/lesson/", ""))?.category === "Math";
+
 export function navigationSection(path: string) {
   if (competitiveDestination(path)) return "/competitive";
   if (["/dashboard", "/revision", "/mistake-lab", "/review-plan", "/ai-chat"].includes(path))
@@ -199,7 +202,7 @@ export function navigationSection(path: string) {
     path.startsWith("/lesson/") ||
     ["/learn", "/rule-lab", "/math-lab", "/videos", "/tips", "/exams"].includes(path)
   )
-    return path === "/math-lab" || path === "/math" ? "/math" : "/english";
+    return path === "/math-lab" || isMathLesson(path) ? "/math" : "/english";
   if (path.startsWith("/practice") || ["/training", "/question-bank"].includes(path))
     return "/practice";
   if (

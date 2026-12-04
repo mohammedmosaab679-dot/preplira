@@ -133,7 +133,7 @@ describe("App routing", () => {
     expect(JSON.parse(localStorage.getItem("sel:lessons")!)).toContain("agreement");
     fireEvent.click(screen.getByRole("link", { name: "All lessons" }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/learn"));
-    expect(screen.getByText("1 of 14 completed")).toBeVisible();
+    expect(screen.getByText("1 of 18 completed")).toBeVisible();
   });
   it("resumes solved checks and resets answers when moving to a different lesson", async () => {
     localStorage.setItem("sel:lesson-checks:v2", JSON.stringify({ agreement: [0] }));

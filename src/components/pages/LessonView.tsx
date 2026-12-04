@@ -86,7 +86,9 @@ export function LessonView({ slug }: { slug: string }) {
                   <h3 className="text-base font-semibold leading-7">{section.heading}</h3>
                   <p className="mt-3 text-sm leading-8 text-muted-foreground">{section.body}</p>
                   <div className="mt-4 rounded-xl border-l-2 border-moss bg-moss/5 px-5 py-4">
-                    <div className="lab-eyebrow text-moss">See it in a sentence</div>
+                    <div className="lab-eyebrow text-moss">
+                      {lesson.category === "Math" ? "See it worked" : "See it in a sentence"}
+                    </div>
                     <p className="mt-2 text-sm leading-7">{section.example}</p>
                   </div>
                 </div>
@@ -257,13 +259,19 @@ export function LessonView({ slug }: { slug: string }) {
                   "Mark lesson complete"
                 )}
               </button>
-              <Link
-                to="/practice/$skill"
-                params={{ skill: lesson.skillSlug }}
-                className="lab-button-secondary"
-              >
-                Practice this skill family <ArrowRight size={14} />
-              </Link>
+              {lesson.category === "Math" ? (
+                <Link to="/math" className="lab-button-secondary">
+                  Practice Math <ArrowRight size={14} />
+                </Link>
+              ) : (
+                <Link
+                  to="/practice/$skill"
+                  params={{ skill: lesson.skillSlug }}
+                  className="lab-button-secondary"
+                >
+                  Practice this skill family <ArrowRight size={14} />
+                </Link>
+              )}
             </div>
             {!ready && !complete && (
               <p className="mt-3 text-xs text-muted-foreground">
@@ -356,7 +364,7 @@ export function LessonView({ slug }: { slug: string }) {
           rel="noopener noreferrer"
           className="underline"
         >
-          College Board’s Reading & Writing domains
+          College Board’s SAT content domains
         </a>
         .
         {slug === "pacing" && (
