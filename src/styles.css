@@ -330,7 +330,9 @@
   .lab-with-sidebar {
     display: block;
   }
+  /* On small screens the header menu already lists every section. */
   .lab-global-sidebar {
+    display: none;
     position: static;
     margin-bottom: 28px;
     border: 1px solid var(--line);
@@ -2629,6 +2631,10 @@ summary {
   inset: 5px 4px auto 6px;
   height: 4px;
   border-block: 1px solid #fff9;
+}
+/* Reading pages: the books stay faint so they never compete with text. */
+.background-rain--quiet span {
+  opacity: 0.07;
 }
 .background-rain--arcade {
   z-index: 10;

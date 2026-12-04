@@ -31,10 +31,16 @@ const tracks = [
 ] as const;
 type Track = (typeof tracks)[number]["id"];
 
-export function BackgroundRain({ arcade }: { arcade: boolean }) {
+export function BackgroundRain({ arcade, quiet = false }: { arcade: boolean; quiet?: boolean }) {
   return (
     <div
-      className={arcade ? "background-rain background-rain--arcade" : "background-rain"}
+      className={
+        arcade
+          ? "background-rain background-rain--arcade"
+          : quiet
+            ? "background-rain background-rain--quiet"
+            : "background-rain"
+      }
       aria-hidden="true"
     >
       {[3, 9, 17, 27, 73, 83, 91, 97].map((lane, index) => (

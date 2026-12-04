@@ -180,7 +180,10 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <BackgroundRain arcade={Boolean(competitiveDestination(pathname))} />
+      <BackgroundRain
+        arcade={Boolean(competitiveDestination(pathname))}
+        quiet={!competitiveDestination(pathname) && pathname !== "/home"}
+      />
       <Outlet />
       <FirstVisitTours />
       <ComplimentaryTrialNotice />

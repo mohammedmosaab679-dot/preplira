@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/LabNavigation";
 import { HomeStudyCard } from "@/components/HomeStudyCard";
 import { HomeTrainingStrip } from "@/components/HomeTrainingStrip";
 import { LESSONS } from "@/lib/lessons";
+import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/home")({
   head: () => ({
@@ -61,6 +62,7 @@ function Index() {
                   Explore the lessons
                 </a>
               </div>
+              <GuestSignUp />
             </div>
 
             <HomeStudyCard />
@@ -255,5 +257,23 @@ function Index() {
         </div>
       </footer>
     </div>
+  );
+}
+
+/** For visitors who are not signed in: what a free account adds, one step from the homepage. */
+function GuestSignUp() {
+  const { user, loading } = useAuth();
+  if (loading || user) return null;
+  return (
+    <p className="mt-5 text-sm text-muted-foreground">
+      Free account: save your scores, take 50 adaptive tests and use the AI tutor.{" "}
+      <Link
+        to="/auth"
+        search={{ returnTo: undefined }}
+        className="font-semibold text-tomato underline"
+      >
+        Create one free
+      </Link>
+    </p>
   );
 }
