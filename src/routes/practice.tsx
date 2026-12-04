@@ -2,8 +2,8 @@ import { pageMeta } from "@/lib/seo";
 import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { PageShell } from "@/components/PageShell";
 import { HubTabs } from "@/components/HubTabs";
-import { TrainingRoom } from "@/routes/training";
-import { QuestionBank } from "@/routes/question-bank";
+import { TrainingRoom } from "@/components/pages/TrainingRoom";
+import { QuestionBank } from "@/components/pages/QuestionBank";
 import type { ExamSection } from "@/lib/exam-bank";
 
 export const Route = createFileRoute("/practice")({

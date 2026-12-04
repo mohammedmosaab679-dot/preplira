@@ -4,7 +4,7 @@ import { QuestionAssistant } from "./QuestionAssistant";
 import { PageShell } from "./PageShell";
 import { LESSONS } from "@/lib/lessons";
 import { PUBLIC_DOMAIN_READING } from "@/lib/public-domain-reading";
-import { QuestionBank } from "@/routes/question-bank";
+import { QuestionBank } from "@/components/pages/QuestionBank";
 export function SubjectHub({
   subject,
   openAssistant = false,

@@ -1,5 +1,5 @@
 import { LESSONS } from "./lessons";
-import { PRACTICE_GROUPS } from "./question-bank";
+import { PRACTICE_GROUPS } from "./practice-groups";
 import { canonicalUrl } from "./seo";
 
 /** Public pages worth finding in search, in the order public/sitemap.xml lists them. */

@@ -3,7 +3,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { PageShell } from "@/components/PageShell";
 import { QuizRunner, type QuizResult } from "@/components/QuizRunner";
-import { getPracticeGroup, questionsForGroup } from "@/lib/question-bank";
+import { questionsForGroup } from "@/lib/question-bank";
+import { getPracticeGroup } from "@/lib/practice-groups";
 import { saveResults } from "@/lib/last-results";
 import { useGameProgress } from "@/hooks/use-game-progress";
 

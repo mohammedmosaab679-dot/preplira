@@ -86,7 +86,9 @@ export const Route = createFileRoute("/mock-exam")({
         : search["style"] === "fresh"
           ? "fresh"
           : "standard",
-    paper: Math.min(FREE_FULL_TESTS, Math.max(1, Math.floor(Number(search["paper"])) || 1)),
+    // Clamped to the number of free tests in the page itself, which keeps the exam engine
+    // out of the bundle every page loads.
+    paper: Math.max(1, Math.floor(Number(search["paper"])) || 1),
     ...(TIMED_DATED_FORMS.some((form) => form.id === search["dated"])
       ? { dated: search["dated"] as DatedFormId }
       : {}),
@@ -108,6 +110,9 @@ export const Route = createFileRoute("/mock-exam")({
 });
 
 const STORAGE_KEY = "sel:mock-exam:v1";
+
+/** A free practice test number within the tests that exist. */
+const freePaper = (paper: number | undefined) => Math.min(FREE_FULL_TESTS, paper ?? 1);
 
 function MockExam() {
   const { user, loading } = useAuth();
@@ -139,14 +144,14 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
   const [scoreSaved, setScoreSaved] = useState(false);
   const [mode, setMode] = useState<ExamMode>(Route.useSearch().mode ?? "full");
   const [style, setStyle] = useState<ExamStyle>(Route.useSearch().style ?? "standard");
-  const [paper, setPaper] = useState(Route.useSearch().paper ?? 1);
+  const [paper, setPaper] = useState(freePaper(Route.useSearch().paper));
   const [archive, setArchive] = useState<ExamState[]>([]);
   const resumable = resume && resumeWithPacketText(resume);
   useEffect(() => {
     if (!exam) {
       setMode(search.mode ?? "full");
       setStyle(search.style ?? "standard");
-      setPaper(search.paper ?? 1);
+      setPaper(freePaper(search.paper));
     }
   }, [search.mode, search.style, search.paper]);
   const transitionRef = useRef(false);

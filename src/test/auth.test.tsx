@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
-import { AuthPage } from "@/routes/auth";
+import { AuthPage } from "@/components/pages/AuthPage";
 
 const auth = vi.hoisted(() => ({
   configured: true,
@@ -28,6 +28,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => () => ({ useSearch: () => ({}) }),
+  getRouteApi: () => ({ useSearch: () => ({}) }),
   Link: ({ to, children, ...props }: { to: string; children: ReactNode }) => (
     <a href={to} {...props}>
       {children}

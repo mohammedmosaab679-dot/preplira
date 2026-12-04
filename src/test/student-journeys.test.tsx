@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
-import { QuestionBank } from "@/routes/question-bank";
-import { RuleLab } from "@/routes/rule-lab";
-import { TrainingRoom } from "@/routes/training";
+import { QuestionBank } from "@/components/pages/QuestionBank";
+import { RuleLab } from "@/components/pages/RuleLab";
+import { TrainingRoom } from "@/components/pages/TrainingRoom";
 import { RevisionRoom } from "@/components/RevisionRoom";
 import { StudyPlanner } from "@/components/StudyPlanner";
 import { ALL_EXAM_QUESTIONS } from "@/lib/exam-bank";
