@@ -19,6 +19,7 @@ export const SITEMAP_PATHS = [
   "/vocab",
   "/desmos-practice",
   "/ai-chat",
+  "/about",
   "/pro",
   "/ranks",
   "/privacy",

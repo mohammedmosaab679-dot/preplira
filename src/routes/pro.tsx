@@ -13,7 +13,7 @@ export const Route = createFileRoute("/pro")({
   component: ProPage,
   head: () => ({
     meta: [
-      { title: "Preplira Pro — $9.99/month | Preplira" },
+      { title: "Preplira Pro â $9.99/month | Preplira" },
       {
         name: "description",
         content:
@@ -131,7 +131,7 @@ function ProPage() {
               "Friend challenges, tournaments and ranks",
               `Teachers: AI assistant (${AI_DAILY_LIMIT} requests per 24 hours)`,
             ].map((f) => (
-              <li key={f}>✓ {f}</li>
+              <li key={f}>â {f}</li>
             ))}
           </ul>
           <Link
@@ -150,7 +150,7 @@ function ProPage() {
             $9.99 <span className="text-lg font-normal text-muted-foreground">USD / month</span>
           </h2>
           <p className="mt-3 text-sm">
-            Recurring subscription · cancel anytime · keep access through the paid period.
+            Recurring subscription Â· cancel anytime Â· keep access through the paid period.
           </p>
           <div className="mt-4 rounded-xl border border-line bg-card p-4 text-sm">
             <h3 className="font-semibold">Refunds and cancellation</h3>
@@ -175,13 +175,13 @@ function ProPage() {
               `${AI_MONTHLY_LIMIT} AI requests a month, shared across every AI tool`,
               "Past-paper strategy guides",
             ].map((f) => (
-              <li key={f}>✦ {f}</li>
+              <li key={f}>â¦ {f}</li>
             ))}
           </ul>
           {pro ? (
             <>
               <div className="mt-6 rounded-xl bg-moss/15 p-3 text-sm font-bold text-moss">
-                ✓{" "}
+                â{" "}
                 {billed
                   ? `Pro is active through ${new Date(access.period).toLocaleDateString()}.`
                   : "Complimentary Pro access is active."}
@@ -192,7 +192,7 @@ function ProPage() {
                   onClick={() => void call("create-billing-portal")}
                   className="mt-4 rounded-full bg-ink px-6 py-3 font-bold text-paper"
                 >
-                  Manage subscription ↗
+                  Manage subscription â
                 </button>
               )}
             </>
@@ -203,7 +203,7 @@ function ProPage() {
               className="mt-6 w-full rounded-full bg-tomato px-6 py-3 font-bold text-paper disabled:opacity-50"
             >
               {busy
-                ? "Opening secure checkout…"
+                ? "Opening secure checkoutâ¦"
                 : user
                   ? "Pro checkout opens soon"
                   : "Pro checkout opens soon"}
@@ -252,9 +252,12 @@ function ProPage() {
           <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">
             No one can reliably know the content of unreleased SAT exams. Pro includes study-focus
             recommendations based on publicly described SAT skill domains and original practice
-            analysis—not leaked items, promised future questions, or guaranteed score improvements.
+            analysisânot leaked items, promised future questions, or guaranteed score improvements.
             Official past-paper questions are not rehosted or sold without permission.
           </p>
+          <Link to="/about" className="mt-3 inline-block text-sm font-semibold text-tomato">
+            How our practice tests are made →
+          </Link>
         </section>
       )}
       <section className="mt-8 rounded-2xl bg-butter/20 p-6">
@@ -265,7 +268,7 @@ function ProPage() {
           adaptive tests and the student AI tools.
         </p>
         <Link to="/real-exams" className="mt-3 inline-block text-sm font-bold text-tomato">
-          Browse practice exams →
+          Browse practice exams â
         </Link>
       </section>
     </PageShell>

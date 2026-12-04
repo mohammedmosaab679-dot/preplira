@@ -8,6 +8,9 @@ export function PolicyLinks() {
       aria-label="Policies and contact"
       className="flex flex-wrap justify-center gap-x-4 gap-y-2"
     >
+      <Link to="/about" className="underline">
+        About
+      </Link>
       <Link to="/pro" className="underline">
         Pro pricing
       </Link>
