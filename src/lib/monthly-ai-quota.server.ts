@@ -50,7 +50,8 @@ export async function readMonthlyAiUsage(db: SupabaseClient, ids: string[], user
     .select("id,feature,created_at")
     .eq("user_id", userId)
     .in("id", ids);
-  if (result.error) throw new Error("AI usage could not load.");
+  if (result.error)
+    throw new Error(`AI usage could not load: ${result.error.code} ${result.error.message}`);
   return result.data as { id: string; feature: string; created_at: string }[];
 }
 
@@ -74,7 +75,8 @@ async function consumeSlots(
     if (!result.error) {
       claimed += 1;
       if (claimed === cost) return true;
-    } else if (result.error.code !== "23505") throw new Error("The AI usage check failed.");
+    } else if (result.error.code !== "23505")
+      throw new Error(`The AI usage check failed: ${result.error.code} ${result.error.message}`);
   }
   return false;
 }
@@ -140,7 +142,8 @@ export async function claimFreeSiteDaily(
     .select("id", { count: "exact", head: true })
     .eq("feature", FREE_SITE_FEATURE)
     .gte("created_at", dayStart);
-  if (counted.error) throw new Error("AI usage could not load.");
+  if (counted.error)
+    throw new Error(`AI usage could not load: ${counted.error.code} ${counted.error.message}`);
   const start = Math.min(counted.count ?? 0, ids.length);
   if (ids.length - start < cost) return null;
   const claimed: string[] = [];
@@ -153,7 +156,7 @@ export async function claimFreeSiteDaily(
       if (claimed.length === cost) return claimed;
     } else if (result.error.code !== "23505") {
       await releaseFreeSiteDaily(db, claimed);
-      throw new Error("The AI usage check failed.");
+      throw new Error(`The AI usage check failed: ${result.error.code} ${result.error.message}`);
     }
   }
   await releaseFreeSiteDaily(db, claimed);

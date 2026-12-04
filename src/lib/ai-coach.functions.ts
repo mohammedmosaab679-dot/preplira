@@ -62,7 +62,8 @@ async function consumeAiQuota(userId: string, feature: string, cost = 1): Promis
     await quota.releaseFreeSiteDaily(db, site);
     const { resetsAt } = await quota.freeMonthlyAiSlots(userId);
     return `You've used this month's free AI chatbot allowance. It resets on ${resetDay(resetsAt)}. Pro includes ${AI_MONTHLY_LIMIT} AI requests a month across every AI tool.`;
-  } catch {
+  } catch (problem) {
+    console.error("AI usage check failed:", problem instanceof Error ? problem.message : problem);
     return "The AI usage check failed. Try again in a moment.";
   }
 }
