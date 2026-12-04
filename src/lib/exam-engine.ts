@@ -8,11 +8,12 @@ import { readingDemandV15 } from "./v15-reading";
 import { readingDemandV17 } from "./v17-reading";
 import { readingDemandV18 } from "./v18-reading-review";
 import { mathDemandV18 } from "./v18-math-review";
+import { mathWordingV19 } from "./v19-wording";
 import type { ExamQuestion as RealismQuestion } from "./exam-bank";
 
 /** The module pass for each realism version; saved sittings keep the version they started with. */
 function realismPass(
-  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18,
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19,
 ) {
   if (version === 1) return realisticModule;
   return (
@@ -26,14 +27,24 @@ function realismPass(
     if (stage === 4 && version >= 14) {
       const demand = selected.map(mathDemandV14);
       const reviewed = version >= 15 ? demand.map(mathDemandV15) : demand;
-      return version >= 18 ? reviewed.map((q) => mathDemandV18(q)) : reviewed;
+      return version >= 18
+        ? reviewed.map((q) => {
+            const demanded = mathDemandV18(q);
+            return version >= 19 ? mathWordingV19(demanded) : demanded;
+          })
+        : reviewed;
     }
     if (version >= 15 && stage < 2) {
       const demand = selected.map(readingDemandV15);
       const reviewed = version >= 17 ? demand.map(readingDemandV17) : demand;
       return version >= 18 ? reviewed.map(readingDemandV18) : reviewed;
     }
-    return version >= 18 && stage === 3 ? selected.map((q) => mathDemandV18(q, false)) : selected;
+    return version >= 18 && stage === 3
+      ? selected.map((q) => {
+          const demanded = mathDemandV18(q, false);
+          return version >= 19 ? mathWordingV19(demanded) : demanded;
+        })
+      : selected;
   };
 }
 import { SOLID_GEOMETRY_QUESTIONS } from "./solid-geometry-questions";
@@ -82,7 +93,8 @@ export type ExamState = {
   variedModules?: true;
   sourcedPractice?: true;
   solidGeometry?: true | 2;
-  realistic?: true | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18;
+  realistic?:
+    true | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19;
   stage: number;
   mode?: ExamMode;
   modules: Record<string, ExamQuestion[]>;
@@ -408,7 +420,7 @@ export function markForSolidGeometry(exam: ExamState): ExamState {
 /** Realism pass for a newly started session; version 1 is kept for re-grading older sittings. */
 export function prepareRealisticExam(
   exam: ExamState,
-  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 = 18,
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 = 19,
 ): ExamState {
   if (exam.privatePaper || exam.realistic) return exam;
   const pass = realismPass(version);

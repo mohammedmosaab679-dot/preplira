@@ -39,43 +39,45 @@ export function gradeCreditExam(input: {
   questionIds: string[];
 }) {
   const ids = new Set(input.questionIds);
-  const realismVersion = input.questionIds.some((id) => id.startsWith("realism-v18-"))
-    ? 18
-    : input.questionIds.some((id) => id.startsWith("realism-v17-"))
-      ? 17
-      : input.questionIds.some((id) => id.startsWith("realism-v16-"))
-        ? 16
-        : input.questionIds.some((id) => id.startsWith("realism-v15-"))
-          ? 15
-          : input.questionIds.some((id) => id.startsWith("realism-v14-"))
-            ? 14
-            : input.questionIds.some((id) => id.startsWith("realism-v13-"))
-              ? 13
-              : input.questionIds.some((id) => id.startsWith("realism-v12-"))
-                ? 12
-                : input.questionIds.some((id) => id.startsWith("realism-v11-"))
-                  ? 11
-                  : input.questionIds.some((id) => id.startsWith("realism-v10-"))
-                    ? 10
-                    : input.questionIds.some((id) => id.startsWith("realism-v9-"))
-                      ? 9
-                      : input.questionIds.some((id) => id.startsWith("realism-v8-"))
-                        ? 8
-                        : input.questionIds.some((id) => id.startsWith("realism-v7-"))
-                          ? 7
-                          : input.questionIds.some((id) => id.startsWith("realism-v6-"))
-                            ? 6
-                            : input.questionIds.some((id) => id.startsWith("realism-v5-"))
-                              ? 5
-                              : input.questionIds.some((id) => id.startsWith("realism-v4-"))
-                                ? 4
-                                : input.questionIds.some((id) => id.startsWith("realism-v3-"))
-                                  ? 3
-                                  : input.questionIds.some((id) => id.startsWith("realism-v2-"))
-                                    ? 2
-                                    : input.questionIds.some((id) => id.startsWith("realism-v1-"))
-                                      ? 1
-                                      : 0;
+  const realismVersion = input.questionIds.some((id) => id.startsWith("realism-v19-"))
+    ? 19
+    : input.questionIds.some((id) => id.startsWith("realism-v18-"))
+      ? 18
+      : input.questionIds.some((id) => id.startsWith("realism-v17-"))
+        ? 17
+        : input.questionIds.some((id) => id.startsWith("realism-v16-"))
+          ? 16
+          : input.questionIds.some((id) => id.startsWith("realism-v15-"))
+            ? 15
+            : input.questionIds.some((id) => id.startsWith("realism-v14-"))
+              ? 14
+              : input.questionIds.some((id) => id.startsWith("realism-v13-"))
+                ? 13
+                : input.questionIds.some((id) => id.startsWith("realism-v12-"))
+                  ? 12
+                  : input.questionIds.some((id) => id.startsWith("realism-v11-"))
+                    ? 11
+                    : input.questionIds.some((id) => id.startsWith("realism-v10-"))
+                      ? 10
+                      : input.questionIds.some((id) => id.startsWith("realism-v9-"))
+                        ? 9
+                        : input.questionIds.some((id) => id.startsWith("realism-v8-"))
+                          ? 8
+                          : input.questionIds.some((id) => id.startsWith("realism-v7-"))
+                            ? 7
+                            : input.questionIds.some((id) => id.startsWith("realism-v6-"))
+                              ? 6
+                              : input.questionIds.some((id) => id.startsWith("realism-v5-"))
+                                ? 5
+                                : input.questionIds.some((id) => id.startsWith("realism-v4-"))
+                                  ? 4
+                                  : input.questionIds.some((id) => id.startsWith("realism-v3-"))
+                                    ? 3
+                                    : input.questionIds.some((id) => id.startsWith("realism-v2-"))
+                                      ? 2
+                                      : input.questionIds.some((id) => id.startsWith("realism-v1-"))
+                                        ? 1
+                                        : 0;
   const realistic = realismVersion > 0;
   const solidGeometry = input.questionIds.some(isPackGeometryQuestion)
     ? 2
@@ -120,7 +122,25 @@ export function gradeCreditExam(input: {
             ? prepareRealisticExam(
                 expanded,
                 realismVersion as
-                  1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18,
+                  | 1
+                  | 2
+                  | 3
+                  | 4
+                  | 5
+                  | 6
+                  | 7
+                  | 8
+                  | 9
+                  | 10
+                  | 11
+                  | 12
+                  | 13
+                  | 14
+                  | 15
+                  | 16
+                  | 17
+                  | 18
+                  | 19,
               )
             : expanded),
           answers: input.answers,
@@ -161,7 +181,25 @@ export function gradeCreditExam(input: {
             ? prepareRealisticExam(
                 catalog,
                 realismVersion as
-                  1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18,
+                  | 1
+                  | 2
+                  | 3
+                  | 4
+                  | 5
+                  | 6
+                  | 7
+                  | 8
+                  | 9
+                  | 10
+                  | 11
+                  | 12
+                  | 13
+                  | 14
+                  | 15
+                  | 16
+                  | 17
+                  | 18
+                  | 19,
               )
             : catalog),
           answers: input.answers,
@@ -182,7 +220,7 @@ export function gradeCreditExam(input: {
           exam = prepareRealisticExam(
             exam,
             realismVersion as
-              1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18,
+              1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19,
           );
         exam.answers = input.answers;
         while (exam.stage < 5) exam = advanceExam(exam, 0);

@@ -66,4 +66,5 @@ export const FROZEN_VERSIONS: Record<string, string> = {
   "16": "06dade843102c987684febe6",
   "17": "7712b51a2f173bc8243b2ab8",
   "18": "22ab4820bf3dc95324cbc26e",
+  "19": "3f55f57a56f0baa44cb414c9",
 };

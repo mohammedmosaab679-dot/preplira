@@ -27,7 +27,7 @@ const MODEL_MATH = [
 ];
 
 function sit(start: ExamState) {
-  let exam = prepareRealisticExam(start);
+  let exam = prepareRealisticExam(start, 18);
   const modules: Record<number, ExamQuestion[]> = {};
   while (exam.stage < 5) {
     modules[exam.stage] = exam.modules[exam.stage] ?? [];
@@ -38,10 +38,14 @@ function sit(start: ExamState) {
 }
 
 describe("v18 distribution of accepted model items", { timeout: 300000 }, () => {
-  const sittings = Array.from({ length: 8 }, (_, i) => sit(createFreeExam("full", (i + 1) * 47, 0)));
+  const sittings = Array.from({ length: 8 }, (_, i) =>
+    sit(createFreeExam("full", (i + 1) * 47, 0)),
+  );
 
   it("puts at least two accepted Math model families in most hard Math Module 2s", () => {
-    const counts = sittings.map((m) => m[4]!.filter((q) => MODEL_MATH.includes(mathShapeKey(q))).length);
+    const counts = sittings.map(
+      (m) => m[4]!.filter((q) => MODEL_MATH.includes(mathShapeKey(q))).length,
+    );
     expect(counts.filter((n) => n >= 2).length).toBeGreaterThanOrEqual(6);
     expect(Math.max(...counts)).toBeLessThanOrEqual(3);
   });

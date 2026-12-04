@@ -1,56 +1,98 @@
 import { useId } from "react";
 import type { ExamFigure } from "@/lib/exam-bank";
-
+/** Integer grid steps of 1, 2, 5, 10, ...; labels occupy every second grid line. */
+export function coordinateTicks(min: number, max: number) {
+  const raw = Math.max(1, (max - min) / 20);
+  const power = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 5, 10].map((n) => n * power).find((n) => n >= raw)!;
+  const ticks: number[] = [];
+  for (let n = Math.ceil(min / step); n <= Math.floor(max / step); n++) ticks.push(n * step);
+  return { step, ticks };
+}
+function gridWindow(min: number, max: number): [number, number] {
+  min = Math.min(0, min);
+  max = Math.max(0, max);
+  let step = coordinateTicks(min, max).step;
+  while (Math.ceil(max / step) - Math.floor(min / step) > 20)
+    step = coordinateTicks(0, step * 20 + 1).step;
+  const low = Math.floor(min / step);
+  const extra = 20 - (Math.ceil(max / step) - low);
+  const start = (low - Math.floor(extra / 2)) * step;
+  return [start, start + 20 * step];
+}
 export function CoordinatePlot({
   figure,
 }: {
-  figure: Extract<ExamFigure, { kind: "coordinate" }>;
+  figure: Extract<
+    ExamFigure,
+    {
+      kind: "coordinate";
+    }
+  >;
 }) {
-  const clip = "coordinate-" + useId().replace(/[^a-zA-Z0-9]/g, "");
-  const [xmin, xmax] = figure.xRange,
-    [ymin, ymax] = figure.yRange;
-  const x = (v: number) => 40 + (250 * (v - xmin)) / (xmax - xmin);
-  const y = (v: number) => 170 - (140 * (v - ymin)) / (ymax - ymin);
-  const xticks = Array.from({ length: 13 }, (_, i) => xmin + ((xmax - xmin) * i) / 12);
-  const yticks = Array.from({ length: 13 }, (_, i) => ymin + ((ymax - ymin) * i) / 12);
+  const id = "coordinate-" + useId().replace(/[^a-zA-Z0-9]/g, "");
+  const [xmin, xmax] = gridWindow(...figure.xRange);
+  const [ymin, ymax] = gridWindow(...figure.yRange);
+  const x = (v: number) => 44 + (240 * (v - xmin)) / (xmax - xmin || 1);
+  const y = (v: number) => 266 - (240 * (v - ymin)) / (ymax - ymin || 1);
+  const xt = coordinateTicks(xmin, xmax),
+    yt = coordinateTicks(ymin, ymax);
   const shade = figure.shade;
+  const patch = {
+    paintOrder: "stroke" as const,
+    stroke: "white",
+    strokeWidth: 4,
+    strokeLinejoin: "round" as const,
+  };
   return (
     <svg
-      className="my-3 block h-auto w-full max-w-[360px]"
-      viewBox="0 0 320 200"
+      className="my-3 block h-auto w-full max-w-[360px] sat-figure-paper"
+      style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+      viewBox="0 0 320 310"
       role="img"
       aria-label={figure.description}
     >
       <defs>
-        <clipPath id={clip}>
-          <rect x="40" y="30" width="250" height="140" />
+        <clipPath id={id}>
+          <rect x="44" y="26" width="240" height="240" />
         </clipPath>
+        <marker
+          id={`${id}-arrow`}
+          viewBox="0 0 8 8"
+          refX="7"
+          refY="4"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto-start-reverse"
+        >
+          <path d="M0 0L8 4L0 8Z" fill="currentColor" />
+        </marker>
       </defs>
-      <g stroke="currentColor" fill="none" strokeWidth="0.7" opacity="0.22">
-        {xticks.map((v) => (
-          <path key={v} d={`M${x(v)} 30V170`} />
+      <g stroke="currentColor" fill="none" strokeWidth="0.6" opacity="0.18">
+        {xt.ticks.map((v) => (
+          <path key={v} d={`M${x(v)} 26V266`} />
         ))}
-        {yticks.map((v) => (
-          <path key={v} d={`M40 ${y(v)}H290`} />
+        {yt.ticks.map((v) => (
+          <path key={v} d={`M44 ${y(v)}H284`} />
         ))}
       </g>
-      <g clipPath={`url(#${clip})`}>
+      <g clipPath={`url(#${id})`}>
         {shade &&
           (shade.axis === "y" ? (
             <rect
-              x="40"
-              y={shade.positive ? 30 : y(shade.value)}
-              width="250"
-              height={shade.positive ? y(shade.value) - 30 : 170 - y(shade.value)}
+              x="44"
+              y={shade.positive ? 26 : y(shade.value)}
+              width="240"
+              height={Math.max(0, shade.positive ? y(shade.value) - 26 : 266 - y(shade.value))}
               fill="currentColor"
               opacity="0.14"
             />
           ) : (
             <rect
-              x={shade.positive ? x(shade.value) : 40}
-              y="30"
-              width={shade.positive ? 290 - x(shade.value) : x(shade.value) - 40}
-              height="140"
+              x={shade.positive ? x(shade.value) : 44}
+              y="26"
+              width={Math.max(0, shade.positive ? 284 - x(shade.value) : x(shade.value) - 44)}
+              height="240"
               fill="currentColor"
               opacity="0.14"
             />
@@ -69,33 +111,36 @@ export function CoordinatePlot({
           <circle key={i} cx={x(a)} cy={y(b)} r="3" fill="currentColor" />
         ))}
       </g>
-      <g stroke="currentColor" strokeWidth="1.2">
-        <path d={`M40 ${y(0)}H299 M${x(0)} 178V22`} />
+      <g stroke="currentColor" strokeWidth="1.2" markerEnd={`url(#${id}-arrow)`}>
+        <path d={`M44 ${y(0)}H293`} />
+        <path d={`M${x(0)} 266V17`} />
       </g>
       <g fill="currentColor" fontSize="11" textAnchor="middle">
-        {xticks
-          .filter((v, i) => v !== 0 && i % 2 === 0)
+        {xt.ticks
+          .filter((v) => v !== 0 && Math.round(v / xt.step) % 2 === 0)
           .map((v) => (
-            <text key={v} x={x(v)} y={Math.min(188, y(0) + 15)}>
-              {Number(v.toFixed(1))}
+            <text key={v} x={x(v)} y={y(0) + 16} style={patch}>
+              {v}
             </text>
           ))}
-        {yticks
-          .filter((v, i) => v !== 0 && i % 2 === 0)
+        {yt.ticks
+          .filter((v) => v !== 0 && Math.round(v / yt.step) % 2 === 0)
           .map((v) => (
-            <text key={v} x={x(0) - 12} y={y(v) + 4}>
-              {Number(v.toFixed(1))}
+            <text key={v} x={x(0) - 13} y={y(v) + 4} style={patch}>
+              {v}
             </text>
           ))}
-        <text x={x(0) - 9} y={y(0) + 14}>
-          0
-        </text>
-        <text x="306" y={y(0) + 5}>
-          x
-        </text>
-        <text x={x(0) + 11} y="20">
-          y
-        </text>
+        <g fontStyle="italic">
+          <text x={x(0) - 10} y={y(0) + 16} style={patch}>
+            O
+          </text>
+          <text x="303" y={y(0) + 4}>
+            x
+          </text>
+          <text x={x(0) + 12} y="16">
+            y
+          </text>
+        </g>
       </g>
     </svg>
   );

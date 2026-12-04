@@ -4713,3 +4713,10 @@ html:not(.dark) .arcade-world :is(.competitive-nav-trigger, .competitive-nav-sec
   padding: 13px;
   background: var(--card);
 }
+
+/* Math figures stay black on white paper in both themes, like the real test. */
+.sat-figure-paper,
+.dark .sat-figure-paper {
+  background-color: #fff;
+  color: #000;
+}

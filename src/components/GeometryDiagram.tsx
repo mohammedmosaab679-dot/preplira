@@ -8,7 +8,18 @@ type Sketch = [description: string, marks: ReactNode];
 
 function label(x: number, y: number, text: string | number, anchor: "middle" | "start" = "middle") {
   return (
-    <text x={x} y={y} textAnchor={anchor} fill="currentColor" stroke="none" fontSize="14">
+    <text
+      x={x}
+      y={y}
+      textAnchor={anchor}
+      fill="currentColor"
+      stroke="none"
+      fontSize="12"
+      fontFamily="Georgia, Times New Roman, serif"
+      paintOrder="stroke"
+      strokeWidth="3"
+      style={{ stroke: "white" }}
+    >
       {text}
     </text>
   );
@@ -201,7 +212,7 @@ function sketchFor(family: string, a: number, b: number): Sketch | undefined {
           <path d="M42 32L251 131 M42 82L146.5 131" />
           {label(31, 23, "y")}
           {label(288, 151, "x")}
-          {label(31, 149, "0")}
+          {label(31, 149, "O")}
         </>,
       ];
     case "sector-change": {
@@ -409,6 +420,8 @@ export function GeometryDiagram({
     question.diagramSourceId ?? question.id,
   );
   if (!match) return null;
+  // Plain rectangles add no information to these words-only questions.
+  if (match[2] === "rectangle" || match[2] === "scale-units") return null;
 
   const [, source, family, number] = match;
   const index = Number(number) - 1;
@@ -448,7 +461,7 @@ export function GeometryDiagram({
 
   const [description, marks] = sketch;
   return (
-    <figure className="my-4 w-full max-w-[340px]">
+    <figure className="my-4 w-full max-w-[340px] sat-figure-paper">
       <svg
         className="block h-auto w-full"
         viewBox="0 0 320 160"

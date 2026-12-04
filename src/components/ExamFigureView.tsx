@@ -74,7 +74,7 @@ function describe(figure: ExamFigure) {
     case "chord-triangle":
       return `Circle with center C and radius ${figure.radius}. A horizontal chord PQ lies ${figure.centerBelowChord ? "above" : "below"} C. Segments CP and CQ form a triangle.`;
     case "triangle":
-      return `Triangle with angles labeled ${figure.angles.join(", ")}.`;
+      return `Triangle ABC, with angles at A, B, and C labeled ${figure.angles.join(", ")}, respectively.`;
     case "parallel":
       return `Two parallel lines cut by a transversal, with corresponding angles labeled ${figure.first} and ${figure.second}.`;
   }
@@ -84,7 +84,7 @@ function describe(figure: ExamFigure) {
 function niceTicks(max: number) {
   const raw = max / 4;
   const power = 10 ** Math.floor(Math.log10(raw || 1));
-  const step = [1, 2, 2.5, 5, 10].map((m) => m * power).find((s) => s >= raw) ?? raw;
+  const step = [1, 2, 5, 10].map((m) => m * power).find((s) => s >= raw) ?? raw;
   const ticks: number[] = [];
   for (let t = 0; t <= max + 1e-9; t += step) ticks.push(Number(t.toFixed(4)));
   return ticks;
@@ -122,6 +122,8 @@ function marks(figure: ExamFigure) {
     }
     case "bars": {
       const top = Math.max(...figure.bars.map((bar) => bar.value)) || 1;
+      const ticks = niceTicks(top * 1.2);
+      const ceiling = Math.max(top, ticks.at(-1) ?? top);
       const slot = 250 / figure.bars.length;
       return (
         <>
@@ -129,8 +131,32 @@ function marks(figure: ExamFigure) {
             {figure.title}
           </Label>
           <path d="M45 28V160H305" />
+          {ticks.map((t) => (
+            <g key={t}>
+              <path d={`M45 ${160 - (112 * t) / ceiling}H305`} strokeWidth="0.6" opacity="0.22" />
+              <text
+                x="39"
+                y={164 - (112 * t) / ceiling}
+                textAnchor="end"
+                fill="currentColor"
+                stroke="none"
+                fontSize="10"
+              >
+                {t}
+              </text>
+            </g>
+          ))}
+          <text
+            transform="translate(12 96) rotate(-90)"
+            textAnchor="middle"
+            fill="currentColor"
+            stroke="none"
+            fontSize="10"
+          >
+            {figure.title}
+          </text>
           {figure.bars.map((bar, index) => {
-            const height = (bar.value / top) * 112;
+            const height = (bar.value / ceiling) * 112;
             const x = 52 + index * slot + slot * 0.18;
             const width = slot * 0.64;
             return (
@@ -143,9 +169,6 @@ function marks(figure: ExamFigure) {
                   fill="currentColor"
                   fillOpacity="0.28"
                 />
-                <Label x={x + width / 2} y={154 - height}>
-                  {bar.value}
-                </Label>
                 <text
                   x={x + width / 2}
                   y={171}
@@ -179,6 +202,14 @@ function marks(figure: ExamFigure) {
       return (
         <>
           <path d="M45 15V155H305" />
+          <g strokeWidth="0.6" opacity="0.22">
+            {xTicks.map((t) => (
+              <path key={`gx${t}`} d={`M${px(t)} 20V155`} />
+            ))}
+            {yTicks.map((t) => (
+              <path key={`gy${t}`} d={`M45 ${py(t)}H300`} />
+            ))}
+          </g>
           {xTicks.map((t) => (
             <g key={`x${t}`}>
               <path d={`M${px(t)} 155v4`} />
@@ -225,9 +256,15 @@ function marks(figure: ExamFigure) {
           <Label x={175} y={182}>
             {figure.xLabel}
           </Label>
-          <Label x={48} y={12} anchor="start">
+          <text
+            transform="translate(12 88) rotate(-90)"
+            textAnchor="middle"
+            fill="currentColor"
+            stroke="none"
+            fontSize="11"
+          >
             {figure.yLabel}
-          </Label>
+          </text>
         </>
       );
     }
@@ -350,7 +387,7 @@ function marks(figure: ExamFigure) {
           <Label x={194} y={98}>
             {figure.radius}
           </Label>
-          <Label x={142} y={76} anchor="end">
+          <Label x={160 + 32 * Math.cos(radians / 2)} y={82 - 32 * Math.sin(radians / 2)}>
             {figure.angle}°
           </Label>
         </>
@@ -406,14 +443,23 @@ function marks(figure: ExamFigure) {
     case "triangle":
       return (
         <>
-          <path d="M60 138H262L128 30Z" />
-          <Label x={86} y={130}>
+          <path d="M60 130H262L128 48Z" />
+          <Label x={48} y={141}>
+            A
+          </Label>
+          <Label x={274} y={141}>
+            B
+          </Label>
+          <Label x={128} y={39}>
+            C
+          </Label>
+          <Label x={85} y={162}>
             {figure.angles[0]}
           </Label>
-          <Label x={228} y={130}>
+          <Label x={235} y={162}>
             {figure.angles[1]}
           </Label>
-          <Label x={141} y={76}>
+          <Label x={128} y={16}>
             {figure.angles[2]}
           </Label>
         </>
@@ -437,16 +483,19 @@ export function ExamFigureView({ figure }: { figure: ExamFigure }) {
   if (figure.kind === "coordinate") return <CoordinatePlot figure={figure} />;
   if (figure.kind === "table") {
     return (
-      <figure className="my-4 w-full max-w-[460px] overflow-x-auto">
-        <figcaption className="mb-1 text-center text-sm font-semibold">{figure.title}</figcaption>
-        <table className="w-full border-collapse text-sm">
+      <figure
+        className="my-4 w-full max-w-[460px] overflow-x-auto sat-figure-paper"
+        style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+      >
+        <figcaption className="mb-1 text-center text-sm">{figure.title}</figcaption>
+        <table className="w-full border-collapse text-sm font-normal">
           <thead>
             <tr>
               {figure.columns.map((column, index) => (
                 <th
                   key={index}
                   scope="col"
-                  className="border border-current/40 px-2 py-1 text-center"
+                  className={`border border-current/60 px-2 py-1 text-center font-normal ${/^(?:[a-z]|[a-z]\([a-z]\))$/.test(column) ? "italic" : ""}`}
                 >
                   {column}
                 </th>
@@ -458,12 +507,12 @@ export function ExamFigureView({ figure }: { figure: ExamFigure }) {
               <tr key={row.label}>
                 <th
                   scope="row"
-                  className="border border-current/40 px-2 py-1 text-left font-medium"
+                  className="border border-current/60 px-2 py-1 text-center font-normal"
                 >
                   {row.label}
                 </th>
                 {row.values.map((value, index) => (
-                  <td key={index} className="border border-current/40 px-2 py-1 text-center">
+                  <td key={index} className="border border-current/60 px-2 py-1 text-center">
                     {value}
                   </td>
                 ))}
@@ -476,7 +525,10 @@ export function ExamFigureView({ figure }: { figure: ExamFigure }) {
   }
   const data = figure.kind === "bars" || figure.kind === "scatter";
   return (
-    <figure className="my-4 w-full max-w-[360px]">
+    <figure
+      className="my-4 w-full max-w-[360px] sat-figure-paper"
+      style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+    >
       <svg
         className="block h-auto w-full"
         viewBox="0 0 320 185"

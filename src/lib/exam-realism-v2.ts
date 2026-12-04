@@ -5,6 +5,8 @@ import { keepInV13, mathWordingV13 } from "./v13-wording";
 import { answerStandsOut, mathWordingV14 } from "./v14-wording";
 import { V16_MATH } from "./v16-math";
 import { V17_MATH } from "./v17-math";
+import { V19_MATH, V19_MODEL_MATH } from "./v19-math";
+import { keepInV19 } from "./v19-wording";
 import { V18_MATH } from "./v18-math";
 import { V18_MATH_HARD } from "./v18-math-hard";
 import { V18_MATH_ROUND8 } from "./v18-math-round8";
@@ -286,7 +288,7 @@ export function realisticModuleV2(
   seed: number,
   stage: number,
   hard: boolean,
-  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 = 2,
+  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 = 2,
   /** v14 English: whether the first tests of a group also avoid the end of the group before. */
   carry = true,
 ): ExamQuestion[] {
@@ -298,7 +300,7 @@ export function realisticModuleV2(
           seed,
           stage,
           hard,
-          version as 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18,
+          version as 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19,
           carry,
         )
       : undefined;
@@ -652,7 +654,20 @@ function mathCatalogV17() {
 let catalogV18: MathShape[][] | undefined;
 /** v18: v17 plus problems read from tables, bar graphs and graphs in the xy-plane, and hard structures. */
 function mathCatalogV18() {
-  return (catalogV18 ??= withFamilies(mathCatalogV17(), [...V18_MATH, ...V18_MATH_HARD, ...V18_MATH_ROUND8, ...V18_MATH_ROUND13, ...V18_MATH_ROUND14]));
+  return (catalogV18 ??= withFamilies(mathCatalogV17(), [
+    ...V18_MATH,
+    ...V18_MATH_HARD,
+    ...V18_MATH_ROUND8,
+    ...V18_MATH_ROUND13,
+    ...V18_MATH_ROUND14,
+  ]));
+}
+let catalogV19: MathShape[][] | undefined;
+export function mathCatalogV19() {
+  return (catalogV19 ??= withFamilies(
+    mathCatalogV18().map((shapes) => shapes.filter(keepInV19)),
+    V19_MATH,
+  ));
 }
 function withFamilies(catalog: MathShape[][], families: typeof V16_MATH) {
   const next = catalog.map((shapes) => [...shapes]);
@@ -750,7 +765,7 @@ function recentlyUsed(
   seed: number,
   stage: number,
   hard: boolean,
-  version: 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18,
+  version: 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19,
   carry: boolean,
 ): ReadonlyMap<string, number> {
   const paper = seed % 104729 === 0;
@@ -830,6 +845,17 @@ const V18_MODEL_MATH = new Set([
   "v18-five-integers-greatest",
 ]);
 const V18_MODEL_MATH_SLOTS = 3;
+let modelHomes: Map<string, number> | undefined;
+/**
+ * v19: every model family has one home place in the twelve-test Math cycle and appears only there,
+ * so it returns once per cycle whichever order the tests are taken in.
+ */
+function modelHome(key: string) {
+  modelHomes ??= new Map(
+    [...V18_MODEL_MATH, ...[...V19_MODEL_MATH].sort()].map((k, i) => [k, (i % 12) + 1]),
+  );
+  return modelHomes.get(key) ?? 0;
+}
 const V18_MODEL_MATH_GAP = 3;
 
 function shapeMathModule(
@@ -853,27 +879,29 @@ function shapeMathModule(
   // v11 chooses structures by place in the cycle; the real seed still sets every number.
   const seed = version >= 11 ? mathCycle(realSeed) : realSeed;
   const catalog =
-    version >= 18
-      ? mathCatalogV18()
-      : version >= 17
-        ? mathCatalogV17()
-        : version >= 16
-          ? mathCatalogV16()
-          : version >= 14
-            ? mathCatalogV14()
-            : version >= 13
-              ? mathCatalogV13()
-              : version >= 12
-                ? mathCatalogV12()
-                : version >= 11
-                  ? mathCatalogV11()
-                  : version >= 10
-                    ? mathCatalogV10()
-                    : version >= 9
-                      ? mathCatalogV9()
-                      : v8
-                        ? mathCatalogV8()
-                        : mathShapes(mathByDomain().flat(), refined);
+    version >= 19
+      ? mathCatalogV19()
+      : version >= 18
+        ? mathCatalogV18()
+        : version >= 17
+          ? mathCatalogV17()
+          : version >= 16
+            ? mathCatalogV16()
+            : version >= 14
+              ? mathCatalogV14()
+              : version >= 13
+                ? mathCatalogV13()
+                : version >= 12
+                  ? mathCatalogV12()
+                  : version >= 11
+                    ? mathCatalogV11()
+                    : version >= 10
+                      ? mathCatalogV10()
+                      : version >= 9
+                        ? mathCatalogV9()
+                        : v8
+                          ? mathCatalogV8()
+                          : mathShapes(mathByDomain().flat(), refined);
   const usedShapes = new Set(previous.map(mathShapeKey));
   const counts = MATH_COUNTS[moduleNumber];
   const domains = counts.flatMap((count, domain) => Array<number>(count).fill(domain)) as (
@@ -912,11 +940,15 @@ function shapeMathModule(
   const formNumber = seed % 104729 === 0 ? seed / 104729 : seed;
   let modelsLeft = version >= 18 && moduleNumber === 2 && hard ? V18_MODEL_MATH_SLOTS : 0;
   const now = recent?.get(RECENT_NOW) ?? 0;
-  const isModel = (shape: MathShape) => modelsLeft > 0 && V18_MODEL_MATH.has(shape.key);
-  // An accepted model family used long enough ago counts as unused; others keep their recency.
+  const isModelFamily = (shape: MathShape) =>
+    V18_MODEL_MATH.has(shape.key) || (version >= 19 && V19_MODEL_MATH.has(shape.key));
+  const isModel = (shape: MathShape) => modelsLeft > 0 && isModelFamily(shape);
+  // v18 retains its three-test shortcut; v19 keeps a model out for the complete cycle.
   const recency = (shape: MathShape) => {
     const last = lastUsed(shape);
-    return isModel(shape) && last > 0 && now - last >= V18_MODEL_MATH_GAP ? 0 : last;
+    return isModel(shape) && last > 0 && now - last >= (version >= 19 ? 12 : V18_MODEL_MATH_GAP)
+      ? 0
+      : last;
   };
   order.forEach(({ domain }, slot) => {
     // v8: fewer easy questions in Module 1, and typed answers no longer fall on the easy slots.
@@ -965,7 +997,11 @@ function shapeMathModule(
             2,
           )
         : undefined;
-    const ranked = catalog[domain]!.filter((shape) => !usedShapes.has(shape.key))
+    const ranked = catalog[domain]!.filter(
+      (shape) =>
+        !usedShapes.has(shape.key) &&
+        (version < 19 || !isModelFamily(shape) || modelHome(shape.key) === now || now === 0),
+    )
       .map((shape) => ({
         shape,
         rank:
