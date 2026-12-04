@@ -4,6 +4,7 @@ import {
   mergePdfParts,
   nextRainQuestion,
   normalizePdfPart,
+  pdfSetSection,
   rainLevel,
 } from "@/lib/pdf-exam";
 import { advanceExam, isValidExam } from "@/lib/exam-engine";
@@ -132,6 +133,32 @@ describe("PDF to exam", () => {
     expect(exam.modules[3]).toHaveLength(22);
     expect(exam.modules[4]).toHaveLength(3);
     expect(advanceExam(advanceExam(exam)).stage).toBe(5);
+  });
+
+  it("makes English-only and Math-only exams from a full PDF", () => {
+    const set = mergePdfParts(
+      [
+        normalizePdfPart({
+          questions: [
+            rw(1, 1, "Transitions", { answer: "A" }),
+            rw(1, 2, "Boundaries", { answer: "B" }),
+            math(1, 1, "standard"),
+            math(1, 2, "advanced"),
+          ],
+        }),
+      ],
+      "Practice 4",
+      "p",
+    );
+    expect(pdfSetSection(set, "both")).toBe(set);
+    const english = createPdfExam(pdfSetSection(set, "rw"))!;
+    expect(english.mode).toBe("rw");
+    expect(english.privatePaper).toBe("Practice 4 · Reading and Writing");
+    expect(Object.keys(english.modules)).toEqual(["0", "1"]);
+    expect(advanceExam(advanceExam(english)).stage).toBe(5);
+    const maths = createPdfExam(pdfSetSection(set, "math"))!;
+    expect([maths.mode, maths.stage, maths.privatePaper]).toEqual(["math", 3, "Practice 4 · Math"]);
+    expect(pdfSetSection(set, "math").questions.every((q) => q.section === "math")).toBe(true);
   });
 
   it("needs two questions in a section to make modules", () => {

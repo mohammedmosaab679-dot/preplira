@@ -15,7 +15,9 @@ import {
   createPdfExam,
   mergePdfParts,
   nextRainQuestion,
+  pdfSetSection,
   rainLevel,
+  type PdfSection,
   type PdfPart,
   type PdfQuestionSet,
 } from "@/lib/pdf-exam";
@@ -277,54 +279,99 @@ function Studio({ onStart }: { onStart: (exam: ExamState) => void }) {
       )}
       {sets.length > 0 && (
         <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-          {sets.map((set) => {
-            const rw = set.questions.filter((q) => q.section === "rw").length;
-            const math = set.questions.length - rw;
-            const exam = createPdfExam(set);
-            return (
-              <li key={set.id} className="teacher-panel flex flex-col">
-                <h3 className="font-display text-xl">{set.title}</h3>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {rw} Reading and Writing · {math} Math ·{" "}
-                  {set.labelledModules ? "modules from the PDF" : "modules laid out by SAT rules"}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {set.keyed} answers from the PDF
-                  {set.solved > 0 && ` · ${set.solved} worked out by AI (check them in review)`}
-                  {set.dropped > 0 && ` · ${set.dropped} skipped without an answer`}
-                </p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {exam ? (
-                    <button
-                      className="lab-button"
-                      onClick={() => onStart(createPdfExam(set) ?? exam)}
-                    >
-                      <Play size={14} />
-                      Digital exam
-                    </button>
-                  ) : (
-                    <span className="text-xs text-muted-foreground">
-                      Too few questions for modules.
-                    </span>
-                  )}
-                  <button className="lab-button-secondary" onClick={() => setRain(set)}>
-                    <CloudRain size={14} />
-                    Question Rain
-                  </button>
-                  <button
-                    className="lab-button-secondary"
-                    aria-label={`Delete ${set.title}`}
-                    onClick={() => void remove(set.id)}
-                  >
-                    <Trash2 size={14} />
-                  </button>
-                </div>
-              </li>
-            );
-          })}
+          {sets.map((set) => (
+            <SetCard
+              key={set.id}
+              set={set}
+              onStart={onStart}
+              onRain={setRain}
+              onRemove={(id) => void remove(id)}
+            />
+          ))}
         </ul>
       )}
     </div>
+  );
+}
+
+function SetCard({
+  set,
+  onStart,
+  onRain,
+  onRemove,
+}: {
+  set: PdfQuestionSet;
+  onStart: (exam: ExamState) => void;
+  onRain: (set: PdfQuestionSet) => void;
+  onRemove: (id: string) => void;
+}) {
+  const rw = set.questions.filter((q) => q.section === "rw").length;
+  const math = set.questions.length - rw;
+  const choices = (
+    [
+      ["both", "Both"],
+      ["rw", "English only"],
+      ["math", "Math only"],
+    ] as const
+  ).filter(([value]) =>
+    value === "both" ? rw > 0 && math > 0 : value === "rw" ? rw > 0 : math > 0,
+  );
+  const [section, setSection] = useState<PdfSection>(choices[0]?.[0] ?? "both");
+  const chosen = pdfSetSection(set, section);
+  const exam = createPdfExam(chosen);
+  return (
+    <li className="teacher-panel flex flex-col">
+      <h3 className="font-display text-xl">{set.title}</h3>
+      <p className="mt-1 text-xs text-muted-foreground">
+        {rw} Reading and Writing · {math} Math ·{" "}
+        {set.labelledModules ? "modules from the PDF" : "modules laid out by SAT rules"}
+      </p>
+      <p className="mt-1 text-xs text-muted-foreground">
+        {set.keyed} answers from the PDF
+        {set.solved > 0 && ` · ${set.solved} worked out by AI (check them in review)`}
+        {set.dropped > 0 && ` · ${set.dropped} skipped without an answer`}
+      </p>
+      {choices.length > 1 && (
+        <div
+          className="mt-4 flex flex-wrap gap-2"
+          role="radiogroup"
+          aria-label={`Sections of ${set.title}`}
+        >
+          {choices.map(([value, label]) => (
+            <button
+              key={value}
+              role="radio"
+              aria-checked={section === value}
+              className={`${section === value ? "lab-button" : "lab-button-secondary"} px-3 py-1.5 text-xs`}
+              onClick={() => setSection(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="mt-4 flex flex-wrap gap-2">
+        {exam ? (
+          <button className="lab-button" onClick={() => onStart(createPdfExam(chosen) ?? exam)}>
+            <Play size={14} />
+            Digital exam
+          </button>
+        ) : (
+          <span className="text-xs text-muted-foreground">Too few questions for modules.</span>
+        )}
+        <button className="lab-button-secondary" onClick={() => onRain(chosen)}>
+          <CloudRain size={14} />
+          Question Rain
+        </button>
+        <button
+          className="lab-button-secondary"
+          aria-label={`Delete ${set.title}`}
+          onClick={() => onRemove(set.id)}
+        >
+          <Trash2 size={14} />
+        </button>
+      </div>
+    </li>
   );
 }
 

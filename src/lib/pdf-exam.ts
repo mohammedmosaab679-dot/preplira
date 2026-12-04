@@ -364,6 +364,18 @@ export function createPdfExam(set: PdfQuestionSet, now = Date.now()): ExamState 
   };
 }
 
+export type PdfSection = "both" | "rw" | "math";
+
+/** The set limited to one section, for an English-only or Math-only exam or rain. */
+export function pdfSetSection(set: PdfQuestionSet, section: PdfSection): PdfQuestionSet {
+  if (section === "both") return set;
+  return {
+    ...set,
+    title: `${set.title} · ${section === "rw" ? "Reading and Writing" : "Math"}`,
+    questions: set.questions.filter((q) => q.section === section),
+  };
+}
+
 /** Question Rain's level for a run of correct answers, as in the arena. */
 export function rainLevel(streak: number): Difficulty {
   return streak >= 6 ? "advanced" : streak >= 3 ? "standard" : "foundation";
