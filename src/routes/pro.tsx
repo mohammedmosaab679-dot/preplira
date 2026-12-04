@@ -1,5 +1,6 @@
 import { ADAPTIVE_TEST_TOTAL, FREE_TEST_TOTAL } from "@/lib/exam-engine";
 import { AI_DAILY_LIMIT, AI_MONTHLY_LIMIT } from "@/lib/ai-usage-limit";
+import { FREE_ADAPTIVE_TESTS } from "@/lib/free-adaptive";
 import { CreditDiscountNotice } from "@/components/CreditDiscountNotice";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -109,7 +110,7 @@ function ProPage() {
     <PageShell
       kicker="Membership"
       title="Meet Pro. Prep with direction."
-      intro="Everything essential to practice the SAT stays in Standard. Pro adds exclusive original study analysis, released-paper walkthrough strategies and a realistic skills-first study outlook. All non-adaptive practice tests are free."
+      intro="Most of Preplira is free. Pro adds every adaptive test and AI that turns your mistakes into a study plan."
     >
       <CreditDiscountNotice />
       <div className="grid gap-4 md:grid-cols-2">
@@ -121,22 +122,23 @@ function ProPage() {
           <p className="mt-3 text-sm text-muted-foreground">For every student, forever.</p>
           <ul className="mt-5 space-y-3 text-sm">
             {[
-              "English and Math hubs with free skill practice",
-              "Targeted Reading & Writing lessons",
-              "Student dashboard and progress",
-              "Homework, courses and private materials",
-              `Free Teachers Hub AI assistant (${AI_DAILY_LIMIT} requests per 24 hours)`,
-              FREE_TEST_TOTAL.toLocaleString("en-US") + " free non-adaptive practice options",
-              "Friend challenges and ranks",
+              `${FREE_TEST_TOTAL.toLocaleString("en-US")} full-length and section practice tests`,
+              `${FREE_ADAPTIVE_TESTS} adaptive tests that adjust like the real SAT`,
+              "AI tutor chatbot with a free monthly allowance",
+              "Lessons for every Reading and Writing skill",
+              "Skill practice and a question bank in each subject",
+              "Progress dashboard, homework and classes",
+              "Friend challenges, tournaments and ranks",
+              `Teachers: AI assistant (${AI_DAILY_LIMIT} requests per 24 hours)`,
             ].map((f) => (
               <li key={f}>✓ {f}</li>
             ))}
           </ul>
           <Link
-            to="/dashboard"
+            to="/mock-exam"
             className="mt-7 inline-block rounded-full border border-ink px-5 py-2.5 text-sm font-semibold"
           >
-            Open Standard dashboard
+            Start practicing free
           </Link>
         </div>
         <div className="relative rounded-3xl border-2 border-tomato bg-butter/15 p-7">
@@ -165,14 +167,13 @@ function ProPage() {
           </div>
           <ul className="mt-5 space-y-3 text-sm">
             {[
-              "Everything in Standard",
-              "Full and section adaptive Preplira exams",
-              ADAPTIVE_TEST_TOTAL + " adaptive practice options",
-              `Student AI explanations, drills and review plans (${AI_MONTHLY_LIMIT} shared requests per billing month)`,
-              "Original past-paper strategy and study guides",
-              "Premium explanation-based practice analysis",
-              "Exam-focus study recommendations (not leaked questions)",
-              "Growing library of teacher-written resources",
+              "Everything in Free",
+              `All ${ADAPTIVE_TEST_TOTAL} adaptive tests, including Reading and Writing or Math on its own`,
+              "AI explains the questions you miss and writes new drills on the same trap",
+              "A weekly study plan built from your own results",
+              "Ask the AI about any practice question and your answer",
+              `${AI_MONTHLY_LIMIT} AI requests a month, shared across every AI tool`,
+              "Past-paper strategy guides",
             ].map((f) => (
               <li key={f}>✦ {f}</li>
             ))}
@@ -259,8 +260,9 @@ function ProPage() {
       <section className="mt-8 rounded-2xl bg-butter/20 p-6">
         <h3 className="font-display text-xl font-bold">Practice at your pace.</h3>
         <p className="mt-2 text-sm">
-          All {FREE_TEST_TOTAL.toLocaleString("en-US")} non-adaptive practice options are free. Pro
-          adds adaptive exams and student AI tools.
+          All {FREE_TEST_TOTAL.toLocaleString("en-US")} practice tests and {FREE_ADAPTIVE_TESTS}{" "}
+          adaptive tests are free. Pro adds the other {ADAPTIVE_TEST_TOTAL - FREE_ADAPTIVE_TESTS}{" "}
+          adaptive tests and the student AI tools.
         </p>
         <Link to="/real-exams" className="mt-3 inline-block text-sm font-bold text-tomato">
           Browse practice exams →
