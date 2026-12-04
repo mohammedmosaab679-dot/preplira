@@ -19,6 +19,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { canonicalUrl } from "@/lib/seo";
+import { rememberReferral } from "@/lib/referrals";
 
 function NotFoundComponent() {
   return (
@@ -156,6 +157,9 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const router = useRouter();
+
+  // Remember a friend's invite (?ref=) so it can pay out after the first practice test.
+  useEffect(() => rememberReferral(window.location.search), []);
 
   useEffect(() => {
     // The public homepage should remain previewable even before Supabase is configured.

@@ -21,6 +21,7 @@ vi.mock("@/lib/pro-exams.functions", () => ({
   startFreeAdaptiveExam: async () => ({ ...createExam("full"), freeAdaptive: true }),
 }));
 vi.mock("@/lib/exam-credits.functions", () => ({ claimExamCredits: vi.fn() }));
+vi.mock("@/lib/referrals.functions", () => ({ claimReferral: vi.fn() }));
 vi.mock("@/components/PageShell", () => ({
   PageShell: ({ children, title }: { children: ReactNode; title: string }) => (
     <div>
