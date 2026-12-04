@@ -1,12 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ProFeatureGate } from "./ProFeatureGate";
 import { FileText, Upload, Trash2, X } from "lucide-react";
-import { Link } from "@tanstack/react-router";
-import {
-  DATED_PRACTICE_FORMS,
-  DATED_PRACTICE_NOTICE,
-  datedFormTitle,
-} from "@/lib/dated-practice-content";
 type SavedPaper = { id: string; name: string; added: string; file: Blob };
 function paperDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -40,33 +34,7 @@ async function paperStore<T>(
 export function PastPaperArchive() {
   return (
     <section id="past-paper-archive" className="mt-10 scroll-mt-28 border-t border-line pt-8">
-      <h2 className="font-display text-3xl">Past-paper practice</h2>
-      <p className="mt-3 text-sm leading-7 text-muted-foreground">
-        One full-length practice test for each recent sitting, built from what students and tutors
-        reported about it: the question types, topics and difficulty that stood out. Every question
-        is original. Expect 98 questions, official SAT timing, and worked explanations after you
-        finish.
-      </p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {DATED_PRACTICE_FORMS.map((form) => (
-          <article key={form.id} className="lab-card flex flex-col items-start p-5">
-            <FileText size={20} className="text-moss" aria-hidden="true" />
-            <h3 className="mt-3 font-display text-xl">{datedFormTitle(form)}</h3>
-            <span className="mt-2 block text-xs text-muted-foreground">
-              {DATED_PRACTICE_NOTICE}
-            </span>
-            <p className="mb-4 mt-3 text-sm">{form.focus}</p>
-            <Link
-              to="/mock-exam"
-              search={{ dated: form.id }}
-              hash="dated-practice"
-              className="lab-button-secondary mt-auto"
-            >
-              Open practice exam
-            </Link>
-          </article>
-        ))}
-      </div>
+      <h2 className="font-display text-3xl">Your past-paper PDFs</h2>
       <div className="mt-6">
         <ProFeatureGate title="Keep your permitted past-paper PDFs together.">
           <PersonalPapers />

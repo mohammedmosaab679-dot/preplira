@@ -90,7 +90,9 @@ export const Route = createFileRoute("/mock-exam")({
     // Clamped to the number of free tests in the page itself, which keeps the exam engine
     // out of the bundle every page loads.
     paper: Math.max(1, Math.floor(Number(search["paper"])) || 1),
-    ...(TIMED_DATED_FORMS.some((form) => form.id === search["dated"])
+    // Past-paper practice was withdrawn; only the December forecast is still offered here.
+    // Earlier past-paper attempts keep grading from their seeds.
+    ...(search["dated"] === DECEMBER_FORECAST_FORM.id
       ? { dated: search["dated"] as DatedFormId }
       : {}),
     ...(typeof search["benchmark"] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(search["benchmark"])
@@ -380,15 +382,9 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
               >
                 Start this practice exam
               </button>
-              {isForecast ? (
-                <Link to="/december-outlook" className="lab-button-secondary">
-                  Read the December forecast
-                </Link>
-              ) : (
-                <Link to="/real-exams" hash="past-paper-archive" className="lab-button-secondary">
-                  Browse dated exams
-                </Link>
-              )}
+              <Link to="/december-outlook" className="lab-button-secondary">
+                Read the December forecast
+              </Link>
             </div>
           </section>
         )}
