@@ -1,5 +1,6 @@
 import { useId } from "react";
 import type { ExamFigure } from "@/lib/exam-bank";
+import { mathNumbersV20 } from "@/lib/v20-wording";
 /** Integer grid steps of 1, 2, 5, 10, ...; labels occupy every second grid line. */
 export function coordinateTicks(min: number, max: number) {
   const raw = Math.max(1, (max - min) / 20);
@@ -120,14 +121,14 @@ export function CoordinatePlot({
           .filter((v) => v !== 0 && Math.round(v / xt.step) % 2 === 0)
           .map((v) => (
             <text key={v} x={x(v)} y={y(0) + 16} style={patch}>
-              {v}
+              {mathNumbersV20(String(v))}
             </text>
           ))}
         {yt.ticks
           .filter((v) => v !== 0 && Math.round(v / yt.step) % 2 === 0)
           .map((v) => (
             <text key={v} x={x(0) - 13} y={y(v) + 4} style={patch}>
-              {v}
+              {mathNumbersV20(String(v))}
             </text>
           ))}
         <g fontStyle="italic">

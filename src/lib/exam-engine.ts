@@ -9,12 +9,13 @@ import { readingDemandV17 } from "./v17-reading";
 import { readingDemandV18 } from "./v18-reading-review";
 import { mathDemandV18 } from "./v18-math-review";
 import { mathWordingV19 } from "./v19-wording";
+import { mathWordingV20 } from "./v20-wording";
 import type { ExamQuestion as RealismQuestion } from "./exam-bank";
 
 /** The module pass for each realism version; saved sittings keep the version they started with. */
 function realismPass(
-  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19,
-) {
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20,
+): (questions: RealismQuestion[], previous: RealismQuestion[], seed: number, stage: number, hard: boolean) => RealismQuestion[] {
   if (version === 1) return realisticModule;
   return (
     questions: RealismQuestion[],
@@ -23,14 +24,22 @@ function realismPass(
     stage: number,
     hard: boolean,
   ) => {
-    const selected = realisticModuleV2(questions, previous, seed, stage, hard, version);
+    // Selection sees the inherited Module 1 text. Delivered v20 formatting must not
+    // change legacy prompt-derived family keys or the within-sitting repeat tracker.
+    const selectionPrevious = version === 20 && stage === 4
+      ? realismPass(19)(questions, [], seed, 3, false).map((q) => ({
+          ...q, id: q.id.replace("realism-v19-", "realism-v20-"),
+        }))
+      : previous;
+    const selected = realisticModuleV2(questions, selectionPrevious, seed, stage, hard, version);
     if (stage === 4 && version >= 14) {
       const demand = selected.map(mathDemandV14);
       const reviewed = version >= 15 ? demand.map(mathDemandV15) : demand;
       return version >= 18
         ? reviewed.map((q) => {
             const demanded = mathDemandV18(q);
-            return version >= 19 ? mathWordingV19(demanded) : demanded;
+            const worded = version >= 19 ? mathWordingV19(demanded) : demanded;
+            return version === 20 ? mathWordingV20(worded) : worded;
           })
         : reviewed;
     }
@@ -42,7 +51,8 @@ function realismPass(
     return version >= 18 && stage === 3
       ? selected.map((q) => {
           const demanded = mathDemandV18(q, false);
-          return version >= 19 ? mathWordingV19(demanded) : demanded;
+          const worded = version >= 19 ? mathWordingV19(demanded) : demanded;
+          return version === 20 ? mathWordingV20(worded) : worded;
         })
       : selected;
   };
@@ -94,7 +104,7 @@ export type ExamState = {
   sourcedPractice?: true;
   solidGeometry?: true | 2;
   realistic?:
-    true | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19;
+    true | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20;
   stage: number;
   mode?: ExamMode;
   modules: Record<string, ExamQuestion[]>;
@@ -420,7 +430,7 @@ export function markForSolidGeometry(exam: ExamState): ExamState {
 /** Realism pass for a newly started session; version 1 is kept for re-grading older sittings. */
 export function prepareRealisticExam(
   exam: ExamState,
-  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 = 19,
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 = 20,
 ): ExamState {
   if (exam.privatePaper || exam.realistic) return exam;
   const pass = realismPass(version);

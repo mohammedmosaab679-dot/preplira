@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { CoordinatePlot } from "./CoordinatePlot";
 import type { ExamFigure } from "@/lib/exam-bank";
+import { mathNumbersV20 } from "@/lib/v20-wording";
 
 function Label({
   x,
@@ -14,8 +15,9 @@ function Label({
   anchor?: "middle" | "start" | "end";
 }) {
   return (
-    <text x={x} y={y} textAnchor={anchor} fill="currentColor" stroke="none" fontSize="13">
-      {children}
+    <text x={x} y={y} textAnchor={anchor} fill="currentColor" stroke="none" fontSize="13"
+      fontStyle={typeof children === "string" && /^[A-Za-z]$/.test(children) ? "italic" : undefined}>
+      {typeof children === "string" || typeof children === "number" ? mathNumbersV20(String(children)) : children}
     </text>
   );
 }
@@ -66,7 +68,7 @@ function describe(figure: ExamFigure) {
         ". A square at the right angle touches the hypotenuse."
       );
     case "sector":
-      return `Circle with radius ${figure.radius} and a shaded sector with a central angle of ${figure.angle} degrees.`;
+      return `Circle with radius ${figure.radius} and a sector with a central angle of ${figure.angle} degrees.`;
     case "circle":
       return `Circle with radius ${figure.radius}.`;
     case "annulus-chord":
@@ -142,19 +144,10 @@ function marks(figure: ExamFigure) {
                 stroke="none"
                 fontSize="10"
               >
-                {t}
+                {mathNumbersV20(String(t))}
               </text>
             </g>
           ))}
-          <text
-            transform="translate(12 96) rotate(-90)"
-            textAnchor="middle"
-            fill="currentColor"
-            stroke="none"
-            fontSize="10"
-          >
-            {figure.title}
-          </text>
           {figure.bars.map((bar, index) => {
             const height = (bar.value / ceiling) * 112;
             const x = 52 + index * slot + slot * 0.18;
@@ -381,9 +374,10 @@ function marks(figure: ExamFigure) {
           <circle cx="160" cy="82" r="62" />
           <path
             d={`M160 82H222A62 62 0 ${figure.angle > 180 ? 1 : 0} 0 ${x} ${y}Z`}
-            fill="currentColor"
-            fillOpacity="0.2"
+            fill="none"
           />
+          <circle cx="160" cy="82" r="2.5" fill="currentColor" stroke="none" />
+          <Label x={149} y={97}>O</Label>
           <Label x={194} y={98}>
             {figure.radius}
           </Label>
@@ -399,6 +393,7 @@ function marks(figure: ExamFigure) {
           <circle cx="160" cy="80" r="62" />
           <path d="M160 80H222" />
           <circle cx="160" cy="80" r="2.8" fill="currentColor" stroke="none" />
+          <Label x={150} y={96}>O</Label>
           <Label x={191} y={73}>
             {figure.radius}
           </Label>
@@ -509,11 +504,11 @@ export function ExamFigureView({ figure }: { figure: ExamFigure }) {
                   scope="row"
                   className="border border-current/60 px-2 py-1 text-center font-normal"
                 >
-                  {row.label}
+                  {mathNumbersV20(row.label)}
                 </th>
                 {row.values.map((value, index) => (
                   <td key={index} className="border border-current/60 px-2 py-1 text-center">
-                    {value}
+                    {mathNumbersV20(String(value))}
                   </td>
                 ))}
               </tr>
@@ -542,7 +537,7 @@ export function ExamFigureView({ figure }: { figure: ExamFigure }) {
       >
         {marks(figure)}
       </svg>
-      {!data && (
+      {!data && !["circle", "sector", "chord-triangle"].includes(figure.kind) && (
         <figcaption className="text-center text-xs opacity-80">
           Figure not drawn to scale.
         </figcaption>

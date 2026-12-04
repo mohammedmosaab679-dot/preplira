@@ -288,7 +288,7 @@ export function realisticModuleV2(
   seed: number,
   stage: number,
   hard: boolean,
-  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 = 2,
+  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 = 2,
   /** v14 English: whether the first tests of a group also avoid the end of the group before. */
   carry = true,
 ): ExamQuestion[] {
@@ -300,7 +300,7 @@ export function realisticModuleV2(
           seed,
           stage,
           hard,
-          version as 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19,
+          version as 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20,
           carry,
         )
       : undefined;
@@ -669,6 +669,13 @@ export function mathCatalogV19() {
     V19_MATH,
   ));
 }
+/** v20 keeps every v19 structure, label, and model home. Its wording/demand overlay
+ * runs on delivered questions in exam-engine, after the inherited demand passes.
+ * Keeping the selection text intact also preserves prompt-keyed legacy families.
+ */
+export function mathCatalogV20() {
+  return mathCatalogV19();
+}
 function withFamilies(catalog: MathShape[][], families: typeof V16_MATH) {
   const next = catalog.map((shapes) => [...shapes]);
   for (const f of families) {
@@ -765,7 +772,7 @@ function recentlyUsed(
   seed: number,
   stage: number,
   hard: boolean,
-  version: 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19,
+  version: 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20,
   carry: boolean,
 ): ReadonlyMap<string, number> {
   const paper = seed % 104729 === 0;
@@ -879,7 +886,9 @@ function shapeMathModule(
   // v11 chooses structures by place in the cycle; the real seed still sets every number.
   const seed = version >= 11 ? mathCycle(realSeed) : realSeed;
   const catalog =
-    version >= 19
+    version >= 20
+      ? mathCatalogV20()
+      : version >= 19
       ? mathCatalogV19()
       : version >= 18
         ? mathCatalogV18()

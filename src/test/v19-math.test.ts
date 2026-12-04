@@ -54,7 +54,7 @@ const overlap = (a: Set<string>, b: Set<string>) => {
   for (const w of a) if (b.has(w)) shared++;
   return shared / (a.size + b.size - shared || 1);
 };
-function sit(seed: number, version: 18 | 19, strong = true) {
+function sit(seed: number, version: 18 | 19 | 20, strong = true) {
   let exam = prepareRealisticExam(createFreeExam("full", seed, 0), version);
   const modules: ExamState["modules"] = {};
   while (exam.stage < 5) {
@@ -148,7 +148,7 @@ describe("v19 exam compatibility", { timeout: 900000 }, () => {
           ).toEqual(a[stage]);
       }
   });
-  it("keeps blueprint and typed counts, and never reuses a model in one cycle", () => {
+  it.each([19, 20] as const)("v%s keeps blueprint and typed counts, and never reuses a model in one cycle", (version) => {
     const seen = new Set<string>();
     const oldModels = new Set([
       "v18-constrained-product-maximum",
@@ -163,7 +163,7 @@ describe("v19 exam compatibility", { timeout: 900000 }, () => {
       "v18-five-integers-greatest",
     ]);
     for (let seed = 1; seed <= 12; seed++) {
-      const modules = sit(seed, 19);
+      const modules = sit(seed, version);
       for (const stage of [3, 4]) {
         const qs = modules[stage]!;
         expect([0, 1, 2, 3].map((d) => qs.filter((q) => mathDomain(q) === d).length)).toEqual(
