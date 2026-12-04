@@ -1,10 +1,16 @@
+import { pageMeta } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/PageShell";
 import { PREPLIRA_SUPPORT_EMAIL } from "@/components/PolicyLinks";
 
 export const Route = createFileRoute("/terms")({
   component: TermsPage,
-  head: () => ({ meta: [{ title: "Terms of Service | Preplira" }] }),
+  head: () => ({
+    meta: pageMeta(
+      "Terms of Service | Preplira",
+      "The terms for using Preplira's SAT practice site.",
+    ),
+  }),
 });
 
 function TermsPage() {

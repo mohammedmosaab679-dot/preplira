@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import { useServerFn } from "@tanstack/react-start";
 import { usernamePassword } from "@/lib/username-password.functions";
 import { WelcomeTour } from "@/components/WelcomeTour";
@@ -80,16 +81,10 @@ export const Route = createFileRoute("/auth")({
   }),
   head: () => ({
     meta: [
-      { title: "Log in — Preplira" },
-      {
-        name: "description",
-        content: "Log in or create an account to save your SAT Reading & Writing progress.",
-      },
-      { property: "og:title", content: "Log in — Preplira" },
-      {
-        property: "og:description",
-        content: "Log in or create an account to save your SAT Reading & Writing progress.",
-      },
+      ...pageMeta(
+        "Preplira: Free SAT Practice Tests, Lessons and AI Tutor | Log In",
+        "Free digital SAT practice: full-length practice tests, Reading and Writing and Math lessons, skill drills and an AI tutor. Log in or create a free account.",
+      ),
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

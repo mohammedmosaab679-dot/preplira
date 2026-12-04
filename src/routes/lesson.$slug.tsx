@@ -1,3 +1,4 @@
+import { NO_INDEX, pageMeta } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { PageShell } from "@/components/PageShell";
@@ -11,7 +12,20 @@ import {
 } from "@/lib/lesson-progress";
 import { AnswerReasoning, LessonCheck, LessonProblem } from "@/components/LessonQuestion";
 import { Check, ArrowRight, ArrowLeft, BookOpen } from "lucide-react";
-export const Route = createFileRoute("/lesson/$slug")({ component: LessonPage });
+export const Route = createFileRoute("/lesson/$slug")({
+  head: ({ params }) => {
+    const lesson = getLesson(params.slug);
+    return {
+      meta: lesson
+        ? pageMeta(
+            `${lesson.title}: SAT ${lesson.category === "Strategy" ? "Strategy" : "Reading and Writing"} Lesson | Preplira`,
+            `${lesson.summary} A free SAT lesson with worked examples and practice checks.`,
+          )
+        : [{ title: "Lesson not found | Preplira" }, NO_INDEX],
+    };
+  },
+  component: LessonPage,
+});
 function LessonPage() {
   const { slug } = Route.useParams();
   return <LessonView key={slug} slug={slug} />;

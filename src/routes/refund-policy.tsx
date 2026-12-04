@@ -1,9 +1,10 @@
+import { pageMeta } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/PageShell";
 
 export const Route = createFileRoute("/refund-policy")({
   component: RefundPolicyPage,
-  head: () => ({ meta: [{ title: "Refund Policy | Preplira" }] }),
+  head: () => ({ meta: pageMeta("Refund Policy | Preplira", "Preplira Pro refund terms.") }),
 });
 
 function RefundPolicyPage() {

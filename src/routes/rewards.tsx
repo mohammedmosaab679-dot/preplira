@@ -1,9 +1,10 @@
+import { NO_INDEX } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/PageShell";
 import { RewardsSection } from "@/components/RewardsSection";
 export const Route = createFileRoute("/rewards")({
   component: FeaturePage,
-  head: () => ({ meta: [{ title: "Credits & rewards | Preplira" }] }),
+  head: () => ({ meta: [{ title: "Credits & rewards | Preplira" }, NO_INDEX] }),
 });
 function FeaturePage() {
   return (

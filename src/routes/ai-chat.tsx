@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
@@ -18,7 +19,12 @@ type Message = { role: "user" | "assistant"; content: string };
 
 export const Route = createFileRoute("/ai-chat")({
   component: Chat,
-  head: () => ({ meta: [{ title: "AI Chatbot | Preplira" }] }),
+  head: () => ({
+    meta: pageMeta(
+      "Free AI SAT Tutor Chatbot | Preplira",
+      "Ask an AI SAT tutor about Reading and Writing or Math questions, strategies and explanations. Free every month.",
+    ),
+  }),
 });
 
 function Chat() {

@@ -1,10 +1,16 @@
+import { pageMeta } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/PageShell";
 import { Leaderboard } from "@/components/Leaderboard";
 import { RankLadder } from "@/components/CompetitivePractice";
 export const Route = createFileRoute("/ranks")({
   component: Ranks,
-  head: () => ({ meta: [{ title: "Global Credit Rankings | Preplira" }] }),
+  head: () => ({
+    meta: pageMeta(
+      "Global SAT Practice Rankings | Preplira",
+      "See how your SAT practice ranks against other Preplira students.",
+    ),
+  }),
 });
 function Ranks() {
   return (

@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import { ADAPTIVE_TEST_TOTAL, FREE_TEST_TOTAL } from "@/lib/exam-engine";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/PageShell";
@@ -6,7 +7,12 @@ import { CreditRules } from "@/components/CreditRules";
 import { ExamLibrary } from "@/components/ExamLibrary";
 export const Route = createFileRoute("/real-exams")({
   component: RealExams,
-  head: () => ({ meta: [{ title: "Practice Exams | Preplira" }] }),
+  head: () => ({
+    meta: pageMeta(
+      "Full-Length SAT Practice Tests | Preplira",
+      "Full-length digital SAT practice tests with adaptive modules, a score estimate and a question-by-question review.",
+    ),
+  }),
 });
 function RealExams() {
   return (

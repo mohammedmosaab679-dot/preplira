@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { PageShell } from "@/components/PageShell";
 import { HubTabs } from "@/components/HubTabs";
@@ -17,7 +18,12 @@ export const Route = createFileRoute("/practice")({
       : {}),
     ...(typeof search["ids"] === "string" ? { ids: search["ids"].slice(0, 2500) } : {}),
   }),
-  head: () => ({ meta: [{ title: "Practice Studio | Preplira" }] }),
+  head: () => ({
+    meta: pageMeta(
+      "SAT Practice Questions by Skill | Preplira",
+      "Practice digital SAT questions by skill, with timed sets, a searchable question bank, daily drills and instant explanations.",
+    ),
+  }),
 });
 function PracticePage() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });

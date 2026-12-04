@@ -1,10 +1,16 @@
+import { pageMeta } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/PageShell";
 import { DECEMBER_FORECAST_FORM } from "@/lib/dated-practice-content";
 
 export const Route = createFileRoute("/december-outlook")({
   component: DecemberOutlook,
-  head: () => ({ meta: [{ title: "Free December 2026 SAT Forecast | Preplira" }] }),
+  head: () => ({
+    meta: pageMeta(
+      "Free December 2026 SAT Practice Test and Forecast | Preplira",
+      "A free full-length practice test built from public patterns of recent digital SATs, with what students and tutors report about the December test.",
+    ),
+  }),
 });
 
 const sources = {
@@ -61,8 +67,8 @@ function DecemberOutlook() {
             subjects, worked solutions, and an estimated score.
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
-            All questions are original practice modeled on College Board’s published format. They
-            do not predict or reproduce actual test questions. Not affiliated with or endorsed by
+            All questions are original practice modeled on College Board’s published format. They do
+            not predict or reproduce actual test questions. Not affiliated with or endorsed by
             College Board. SAT is a trademark of College Board.
           </p>
         </div>
@@ -109,11 +115,10 @@ function DecemberOutlook() {
           with circles, systems with no or infinitely many solutions, and multi-step word problems.
         </p>
         <p className="mt-3 text-sm leading-6">
-          This forecast follows that pattern. Its harder Reading & Writing module stresses
-          inference and evidence from text and data, with every passage kept within the official
-          25 to 150 words. Its harder Math module is a little lighter than our usual hard module but
-          still multi-step, with quadratic and modeling questions. No structure repeats within the
-          test.
+          This forecast follows that pattern. Its harder Reading & Writing module stresses inference
+          and evidence from text and data, with every passage kept within the official 25 to 150
+          words. Its harder Math module is a little lighter than our usual hard module but still
+          multi-step, with quadratic and modeling questions. No structure repeats within the test.
         </p>
         <p className="mt-3 text-sm leading-6">
           The published format and domain mix are the strongest evidence. Student reports are

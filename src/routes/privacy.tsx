@@ -1,10 +1,16 @@
+import { pageMeta } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/PageShell";
 import { PREPLIRA_SUPPORT_EMAIL } from "@/components/PolicyLinks";
 
 export const Route = createFileRoute("/privacy")({
   component: PrivacyPage,
-  head: () => ({ meta: [{ title: "Privacy Policy | Preplira" }] }),
+  head: () => ({
+    meta: pageMeta(
+      "Privacy Policy | Preplira",
+      "How Preplira collects, uses and protects your data.",
+    ),
+  }),
 });
 
 function PrivacyPage() {

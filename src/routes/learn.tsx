@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { PageShell } from "@/components/PageShell";
@@ -21,7 +22,12 @@ export const Route = createFileRoute("/learn")({
       ? { resource: String(search["resource"]) }
       : {}),
   }),
-  head: () => ({ meta: [{ title: "Learn & Resources | Preplira" }] }),
+  head: () => ({
+    meta: pageMeta(
+      "SAT Reading Tips, Strategies and Lessons | Preplira",
+      "Free SAT Reading and Writing lessons and strategies: sentence boundaries, transitions, inference, evidence, cross-text and pacing, with worked examples.",
+    ),
+  }),
 });
 function LessonsLibrary() {
   const [complete, setComplete] = useState<string[]>([]),

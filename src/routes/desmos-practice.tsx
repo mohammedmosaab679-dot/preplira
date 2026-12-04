@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Calculator, ChevronLeft, ChevronRight } from "lucide-react";
@@ -27,7 +28,12 @@ export const Route = createFileRoute("/desmos-practice")({
     };
   },
   component: DesmosPractice,
-  head: () => ({ meta: [{ title: "Desmos Practice | Preplira" }] }),
+  head: () => ({
+    meta: pageMeta(
+      "Desmos Practice for the SAT | Preplira",
+      "Learn to solve digital SAT Math questions faster with the built-in Desmos graphing calculator.",
+    ),
+  }),
 });
 
 const SERIES = ["#225abb", "#a23764"];

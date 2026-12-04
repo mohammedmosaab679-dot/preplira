@@ -1,9 +1,15 @@
+import { pageMeta } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/PageShell";
 import { VocabularyWorkshop } from "@/components/VocabularyWorkshop";
 
 export const Route = createFileRoute("/vocab")({
-  head: () => ({ meta: [{ title: "Vocab | Preplira" }] }),
+  head: () => ({
+    meta: pageMeta(
+      "SAT Vocabulary Practice | Preplira",
+      "Learn the words-in-context vocabulary the digital SAT tests, with quick practice and review.",
+    ),
+  }),
   component: () => (
     <PageShell
       kicker="Reading & Writing"

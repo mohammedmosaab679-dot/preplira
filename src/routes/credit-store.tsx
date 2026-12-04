@@ -1,3 +1,4 @@
+import { NO_INDEX } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -32,7 +33,7 @@ import {
 
 export const Route = createFileRoute("/credit-store")({
   component: CreditStorePage,
-  head: () => ({ meta: [{ title: "Credit Store & Daily Wheel | Preplira" }] }),
+  head: () => ({ meta: [{ title: "Credit Store & Daily Wheel | Preplira" }, NO_INDEX] }),
 });
 
 const marks = { common: Box, rare: Gem, epic: Sparkles, legendary: Star, master: Crown };

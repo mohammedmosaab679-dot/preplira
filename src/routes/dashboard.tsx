@@ -1,3 +1,4 @@
+import { NO_INDEX } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { StudyFocusShortcut } from "@/components/WelcomeTour";
@@ -32,7 +33,7 @@ export const Route = createFileRoute("/dashboard")({
             : {}),
         }
       : {},
-  head: () => ({ meta: [{ title: "Dashboard & Revision | Preplira" }] }),
+  head: () => ({ meta: [{ title: "Dashboard & Revision | Preplira" }, NO_INDEX] }),
 });
 type Homework = { id: string; title: string; due_at: string | null; points: number };
 function ClassroomSummary() {

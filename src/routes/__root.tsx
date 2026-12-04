@@ -18,6 +18,7 @@ import { competitiveDestination } from "@/lib/navigation";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
+import { canonicalUrl } from "@/lib/seo";
 
 function NotFoundComponent() {
   return (
@@ -106,14 +107,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { property: "og:image", content: "/preplira-logo.png" },
-      { property: "og:url", content: "https://preplira.fyi" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/preplira-icon-64.png", type: "image/png" },
       { rel: "apple-touch-icon", href: "/preplira-icon-192.png" },
-      { rel: "canonical", href: "https://preplira.fyi" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -130,6 +129,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   const nonce = useRouter().options.ssr?.nonce;
+  const canonical = canonicalUrl(useRouterState({ select: (state) => state.location.pathname }));
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -140,6 +140,8 @@ function RootShell({ children }: { children: ReactNode }) {
           }}
         />
         <HeadContent />
+        <link rel="canonical" href={canonical} />
+        <meta property="og:url" content={canonical} />
       </head>
       <body>
         <div className="site-drift" aria-hidden="true" />
