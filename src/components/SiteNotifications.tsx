@@ -29,7 +29,9 @@ export function SiteNotifications() {
   }, [storageKey]);
   const items = siteNotifications(now);
   const readIds = new Set(read?.key === storageKey ? read.ids : []);
-  const unread = items.filter((item) => !readIds.has(item.id)).length;
+  // Visitors who are not signed in see the news without a red count; it is meant for returning
+  // students, not a first impression.
+  const unread = user ? items.filter((item) => !readIds.has(item.id)).length : 0;
 
   function markRead(ids: string[]) {
     const next = [...new Set([...readIds, ...ids])].slice(-60);
