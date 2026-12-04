@@ -12,6 +12,7 @@ export async function generateText(
   instructions: string,
   input: string,
   attachments: Array<{ name: string; mimeType: string; dataBase64: string }> = [],
+  options: { maxOutputTokens?: number; timeoutMs?: number } = {},
 ): Promise<string> {
   const key = process.env["OPENAI_API_KEY"]?.trim();
   if (!key) throw new GatewayError(401, "AI is not configured.");
@@ -50,10 +51,10 @@ export async function generateText(
           : input,
         reasoning: { effort: "low" },
         store: false,
-        max_output_tokens: 6000,
+        max_output_tokens: options.maxOutputTokens ?? 6000,
         stream: false,
       }),
-      signal: AbortSignal.timeout(90000),
+      signal: AbortSignal.timeout(options.timeoutMs ?? 90000),
     });
   } catch {
     throw new GatewayError(503, "The AI coach could not connect. Please try again.");

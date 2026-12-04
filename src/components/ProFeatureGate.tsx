@@ -25,7 +25,7 @@ export function ProFeatureGate({
       <h2 className="mt-3 font-display text-2xl">{title}</h2>
       <p className="mt-3 max-w-xl text-sm leading-7 text-muted-foreground">
         {description ??
-          "Unlock adaptive Preplira exams, your personal PDF shelf, and student AI coaching with Pro. Teacher accounts keep their Hub assistant free."}
+          "Unlock adaptive Preplira exams, PDF-to-exam practice, and student AI coaching with Pro. Teacher accounts keep their Hub assistant free."}
       </p>
       <Link to="/pro" className="lab-button mt-5">
         Explore Pro · $9.99/month

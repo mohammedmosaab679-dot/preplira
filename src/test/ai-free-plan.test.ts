@@ -139,7 +139,13 @@ describe("AI messages and usage display", () => {
   it("gives every Pro-only AI tool its own message", () => {
     const messages = Object.values(PRO_ONLY_TOOL_MESSAGES);
     expect(Object.keys(PRO_ONLY_TOOL_MESSAGES).sort()).toEqual(
-      ["diagnostic-analysis", "mistake-lab", "question-assistant", "review-plan"].sort(),
+      [
+        "diagnostic-analysis",
+        "mistake-lab",
+        "pdf-exam",
+        "question-assistant",
+        "review-plan",
+      ].sort(),
     );
     expect(new Set(messages).size).toBe(messages.length);
     for (const message of messages) expect(message).toMatch(/part of Pro/);

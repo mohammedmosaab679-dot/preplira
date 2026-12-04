@@ -70,6 +70,8 @@ export type ExamHighlight = {
 export type ExamState = {
   seed: number;
   privatePaper?: string;
+  /** Seconds per stage for an imported PDF exam, whose modules can be shorter than official. */
+  stageSeconds?: Record<string, number>;
   catalogForm?: number;
   datedForm?: DatedFormId;
   benchmarkWeek?: string;
@@ -527,7 +529,7 @@ export function advanceExam(current: ExamState, now = Date.now()): ExamState {
     stage: next,
     questionIndex: 0,
     modules,
-    deadline: now + (STAGES[next]?.seconds ?? 0) * 1000,
+    deadline: now + (current.stageSeconds?.[next] ?? STAGES[next]?.seconds ?? 0) * 1000,
     ...(next === 5 ? { submittedAt: new Date(now).toISOString() } : {}),
   };
   const completed =
@@ -579,7 +581,11 @@ export function isValidExam(value: unknown): value is ExamState {
     ) &&
     [0, 1, 3, 4]
       .filter((stage) => stage === e.stage)
-      .every((stage) => (e.modules[stage]?.length ?? 0) === (stage < 2 ? 27 : 22))
+      .every((stage) =>
+        e.privatePaper && e.stageSeconds
+          ? (e.modules[stage]?.length ?? 0) > 0
+          : (e.modules[stage]?.length ?? 0) === (stage < 2 ? 27 : 22),
+      )
   );
 }
 export function archiveExam(exam: ExamState, userId?: string) {

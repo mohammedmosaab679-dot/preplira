@@ -2,7 +2,6 @@ import { pageMeta } from "@/lib/seo";
 import { ADAPTIVE_TEST_TOTAL, FREE_TEST_TOTAL } from "@/lib/exam-engine";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/PageShell";
-import { PastPaperArchive } from "@/components/PastPaperArchive";
 import { CreditRules } from "@/components/CreditRules";
 import { ExamLibrary } from "@/components/ExamLibrary";
 export const Route = createFileRoute("/real-exams")({
@@ -39,7 +38,14 @@ function RealExams() {
         </Link>
       </div>
       <CreditRules />
-      <PastPaperArchive />
+      <Link to="/mock-exam" hash="pdf-exam" className="teacher-panel mt-10 block">
+        <span className="lab-eyebrow text-tomato">Pro · Your own papers</span>
+        <h2 className="mt-3 font-display text-2xl">Turn a PDF into a digital exam</h2>
+        <p className="mt-3 text-sm leading-7 text-muted-foreground">
+          Upload a practice test you have the right to use. Take it as a timed digital SAT with
+          Module 1 and Module 2, or as a Question Rain run.
+        </p>
+      </Link>
       <ExamLibrary />
     </PageShell>
   );

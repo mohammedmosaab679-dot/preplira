@@ -58,6 +58,7 @@ import { recordSeenExamQuestion } from "@/lib/fresh-test";
 import { BENCHMARK_PREFIX } from "@/lib/weekly-benchmark";
 import { pacingReplay } from "@/lib/exam-pacing";
 import { createDatedPracticeExam } from "@/lib/dated-practice-exam";
+import { PdfExamStudio } from "@/components/PdfExamStudio";
 import {
   TIMED_DATED_FORMS,
   DECEMBER_FORECAST_FORM,
@@ -424,6 +425,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
         {!selectedDated && (
           <QuickStartExam key={userId ?? "guest"} userId={userId} onStart={startSession} />
         )}
+        {!selectedDated && <PdfExamStudio onStart={startSession} />}
         <details
           className="mb-6"
           open={Boolean(

@@ -172,6 +172,7 @@ function ProPage() {
               "AI explains the questions you miss and writes new drills on the same trap",
               "A weekly study plan built from your own results",
               "Ask the AI about any practice question and your answer",
+              "Turn your own practice-test PDFs into digital exams or Question Rain",
               `${AI_MONTHLY_LIMIT} AI requests a month, shared across every AI tool`,
               "Past-paper strategy guides",
             ].map((f) => (
