@@ -12,7 +12,7 @@ import { ExamCreditReceipt } from "@/components/ExamCreditReceipt";
 import { CreditRules } from "@/components/CreditRules";
 import { PageShell } from "@/components/PageShell";
 import { ExamLibrary } from "@/components/ExamLibrary";
-import { ExamDiscovery } from "@/components/ExamDiscovery";
+import { QuickStartExam, WeeklyBenchmark } from "@/components/ExamDiscovery";
 import { TestDayRehearsal } from "@/components/TestDayRehearsal";
 import {
   advanceExam,
@@ -352,7 +352,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
         intro={
           selectedDated
             ? datedFormNotice(selectedDated)
-            : "Put your skills together in a focused section or the full SAT schedule. Your working and answers are saved as you go."
+            : "Practice under real test conditions. Your answers save as you go."
         }
       >
         {selectedDated && (
@@ -381,12 +381,6 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
             </div>
           </section>
         )}
-        <nav aria-label="Exam center sections" className="lab-exam-shortcuts">
-          <a href="#exam-simulator">Take a mock exam</a>
-
-          <a href="#exam-library">{FREE_TEST_TOTAL.toLocaleString("en-US")} free practice tests</a>
-          <a href="#test-day-rehearsal">Test-day rehearsal</a>
-        </nav>
         {resume && (resume.adaptive === false || hasPro) && resume.stage < 5 && (
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-moss/25 bg-moss/10 p-5">
             <span>
@@ -418,204 +412,218 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
             )}
           </div>
         )}
-        <ExamDiscovery
-          key={userId ?? "guest"}
-          userId={userId}
-          requestedWeek={search.benchmark}
-          onStart={startSession}
-        />
-        {PRIVATE_PAPERS.length > 0 && (
-          <section className="lab-card mb-6 p-5" aria-labelledby="local-practice-papers">
-            <h2 id="local-practice-papers" className="font-display text-2xl">
-              Local practice papers
-            </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Timed practice from your local question pack. Scores stay on this device.
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {PRIVATE_PAPERS.map((paper) => (
+        {!selectedDated && (
+          <QuickStartExam key={userId ?? "guest"} userId={userId} onStart={startSession} />
+        )}
+        <details
+          className="mb-6"
+          open={Boolean(
+            selectedDated ||
+            search.benchmark ||
+            search.mode ||
+            search.style !== "standard" ||
+            (search.paper ?? 1) > 1,
+          )}
+        >
+          <summary className="cursor-pointer rounded-2xl border border-line px-5 py-4 text-sm font-semibold">
+            More options: choose a specific test, Pro adaptive tests, weekly benchmark
+          </summary>
+          <div className="mt-5">
+            <WeeklyBenchmark requestedWeek={search.benchmark} onStart={startSession} />
+            {PRIVATE_PAPERS.length > 0 && (
+              <section className="lab-card mb-6 p-5" aria-labelledby="local-practice-papers">
+                <h2 id="local-practice-papers" className="font-display text-2xl">
+                  Local practice papers
+                </h2>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Timed practice from your local question pack. Scores stay on this device.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {PRIVATE_PAPERS.map((paper) => (
+                    <button
+                      key={paper.id}
+                      className="lab-button-secondary"
+                      onClick={() => {
+                        const time = Date.now();
+                        setExam(createPrivateExam(paper, time));
+                        setIndex(0);
+                        setResume(null);
+                        setScoreSaved(false);
+                        setNow(time);
+                      }}
+                    >
+                      <Play size={14} /> {paper.title}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+            <section className="mb-6 rounded-2xl border border-line p-5">
+              <div className="flex flex-wrap gap-3" aria-label="Exam type">
                 <button
-                  key={paper.id}
-                  className="lab-button-secondary"
+                  className={style === "standard" ? "lab-button" : "lab-button-secondary"}
+                  onClick={() => setStyle("standard")}
+                >
+                  Free practice test
+                </button>
+                <button
+                  className={style === "adaptive" ? "lab-button" : "lab-button-secondary"}
+                  onClick={() => setStyle("adaptive")}
+                >
+                  Adaptive test (Pro)
+                </button>
+                <button
+                  className={style === "fresh" ? "lab-button" : "lab-button-secondary"}
                   onClick={() => {
-                    const time = Date.now();
-                    setExam(createPrivateExam(paper, time));
-                    setIndex(0);
-                    setResume(null);
-                    setScoreSaved(false);
-                    setNow(time);
+                    setStyle("fresh");
+                    setMode("full");
                   }}
                 >
-                  <Play size={14} /> {paper.title}
+                  New-question test (free)
                 </button>
-              ))}
-            </div>
-          </section>
-        )}
-        <section className="mb-6 rounded-2xl border border-line p-5">
-          <div className="flex flex-wrap gap-3" aria-label="Exam type">
-            <button
-              className={style === "standard" ? "lab-button" : "lab-button-secondary"}
-              onClick={() => setStyle("standard")}
-            >
-              Free · Non-adaptive
-            </button>
-            <button
-              className={style === "adaptive" ? "lab-button" : "lab-button-secondary"}
-              onClick={() => setStyle("adaptive")}
-            >
-              Pro · Adaptive
-            </button>
-            <button
-              className={style === "fresh" ? "lab-button" : "lab-button-secondary"}
-              onClick={() => {
-                setStyle("fresh");
-                setMode("full");
-              }}
-            >
-              Free · New Questions
-            </button>
-          </div>
-          <p className="mt-3 text-sm text-muted-foreground">
-            {style === "standard"
-              ? "Take a complete practice test for free. Module 2 is always hard, regardless of your Module 1 score. Everyone sees the same questions for each test number."
-              : style === "fresh"
-                ? "Full-length exams with questions found in no other Preplira test. Module 2 has long Reading passages and multi-step Math, and is always hard."
-                : "Module 2 adjusts to your performance in Module 1. An active Pro membership is required."}
-          </p>
-          {style === "adaptive" && (
-            <p className="mt-2 text-xs text-muted-foreground">
-              The harder Module 2 opens after at least{" "}
-              {mode !== "math" &&
-                `${ADAPTIVE_HARD_CUTOFFS.rw.correct}/${ADAPTIVE_HARD_CUTOFFS.rw.total} in Reading & Writing`}
-              {mode === "full" && " and "}
-              {mode !== "rw" &&
-                `${ADAPTIVE_HARD_CUTOFFS.math.correct}/${ADAPTIVE_HARD_CUTOFFS.math.total} in Math`}
-              . Each subject routes independently.
-            </p>
-          )}
-          {
-            <label className="mt-4 block text-sm">
-              Practice test number
-              <select
-                className="lab-input mt-2 max-w-xs"
-                value={Math.min(testLimit, paper)}
-                onChange={(e) => setPaper(Number(e.target.value))}
-              >
-                {Array.from({ length: testLimit }, (_, i) => (
-                  <option key={i + 1} value={i + 1}>
-                    {style === "adaptive"
-                      ? "Adaptive Test"
-                      : style === "fresh"
-                        ? "New Questions Exam"
-                        : "Practice Test"}{" "}
-                    {i + 1}
-                  </option>
-                ))}
-              </select>
-            </label>
-          }
-        </section>
-        <ExamAccess paid={style === "adaptive"}>
-          {startError && (
-            <p role="alert" className="mb-4 text-sm text-tomato">
-              {startError}
-            </p>
-          )}
-          <div id="exam-simulator" className="scroll-mt-28 grid gap-5 xl:grid-cols-[1.6fr_1fr]">
-            <section className="lab-card p-6 md:p-8">
-              <div className="lab-eyebrow text-tomato">Choose your sitting</div>
-              <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                {(
-                  [
-                    ["full", "Full SAT", "98 questions", "134 min + break"],
-                    ["rw", "Reading & Writing", "54 questions", "64 minutes"],
-                    ["math", "Math", "44 questions", "70 minutes"],
-                  ] as const
-                ).map(([value, title, count, duration]) => (
-                  <button
-                    key={value}
-                    onClick={() => setMode(value)}
-                    className={`rounded-2xl border p-5 text-left transition-all ${mode === value ? "border-tomato bg-tomato/5" : "border-line hover:border-ink"}`}
-                  >
-                    <span
-                      className={`mb-4 grid size-5 place-items-center rounded-full border ${mode === value ? "border-tomato bg-tomato text-paper" : "border-line"}`}
-                    >
-                      {mode === value && <Check size={12} />}
-                    </span>
-                    <strong className="block text-sm">{title}</strong>
-                    <span className="mt-3 block font-mono text-[10px] text-muted-foreground">
-                      {count}
-                    </span>
-                    <span className="mt-1 block text-xs text-muted-foreground">{duration}</span>
-                  </button>
-                ))}
               </div>
-              <div className="mt-7 grid grid-cols-2 gap-4 text-xs text-muted-foreground">
-                {[
-                  style === "adaptive"
-                    ? "Timed, adaptive modules"
-                    : "Timed modules · hard Module 2",
-                  "Flag and eliminate answers",
-                  "Desmos + formula reference",
-                  "Autosaved answers and notes",
-                  "Question-by-question replay",
-                  "Skill-based performance report",
-                ].map((item) => (
-                  <span key={item} className="flex items-center gap-2">
-                    <Check size={13} className="shrink-0 text-moss" />
-                    {item}
-                  </span>
-                ))}
-              </div>
-              <div className="mt-8 border-t border-line pt-6">
-                <button
-                  disabled={starting}
-                  onClick={() => void start()}
-                  className="lab-button bg-tomato disabled:opacity-40"
-                >
-                  Start {mode === "full" ? "full SAT" : mode === "rw" ? "R&W" : "Math"} mock
-                  <ArrowRight size={15} />
-                </button>
-                <p className="mt-3 text-xs leading-6 text-muted-foreground">
-                  Find a quiet place. Submitted modules cannot be revisited. Starting a new exam
-                  replaces your in-progress sitting.
-                </p>
-              </div>
-            </section>
-            <aside className="rounded-2xl bg-ink p-7 text-paper">
-              <div className="lab-eyebrow text-butter">The sitting at a glance</div>
-              <h2 className="mt-3 font-display text-2xl">One module at a time.</h2>
-              {STAGES.filter((_, i) => mode === "full" || (mode === "rw" ? i < 2 : i >= 3)).map(
-                (stage, i) => (
-                  <div
-                    key={stage.module + stage.name}
-                    className="flex items-center justify-between gap-3 border-b border-paper/10 py-4"
-                  >
-                    <span className="text-xs">
-                      {stage.name}
-                      <span className="mt-1 block text-paper/50">{stage.module}</span>
-                    </span>
-                    <span className="font-mono text-[10px] text-butter">
-                      {stage.seconds / 60} min {stage.count ? `· ${stage.count}Q` : ""}
-                    </span>
-                  </div>
-                ),
-              )}
-              <p className="mt-5 text-xs leading-6 text-paper/55">
-                Original practice questions. Unofficial skill accuracy; no claimed College Board
-                scaled score.
+              <p className="mt-3 text-sm text-muted-foreground">
+                {style === "standard"
+                  ? "A free full practice test. Everyone who picks the same test number gets the same questions, so you can compare with friends."
+                  : style === "fresh"
+                    ? "Full-length tests made only of questions that appear in no other Preplira test."
+                    : "Like the real SAT, the second module gets harder or easier depending on how you did in the first. Included with Pro."}
               </p>
-              <Link
-                to="/real-exams"
-                className="mt-4 inline-block text-xs font-semibold text-butter"
-              >
-                Browse all {FREE_TEST_TOTAL.toLocaleString("en-US")} free practice tests →
-              </Link>
-            </aside>
+              {style === "adaptive" && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  The harder Module 2 opens after at least{" "}
+                  {mode !== "math" &&
+                    `${ADAPTIVE_HARD_CUTOFFS.rw.correct}/${ADAPTIVE_HARD_CUTOFFS.rw.total} in Reading & Writing`}
+                  {mode === "full" && " and "}
+                  {mode !== "rw" &&
+                    `${ADAPTIVE_HARD_CUTOFFS.math.correct}/${ADAPTIVE_HARD_CUTOFFS.math.total} in Math`}
+                  . Each subject routes independently.
+                </p>
+              )}
+              {
+                <label className="mt-4 block text-sm">
+                  Practice test number
+                  <select
+                    className="lab-input mt-2 max-w-xs"
+                    value={Math.min(testLimit, paper)}
+                    onChange={(e) => setPaper(Number(e.target.value))}
+                  >
+                    {Array.from({ length: testLimit }, (_, i) => (
+                      <option key={i + 1} value={i + 1}>
+                        {style === "adaptive"
+                          ? "Adaptive Test"
+                          : style === "fresh"
+                            ? "New Questions Exam"
+                            : "Practice Test"}{" "}
+                        {i + 1}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              }
+            </section>
+            <ExamAccess paid={style === "adaptive"}>
+              {startError && (
+                <p role="alert" className="mb-4 text-sm text-tomato">
+                  {startError}
+                </p>
+              )}
+              <div id="exam-simulator" className="scroll-mt-28 grid gap-5 xl:grid-cols-[1.6fr_1fr]">
+                <section className="lab-card p-6 md:p-8">
+                  <div className="lab-eyebrow text-tomato">Choose your sitting</div>
+                  <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                    {(
+                      [
+                        ["full", "Full SAT", "98 questions", "134 min + break"],
+                        ["rw", "Reading & Writing", "54 questions", "64 minutes"],
+                        ["math", "Math", "44 questions", "70 minutes"],
+                      ] as const
+                    ).map(([value, title, count, duration]) => (
+                      <button
+                        key={value}
+                        onClick={() => setMode(value)}
+                        className={`rounded-2xl border p-5 text-left transition-all ${mode === value ? "border-tomato bg-tomato/5" : "border-line hover:border-ink"}`}
+                      >
+                        <span
+                          className={`mb-4 grid size-5 place-items-center rounded-full border ${mode === value ? "border-tomato bg-tomato text-paper" : "border-line"}`}
+                        >
+                          {mode === value && <Check size={12} />}
+                        </span>
+                        <strong className="block text-sm">{title}</strong>
+                        <span className="mt-3 block font-mono text-[10px] text-muted-foreground">
+                          {count}
+                        </span>
+                        <span className="mt-1 block text-xs text-muted-foreground">{duration}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="mt-7 grid grid-cols-2 gap-4 text-xs text-muted-foreground">
+                    {[
+                      style === "adaptive"
+                        ? "Timed, adaptive modules"
+                        : "Timed modules · hard Module 2",
+                      "Flag and eliminate answers",
+                      "Desmos + formula reference",
+                      "Autosaved answers and notes",
+                      "Question-by-question replay",
+                      "Skill-based performance report",
+                    ].map((item) => (
+                      <span key={item} className="flex items-center gap-2">
+                        <Check size={13} className="shrink-0 text-moss" />
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="mt-8 border-t border-line pt-6">
+                    <button
+                      disabled={starting}
+                      onClick={() => void start()}
+                      className="lab-button bg-tomato disabled:opacity-40"
+                    >
+                      Start {mode === "full" ? "full SAT" : mode === "rw" ? "R&W" : "Math"} mock
+                      <ArrowRight size={15} />
+                    </button>
+                    <p className="mt-3 text-xs leading-6 text-muted-foreground">
+                      Find a quiet place. Submitted modules cannot be revisited. Starting a new exam
+                      replaces your in-progress sitting.
+                    </p>
+                  </div>
+                </section>
+                <aside className="rounded-2xl bg-ink p-7 text-paper">
+                  <div className="lab-eyebrow text-butter">The sitting at a glance</div>
+                  <h2 className="mt-3 font-display text-2xl">One module at a time.</h2>
+                  {STAGES.filter((_, i) => mode === "full" || (mode === "rw" ? i < 2 : i >= 3)).map(
+                    (stage, i) => (
+                      <div
+                        key={stage.module + stage.name}
+                        className="flex items-center justify-between gap-3 border-b border-paper/10 py-4"
+                      >
+                        <span className="text-xs">
+                          {stage.name}
+                          <span className="mt-1 block text-paper/50">{stage.module}</span>
+                        </span>
+                        <span className="font-mono text-[10px] text-butter">
+                          {stage.seconds / 60} min {stage.count ? `· ${stage.count}Q` : ""}
+                        </span>
+                      </div>
+                    ),
+                  )}
+                  <p className="mt-5 text-xs leading-6 text-paper/55">
+                    Original practice questions. Unofficial skill accuracy; no claimed College Board
+                    scaled score.
+                  </p>
+                  <Link
+                    to="/real-exams"
+                    className="mt-4 inline-block text-xs font-semibold text-butter"
+                  >
+                    Browse all {FREE_TEST_TOTAL.toLocaleString("en-US")} free practice tests →
+                  </Link>
+                </aside>
+              </div>
+            </ExamAccess>
+            <CreditRules />
           </div>
-        </ExamAccess>
-        <CreditRules />
+        </details>
         <ExamLibrary />
         <TestDayRehearsal />
         <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">

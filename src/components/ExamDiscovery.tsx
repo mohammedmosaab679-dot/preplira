@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ArrowRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useStudyHistory } from "@/hooks/use-study-history";
 import {
@@ -30,177 +31,178 @@ export function WeeklyBenchmarkLink() {
   );
 }
 
-export function ExamDiscovery({
+const SUBJECTS: [ExamMode, string, string][] = [
+  ["full", "Full SAT", "98 questions · 2 h 14 min"],
+  ["rw", "Reading & Writing", "54 questions · 64 min"],
+  ["math", "Math", "44 questions · 70 min"],
+];
+
+/**
+ * The Exam Center's main action: one button that opens a free test made of questions the student
+ * has not seen (at most three repeats per subject), so nobody has to choose from a list.
+ */
+export function QuickStartExam({
   userId,
-  requestedWeek,
   onStart,
 }: {
   userId?: string | undefined;
-  requestedWeek?: string | undefined;
   onStart: (exam: ExamState) => void;
 }) {
   const history = useStudyHistory();
   const [mode, setMode] = useState<ExamMode>("full");
-  const [match, setMatch] = useState<FreshMatch>();
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
-  const [benchmarkStatus, setBenchmarkStatus] = useState("");
   const search = useRef<AbortController | undefined>(undefined);
-  const week = weeklyBenchmark(requestedWeek);
-  const [latest, previous] = benchmarkResults(history);
   useEffect(() => () => search.current?.abort(), []);
 
-  async function find() {
+  async function start() {
     search.current?.abort();
     const request = new AbortController();
     search.current = request;
     setBusy(true);
-    setMatch(undefined);
     setStatus("");
     try {
-      const found = await findFreshMatch(
-        mode,
-        collectSeenQuestions(history, userId),
-        request.signal,
-      );
+      const seen = collectSeenQuestions(history, userId);
+      const match: FreshMatch | undefined = await findFreshMatch(mode, seen, request.signal);
       if (request.signal.aborted) return;
-      setMatch(found);
-      if (!found)
+      if (!match) {
         setStatus(
-          "No test fits the three-question limit for this subject in your available history.",
+          "You've already seen most of our tests in this subject. Pick a specific test under More options.",
         );
+        return;
+      }
+      const exam = openFreshMatch(match);
+      if (Math.max(...Object.values(countSeenQuestions(exam, seen))) > MAX_FRESH_REPEATS) {
+        setStatus("Your practice history just changed. Press start again.");
+        return;
+      }
+      onStart(exam);
     } catch {
-      if (!request.signal.aborted) setStatus("Could not check your history. Try again.");
+      if (!request.signal.aborted) setStatus("Something went wrong finding a test. Try again.");
     } finally {
       if (!request.signal.aborted) setBusy(false);
     }
   }
 
   return (
-    <div className="mb-6 grid gap-4 lg:grid-cols-2">
-      <section className="lab-card p-5">
-        <h2 className="font-display text-2xl">Fresh Test</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Find a free test with at most three exact repeats per subject across your saved practice
-          history and questions viewed on this device.
-        </p>
-        <div className="mt-3 flex flex-wrap items-end gap-3">
-          <label className="text-sm">
-            Subject
-            <select
-              className="lab-input mt-1"
-              value={mode}
-              onChange={(event) => {
-                search.current?.abort();
-                setBusy(false);
-                setMode(event.target.value as ExamMode);
-                setMatch(undefined);
-                setStatus("");
-              }}
-            >
-              <option value="full">Full-length</option>
-              <option value="rw">English</option>
-              <option value="math">Math</option>
-            </select>
-          </label>
-          <button type="button" className="lab-button" disabled={busy} onClick={() => void find()}>
-            {busy ? "Checking your history…" : "Find a fresh test"}
-          </button>
-        </div>
-        {status && (
-          <p role="status" className="mt-3 text-sm">
-            {status}
-          </p>
-        )}
-        {match && (
-          <div className="mt-3 rounded-xl border border-line p-3 text-sm">
-            <p role="status">
-              {match.collection === "fresh" ? "New Questions Exam" : "Practice Test"} {match.paper}{" "}
-              ·{" "}
-              {[
-                ...(match.mode !== "math" ? [`English: ${match.repeats.rw} repeats`] : []),
-                ...(match.mode !== "rw" ? [`Math: ${match.repeats.math} repeats`] : []),
-              ].join(" · ")}
-            </p>
-            <button
-              type="button"
-              className="lab-button-secondary mt-3"
-              onClick={() => {
-                const exam = openFreshMatch(match);
-                const repeats = countSeenQuestions(exam, collectSeenQuestions(history, userId));
-                if (Math.max(repeats.rw, repeats.math) > MAX_FRESH_REPEATS) {
-                  setMatch(undefined);
-                  setStatus("Your practice history changed. Find a fresh test again.");
-                  return;
-                }
-                onStart(exam);
-              }}
-            >
-              Start fresh test
-            </button>
-          </div>
-        )}
-      </section>
-      <section id="weekly-benchmark" className="lab-card scroll-mt-28 p-5">
-        <h2 className="font-display text-2xl">Weekly benchmark</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Week of {week.week}. Take the same free full-length exam as other students. The number of
-          advanced questions in each module stays consistent. A new form opens Monday in Cairo.
-        </p>
-        <div className="mt-3 flex flex-wrap gap-3">
+    <section className="lab-card mb-6 p-6 md:p-8" aria-labelledby="quick-start-title">
+      <h2 id="quick-start-title" className="font-display text-3xl">
+        Take a practice test
+      </h2>
+      <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+        Free and timed like the real SAT. We pick a test with questions you haven't seen yet, and
+        your answers save as you go.
+      </p>
+      <div className="mt-5 grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Subject">
+        {SUBJECTS.map(([value, title, detail]) => (
           <button
+            key={value}
             type="button"
-            className="lab-button"
-            onClick={() => onStart(startWeeklyBenchmark(week.week))}
-          >
-            Start benchmark
-          </button>
-          <button
-            type="button"
-            className="lab-button-secondary"
-            onClick={async () => {
-              const url = new URL("/mock-exam", window.location.origin);
-              url.searchParams.set("benchmark", week.week);
-              url.hash = "weekly-benchmark";
-              try {
-                await navigator.clipboard.writeText(url.href);
-                setBenchmarkStatus("Benchmark link copied.");
-              } catch {
-                setBenchmarkStatus(url.href);
-              }
+            role="radio"
+            aria-checked={mode === value}
+            onClick={() => {
+              search.current?.abort();
+              setBusy(false);
+              setStatus("");
+              setMode(value);
             }}
+            className={`rounded-2xl border p-4 text-left transition-all ${mode === value ? "border-tomato bg-tomato/5" : "border-line hover:border-ink"}`}
           >
-            Copy class link
+            <strong className="block text-sm">{title}</strong>
+            <span className="mt-1 block text-xs text-muted-foreground">{detail}</span>
           </button>
-        </div>
-        {benchmarkStatus && (
-          <p role="status" className="mt-3 break-all text-sm">
-            {benchmarkStatus}
+        ))}
+      </div>
+      <button
+        type="button"
+        className="lab-button mt-6 bg-tomato disabled:opacity-40"
+        disabled={busy}
+        onClick={() => void start()}
+      >
+        {busy ? "Finding your test…" : "Start a practice test"}
+        {!busy && <ArrowRight size={15} />}
+      </button>
+      {status && (
+        <p role="status" className="mt-3 text-sm">
+          {status}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** The same free test for everyone this week, for comparing with friends or a class. */
+export function WeeklyBenchmark({
+  requestedWeek,
+  onStart,
+}: {
+  requestedWeek?: string | undefined;
+  onStart: (exam: ExamState) => void;
+}) {
+  const history = useStudyHistory();
+  const [benchmarkStatus, setBenchmarkStatus] = useState("");
+  const week = weeklyBenchmark(requestedWeek);
+  const [latest, previous] = benchmarkResults(history);
+  return (
+    <section id="weekly-benchmark" className="lab-card scroll-mt-28 p-5">
+      <h2 className="font-display text-2xl">Weekly benchmark</h2>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Week of {week.week}. Everyone takes the same free full-length test this week, so you can
+        compare with friends or your class. A new one opens every Monday.
+      </p>
+      <div className="mt-3 flex flex-wrap gap-3">
+        <button
+          type="button"
+          className="lab-button"
+          onClick={() => onStart(startWeeklyBenchmark(week.week))}
+        >
+          Start benchmark
+        </button>
+        <button
+          type="button"
+          className="lab-button-secondary"
+          onClick={async () => {
+            const url = new URL("/mock-exam", window.location.origin);
+            url.searchParams.set("benchmark", week.week);
+            url.hash = "weekly-benchmark";
+            try {
+              await navigator.clipboard.writeText(url.href);
+              setBenchmarkStatus("Benchmark link copied.");
+            } catch {
+              setBenchmarkStatus(url.href);
+            }
+          }}
+        >
+          Copy class link
+        </button>
+      </div>
+      {benchmarkStatus && (
+        <p role="status" className="mt-3 break-all text-sm">
+          {benchmarkStatus}
+        </p>
+      )}
+      {latest && (
+        <div className="mt-4 text-sm">
+          <p>
+            <strong>{latest.score} / 1600 estimated</strong> · {latest.week}
+            {previous && ` · Previous week taken: ${previous.score}`}
           </p>
-        )}
-        {latest && (
-          <div className="mt-4 text-sm">
-            <p>
-              <strong>{latest.score} / 1600 estimated</strong> · {latest.week}
-              {previous && ` · Previous week taken: ${previous.score}`}
-            </p>
-            {previous && (
-              <ul className="mt-2 space-y-1 text-muted-foreground">
-                {[...latest.skill]
-                  .filter(([skill]) => previous.skill.has(skill))
-                  .map(([skill, value]) => {
-                    const old = previous.skill.get(skill)!;
-                    return (
-                      <li key={skill}>
-                        {skill} · {old.correct}/{old.total} to {value.correct}/{value.total}
-                      </li>
-                    );
-                  })}
-              </ul>
-            )}
-          </div>
-        )}
-      </section>
-    </div>
+          {previous && (
+            <ul className="mt-2 space-y-1 text-muted-foreground">
+              {[...latest.skill]
+                .filter(([skill]) => previous.skill.has(skill))
+                .map(([skill, value]) => {
+                  const old = previous.skill.get(skill)!;
+                  return (
+                    <li key={skill}>
+                      {skill} · {old.correct}/{old.total} to {value.correct}/{value.total}
+                    </li>
+                  );
+                })}
+            </ul>
+          )}
+        </div>
+      )}
+    </section>
   );
 }
