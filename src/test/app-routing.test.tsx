@@ -85,9 +85,13 @@ describe("App routing", () => {
     );
     expect(screen.getByRole("button", { name: /Download my backup/ })).toBeVisible();
   });
-  it("sends the share link to login with a create-account option", async () => {
+  it("opens the share link on the public homepage", async () => {
     const { router } = await renderAt("/");
-    expect(router.state.location.pathname).toBe("/auth");
+    expect(router.state.location.pathname).toBe("/home");
+  });
+
+  it("offers log in with a create-account option", async () => {
+    await renderAt("/auth");
     expect(screen.getByRole("heading", { name: "Welcome back" })).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Create an account" }));
     expect(screen.getByRole("heading", { name: "Create your account" })).toBeVisible();
