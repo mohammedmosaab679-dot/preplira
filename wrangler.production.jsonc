@@ -11,7 +11,8 @@
   "compatibility_flags": ["nodejs_compat"],
   "no_bundle": true,
   "rules": [{ "type": "ESModule", "globs": ["**/*.mjs", "**/*.js"] }],
-  "assets": { "directory": "dist/client", "binding": "ASSETS" },
+  // html_handling "none": serve .html files as they are (Google's Search Console verification file).
+  "assets": { "directory": "dist/client", "binding": "ASSETS", "html_handling": "none" },
   "routes": [{ "pattern": "preplira.fyi", "custom_domain": true }],
   "workers_dev": true,
   "preview_urls": false,
