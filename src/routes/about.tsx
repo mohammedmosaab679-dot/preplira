@@ -19,6 +19,10 @@ const sections = [
     body: "An independent site for digital SAT prep: full-length practice tests, lessons for every Reading and Writing skill, Math practice with Desmos, a question bank and an AI tutor. Most of it is free, and you don't need an account to start.",
   },
   {
+    title: "Why Preplira exists",
+    body: "Good SAT practice should not depend on what a family can pay. Preplira is built and run independently, with one goal: give every student realistic full-length tests, clear lessons that explain why an answer is right, and honest feedback on what to study next. That is why the core of the site is free, and why we keep improving the tests based on what students tell us.",
+  },
+  {
     title: "How the practice tests are made",
     body: "Questions are written for Preplira; some Reading passages are excerpts from public-domain literature, as on the real test. Tests follow the digital SAT's format: two timed modules per subject, the same question types and skill areas, and the same calculator and reference sheet in Math. We never copy real or leaked SAT questions.",
   },
