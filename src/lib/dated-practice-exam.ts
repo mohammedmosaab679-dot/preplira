@@ -356,8 +356,8 @@ export function createDecemberForecastExam(now = Date.now()): ExamState {
  * Past-paper practice, second editions (reports/SAT past sitting blueprints.md). Each sitting is a
  * fixed form, the same for every student: the first edition put through the v18 realism pass under
  * its own seed, then the sitting's original questions (src/lib/past-paper-items.ts) placed into
- * slots of the same question type and difficulty, hard Module 2 first, so every module keeps its
- * difficulty mix. First editions keep their seeds and still regenerate exactly, so attempts
+ * the original type-matched slots, hard Module 2 first, followed by an edition-only difficulty
+ * review and sitting-specific demand adjustments. First editions keep their seeds and still regenerate exactly, so attempts
  * started on them grade.
  */
 export const PAST_PAPER_EDITION_SEED = 1_503_000_000;
@@ -386,8 +386,42 @@ const RW_DOMAIN: Record<string, number> = {
 };
 const passageWords = (q: ExamQuestion) => q.passage.trim().split(/\s+/).filter(Boolean).length;
 
+const PAST_PAPER_RELABELLED = new Set([
+  "pp2-october-2026-math-0",
+  "pp2-august-2025-cross-text-0",
+  "pp2-august-2025-evidence-data-2",
+  "pp2-august-2025-inference-3",
+  "pp2-august-2025-math-0",
+  "pp2-august-2025-math-4",
+  "pp2-november-2025-transition-1",
+  "pp2-november-2025-evidence-data-4",
+  "pp2-november-2025-math-1",
+  "pp2-november-2025-math-2",
+  "pp2-november-2025-math-3",
+  "pp2-december-2025-cross-text-0",
+  "pp2-december-2025-inference-2",
+  "pp2-december-2025-evidence-data-4",
+  "pp2-december-2025-math-0",
+  "pp2-december-2025-math-2",
+  "pp2-june-2026-transition-1",
+  "pp2-june-2026-central-4",
+  "pp2-june-2026-math-0",
+  "pp2-june-2026-math-2",
+  "pp2-october-2026-words-0",
+  "pp2-october-2026-boundaries-1",
+  "pp2-october-2026-evidence-data-2",
+  "pp2-october-2026-math-2",
+  "pp2-november-2026-synthesis-1",
+  "pp2-november-2026-transition-2",
+  "pp2-november-2026-math-1",
+  "pp2-november-2026-math-3",
+]);
+
 function placeItem(modules: ExamQuestion[][], item: ExamQuestion, placed: Set<string>) {
-  const open = (q: ExamQuestion) => !placed.has(q.id) && q.difficulty === item.difficulty;
+  // Keep Claude's selected slots when a proposed hard item is relabeled: a label review
+  // must not silently change which other questions the sitting contains.
+  const slotLevel = PAST_PAPER_RELABELLED.has(item.id) ? "advanced" : item.difficulty;
+  const open = (q: ExamQuestion) => !placed.has(q.id) && q.difficulty === slotLevel;
   const tests: ((q: ExamQuestion) => boolean)[] =
     item.section === "rw"
       ? [
@@ -416,6 +450,206 @@ function placeItem(modules: ExamQuestion[][], item: ExamQuestion, placed: Set<st
   throw new Error(`Past paper: no ${item.difficulty} slot for ${item.id}`);
 }
 
+/** Review a shared item only in this unreleased edition; preserve its source everywhere else. */
+function pastPaperCopy(q: ExamQuestion, change: Partial<ExamQuestion>): ExamQuestion {
+  return { ...q, ...change, id: `${q.id}-pp2-demand` };
+}
+
+/** Shorten the reasoning chain without introducing another family or changing its context. */
+function pastPaperMathTarget(
+  q: ExamQuestion,
+  prompt: string,
+  answer: string,
+  wrong: [string, string, string],
+  explanation: string,
+  position: 0 | 1 | 2 | 3,
+): ExamQuestion {
+  const choices = [...wrong.slice(0, position), answer, ...wrong.slice(position)];
+  return pastPaperCopy(q, {
+    prompt,
+    explanation,
+    difficulty: "standard",
+    choices: q.input === "number" ? [] : choices,
+    answer: q.input === "number" ? answer : String(position),
+  });
+}
+
+function augustClosingDemand(q: ExamQuestion): ExamQuestion {
+  if (q.id.endsWith("v8-grammar-transition-58"))
+    return pastPaperCopy(q, {
+      passage:
+        "A tax on sugar can reduce the amount consumers buy without changing the sugar content of the products still sold. Conversely, manufacturers may reformulate their products in response to the tax even if consumers buy as many of those products as before. A study that measures only changes in the quantity of taxed products purchased would capture the first response but could miss the second. The researchers want to assess the tax's effect on sugar consumption through both routes. ___ they plan to combine sales records with measurements of the products' sugar content rather than treat either measure alone as sufficient.",
+      choices: ["Nevertheless,", "For instance,", "Accordingly,", "Similarly,"],
+      answer: "2",
+      explanation:
+        "The final sentence gives the methodological consequence of needing to capture both routes. It neither contrasts with that need nor provides an example or a parallel case: combining the measures follows from their separate limitations.",
+      difficulty: "advanced",
+    });
+  if (q.id.endsWith("v14-language-transition-40"))
+    return pastPaperCopy(q, {
+      passage:
+        "Reviewers complained that the film's hero is absent from its longest scene, in which a dozen minor characters wait for a train. They assumed that his absence interrupts the story's concern with his influence on the town. The director, however, regards the scene as the clearest expression of that concern: the characters repeat his sayings and organize their plans around his expected return without recognizing how thoroughly he directs their lives. His influence is most visible precisely because he is not there to issue instructions; ___ having him enter the scene would obscure the dependence that his absence reveals.",
+      choices: ["instead,", "likewise,", "meanwhile,", "indeed,"],
+      answer: "3",
+      explanation:
+        "The counterfactual about his entrance reinforces the director's explanation of why absence reveals influence. It strengthens the preceding claim rather than replacing it, comparing a separate case, or describing simultaneous action.",
+      difficulty: "advanced",
+    });
+  if (q.id.endsWith("rw-varied-notes-8"))
+    return pastPaperCopy(q, {
+      passage:
+        "While researching a topic, a student has taken the following notes:\n• An archive keeps an original scan and a repaired version of a damaged photograph.\n• The repaired version fills missing sections with an illustrator's reconstructions.\n• Exhibitions use it to make the depicted scene easier to recognize.\n• Some reconstructed details are plausible but cannot be verified from the surviving photograph.\n• The original scan records the surviving details, stains, and tears.\n• Comparing the files reveals where reconstruction has replaced missing evidence.",
+      prompt:
+        "The student wants to explain why the repaired version's usefulness for exhibitions does not make the original scan unnecessary for research. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+      choices: [
+        "Although the repaired image makes the scene easier to recognize, comparison with the original scan distinguishes surviving evidence from plausible but unverified reconstructions.",
+        "Since both versions depict the same scene, researchers can use the repaired image to verify details that are missing from the damaged photograph.",
+        "The original scan records stains and tears, whereas the repaired version records the scene before those forms of damage occurred.",
+        "The archive keeps two versions because the original scan is intended for research and the repaired version makes the depicted scene easier to recognize in exhibitions.",
+      ],
+      answer: "0",
+      explanation:
+        "The key connects the exhibition benefit with the research need to distinguish evidence from reconstruction. The last choice names the uses but does not explain the research need. The others wrongly treat reconstructed details as verified historical evidence.",
+      difficulty: "advanced",
+    });
+  if (q.id.endsWith("v8-grammar-synthesis-94"))
+    return pastPaperCopy(q, {
+      passage:
+        "While researching a topic, a student has taken the following notes:\n• Researchers played recorded bee sounds to silverbell flowers.\n• Intact flowers made sweeter nectar within three minutes.\n• Flowers whose petals were removed did not respond.\n• Petal removal also damaged nectar-producing tissue, which could itself prevent a response.\n• In a second experiment, researchers restrained intact petals without damaging that tissue.\n• Flowers with restrained petals did not respond, but flowers given the same handling without restraint did.",
+      prompt:
+        "The student wants to explain how the second experiment addresses a limitation of the first experiment's evidence that petal movement contributes to the response. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+      choices: [
+        "Because intact flowers responded to bee sounds within three minutes, the failure of flowers with removed petals to respond established that movement alone controls nectar sweetness.",
+        "Restraining intact petals prevented the response without damaging nectar-producing tissue, making tissue damage a less plausible explanation for the result than it was after petal removal.",
+        "Restrained flowers did not respond to recorded bee sounds, confirming that bee sounds cannot stimulate nectar production in flowers with intact petals.",
+        "Both experiments found a response in some flowers but not others, showing that removing petals and restraining petals have identical effects on nectar-producing tissue.",
+      ],
+      answer: "1",
+      explanation:
+        "Restraint separates petal movement from tissue damage, the confound in the removal experiment; the handling control rules out handling alone. The other choices overstate what removal establishes, generalize to all intact petals, or falsely equate the procedures' effects on tissue.",
+      difficulty: "advanced",
+    });
+  // The remaining closing transition is a straightforward contrast, below the four above.
+  if (q.id.endsWith("v8-language-transition-66"))
+    return pastPaperCopy(q, { difficulty: "standard" });
+  return q;
+}
+
+function octoberBriskMath(q: ExamQuestion): ExamQuestion {
+  // These retain the longest reasoning chains and will sort into positions 20–22.
+  if (
+    /v18-double-root-parameter-range|module-two-inscribed-circle|module-two-delta-absolute-parameter/.test(
+      q.id,
+    )
+  )
+    return q;
+  if (q.id.includes("v11-four-solutions-squares"))
+    return pastPaperMathTarget(
+      q,
+      "The graph of y = |x² − 9| intersects the horizontal line y = 6 at four points. What is the greater of the two possible values of x² at these intersections?",
+      "15",
+      ["3", "9", "36"],
+      "At an intersection, x² − 9 equals 6 or −6, giving x² = 15 or 3. The greater value is 15.",
+      2,
+    );
+  if (q.id.includes("v18-constrained-product-maximum"))
+    return pastPaperMathTarget(
+      q,
+      "The positive numbers x and y satisfy x + 4y = 16 and x = 4y. What is the value of xy?",
+      "16",
+      ["2", "8", "32"],
+      "Substituting x = 4y gives 8y = 16, so y = 2 and x = 8. Then xy = 8(2) = 16.",
+      2,
+    );
+  if (q.id.includes("v13-sliced-pyramid"))
+    return pastPaperMathTarget(
+      q,
+      "A square pyramid has a height of 27 centimeters. A plane parallel to its base cuts it 18 centimeters from the top, forming a square slice with sides of length 4 centimeters. What is the side length, in centimeters, of the pyramid's base?",
+      "6",
+      ["8/3", "9", "12"],
+      "The slice and base have side-length ratio 18/27 = 2/3, so the base side is 4 ÷ (2/3) = 6 centimeters.",
+      1,
+    );
+  if (q.id.includes("v13-track-runners"))
+    return pastPaperMathTarget(
+      q,
+      "Two runners run at constant speeds around a 480-meter track. Their speeds sum to 8 meters per second. Starting together and running in the same direction, the faster runner first catches the slower after 240 seconds. What is the faster runner's speed, in meters per second?",
+      "5",
+      ["2", "4", "6"],
+      "Their speed difference is 480/240 = 2. Adding f + s = 8 and f − s = 2 gives 2f = 10, so f = 5.",
+      2,
+    );
+  if (q.id.includes("v4-parameter-elimination"))
+    return pastPaperMathTarget(
+      q,
+      "For a nonzero constant k, the equations 5x + 13y = 101 and (5 + k)x + (13 + 2k)y = 101 + 16k have the same solution (x, y). What is the value of x + 2y?",
+      "16",
+      ["9", "32", "101"],
+      "Subtracting the first equation from the second gives kx + 2ky = 16k. Since k is nonzero, divide by k to obtain x + 2y = 16.",
+      1,
+    );
+  if (q.id.includes("v18-draining-tank-fraction"))
+    return pastPaperMathTarget(
+      q,
+      "Water is drained from a full tank at a constant rate. Two hours after draining begins, the tank holds 350 liters, and four hours after draining begins, it holds 300 liters. How many hours after draining begins will the tank be empty?",
+      "16",
+      ["12", "14", "18"],
+      "The tank loses 350 − 300 = 50 liters in 2 hours, or 25 liters per hour. It started with 350 + 2(25) = 400 liters, so it is empty after 400/25 = 16 hours. 14 hours would be 350/25, measured from the wrong starting volume.",
+      2,
+    );
+  if (q.id.includes("v11-diamond-area"))
+    return pastPaperMathTarget(
+      q,
+      "In the xy-plane, the graph of 2|x| + 3|y| = 30 intersects the positive x-axis at (a, 0) and the positive y-axis at (0, b). What is the value of a + b?",
+      "25",
+      ["15", "30", "50"],
+      "On the x-axis y = 0, so 2|x| = 30 and a = 15. On the y-axis x = 0, so 3|y| = 30 and b = 10. Then a + b = 25.",
+      1,
+    );
+  // The remaining tasks are standard with Desmos: a quadratic interval or vertex,
+  // two weighted totals, tiered commission, a sector ratio, a line transform, and a tangent slope.
+  return q.difficulty === "advanced" ? pastPaperCopy(q, { difficulty: "standard" }) : q;
+}
+
+function calibratePastPaper(paper: DatedFormId, reading: ExamQuestion[], math: ExamQuestion[]) {
+  const mediumReading: Partial<Record<DatedFormId, string[]>> = {
+    "november-2025": [
+      "v8-grammar-boundaries-4",
+      "sat-style-rw-boundaries-4-2-advanced",
+      "v8-grammar-form-37",
+      "v8-grammar-form-33",
+      "v10-language-form-30",
+      "sat-style-rw-transition-12-5-advanced",
+    ],
+    "december-2025": [
+      "v8-language-boundaries-14",
+      "v8-language-boundaries-17",
+      "v8-language-form-44",
+      "v8-language-form-42",
+      "v8-language-transition-64",
+      "v8-grammar-synthesis-92",
+    ],
+  };
+  const mediumMath: Partial<Record<DatedFormId, string[]>> = {
+    "august-2025": ["multi-infinite-system-sum", "coefficients-after-scale", "v13-small-vehicles"],
+    "november-2026": [
+      "variant-math-parameter-system",
+      "graph6-transformed-line",
+      "pick-math-system-9",
+    ],
+  };
+  reading.forEach((q, slot) => {
+    if ((mediumReading[paper] ?? []).some((key) => q.id.endsWith(key)))
+      reading[slot] = pastPaperCopy(q, { difficulty: "standard" });
+    else if (paper === "august-2025") reading[slot] = augustClosingDemand(q);
+  });
+  math.forEach((q, slot) => {
+    if (paper === "october-2026") math[slot] = octoberBriskMath(q);
+    else if ((mediumMath[paper] ?? []).some((key) => q.id.includes(key)))
+      math[slot] = pastPaperCopy(q, { difficulty: "standard" });
+  });
+}
+
 export function createPastPaperEdition(paper: DatedFormId, now = Date.now()): ExamState {
   const index = TIMED_DATED_FORMS.findIndex((form) => form.id === paper);
   const items = PAST_PAPER_ITEMS[paper];
@@ -431,6 +665,7 @@ export function createPastPaperEdition(paper: DatedFormId, now = Date.now()): Ex
   const placed = new Set<string>();
   for (const item of items)
     placeItem(item.section === "rw" ? [rwTwo, rwOne] : [mathTwo, mathOne], item, placed);
+  calibratePastPaper(paper, rwTwo, mathTwo);
   for (const module of [mathOne, mathTwo])
     module.sort((a, b) => difficulty[a.difficulty] - difficulty[b.difficulty]);
   const repair = (q: ExamQuestion) => {

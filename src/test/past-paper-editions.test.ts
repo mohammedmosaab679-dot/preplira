@@ -44,6 +44,55 @@ const FIRST_EDITIONS: Record<string, [string, string]> = {
   "november-2026": ["4b9eaddab165b239194df7fd", "7f6592ad357a7166f0635da7"],
 };
 
+// Each tuple is [foundation, standard, advanced], in RW1/RW2/Math1/Math2 order.
+const EDITION_MIXES: Record<string, number[][]> = {
+  "august-2025": [
+    [3, 13, 11],
+    [0, 6, 21],
+    [3, 15, 4],
+    [0, 10, 12],
+  ],
+  "november-2025": [
+    [3, 13, 11],
+    [0, 10, 17],
+    [3, 13, 6],
+    [0, 7, 15],
+  ],
+  "december-2025": [
+    [3, 14, 10],
+    [0, 12, 15],
+    [2, 15, 5],
+    [0, 5, 17],
+  ],
+  "june-2026": [
+    [3, 13, 11],
+    [0, 4, 23],
+    [3, 14, 5],
+    [0, 6, 16],
+  ],
+  "october-2026": [
+    [3, 13, 11],
+    [0, 5, 22],
+    [1, 16, 5],
+    [0, 19, 3],
+  ],
+  "november-2026": [
+    [3, 13, 11],
+    [0, 4, 23],
+    [3, 14, 5],
+    [0, 8, 14],
+  ],
+};
+
+const SECOND_EDITIONS: Record<string, string> = {
+  "august-2025": "483c0fcff6f29b56962318cd",
+  "november-2025": "2387f9e5d731b66b753e5dc7",
+  "december-2025": "a83a0bd7d5beadc85fc3ac64",
+  "june-2026": "b59b25cbb75e26c6bd77bf78",
+  "october-2026": "323a9863ea9e987b27584b3a",
+  "november-2026": "5b44a472635f9ab4dbe85fa2",
+};
+
 describe("past-paper second editions", { timeout: 240000 }, () => {
   DATED_PRACTICE_FORMS.forEach((form, index) => {
     describe(form.date, () => {
@@ -65,23 +114,54 @@ describe("past-paper second editions", { timeout: 240000 }, () => {
         expect(fingerprint(createDatedPracticeExam(form.id, 987_654))).toBe(fingerprint(exam));
       });
 
+      it("pins the complete second-edition content, choices, keys, explanations and labels", () => {
+        const digest = createHash("sha256")
+          .update(JSON.stringify(stages.map((stage) => exam.modules[stage])))
+          .digest("hex")
+          .slice(0, 24);
+        expect(digest).toBe(SECOND_EDITIONS[form.id]);
+      });
+
       it("includes every question written for the sitting", () => {
         const ids = new Set(questions(exam).map((q) => q.id));
         expect(items).toHaveLength(10);
         for (const item of items) expect(ids.has(item.id), item.id).toBe(true);
       });
 
-      it("keeps each module's difficulty mix", () => {
-        const { variedModules: _unused, ...plain } = createDatedPracticeExam(
-          form.id,
-          0,
-          true,
-          false,
-          false,
-        );
-        const base = prepareRealisticExam({ ...plain, seed: exam.seed }, 18);
-        for (const stage of stages)
-          expect(mix(exam.modules[stage]!)).toEqual(mix(base.modules[stage]!));
+      it("pins the reviewed difficulty mix and sitting's harder section", () => {
+        expect(stages.map((stage) => mix(exam.modules[stage]!))).toEqual(EDITION_MIXES[form.id]);
+        const hardShare = (stage: number) =>
+          exam.modules[stage]!.filter((q) => q.difficulty === "advanced").length /
+          exam.modules[stage]!.length;
+        if (["november-2025", "december-2025"].includes(form.id))
+          expect(hardShare(4)).toBeGreaterThan(hardShare(1));
+        else expect(hardShare(1)).toBeGreaterThan(hardShare(4));
+        expect(hardShare(1)).toBeGreaterThan(hardShare(0));
+        if (form.id !== "october-2026") expect(hardShare(4)).toBeGreaterThan(hardShare(3));
+      });
+
+      it("puts the special sitting demands in their intended positions", () => {
+        if (form.id === "october-2026") {
+          expect(exam.modules[4]!.slice(0, 19).every((q) => q.difficulty === "standard")).toBe(
+            true,
+          );
+          expect(exam.modules[4]!.slice(19).map((q) => q.difficulty)).toEqual([
+            "advanced",
+            "advanced",
+            "advanced",
+          ]);
+        }
+        if (form.id === "august-2025") {
+          const closing = exam.modules[1]!.slice(21);
+          expect(closing.filter((q) => q.difficulty === "advanced")).toHaveLength(4);
+          expect(
+            closing.filter((q) => q.id.endsWith("-pp2-demand") && q.difficulty === "advanced"),
+          ).toHaveLength(4);
+        }
+        if (form.id === "june-2026") {
+          expect(exam.modules[1]!.filter((q) => q.difficulty === "advanced")).toHaveLength(23);
+          expect(exam.modules[4]!.filter((q) => q.difficulty === "advanced")).toHaveLength(16);
+        }
       });
 
       it("has 98 distinct, explained questions with official passage lengths", () => {

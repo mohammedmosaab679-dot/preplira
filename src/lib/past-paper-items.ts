@@ -117,13 +117,13 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
     ...rw(AUGUST_2025, [
       {
         type: "cross-text",
-        level: "a",
+        level: "s",
         passage:
           "Text 1\nMarine chemists have long expected that as seawater absorbs carbon dioxide and becomes more acidic, corals will build their skeletons more slowly, because the water then holds fewer of the carbonate ions corals use. Laboratory experiments in which acidity is raised steadily have generally confirmed this: growth slows roughly in proportion to the drop in carbonate.\n\nText 2\nBiologist Tomasz Wierzba notes that tank experiments usually change acidity over a few weeks, whereas reefs experience the change over decades. His team found that some corals moved to naturally acidic waters near volcanic seeps grew at nearly normal rates after several years, apparently by concentrating carbonate inside their tissues. Not every species managed this, and those that did grew slowly while adjusting.",
         prompt:
           "Based on the texts, how would Wierzba (Text 2) most likely respond to the expectation described in Text 1?",
         correct:
-          "By suggesting that it may overstate the long-term effect of acidity on some corals, since gradual exposure can allow them to compensate",
+          "By suggesting that it may overstate the long-term effect of acidity on some corals, since prolonged exposure can allow them to compensate",
         wrong: [
           "By arguing that acidity has no lasting effect on coral growth, since corals can adjust their internal chemistry to any change",
           "By agreeing that it describes every coral species, since even the corals that adjusted grew slowly at first",
@@ -145,7 +145,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
       },
       {
         type: "evidence-data",
-        level: "a",
+        level: "s",
         figure: bars(
           "Average number of seeds per flower, by insects allowed to visit",
           ["All insects", 42],
@@ -169,7 +169,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
       },
       {
         type: "inference",
-        level: "a",
+        level: "s",
         passage:
           "In the 1840s, several US states stopped paying interest on bonds they had sold to European investors. Historians have often argued that these defaults made it harder for all American borrowers to raise money in Europe for years afterward. Economist Rhea Matsuda examined the interest rates that European investors demanded on bonds issued by American railroad companies during the decade after the defaults. She found that companies based in states that had defaulted paid noticeably higher rates than similar companies in states that had kept paying, while rates for companies in states that had kept paying barely changed from their levels before the defaults. These findings suggest that ______",
         prompt: COMPLETES,
@@ -203,7 +203,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
     ...math(AUGUST_2025, [
       {
         skill: "Geometry and Trigonometry",
-        level: "a",
+        level: "s",
         prompt:
           "A closed box shaped like a right rectangular prism has a square base. The height of the box is 3 times the side length of the base, and the volume of the box is 192 cubic inches. What is the total surface area of the box, in square inches?",
         correct: "224",
@@ -248,7 +248,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
       },
       {
         skill: "Advanced Math",
-        level: "a",
+        level: "s",
         prompt:
           "The height h, in feet, of a ball t seconds after it is thrown upward from a platform is given by h = −16t² + 32t + 48. How many seconds after it is thrown does the ball hit the ground?",
         correct: "3",
@@ -276,7 +276,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
       },
       {
         type: "transition",
-        level: "a",
+        level: "s",
         passage:
           "Many museums now invite visitors to handle replicas of fragile objects. Curators had worried that touching a replica would lessen visitors' interest in the original displayed behind glass. A study at three history museums found the reverse: visitors who handled a replica spent longer, not shorter, examining the original. ______ touching the copy seemed to draw attention to the real object rather than take its place.",
         prompt: TRANSITION,
@@ -309,7 +309,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
       },
       {
         type: "evidence-data",
-        level: "a",
+        level: "s",
         figure: table(
           "Strength retained by concrete after 500 freeze–thaw cycles",
           ["Mix", "Additive", "Strength retained (%)"],
@@ -345,7 +345,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
       },
       {
         skill: "Algebra",
-        level: "a",
+        level: "s",
         prompt:
           "6x − 9y = 15\n4x + ky = c\nIn the system of equations above, k and c are constants. If the system has infinitely many solutions, what is the value of k + c?",
         correct: "4",
@@ -354,7 +354,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
       },
       {
         skill: "Problem-Solving and Data Analysis",
-        level: "a",
+        level: "s",
         prompt:
           "The price of a jacket was increased by 25%. Later, the new price was decreased by p%, and the final price was 10% less than the original price. What is the value of p?",
         correct: "28",
@@ -364,7 +364,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
       },
       {
         skill: "Advanced Math",
-        level: "a",
+        level: "s",
         prompt:
           "The function f is defined by f(x) = 2(x − 3)² − 5. What is the sum of all values of x for which f(x) = 27?",
         correct: "6",
@@ -399,7 +399,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
     ...rw(DECEMBER_2025, [
       {
         type: "cross-text",
-        level: "a",
+        level: "s",
         passage:
           "Text 1\nSome physicists propose that our universe is only one of a great many, each with its own physical constants. Critics object that because these other universes could never be observed, the proposal cannot be tested and therefore lies outside science altogether.\n\nText 2\nPhilosopher Lena Haraldsen points out that scientists routinely accept claims about things they cannot observe directly, such as conditions deep inside the Sun, when those claims follow from a theory that makes other predictions that can be checked. On this view, the important question is not whether the other universes can be seen but whether the theory that implies their existence can be tested in some other way.",
         prompt:
@@ -435,9 +435,9 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
       },
       {
         type: "inference",
-        level: "a",
+        level: "s",
         passage:
-          "The seeds of many desert plants can wait in the soil for years before germinating. Ecologist Paulo Dantas buried seeds of a desert shrub at three depths and dug up samples each year for six years. Almost none of the seeds buried just below the surface survived more than two years, but over half of those buried 10 centimeters deep were still alive after six. Seeds at that depth, however, rarely germinated unless the soil above them was disturbed. Dantas's findings therefore suggest that the shrub's long-term persistence in an area may depend on ______",
+          "The seeds of many desert plants can wait in the soil for years before germinating. Ecologist Paulo Dantas buried seeds of a desert shrub at three depths and dug up samples each year for six years. Almost none of the seeds buried just below the surface survived more than two years, but over half of those buried 10 centimeters deep were still alive after six. Seeds at that depth, however, rarely germinated unless disturbances lifted them into the soil just below the surface. Dantas's findings therefore suggest that the shrub's long-term persistence in an area may depend on ______",
         prompt: COMPLETES,
         correct: "occasional events that bring deeply buried seeds closer to the surface.",
         wrong: [
@@ -452,7 +452,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
         type: "boundaries",
         level: "s",
         passage:
-          "After months of measurements, the engineers found one cause of the footbridge's sway ______ steel cables that had slowly loosened over several decades of use.",
+          "After months of careful measurements, the engineers found one cause of the footbridge's ______ steel cables that had slowly loosened over several decades of use.",
         prompt: CONVENTIONS,
         correct: "sway:",
         wrong: ["sway;", "sway", "sway, and"],
@@ -461,7 +461,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
       },
       {
         type: "evidence-data",
-        level: "a",
+        level: "s",
         figure: bars(
           "Average midday roof surface temperature in summer (°C)",
           ["Dark asphalt", 61],
@@ -487,7 +487,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
     ...math(DECEMBER_2025, [
       {
         skill: "Advanced Math",
-        level: "a",
+        level: "s",
         prompt:
           "The expression (2x + k)(x − 3) is equivalent to 2x² + bx − 15, where b and k are constants. What is the value of b?",
         correct: "-1",
@@ -506,7 +506,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
       },
       {
         skill: "Geometry and Trigonometry",
-        level: "a",
+        level: "s",
         prompt:
           "In right triangle PQR, angle R is the right angle and sin P = 5/13. If QR = 20, what is the length of PQ?",
         correct: "52",
@@ -559,7 +559,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
       },
       {
         type: "transition",
-        level: "a",
+        level: "s",
         passage:
           "Researchers tracing labeled carbon through a forest confirmed that mature trees passed some carbon to nearby seedlings through the fungal networks linking their roots. ______ the seedlings obtained less than 2 percent of their carbon this way, far too little to explain how they survive in deep shade.",
         prompt: TRANSITION,
@@ -572,7 +572,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
         type: "inference",
         level: "a",
         passage:
-          "Astronomers estimate the ages of stars in a cluster by assuming that all of its stars formed at about the same time from the same cloud of gas. In one cluster, however, astronomer Keiko Arai identified two distinct groups of stars whose chemical compositions differ in a way that, according to current models, requires the gas from which one group formed to have been enriched by material from earlier stars that had already died. If Arai's interpretation is correct, age estimates for this cluster that rely on the usual assumption may be ______",
+          "Astronomers estimate the ages of stars in a cluster by assuming that all of its stars formed at about the same time from the same cloud of gas. In one cluster, however, astronomer Keiko Arai identified two distinct groups of stars whose chemical compositions differ in a way that, according to current models, requires the gas from which one group formed to have been enriched by material from stars of the other group that had already died. If Arai's interpretation is correct, age estimates for this cluster that rely on the usual assumption may be ______",
         prompt: COMPLETES,
         correct: "misleading, because one group of its stars probably formed later than the other.",
         wrong: [
@@ -596,7 +596,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
       },
       {
         type: "central",
-        level: "a",
+        level: "s",
         passage:
           "When a hillside city built an aerial cable-car line linking steep neighborhoods to its subway system, planners expected the main benefit to be shorter commutes. Surveys of residents before and after the line opened found that commutes did shorten, though by less than predicted, because many residents still had a long walk to the nearest station. The larger change was in where residents worked: the share holding jobs in the city center, previously a trip of an hour and a half, rose substantially. The line, it seems, mattered less for the trips people already made than for the trips it made possible.",
         prompt: "Which choice best states the main idea of the text?",
@@ -614,7 +614,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
     ...math(JUNE_2026, [
       {
         skill: "Geometry and Trigonometry",
-        level: "a",
+        level: "s",
         prompt:
           "In a circle with center O, the length of arc AB is 6π and the measure of central angle AOB is 120°. What is the area of the circle?",
         correct: "81π",
@@ -632,7 +632,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
       },
       {
         skill: "Advanced Math",
-        level: "a",
+        level: "s",
         prompt:
           "If (ax + 5)(2x − b) = 6x² + x − 15 for all values of x, where a and b are constants, what is the value of a + b?",
         correct: "6",
@@ -674,7 +674,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
     ...rw(OCTOBER_2026, [
       {
         type: "words",
-        level: "a",
+        level: "s",
         passage:
           "Cover crops are often promoted as a way to store more carbon in farm soils, but soil scientist Hana Brodsky cautions that the evidence for large gains remains ______: most studies have lasted only a few years and have measured only the top few centimeters of soil, where carbon levels change most readily.",
         prompt: WORDS,
@@ -685,7 +685,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
       },
       {
         type: "boundaries",
-        level: "a",
+        level: "s",
         passage:
           "In tropical forests, many rare tree species grow clustered along ______ the seeds of such species are often carried by floodwater rather than by animals.",
         prompt: CONVENTIONS,
@@ -696,7 +696,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
       },
       {
         type: "evidence-data",
-        level: "a",
+        level: "s",
         figure: table(
           "Land use and grazing on three types of land",
           [
@@ -765,7 +765,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
     ...math(OCTOBER_2026, [
       {
         skill: "Geometry and Trigonometry",
-        level: "a",
+        level: "s",
         prompt:
           "In the xy-plane, the circle (x − 2)² + (y + 1)² = 25 has a tangent line at the point (5, 3). What is the slope of the tangent line?",
         correct: "−3/4",
@@ -783,7 +783,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
       },
       {
         skill: "Advanced Math",
-        level: "a",
+        level: "s",
         prompt:
           "A cup of tea is poured at 90°C in a room kept at 20°C. The difference between the tea's temperature and the room's temperature decreases by 15% every 5 minutes. Which expression gives the temperature of the tea, in °C, t minutes after it is poured?",
         correct: "20 + 70(0.85)^(t/5)",
@@ -837,21 +837,21 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
         correct:
           "Islands A and B have the same area, but Island A, 10 kilometers from the mainland, has 42 species, while Island B, 80 kilometers away, has 25.",
         wrong: [
-          "Island C, the largest island and one of the two nearest the mainland, has 61 species, the most of any island.",
+          "Island C, one of the two largest islands and one of the two nearest the mainland, has 61 species, the most of any island.",
           "Islands A and C are the same distance from the mainland, but Island C, which is larger, has 61 species while Island A has 42.",
           "Island B has 25 species of land birds, the fewest of the four islands the team surveyed.",
         ],
         explanation:
-          "Comparing islands of equal area isolates distance, and the nearer island has more species, which the area-only explanation cannot account for. Island C differs in both area and distance, A and C show an effect of area, and B's count alone compares nothing.",
+          "Comparing islands of equal area isolates distance, and the nearer island has more species, which the area-only explanation cannot account for. The isolated count for Island C does not hold either area or distance constant, A and C show an effect of area, and B's count alone compares nothing.",
       },
       {
         type: "synthesis",
-        level: "a",
+        level: "s",
         passage:
           "While researching a topic, a student has taken the following notes:\n• Researchers surveyed 2,000 adults about artificial intelligence (AI) tools.\n• 61% said they had used an AI tool in the past month.\n• Of those who had used one, 48% said they trusted its answers “somewhat” or “a lot.”\n• Of those who had not used one, 22% said the same.\n• The researchers noted that the survey could not show whether using the tools increases trust or whether more trusting people are more likely to use them.\n\nThe student wants to present the survey's main finding while acknowledging its limitation.",
         prompt: NOTES,
         correct:
-          "Respondents who had used an AI tool were more than twice as likely to trust its answers as those who had not, though the survey could not show which of these causes the other.",
+          "Respondents who had used an AI tool were more than twice as likely to trust its answers as those who had not, though the survey could not establish whether use increases trust.",
         wrong: [
           "Of 2,000 adults surveyed, 61% had used an AI tool in the past month, and 48% of them trusted its answers at least somewhat.",
           "Using AI tools makes people trust them more: 48% of users trusted the tools' answers, compared with 22% of nonusers.",
@@ -862,7 +862,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
       },
       {
         type: "transition",
-        level: "a",
+        level: "s",
         passage:
           "Insurance companies have begun offering lower premiums to drivers who agree to let a device record how they drive. Drivers who join these programs do file fewer claims than other drivers. ______ this does not show that the devices make anyone drive more carefully: careful drivers may simply be the ones most willing to be monitored.",
         prompt: TRANSITION,
@@ -892,10 +892,10 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
         passage:
           "The founders of the weaving cooperative insisted that its commercial success was ______ its purpose: they valued the sales chiefly because they kept traditional techniques in daily use, not as an end in themselves.",
         prompt: WORDS,
-        correct: "incidental to",
-        wrong: ["essential to", "inimical to", "tantamount to"],
+        correct: "subordinate to",
+        wrong: ["unrelated to", "inimical to", "tantamount to"],
         explanation:
-          "The founders treat sales as a by-product of preserving techniques, so success is incidental to the purpose. Essential reverses this, inimical means harmful, and tantamount means equivalent.",
+          "The founders value sales as a means of preserving techniques rather than as the main goal, so commercial success is subordinate to that purpose. Unrelated denies the stated connection, inimical means harmful, and tantamount means equivalent.",
       },
     ]),
     ...math(NOVEMBER_2026, [
@@ -911,13 +911,13 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
       },
       {
         skill: "Advanced Math",
-        level: "a",
+        level: "s",
         prompt:
           "The function f is defined by f(x) = −(x − 4)² + 9. Which of the following statements must be true?\nI. The maximum value of f is 9.\nII. f(1) = f(7)\nIII. The graph of y = f(x) in the xy-plane has a y-intercept of 9.",
         correct: "I and II only",
         wrong: ["I only", "II and III only", "I, II, and III"],
         explanation:
-          "Statement I is true because the squared term is never positive. Statement II is true because 1 and 7 are the same distance from 4 (both values are 0). Statement III is false: f(0) = −16 + 9 = −7.",
+          "Statement I is true because the negated squared term is never positive. Statement II is true because 1 and 7 are the same distance from 4 (both values are 0). Statement III is false: f(0) = −16 + 9 = −7.",
       },
       {
         skill: "Geometry and Trigonometry",
@@ -930,7 +930,7 @@ export const PAST_PAPER_ITEMS: Record<string, ExamQuestion[]> = {
       },
       {
         skill: "Advanced Math",
-        level: "a",
+        level: "s",
         figure: table(
           "Values of the quadratic function f",
           ["x", "f(x)"],
