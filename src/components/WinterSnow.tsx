@@ -25,7 +25,7 @@ function Book() {
 
 /**
  * Snowflakes and little open books drifting down behind the Competitive pages during the Winter
- * update. It also sets the `winter` class that swaps the Competitive colours. Off for reduced motion
+ * update. It also sets the `winter` class that swaps the Competitive colours, and `winter-season` for the Competitive menus on every page. Off for reduced motion
  * (the colours stay), and hidden inside the exam workspace.
  */
 export function WinterSnow({ competitive }: { competitive: boolean }) {
@@ -35,11 +35,17 @@ export function WinterSnow({ competitive }: { competitive: boolean }) {
     const id = window.setInterval(() => setNow(Date.now()), 60_000);
     return () => window.clearInterval(id);
   }, []);
-  const on = now !== null && winterActive(now) && winterThemed(competitive);
+  const season = now !== null && winterActive(now);
+  const on = season && winterThemed(competitive);
   useEffect(() => {
     document.documentElement.classList.toggle("winter", on);
     return () => document.documentElement.classList.remove("winter");
   }, [on]);
+  // The Competitive menus wear winter colours on every page; the rest of Prep keeps its look.
+  useEffect(() => {
+    document.documentElement.classList.toggle("winter-season", season);
+    return () => document.documentElement.classList.remove("winter-season");
+  }, [season]);
   if (!on) return null;
   return (
     <div className="winter-snow" aria-hidden="true">

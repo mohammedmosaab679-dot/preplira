@@ -4904,12 +4904,12 @@ html.winter .lab-site-header .lab-pro-link {
   background: #fff1ee;
 }
 /* Winter Competitive menus: icy white on red in dark mode, ice blue in light mode, gold in the top bar. */
-html.winter.dark :is(.competitive-nav-trigger, .competitive-nav-menu, .competitive-nav-section, .competitive-nav-cards) {
+html.winter-season.dark :is(.competitive-nav-trigger, .competitive-nav-menu, .competitive-nav-section, .competitive-nav-cards) {
   --competitive-accent: #ffe1e1;
   --competitive-tint: #ff6b6b24;
   --competitive-edge: #ff9d9d70;
 }
-html.winter:not(.dark) :is(.competitive-nav-trigger, .competitive-nav-menu, .competitive-nav-section, .competitive-nav-cards) {
+html.winter-season:not(.dark) :is(.competitive-nav-trigger, .competitive-nav-menu, .competitive-nav-section, .competitive-nav-cards) {
   --competitive-accent: #17578c;
   --competitive-tint: #4da3e01f;
   --competitive-edge: #5b9fd170;
