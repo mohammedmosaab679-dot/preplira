@@ -98,6 +98,8 @@ export type ExamState = {
   stageSeconds?: Record<string, number>;
   /** The student chose to practise without a clock: modules never end on time and the break is skipped. */
   untimed?: true;
+  /** A Hard Module 2 drill: only the harder second module of one subject, with no 200–800 score. */
+  moduleTwoDrill?: "rw" | "math";
   catalogForm?: number;
   datedForm?: DatedFormId;
   benchmarkWeek?: string;

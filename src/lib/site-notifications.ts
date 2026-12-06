@@ -20,7 +20,8 @@ type SiteNotification = {
     | "/ai-chat"
     | "/december-outlook"
     | "/learn"
-    | "/pro";
+    | "/pro"
+    | "/dashboard";
 };
 
 /**
@@ -28,6 +29,20 @@ type SiteNotification = {
  * to a handful of items in plain words; technical change notes belong in commit messages.
  */
 const updates: SiteNotification[] = [
+  {
+    id: "news-hard-module-two",
+    title: "Hard Module 2 simulator",
+    body: "Aiming for 700+? Practise only the harder second module, timed, in English or Math. Pro.",
+    kind: "New",
+    to: "/mock-exam",
+  },
+  {
+    id: "news-score-boost",
+    title: "Score Boost",
+    body: "Set a target score and test date on your dashboard to see your gap and the three skills to fix first. Pro.",
+    kind: "New",
+    to: "/dashboard",
+  },
   {
     id: "news-v21-math-variety",
     title: "Less repetition in Math",

@@ -59,6 +59,7 @@ import { BENCHMARK_PREFIX } from "@/lib/weekly-benchmark";
 import { pacingReplay } from "@/lib/exam-pacing";
 import { createDatedPracticeExam } from "@/lib/dated-practice-exam";
 import { PdfExamStudio } from "@/components/PdfExamStudio";
+import { ModuleTwoSimulator } from "@/components/ModuleTwoSimulator";
 import {
   TIMED_DATED_FORMS,
   DECEMBER_FORECAST_FORM,
@@ -326,15 +327,17 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
         : {}),
     }));
     const completedDated = TIMED_DATED_FORMS.find((form) => form.id === exam.datedForm);
-    const source = completedDated
-      ? datedFormTitle(completedDated)
-      : exam.benchmarkWeek
-        ? BENCHMARK_PREFIX + exam.benchmarkWeek
-        : exam.mode === "rw"
-          ? "Reading & Writing mock"
-          : exam.mode === "math"
-            ? "Math mock"
-            : "Full SAT mock";
+    const source = exam.moduleTwoDrill
+      ? `Hard Module 2 drill · ${exam.moduleTwoDrill === "rw" ? "Reading & Writing" : "Math"}`
+      : completedDated
+        ? datedFormTitle(completedDated)
+        : exam.benchmarkWeek
+          ? BENCHMARK_PREFIX + exam.benchmarkWeek
+          : exam.mode === "rw"
+            ? "Reading & Writing mock"
+            : exam.mode === "math"
+              ? "Math mock"
+              : "Full SAT mock";
     recordAttempt(
       {
         id: exam.startedAt,
@@ -428,6 +431,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
         {!selectedDated && (
           <QuickStartExam key={userId ?? "guest"} userId={userId} onStart={startSession} />
         )}
+        {!selectedDated && <ModuleTwoSimulator onStart={startSession} />}
         {!selectedDated && <PdfExamStudio onStart={startSession} />}
         <details
           className="mb-6"
@@ -770,7 +774,9 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
           <Link to="/dashboard" className="text-sm font-semibold text-tomato">
             ← My dashboard
           </Link>
-          <h1 className="mt-5 font-display text-5xl font-bold">Exam complete. Time to improve.</h1>
+          <h1 className="mt-5 font-display text-5xl font-bold">
+            {exam.moduleTwoDrill ? "Hard Module 2 complete." : "Exam complete. Time to improve."}
+          </h1>
           {dated && (
             <p className="mt-3 text-sm">
               <strong>{datedFormTitle(dated)}</strong> · {datedFormNotice(dated)}
@@ -780,34 +786,41 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
             Each section estimate uses Preplira scoring and considers both correctness and question
             difficulty. Scores range from 200 to 800 per section.
           </p>
-          {exam.privatePaper ? (
+          {exam.moduleTwoDrill ? (
+            <p className="mt-3 text-sm text-muted-foreground">
+              One hard Module 2 is not a whole section, so there is no 200–800 score. On the real
+              SAT, getting most of this module right is what puts a section score above 700.
+            </p>
+          ) : exam.privatePaper ? (
             <p className="mt-3 text-sm text-muted-foreground">
               {exam.privatePaper} · Saved on this device
             </p>
           ) : (
             <ExamCreditReceipt exam={exam} />
           )}
-          <section
-            className="mt-6 rounded-2xl border border-line bg-card p-6"
-            aria-label="Estimated practice score"
-          >
-            <h2 className="text-sm font-semibold text-muted-foreground">
-              Estimated practice score
-            </h2>
-            <p className="mt-2 font-display text-5xl font-bold">
-              {practiceScore}{" "}
-              <span className="text-xl text-muted-foreground">/ {800 * segments.length}</span>
-            </p>
-            {segments.length === 2 && (
-              <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-                {segments.map(({ name, estimatedScore }) => (
-                  <li key={name}>
-                    {name} <strong>{estimatedScore} / 800</strong>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+          {!exam.moduleTwoDrill && (
+            <section
+              className="mt-6 rounded-2xl border border-line bg-card p-6"
+              aria-label="Estimated practice score"
+            >
+              <h2 className="text-sm font-semibold text-muted-foreground">
+                Estimated practice score
+              </h2>
+              <p className="mt-2 font-display text-5xl font-bold">
+                {practiceScore}{" "}
+                <span className="text-xl text-muted-foreground">/ {800 * segments.length}</span>
+              </p>
+              {segments.length === 2 && (
+                <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+                  {segments.map(({ name, estimatedScore }) => (
+                    <li key={name}>
+                      {name} <strong>{estimatedScore} / 800</strong>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
             <Metric
               name="Total accuracy"

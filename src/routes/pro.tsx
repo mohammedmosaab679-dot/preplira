@@ -179,6 +179,8 @@ function ProPage() {
               "Turn your own practice-test PDFs into digital exams or Question Rain",
               "PDF Free mode: a question bank of your own PDF with Easy, Medium and Hard labels, timed or untimed, with an AI tutor beside each question",
               "Redo only the PDF questions you missed",
+              "Hard Module 2 simulator: train on the harder second module for 700+",
+              "Score Boost: your target score and test date turned into a weekly goal and the skills to fix first",
               `${AI_MONTHLY_LIMIT} AI requests a month, shared across every AI tool`,
               "Past-paper strategy guides",
             ].map((f) => (

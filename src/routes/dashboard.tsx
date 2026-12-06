@@ -9,6 +9,7 @@ import { ProgressBackup } from "@/components/ProgressBackup";
 import { LearningInsights } from "@/components/LearningInsights";
 import { StudyOverview } from "@/components/StudyOverview";
 import { SmartRedo } from "@/components/SmartRedo";
+import { ScoreBoost } from "@/components/ScoreBoost";
 import { InviteFriends } from "@/components/InviteFriends";
 import { ReviewPlanPage } from "@/components/pages/ReviewPlanPage";
 import { MistakeLab } from "@/components/pages/MistakeLab";
@@ -162,6 +163,7 @@ function Dashboard() {
             <>
               <StudyFocusShortcut />
               <StudyOverview />
+              {!loading && <ScoreBoost key={user?.id ?? "guest"} userId={user?.id} />}
               {!loading && <SmartRedo key={user?.id ?? "guest"} userId={user?.id} />}
               <WeeklyBrief />
               <InviteFriends className="mt-7" />
