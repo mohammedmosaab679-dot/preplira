@@ -4903,3 +4903,19 @@ html.winter .lab-site-header .lab-pro-link {
   color: #b3261e;
   background: #fff1ee;
 }
+/* Winter Competitive menus: icy white on red in dark mode, ice blue in light mode, gold in the top bar. */
+html.winter.dark :is(.competitive-nav-trigger, .competitive-nav-menu, .competitive-nav-section, .competitive-nav-cards) {
+  --competitive-accent: #ffe1e1;
+  --competitive-tint: #ff6b6b24;
+  --competitive-edge: #ff9d9d70;
+}
+html.winter:not(.dark) :is(.competitive-nav-trigger, .competitive-nav-menu, .competitive-nav-section, .competitive-nav-cards) {
+  --competitive-accent: #17578c;
+  --competitive-tint: #4da3e01f;
+  --competitive-edge: #5b9fd170;
+}
+html.winter .lab-site-header .competitive-nav-trigger {
+  --competitive-accent: #8a6212;
+  --competitive-tint: #f6e2a640;
+  --competitive-edge: #d9b45a99;
+}
