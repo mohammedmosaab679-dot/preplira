@@ -4820,6 +4820,9 @@ body:has(.exam-workspace, .exam-break) .winter-snow {
 /* Winter crate: frosted glass, a slow aurora sweep and a "Limited" ribbon. */
 .credit-crate--winter {
   --crate-glow: #8fd3ff;
+}
+/* Card only: the crate dialog reuses this class and must keep its own fixed positioning. */
+.credit-crate.credit-crate--winter {
   position: relative;
   overflow: hidden;
   border-color: #8fd3ff88;
@@ -4831,7 +4834,7 @@ body:has(.exam-workspace, .exam-break) .winter-snow {
     var(--card);
   box-shadow: 0 0 0 1px #8fd3ff33, 0 10px 30px -12px #4fa3ff88;
 }
-.credit-crate--winter::after {
+.credit-crate.credit-crate--winter::after {
   content: "";
   position: absolute;
   inset: -40%;
@@ -4839,7 +4842,7 @@ body:has(.exam-workspace, .exam-break) .winter-snow {
   background: linear-gradient(115deg, transparent 40%, #ffffff40 50%, transparent 60%);
   animation: winter-crate-sheen 5s ease-in-out infinite;
 }
-.credit-crate--winter .credit-crate-mark {
+.credit-crate.credit-crate--winter .credit-crate-mark {
   color: #ffffff;
   background: linear-gradient(140deg, #ffffffcc, transparent 55%), linear-gradient(160deg, #4fa3ff, #8b7bff);
   box-shadow: 0 4px 0 #2b4f9a88, 0 0 18px #8fd3ff99;
@@ -4867,8 +4870,8 @@ body:has(.exam-workspace, .exam-break) .winter-snow {
   50% { transform: translateY(-4px) rotate(3deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .credit-crate--winter::after,
-  .credit-crate--winter .credit-crate-mark { animation: none; }
+  .credit-crate.credit-crate--winter::after,
+  .credit-crate.credit-crate--winter .credit-crate-mark { animation: none; }
 }
 html.winter body {
   background-color: var(--background);
