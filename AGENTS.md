@@ -56,3 +56,23 @@ The owner asked that Claude hand work to Codex directly instead of through paste
   owner. The owner still decides whether to publish.
 - Codex starts only from a brief Claude writes for the owner's request. Neither AI starts the other in a loop
   that runs on by itself.
+
+## Project skills (both AIs)
+
+Preplira's working guides live in `.claude/skills/<name>/SKILL.md`. Claude loads them automatically.
+Codex: before starting, read every guide whose topic matches the task, and follow it unless this file
+says otherwise (this file wins). Claude's briefs to Codex name the guides that apply.
+
+| Guide | Read it when the task touches |
+|---|---|
+| `preplira-question-validation` | checking items: answer keys, choices, SAT scope, repeats |
+| `preplira-question-generation` | writing new questions or structures |
+| `preplira-adaptive-exam` | module routing, timing, realism versions, exam locks |
+| `preplira-score-estimation` | 200–800 scores, the dashboard estimate, calibration |
+| `preplira-design-consistency` | any page, component or style |
+| `preplira-database` | Supabase tables, migrations, policies, queries |
+| `preplira-security-privacy` | server functions, auth, Pro, credits, uploads, student data |
+| `preplira-seo` | titles, descriptions, sitemap, canonical links |
+| `preplira-performance` | slow pages, bundle size, Worker limits |
+| `preplira-ai-tutor` | AI prompts, answers, quotas |
+| `preplira-release-check` | getting a change ready for the owner to publish |
