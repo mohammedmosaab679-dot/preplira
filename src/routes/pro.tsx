@@ -7,13 +7,15 @@ import { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { PageShell } from "@/components/PageShell";
 import { useAuth } from "@/hooks/use-auth";
+import { ProPlans } from "@/components/ProPlans";
+import type { ProPlanId } from "@/lib/winter-update";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/pro")({
   component: ProPage,
   head: () => ({
     meta: [
-      { title: "Preplira Pro â $9.99/month | Preplira" },
+      { title: "Preplira Pro — $9.99/month | Preplira" },
       {
         name: "description",
         content:
@@ -41,6 +43,7 @@ function ProPage() {
   const billed = pro && access.billed;
   const [library, setLibrary] = useState<LibraryItem[]>([]);
   const [busy, setBusy] = useState(false);
+  const [plan, setPlan] = useState<ProPlanId>("quarter");
   const [error, setError] = useState("");
   useEffect(() => {
     if (loading) return undefined;
@@ -92,7 +95,9 @@ function ProPage() {
     setBusy(true);
     setError("");
     try {
-      const { data, error } = await supabase.functions.invoke(name, { body: {} });
+      const { data, error } = await supabase.functions.invoke(name, {
+        body: name === "create-checkout" ? { plan } : {},
+      });
       if (error) throw new Error(error.message);
       if (data?.url && typeof data.url === "string" && data.url.startsWith("https://"))
         window.location.assign(data.url);
@@ -131,7 +136,7 @@ function ProPage() {
               "Friend challenges, tournaments and ranks",
               `Teachers: AI assistant (${AI_DAILY_LIMIT} requests per 24 hours)`,
             ].map((f) => (
-              <li key={f}>â {f}</li>
+              <li key={f}>✓ {f}</li>
             ))}
           </ul>
           <Link
@@ -146,11 +151,10 @@ function ProPage() {
             PRO MEMBERSHIP
           </div>
           <div className="font-mono text-xs uppercase tracking-wider text-tomato">Preplira Pro</div>
-          <h2 className="mt-2 font-display text-5xl font-bold">
-            $9.99 <span className="text-lg font-normal text-muted-foreground">USD / month</span>
-          </h2>
+          <h2 className="mt-2 font-display text-3xl font-bold">Choose your plan</h2>
+          <ProPlans plan={plan} onPlan={setPlan} />
           <p className="mt-3 text-sm">
-            Recurring subscription Â· cancel anytime Â· keep access through the paid period.
+            Recurring subscription · cancel anytime · keep access through the paid period.
           </p>
           <div className="mt-4 rounded-xl border border-line bg-card p-4 text-sm">
             <h3 className="font-semibold">Refunds and cancellation</h3>
@@ -178,13 +182,13 @@ function ProPage() {
               `${AI_MONTHLY_LIMIT} AI requests a month, shared across every AI tool`,
               "Past-paper strategy guides",
             ].map((f) => (
-              <li key={f}>â¦ {f}</li>
+              <li key={f}>✦ {f}</li>
             ))}
           </ul>
           {pro ? (
             <>
               <div className="mt-6 rounded-xl bg-moss/15 p-3 text-sm font-bold text-moss">
-                â{" "}
+                ✓{" "}
                 {billed
                   ? `Pro is active through ${new Date(access.period).toLocaleDateString()}.`
                   : "Complimentary Pro access is active."}
@@ -195,7 +199,7 @@ function ProPage() {
                   onClick={() => void call("create-billing-portal")}
                   className="mt-4 rounded-full bg-ink px-6 py-3 font-bold text-paper"
                 >
-                  Manage subscription â
+                  Manage subscription ↗
                 </button>
               )}
             </>
@@ -206,7 +210,7 @@ function ProPage() {
               className="mt-6 w-full rounded-full bg-tomato px-6 py-3 font-bold text-paper disabled:opacity-50"
             >
               {busy
-                ? "Opening secure checkoutâ¦"
+                ? "Opening secure checkout…"
                 : user
                   ? "Pro checkout opens soon"
                   : "Pro checkout opens soon"}
@@ -255,7 +259,7 @@ function ProPage() {
           <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">
             No one can reliably know the content of unreleased SAT exams. Pro includes study-focus
             recommendations based on publicly described SAT skill domains and original practice
-            analysisânot leaked items, promised future questions, or guaranteed score improvements.
+            analysis—not leaked items, promised future questions, or guaranteed score improvements.
             Official past-paper questions are not rehosted or sold without permission.
           </p>
           <Link to="/about" className="mt-3 inline-block text-sm font-semibold text-tomato">
@@ -271,7 +275,7 @@ function ProPage() {
           adaptive tests and the student AI tools.
         </p>
         <Link to="/real-exams" className="mt-3 inline-block text-sm font-bold text-tomato">
-          Browse practice exams â
+          Browse practice exams →
         </Link>
       </section>
     </PageShell>

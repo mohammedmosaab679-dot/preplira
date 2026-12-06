@@ -76,3 +76,20 @@ says otherwise (this file wins). Claude's briefs to Codex name the guides that a
 | `preplira-performance` | slow pages, bundle size, Worker limits |
 | `preplira-ai-tutor` | AI prompts, answers, quotas |
 | `preplira-release-check` | getting a change ready for the owner to publish |
+
+## Saving usage (both AIs)
+
+The owner wants both AIs to finish the same work with less usage.
+
+- **Keep big output out of the chat.** If context-mode is available (`ctx_execute`, `ctx_search`), run
+  commands whose output is long through it and print only the answer. Without it, pipe to `head`,
+  `tail -n 20` or `grep -c`, and never print a whole question-bank file.
+- **Search before reading.** Use `rg -n` with a narrow pattern, then read only the lines you need
+  (`sed -n 120,180p`). The files in `src/lib/v*-*.ts` are very large.
+- **Tests:** run the one test file you touched first (`npx vitest run src/test/<file>`), then the full
+  suite and `src/test/exam-locks.test.ts` once at the end, with `| grep -E "Test Files|Tests |FAIL"`.
+- **Typecheck once at the end** with `npx tsc --noEmit -p . 2>&1 | head`.
+- **Formatting:** run Prettier only on files you changed, and do not reformat lines you did not edit in
+  shared files such as `src/lib/exam-engine.ts`.
+- **Reports stay short:** numbers, files changed, and what is left. No pasted code.
+- **Claude's briefs** name the exact files to open, so Codex does not survey the repo.

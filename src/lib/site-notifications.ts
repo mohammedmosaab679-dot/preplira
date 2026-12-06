@@ -4,6 +4,7 @@ import {
   TOURNAMENT_DURATION_MS,
   tournamentPrizeMultiplier,
 } from "./arena-tournaments";
+import { WINTER_DISCOUNT, winterActive } from "./winter-update";
 
 type SiteNotification = {
   id: string;
@@ -18,7 +19,8 @@ type SiteNotification = {
     | "/practice"
     | "/ai-chat"
     | "/december-outlook"
-    | "/learn";
+    | "/learn"
+    | "/pro";
 };
 
 /**
@@ -26,6 +28,20 @@ type SiteNotification = {
  * to a handful of items in plain words; technical change notes belong in commit messages.
  */
 const updates: SiteNotification[] = [
+  {
+    id: "news-pdf-free-mode",
+    title: "Free mode for your PDFs",
+    body: "Practise your own PDF as a question bank with Easy, Medium and Hard labels, timed or untimed, with an AI tutor. Pro.",
+    kind: "New",
+    to: "/mock-exam",
+  },
+  {
+    id: "news-untimed-tests",
+    title: "Untimed practice tests",
+    body: "Choose Untimed before you start a practice test to work without the clock.",
+    kind: "New",
+    to: "/mock-exam",
+  },
   {
     id: "news-50-free-adaptive",
     title: "50 adaptive tests are now free",
@@ -104,5 +120,16 @@ export function siteNotifications(now: number | null): SiteNotification[] {
       },
     ];
   });
-  return [...events, ...updates];
+  const winter: SiteNotification[] = winterActive(now)
+    ? [
+        {
+          id: "event-winter-update-2026",
+          kind: "Event",
+          title: "Winter update",
+          body: `${WINTER_DISCOUNT}% off every Pro plan, a winter look in Competitive and a limited Winter crate with better odds. Until 26 December.`,
+          to: "/credit-store",
+        },
+      ]
+    : [];
+  return [...winter, ...events, ...updates];
 }

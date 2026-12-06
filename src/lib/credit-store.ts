@@ -4,6 +4,8 @@ export const CRATES = [
   { id: "epic", name: "Epic", cost: 1000, odds: [2500, 4000, 2600, 750, 150] },
   { id: "legendary", name: "Legendary", cost: 2000, odds: [1800, 3200, 3600, 1140, 260] },
   { id: "master", name: "Master", cost: 3000, odds: [1000, 2500, 4300, 1700, 500] },
+  // Winter update only (see winter-update.ts); the server refuses it outside the window.
+  { id: "winter", name: "Winter", cost: 1500, odds: [600, 2400, 4000, 2300, 700] },
 ] as const;
 
 export const REWARD_TIERS = [

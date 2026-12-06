@@ -2,7 +2,18 @@ import { NO_INDEX } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { BadgeCheck, Box, Crown, Gem, Gift, Sparkles, Star, UserRound } from "lucide-react";
+import {
+  BadgeCheck,
+  Box,
+  Crown,
+  Gem,
+  Gift,
+  Snowflake,
+  Sparkles,
+  Star,
+  UserRound,
+} from "lucide-react";
+import { winterActive, winterDaysLeft } from "@/lib/winter-update";
 import { CrateOpening, REWARD_RARITY } from "@/components/CrateOpening";
 
 const SKIP_KEY = "preplira:skip-crate-animation";
@@ -36,7 +47,14 @@ export const Route = createFileRoute("/credit-store")({
   head: () => ({ meta: [{ title: "Credit Store & Daily Wheel | Preplira" }, NO_INDEX] }),
 });
 
-const marks = { common: Box, rare: Gem, epic: Sparkles, legendary: Star, master: Crown };
+const marks = {
+  common: Box,
+  rare: Gem,
+  epic: Sparkles,
+  legendary: Star,
+  master: Crown,
+  winter: Snowflake,
+};
 type Crate = (typeof CRATES)[number];
 const percent = new Intl.NumberFormat("en", { maximumFractionDigits: 4 });
 const wheelColors = ["#abe9d4", "#d7bbf5", "#ffda9c", "#a9d2ff", "#f4b8c4"];
@@ -367,40 +385,47 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
           Crates
         </h2>
         <div className="credit-crates mt-4">
-          {CRATES.map((crate) => {
-            const Icon = marks[crate.id];
-            return (
-              <article className={`credit-crate credit-crate--${crate.id}`} key={crate.id}>
-                <div className="credit-crate-mark">
-                  <Icon size={31} aria-hidden="true" />
-                </div>
-                <h3 className="mt-3 font-display text-2xl font-semibold">{crate.name} crate</h3>
-                <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold">
-                  <CreditToken className="size-5" />
-                  {crate.cost.toLocaleString()} credits
-                </p>
-                <dl className="mt-3 space-y-1 text-sm">
-                  {REWARD_TIERS.map(({ name }, index) => (
-                    <div key={name} className="flex justify-between gap-2">
-                      <dt>{name}</dt>
-                      <dd>{percent.format(crate.odds[index]! / 100)}%</dd>
-                    </div>
-                  ))}
-                </dl>
-                <button
-                  type="button"
-                  className="lab-button-secondary mt-4 w-full"
-                  onClick={() => {
-                    setReceipt(null);
-                    setError("");
-                    select(crate);
-                  }}
-                >
-                  View {crate.name.toLowerCase()} crate
-                </button>
-              </article>
-            );
-          })}
+          {CRATES.filter((crate) => crate.id !== "winter" || winterActive(Date.now())).map(
+            (crate) => {
+              const Icon = marks[crate.id];
+              return (
+                <article className={`credit-crate credit-crate--${crate.id}`} key={crate.id}>
+                  {crate.id === "winter" && (
+                    <span className="credit-crate-ribbon">
+                      Limited · {winterDaysLeft(Date.now())} days left
+                    </span>
+                  )}
+                  <div className="credit-crate-mark">
+                    <Icon size={31} aria-hidden="true" />
+                  </div>
+                  <h3 className="mt-3 font-display text-2xl font-semibold">{crate.name} crate</h3>
+                  <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold">
+                    <CreditToken className="size-5" />
+                    {crate.cost.toLocaleString()} credits
+                  </p>
+                  <dl className="mt-3 space-y-1 text-sm">
+                    {REWARD_TIERS.map(({ name }, index) => (
+                      <div key={name} className="flex justify-between gap-2">
+                        <dt>{name}</dt>
+                        <dd>{percent.format(crate.odds[index]! / 100)}%</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <button
+                    type="button"
+                    className="lab-button-secondary mt-4 w-full"
+                    onClick={() => {
+                      setReceipt(null);
+                      setError("");
+                      select(crate);
+                    }}
+                  >
+                    View {crate.name.toLowerCase()} crate
+                  </button>
+                </article>
+              );
+            },
+          )}
         </div>
       </section>
 

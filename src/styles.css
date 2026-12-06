@@ -4720,3 +4720,157 @@ html:not(.dark) .arcade-world :is(.competitive-nav-trigger, .competitive-nav-sec
   background-color: #fff;
   color: #000;
 }
+
+/* Winter update (Competitive section only, until 26 December). Light: ice blue and white.
+   Dark: deep red and white. Also set on the arcade wrappers, which carry their own palette. */
+html.winter :is(body, .arcade-world, .arcade-palette) {
+  --paper: #f5f9ff;
+  --ink: #0f2a4a;
+  --card: #ffffff;
+  --tomato: #1f6fd1;
+  --tomato-ink: #ffffff;
+  --butter: #cfe4ff;
+  --moss: #2c7d9a;
+  --line: #0f2a4a1f;
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card-foreground: var(--ink);
+  --popover: var(--card);
+  --popover-foreground: var(--ink);
+  --primary: var(--tomato);
+  --primary-foreground: var(--tomato-ink);
+  --secondary: #cfe4ff66;
+  --secondary-foreground: var(--ink);
+  --muted: #0f2a4a0d;
+  --muted-foreground: #0f2a4a99;
+  --accent: #9cc8ff40;
+  --accent-foreground: var(--ink);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--tomato);
+  --winter-snow: #7fb2ec;
+  --winter-book: #1f6fd1;
+  --winter-snow-bg: #f5f9ff;
+}
+html.dark.winter :is(body, .arcade-world, .arcade-palette) {
+  --paper: #1c0a10;
+  --ink: #fff6f7;
+  --card: #2a0f18;
+  --tomato: #ff4d5e;
+  --tomato-ink: #ffffff;
+  --butter: #ffd3d9;
+  --moss: #ffb3bd;
+  --line: #ffffff24;
+  --secondary: #ff4d5e26;
+  --muted: #ffffff0f;
+  --muted-foreground: #fff6f7a6;
+  --accent: #ff4d5e2e;
+  --winter-snow: #ffffff;
+  --winter-book: #ffd3d9;
+  --winter-snow-bg: #2a0f18;
+}
+.winter-snow {
+  position: fixed;
+  z-index: 7;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+body:has(.exam-workspace, .exam-break) .winter-snow {
+  display: none;
+}
+.winter-snow > span {
+  position: absolute;
+  top: -40px;
+  left: var(--lane);
+  width: var(--size);
+  height: var(--size);
+  font-size: var(--size);
+  line-height: 1;
+  color: var(--winter-snow);
+  opacity: 0.55;
+  animation:
+    winter-fall var(--fall-time) linear var(--fall-delay) infinite,
+    winter-sway 4s ease-in-out var(--fall-delay) infinite alternate;
+}
+.winter-snow > .winter-snow__book {
+  color: var(--winter-book);
+  opacity: 0.4;
+}
+@keyframes winter-fall {
+  to {
+    top: 105vh;
+    rotate: 200deg;
+  }
+}
+@keyframes winter-sway {
+  from {
+    translate: calc(var(--sway) * -1) 0;
+  }
+  to {
+    translate: var(--sway) 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winter-snow {
+    display: none;
+  }
+}
+
+/* Winter crate: frosted glass, a slow aurora sweep and a "Limited" ribbon. */
+.credit-crate--winter {
+  --crate-glow: #8fd3ff;
+  position: relative;
+  overflow: hidden;
+  border-color: #8fd3ff88;
+  background:
+    radial-gradient(circle at 85% 12%, #ffffffaa 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 30%, #ffffff88 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 92% 46%, #ffffff77 0 1px, transparent 2px),
+    linear-gradient(160deg, #8fd3ff40, #b9a7ff30 45%, transparent 75%),
+    var(--card);
+  box-shadow: 0 0 0 1px #8fd3ff33, 0 10px 30px -12px #4fa3ff88;
+}
+.credit-crate--winter::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 40%, #ffffff40 50%, transparent 60%);
+  animation: winter-crate-sheen 5s ease-in-out infinite;
+}
+.credit-crate--winter .credit-crate-mark {
+  color: #ffffff;
+  background: linear-gradient(140deg, #ffffffcc, transparent 55%), linear-gradient(160deg, #4fa3ff, #8b7bff);
+  box-shadow: 0 4px 0 #2b4f9a88, 0 0 18px #8fd3ff99;
+  animation: winter-crate-float 3.2s ease-in-out infinite;
+}
+.credit-crate-ribbon {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #0f2a4a;
+  background: linear-gradient(90deg, #e6f4ff, #c8e6ff);
+  box-shadow: 0 2px 8px #4fa3ff55;
+}
+@keyframes winter-crate-sheen {
+  0%, 60% { transform: translateX(-60%); }
+  100% { transform: translateX(60%); }
+}
+@keyframes winter-crate-float {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-4px) rotate(3deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .credit-crate--winter::after,
+  .credit-crate--winter .credit-crate-mark { animation: none; }
+}
+html.winter body {
+  background-color: var(--background);
+  color: var(--foreground);
+}

@@ -13,6 +13,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { BackgroundRain } from "@/components/WelcomeTour";
+import { WinterSnow } from "@/components/WinterSnow";
 import { FirstVisitTours } from "@/components/FirstVisitTours";
 import { competitiveDestination } from "@/lib/navigation";
 import appCss from "../styles.css?url";
@@ -188,6 +189,7 @@ function RootComponent() {
         arcade={Boolean(competitiveDestination(pathname))}
         quiet={!competitiveDestination(pathname) && pathname !== "/home"}
       />
+      <WinterSnow competitive={Boolean(competitiveDestination(pathname))} />
       <Outlet />
       <FirstVisitTours />
       <ComplimentaryTrialNotice />
