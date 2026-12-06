@@ -29,6 +29,13 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
+    id: "news-v21-math-variety",
+    title: "Less repetition in Math",
+    body: "Each practice test now uses a Math idea once, so Module 2 no longer repeats a question type from Module 1.",
+    kind: "New",
+    to: "/mock-exam",
+  },
+  {
     id: "news-pdf-free-mode",
     title: "Free mode for your PDFs",
     body: "Practise your own PDF as a question bank with Easy, Medium and Hard labels, timed or untimed, with an AI tutor. Pro.",
