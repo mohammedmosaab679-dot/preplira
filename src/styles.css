@@ -4874,3 +4874,29 @@ html.winter body {
   background-color: var(--background);
   color: var(--foreground);
 }
+/* Winter top bar: white with a hint of gold, in light and dark mode. Its own ink keeps text readable. */
+html.winter .lab-site-header {
+  --paper: #fffdf6;
+  --card: #ffffff;
+  --ink: #2a2110;
+  --foreground: var(--ink);
+  --muted-foreground: #2a2110a6;
+  --line: #d9b45a66;
+  --muted: #d9b45a1f;
+  --accent: #d9b45a2e;
+  --butter: #f3dc9a;
+  color: var(--ink);
+  background: linear-gradient(180deg, #ffffff, #fdf6e3);
+  border-bottom: 1px solid #d9b45a88;
+  box-shadow: 0 1px 0 #ffffff inset, 0 6px 18px -12px #b8902f80;
+}
+html.winter .lab-site-header .competitive-nav-trigger.is-active {
+  color: #6b4a0e;
+  background: linear-gradient(180deg, #fff3cf, #f6e2a6);
+  border-color: #d9b45a;
+  box-shadow: 0 1px 0 #ffffff inset;
+}
+html.winter .lab-site-header .lab-pro-link {
+  color: #b3261e;
+  background: #fff1ee;
+}
