@@ -61,6 +61,19 @@ describe("PDF free mode", () => {
     fireEvent.click(screen.getByText("Check answer"));
     expect(screen.getByText("Correct")).toBeTruthy();
 
+    fireEvent.click(screen.getByText("Hard · 1"));
+    fireEvent.click(screen.getByText("Easy · 1"));
+    fireEvent.click(screen.getByText("Hard · 1"));
+    fireEvent.click(screen.getByRole("button", { name: /^A\s*1$/ }));
+    fireEvent.click(screen.getByText("Check answer"));
+    fireEvent.click(screen.getByText("Redo my misses · 1"));
+    expect(screen.getByText("Easy question one?")).toBeTruthy();
+    expect(screen.getByText(/Question 1 of 1/)).toBeTruthy();
+    expect(screen.getByText("Check answer")).toBeTruthy();
+    fireEvent.click(screen.getByText("Show all questions"));
+    fireEvent.click(screen.getByText("Hard · 1"));
+    fireEvent.click(screen.getByText("Easy · 1"));
+
     fireEvent.click(screen.getByText("Explain the steps"));
     expect(await screen.findByText("Subtract 3 from both sides.")).toBeTruthy();
     expect(ask).toHaveBeenCalledWith({

@@ -169,6 +169,23 @@ export function PdfFreeMode({
   );
 }
 
+const missKey = (id: string) => "preplira:pdf-misses:" + id;
+function readMisses(id: string): string[] {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(missKey(id)) ?? "[]");
+    return Array.isArray(value) ? value.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+function saveMisses(id: string, misses: string[]) {
+  try {
+    localStorage.setItem(missKey(id), JSON.stringify(misses));
+  } catch {
+    // Private browsing can refuse storage; the misses then last only for this visit.
+  }
+}
+
 function clock(seconds: number) {
   const s = Math.max(0, Math.ceil(seconds));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -192,12 +209,18 @@ function QuestionBank({
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [endsAt, setEndsAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
+  const [misses, setMisses] = useState<string[]>(() => readMisses(set.id));
+  // The misses being redone, fixed when the student starts the redo so right answers stay on screen.
+  const [redo, setRedo] = useState<string[] | null>(null);
 
   const both =
     set.questions.some((q) => q.section === "rw") &&
     set.questions.some((q) => q.section === "math");
   const shown = set.questions.filter(
-    (q) => levels.includes(q.difficulty) && (section === "all" || q.section === section),
+    (q) =>
+      levels.includes(q.difficulty) &&
+      (section === "all" || q.section === section) &&
+      (!redo || redo.includes(q.id)),
   );
   const q = shown[Math.min(index, shown.length - 1)];
   const timeUp = !untimed && endsAt !== null && now >= endsAt;
@@ -207,7 +230,30 @@ function QuestionBank({
     const id = window.setInterval(() => setNow(Date.now()), 500);
     return () => window.clearInterval(id);
   }, [untimed, endsAt]);
-  useEffect(() => setIndex(0), [levels, section]);
+  useEffect(() => setIndex(0), [levels, section, redo]);
+
+  function check(question: ExamQuestion) {
+    setChecked((old) => ({ ...old, [question.id]: true }));
+    const ok = isCorrect(question, picked[question.id]);
+    setMisses((old) => {
+      const next = ok
+        ? old.filter((id) => id !== question.id)
+        : [...new Set([...old, question.id])];
+      saveMisses(set.id, next);
+      return next;
+    });
+  }
+
+  function toggleMisses() {
+    if (!redo) {
+      // Redo the misses from a clean slate.
+      const clear = <T,>(old: Record<string, T>) =>
+        Object.fromEntries(Object.entries(old).filter(([id]) => !misses.includes(id)));
+      setPicked(clear);
+      setChecked(clear);
+    }
+    setRedo(redo ? null : misses);
+  }
 
   const done = shown.filter((x) => checked[x.id]);
   const right = done.filter((x) => isCorrect(x, picked[x.id]));
@@ -266,6 +312,15 @@ function QuestionBank({
             </button>
           );
         })}
+        {(misses.length > 0 || redo) && (
+          <button
+            aria-pressed={Boolean(redo)}
+            className={`${redo ? "lab-button" : "lab-button-secondary"} px-3 py-1.5 text-xs`}
+            onClick={toggleMisses}
+          >
+            {redo ? "Show all questions" : `Redo my misses · ${misses.length}`}
+          </button>
+        )}
         {both &&
           (
             [
@@ -307,7 +362,7 @@ function QuestionBank({
             picked={picked[q.id]}
             checked={Boolean(checked[q.id])}
             onPick={(value) => setPicked((old) => ({ ...old, [q.id]: value }))}
-            onCheck={() => setChecked((old) => ({ ...old, [q.id]: true }))}
+            onCheck={() => check(q)}
             onMove={(step) => setIndex((i) => Math.max(0, Math.min(shown.length - 1, i + step)))}
           />
           {tutor && <Tutor key={`tutor-${q.id}`} q={q} answered={Boolean(checked[q.id])} />}

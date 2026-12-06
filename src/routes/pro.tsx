@@ -173,6 +173,8 @@ function ProPage() {
               "A weekly study plan built from your own results",
               "Ask the AI about any practice question and your answer",
               "Turn your own practice-test PDFs into digital exams or Question Rain",
+              "PDF Free mode: a question bank of your own PDF with Easy, Medium and Hard labels, timed or untimed, with an AI tutor beside each question",
+              "Redo only the PDF questions you missed",
               `${AI_MONTHLY_LIMIT} AI requests a month, shared across every AI tool`,
               "Past-paper strategy guides",
             ].map((f) => (
