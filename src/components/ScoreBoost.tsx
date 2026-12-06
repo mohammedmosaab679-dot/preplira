@@ -22,7 +22,11 @@ function readGoal(userId?: string): ScoreBoostGoal | null {
 /** Pro: a target score and test date, the gap from today's estimate, and the skills to fix first. */
 export function ScoreBoost({ userId }: { userId?: string | undefined }) {
   return (
-    <section className="lab-card mt-7 p-6" aria-labelledby="score-boost-title">
+    <section
+      id="score-boost"
+      className="lab-card mt-7 scroll-mt-28 p-6"
+      aria-labelledby="score-boost-title"
+    >
       <div className="flex items-center gap-3">
         <Target size={18} className="text-tomato" aria-hidden="true" />
         <h2 id="score-boost-title" className="font-display text-2xl">

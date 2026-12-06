@@ -162,6 +162,19 @@ function RootComponent() {
   // Remember a friend's invite (?ref=) so it can pay out after the first practice test.
   useEffect(() => rememberReferral(window.location.search), []);
 
+  // Menu links such as /mock-exam#module-two land on their section, also when it renders late.
+  const hash = useRouterState({ select: (state) => state.location.hash });
+  useEffect(() => {
+    if (!hash) return;
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      const target = document.getElementById(hash);
+      if (target || ++tries > 20) window.clearInterval(timer);
+      target?.scrollIntoView?.({ block: "start" });
+    }, 150);
+    return () => window.clearInterval(timer);
+  }, [hash, pathname]);
+
   useEffect(() => {
     // The public homepage should remain previewable even before Supabase is configured.
     // Auth turns on automatically once the VITE_SUPABASE_* variables are present.

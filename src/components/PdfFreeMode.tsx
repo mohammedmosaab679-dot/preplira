@@ -222,6 +222,10 @@ function QuestionBank({
       (section === "all" || q.section === section) &&
       (!redo || redo.includes(q.id)),
   );
+  // The questions the level and subject filters choose from: the misses while redoing them.
+  const pool = set.questions.filter(
+    (x) => (section === "all" || x.section === section) && (!redo || redo.includes(x.id)),
+  );
   const q = shown[Math.min(index, shown.length - 1)];
   const timeUp = !untimed && endsAt !== null && now >= endsAt;
 
@@ -252,6 +256,8 @@ function QuestionBank({
       setPicked(clear);
       setChecked(clear);
     }
+    // A redo starts from every level, so no miss is hidden by an earlier filter.
+    if (!redo) setLevels(LEVELS);
     setRedo(redo ? null : misses);
   }
 
@@ -296,7 +302,7 @@ function QuestionBank({
       <div className="mt-3 flex flex-wrap gap-2" aria-label="Filter by level">
         {LEVELS.map((level) => {
           const on = levels.includes(level);
-          const count = set.questions.filter((x) => x.difficulty === level).length;
+          const count = pool.filter((x) => x.difficulty === level).length;
           return (
             <button
               key={level}
@@ -318,7 +324,7 @@ function QuestionBank({
             className={`${redo ? "lab-button" : "lab-button-secondary"} px-3 py-1.5 text-xs`}
             onClick={toggleMisses}
           >
-            {redo ? "Show all questions" : `Redo my misses · ${misses.length}`}
+            {redo ? "Back to all questions" : `Redo my misses · ${misses.length}`}
           </button>
         )}
         {both &&
@@ -340,7 +346,23 @@ function QuestionBank({
           ))}
       </div>
       {!q ? (
-        <p className="mt-6 text-sm text-muted-foreground">No questions match this filter.</p>
+        <div className="mt-6 text-sm text-muted-foreground">
+          <p>
+            {pool.length
+              ? `None of these ${redo ? "misses" : "questions"} are at the levels you picked.`
+              : redo
+                ? "You have no misses left to redo in this subject."
+                : "No questions in this subject."}
+          </p>
+          {pool.length > 0 && (
+            <button
+              className="lab-button-secondary mt-3 px-3 py-1.5 text-xs"
+              onClick={() => setLevels(LEVELS)}
+            >
+              Show every level
+            </button>
+          )}
+        </div>
       ) : timeUp ? (
         <div className="teacher-panel mt-5">
           <h3 className="font-display text-xl">Time is up</h3>

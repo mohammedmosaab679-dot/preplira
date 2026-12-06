@@ -1,12 +1,22 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, BookOpen, ChevronDown, Crown, Menu, X } from "lucide-react";
 import {
-  AI_NAV_ITEMS,
-  PRIMARY_NAV_ITEMS,
-  QUESTION_BANK_NAV_ITEM,
-  competitiveDestination,
+  ArrowUpRight,
+  BookOpen,
+  ChevronDown,
+  Crown,
+  FileText,
+  Menu,
+  Sparkles,
+  X,
+} from "lucide-react";
+import {
+  AI_TOOL_ITEMS,
+  EXAM_NAV_ITEMS,
+  PREP_MENU_ITEMS,
+  navigationGroup,
   navigationSection,
+  type MenuItem,
 } from "@/lib/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { useAccountRole } from "@/hooks/use-account-role";
@@ -25,13 +35,17 @@ import { ThemeToggle } from "./ThemeToggle";
 import { SiteNotifications } from "./SiteNotifications";
 import { CompetitiveNavigation } from "./CompetitiveNavigation";
 
-type PrepDestination = (typeof PRIMARY_NAV_ITEMS)[number] | typeof QUESTION_BANK_NAV_ITEM;
+type MenuGroup = {
+  id: "prep" | "exams" | "ai";
+  label: string;
+  icon: typeof BookOpen;
+  items: readonly MenuItem[];
+};
 
-const prepLinks = [
-  ...PRIMARY_NAV_ITEMS.flatMap<PrepDestination>((item) =>
-    item.to === "/practice" ? [item, QUESTION_BANK_NAV_ITEM] : [item],
-  ),
-  ...AI_NAV_ITEMS,
+const MENU_GROUPS: readonly MenuGroup[] = [
+  { id: "prep", label: "Prep", icon: BookOpen, items: PREP_MENU_ITEMS },
+  { id: "exams", label: "Exam Center", icon: FileText, items: EXAM_NAV_ITEMS },
+  { id: "ai", label: "AI Tools", icon: Sparkles, items: AI_TOOL_ITEMS },
 ];
 
 const assistantDestinations = [
@@ -39,11 +53,20 @@ const assistantDestinations = [
   { to: "/english", label: "English" },
 ] as const;
 
-function activePrepLink(pathname: string, search: { view?: unknown; assistant?: unknown }) {
-  if (assistantDestinations.some(({ to }) => to === pathname) && search.assistant === true)
-    return "question-assistant";
-  if (pathname === "/practice" && search.view === "bank") return QUESTION_BANK_NAV_ITEM.to;
-  return navigationSection(pathname);
+/** The menu item for the current page: hash links never count as the current page. */
+function isCurrent(
+  item: MenuItem,
+  pathname: string,
+  search: { view?: unknown; assistant?: unknown },
+) {
+  if (item.hash) return false;
+  if (item.to === "/question-bank")
+    return pathname === "/question-bank" || (pathname === "/practice" && search.view === "bank");
+  if (item.to === "/practice") return pathname.startsWith("/practice") && search.view !== "bank";
+  if (item.to === "/dashboard") return pathname === "/dashboard" || pathname === "/revision";
+  if (item.to === "/english" || item.to === "/math")
+    return navigationSection(pathname) === item.to && search.assistant !== true;
+  return pathname === item.to;
 }
 
 export function LabNavigation({
@@ -54,59 +77,57 @@ export function LabNavigation({
   showQuestionAssistant?: boolean;
 }) {
   const { pathname, search } = useRouterState({ select: (s) => s.location });
-  const current = activePrepLink(pathname, search);
+  const group = navigationGroup(pathname, search);
   return (
     <nav aria-label="Mobile navigation" className="grid gap-1">
-      <details
-        className="prep-nav-section"
-        open={Boolean(current && !competitiveDestination(pathname))}
-      >
-        <summary>
-          <BookOpen size={17} aria-hidden="true" />
-          <span>Prep</span>
-          <ChevronDown size={14} aria-hidden="true" />
-        </summary>
-        {prepLinks.map((item) => (
-          <Link
-            key={item.to}
-            to={item.to}
-            onClick={onNavigate}
-            aria-current={current === item.to ? "page" : undefined}
-            className={"lab-mobile-destination " + (current === item.to ? "is-active" : "")}
-          >
-            <span>
-              <strong>{item.label}</strong>
-              <span>{item.description}</span>
-            </span>
-            <ArrowUpRight size={17} />
-          </Link>
-        ))}
-        {showQuestionAssistant && (
-          <details
-            open={current === "question-assistant"}
-            className="border-t border-line px-3 py-2"
-          >
-            <summary className="cursor-pointer py-2 text-sm font-semibold">
-              AI Question Assistant
-            </summary>
-            {assistantDestinations.map(({ to, label }) => (
+      {MENU_GROUPS.map((menu) => (
+        <details key={menu.id} className="prep-nav-section" open={group === menu.id}>
+          <summary>
+            <menu.icon size={17} aria-hidden="true" />
+            <span>{menu.label}</span>
+            <ChevronDown size={14} aria-hidden="true" />
+          </summary>
+          {menu.items.map((item) => {
+            const current = isCurrent(item, pathname, search);
+            return (
               <Link
-                key={to}
-                to={to}
-                search={{ assistant: true }}
+                key={item.label}
+                to={item.to}
+                {...(item.hash ? { hash: item.hash } : {})}
                 onClick={onNavigate}
-                aria-current={
-                  pathname === to && current === "question-assistant" ? "page" : undefined
-                }
-                className="lab-mobile-destination pl-4"
+                aria-current={current ? "page" : undefined}
+                className={"lab-mobile-destination " + (current ? "is-active" : "")}
               >
-                <strong>{label}</strong>
-                <ArrowUpRight size={17} aria-hidden="true" />
+                <span>
+                  <strong>{item.label}</strong>
+                  <span>{item.description}</span>
+                </span>
+                <ArrowUpRight size={17} />
               </Link>
-            ))}
-          </details>
-        )}
-      </details>
+            );
+          })}
+          {menu.id === "ai" && showQuestionAssistant && (
+            <details open={search.assistant === true} className="border-t border-line px-3 py-2">
+              <summary className="cursor-pointer py-2 text-sm font-semibold">
+                AI Question Assistant
+              </summary>
+              {assistantDestinations.map(({ to, label }) => (
+                <Link
+                  key={to}
+                  to={to}
+                  search={{ assistant: true }}
+                  onClick={onNavigate}
+                  aria-current={pathname === to && search.assistant === true ? "page" : undefined}
+                  className="lab-mobile-destination pl-4"
+                >
+                  <strong>{label}</strong>
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </Link>
+              ))}
+            </details>
+          )}
+        </details>
+      ))}
       <CompetitiveNavigation layout="section" onNavigate={onNavigate} />
       <Link
         to="/pro"
@@ -132,7 +153,7 @@ export function SiteHeader() {
   const showQuestionAssistant = role === "student";
   const [mobile, setMobile] = useState(false);
   const { pathname, search } = useRouterState({ select: (s) => s.location });
-  const current = activePrepLink(pathname, search);
+  const group = navigationGroup(pathname, search);
   const toggleRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     setMobile(false);
@@ -172,60 +193,59 @@ export function SiteHeader() {
           </Link>
         </div>
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className={`lab-primary-link inline-flex items-center gap-2${current && !competitiveDestination(pathname) ? " is-active" : ""}`}
+          {MENU_GROUPS.map((menu) => (
+            <DropdownMenu key={menu.id}>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className={`lab-primary-link inline-flex items-center gap-2${group === menu.id ? " is-active" : ""}`}
+                >
+                  <menu.icon size={17} aria-hidden="true" />
+                  {menu.label} <ChevronDown size={14} aria-hidden="true" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="start"
+                className="w-[min(22rem,calc(100vw-2rem))] border-line bg-paper p-1.5 text-ink"
               >
-                <BookOpen size={17} aria-hidden="true" />
-                Prep <ChevronDown size={14} aria-hidden="true" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="start"
-              className="w-[min(22rem,calc(100vw-2rem))] border-line bg-paper p-1.5 text-ink"
-            >
-              {prepLinks.map((item) => (
-                <DropdownMenuItem key={item.to} asChild>
-                  <Link
-                    to={item.to}
-                    aria-current={
-                      current === item.to || (pathname === item.to && item.to !== "/practice")
-                        ? "page"
-                        : undefined
-                    }
-                    className="flex-col items-start gap-1 px-3 py-2"
-                  >
-                    <strong>{item.label}</strong>
-                    <small className="text-muted-foreground">{item.description}</small>
-                  </Link>
-                </DropdownMenuItem>
-              ))}
-              {showQuestionAssistant && (
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger className="px-3 py-2 font-semibold">
-                    AI Question Assistant
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent className="min-w-40 border-line bg-paper text-ink">
-                    {assistantDestinations.map(({ to, label }) => (
-                      <DropdownMenuItem key={to} asChild>
-                        <Link
-                          to={to}
-                          search={{ assistant: true }}
-                          aria-current={
-                            pathname === to && current === "question-assistant" ? "page" : undefined
-                          }
-                        >
-                          {label}
-                        </Link>
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuSubContent>
-                </DropdownMenuSub>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
+                {menu.items.map((item) => (
+                  <DropdownMenuItem key={item.label} asChild>
+                    <Link
+                      to={item.to}
+                      {...(item.hash ? { hash: item.hash } : {})}
+                      aria-current={isCurrent(item, pathname, search) ? "page" : undefined}
+                      className="flex-col items-start gap-1 px-3 py-2"
+                    >
+                      <strong>{item.label}</strong>
+                      <small className="text-muted-foreground">{item.description}</small>
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+                {menu.id === "ai" && showQuestionAssistant && (
+                  <DropdownMenuSub>
+                    <DropdownMenuSubTrigger className="px-3 py-2 font-semibold">
+                      AI Question Assistant
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent className="min-w-40 border-line bg-paper text-ink">
+                      {assistantDestinations.map(({ to, label }) => (
+                        <DropdownMenuItem key={to} asChild>
+                          <Link
+                            to={to}
+                            search={{ assistant: true }}
+                            aria-current={
+                              pathname === to && search.assistant === true ? "page" : undefined
+                            }
+                          >
+                            {label}
+                          </Link>
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuSubContent>
+                  </DropdownMenuSub>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ))}
           <CompetitiveNavigation layout="menu" />
           <Link
             to="/pro"

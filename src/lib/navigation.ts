@@ -14,9 +14,9 @@ export const PRIMARY_NAV_ITEMS = [
   { label: "Math", to: "/math", description: "Math practice, Desmos, and resources" },
   { label: "Practice", to: "/practice", description: "Daily training and custom question sets" },
   {
-    label: "Exams",
-    to: "/real-exams",
-    description: "Free full-length and subject practice, plus Pro adaptive exams",
+    label: "Exam Center",
+    to: "/mock-exam",
+    description: "Every practice test and exam tool in one place",
   },
   {
     label: "Student Hub",
@@ -42,6 +42,80 @@ export const AI_NAV_ITEMS = [
     description: "Generate practice from a question you missed",
   },
 ] as const;
+
+export type MenuItem = { label: string; to: string; description: string; hash?: string };
+
+/** Exam Center menu: the page itself first, then each exam tool. */
+export const EXAM_NAV_ITEMS: readonly MenuItem[] = [
+  {
+    label: "Exam Center",
+    to: "/mock-exam",
+    description: "Start a test in one click, or pick any exam tool",
+  },
+  {
+    label: "Hard Module 2 simulator",
+    to: "/mock-exam",
+    hash: "module-two",
+    description: "Pro · train on the harder second module for 700+",
+  },
+  {
+    label: "PDF to exam",
+    to: "/mock-exam",
+    hash: "pdf-exam",
+    description: "Pro · turn your own PDF into a test, Question Rain or a question bank",
+  },
+  {
+    label: "Practice exams & papers",
+    to: "/real-exams",
+    description: "Browse every free full-length and subject test",
+  },
+  {
+    label: "December SAT forecast",
+    to: "/december-outlook",
+    description: "A free full-length test built from recent SAT patterns",
+  },
+  {
+    label: "Diagnostic",
+    to: "/diagnostic",
+    description: "A 10-question Reading and Writing check",
+  },
+  {
+    label: "Short timed test",
+    to: "/full-test",
+    description: "A shorter Reading and Writing test",
+  },
+];
+
+/** AI Tools menu. The AI Question Assistant is added by the header for student accounts. */
+export const AI_TOOL_ITEMS: readonly MenuItem[] = [
+  ...AI_NAV_ITEMS,
+  {
+    label: "Score Boost",
+    to: "/dashboard",
+    hash: "score-boost",
+    description: "Pro · your target score, test date and the skills to fix first",
+  },
+];
+
+/** Prep menu: learning and practice. */
+export const PREP_MENU_ITEMS: readonly MenuItem[] = [
+  { label: "Dashboard", to: "/dashboard", description: "Progress, study plan and revision" },
+  PRIMARY_NAV_ITEMS[1],
+  PRIMARY_NAV_ITEMS[3],
+  PRIMARY_NAV_ITEMS[2],
+  PRIMARY_NAV_ITEMS[4],
+  {
+    label: "Question Bank",
+    to: "/question-bank",
+    description: "English and Math banks with over 6,000 questions each",
+  },
+  {
+    label: "Learning library",
+    to: "/learn",
+    description: "All lessons, interactive rules and resources",
+  },
+  PRIMARY_NAV_ITEMS[6],
+];
 
 export const COMPETITIVE_NAV_ITEMS = [
   {
@@ -208,8 +282,22 @@ export function navigationSection(path: string) {
   if (
     ["/mock-exam", "/diagnostic", "/full-test", "/real-exams", "/december-outlook"].includes(path)
   )
-    return "/real-exams";
+    return "/mock-exam";
   if (path === "/english" || path === "/math" || path === "/vocab") return path;
   if (["/teacher", "/classroom", "/student"].includes(path)) return "/student";
   return "";
+}
+
+const AI_PATHS = ["/ai-chat", "/review-plan", "/mistake-lab"];
+
+/** Which top-bar menu a page belongs to. */
+export function navigationGroup(
+  path: string,
+  search: { assistant?: unknown; mode?: unknown; classGame?: unknown } = {},
+): "prep" | "exams" | "ai" | "competitive" | "" {
+  if (competitiveDestination(path, search)) return "competitive";
+  if (AI_PATHS.includes(path) || search.assistant === true) return "ai";
+  const section = navigationSection(path);
+  if (section === "/mock-exam") return "exams";
+  return section ? "prep" : "";
 }

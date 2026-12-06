@@ -8,6 +8,10 @@ import {
   FileText,
   Users,
   Sparkles,
+  Crown,
+  FileUp,
+  Mountain,
+  Target,
 } from "lucide-react";
 import { CompetitiveNavigation } from "./CompetitiveNavigation";
 import { AI_NAV_ITEMS } from "@/lib/navigation";
@@ -27,45 +31,71 @@ export function SiteSidebar() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { user } = useAuth();
   const { role } = useAccountRole(user);
-  const links = [
-    { to: "/dashboard", label: "My dashboard", icon: LayoutDashboard },
-    { to: "/learn", label: "Learning library", icon: BookOpen },
-    { to: "/english", label: "English Hub", icon: BookOpen },
-    { to: "/vocab", label: "Vocab", icon: BookOpen },
-    { to: "/math", label: "Math Hub", icon: PencilRuler },
-    { to: "/practice", label: "Daily practice", icon: PencilRuler },
-    { to: "/question-bank", label: "Question bank", icon: ListFilter },
-    { to: "/mock-exam", label: "Exam simulator · Free / Pro", icon: FileText },
-    { to: "/real-exams", label: "Practice exams & papers", icon: FileText },
-    { to: "/december-outlook", label: "December outlook · Free", icon: Sparkles },
+  const hub = role === "teacher";
+  const groups = [
     {
-      to: role === "teacher" ? "/teacher" : "/student",
-      label: role === "teacher" ? "Teachers Hub" : "Student Hub",
-      icon: role === "teacher" ? GraduationCap : Users,
+      label: "Prep",
+      links: [
+        { to: "/dashboard", label: "My dashboard", icon: LayoutDashboard },
+        { to: "/english", label: "English Hub", icon: BookOpen },
+        { to: "/math", label: "Math Hub", icon: PencilRuler },
+        { to: "/vocab", label: "Vocab", icon: BookOpen },
+        { to: "/practice", label: "Daily practice", icon: PencilRuler },
+        { to: "/question-bank", label: "Question bank", icon: ListFilter },
+        { to: "/learn", label: "Learning library", icon: BookOpen },
+        {
+          to: hub ? "/teacher" : "/student",
+          label: hub ? "Teachers Hub" : "Student Hub",
+          icon: hub ? GraduationCap : Users,
+        },
+      ],
     },
-    ...AI_NAV_ITEMS.map((item) => ({ ...item, icon: Sparkles })),
-    { to: "/pro", label: "Pro membership", icon: Sparkles },
-  ] as const;
+    {
+      label: "Exam Center",
+      links: [
+        { to: "/mock-exam", label: "Exam Center", icon: FileText },
+        { to: "/mock-exam", hash: "module-two", label: "Hard Module 2 · Pro", icon: Mountain },
+        { to: "/mock-exam", hash: "pdf-exam", label: "PDF to exam · Pro", icon: FileUp },
+        { to: "/real-exams", label: "Practice exams & papers", icon: FileText },
+        { to: "/december-outlook", label: "December forecast", icon: Sparkles },
+      ],
+    },
+    {
+      label: "AI Tools",
+      links: [
+        ...AI_NAV_ITEMS.map((item) => ({ to: item.to, label: item.label, icon: Sparkles })),
+        { to: "/dashboard", hash: "score-boost", label: "Score Boost · Pro", icon: Target },
+        { to: "/pro", label: "Pro membership", icon: Crown },
+      ],
+    },
+  ];
   return (
     <aside className="lab-global-sidebar">
       <details open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)}>
         <summary className="lab-eyebrow">Preplira · Sections</summary>
         <nav aria-label="Site sections" className="mt-4 grid gap-3">
           <CompetitiveNavigation layout="section" />
-          <div className="grid gap-1" role="group" aria-label="Prep">
-            <p className="lab-eyebrow px-2.5 text-muted-foreground">Prep</p>
-            {links.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                aria-current={pathname === item.to ? "page" : undefined}
-                className={pathname === item.to ? "is-active" : ""}
-              >
-                <item.icon size={16} />
-                <span>{item.label}</span>
-              </Link>
-            ))}
-          </div>
+          {groups.map((group) => (
+            <div key={group.label} className="grid gap-1" role="group" aria-label={group.label}>
+              <p className="lab-eyebrow px-2.5 text-muted-foreground">{group.label}</p>
+              {group.links.map((item) => {
+                const hash = "hash" in item ? item.hash : undefined;
+                const current = !hash && pathname === item.to;
+                return (
+                  <Link
+                    key={item.label}
+                    to={item.to}
+                    {...(hash ? { hash } : {})}
+                    aria-current={current ? "page" : undefined}
+                    className={current ? "is-active" : ""}
+                  >
+                    <item.icon size={16} />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
         <div className="mt-6 border-t border-line pt-5">
           <p className="font-display text-lg text-moss">

@@ -164,7 +164,7 @@ describe("App routing", () => {
     ).not.toBeInTheDocument();
     expect(
       within(screen.getByRole("navigation", { name: "Primary" })).getAllByRole("button"),
-    ).toHaveLength(2);
+    ).toHaveLength(4);
   });
   it("explains all four graphing strategies and resets independent practice between them", async () => {
     await renderAt("/learn?view=math");
@@ -237,8 +237,20 @@ describe("App routing", () => {
     fireEvent.keyDown(prep, { key: "Enter" });
     const prepMenu = within(await screen.findByRole("menu"));
     expect(prepMenu.queryByRole("menuitem", { name: "AI Question Assistant" })).toBeNull();
-    for (const label of ["English", "Math", "Vocab", "Exams", "AI Chatbot", "Question Bank"]) {
+    for (const label of ["English", "Math", "Vocab", "Question Bank"]) {
       expect(prepMenu.getByRole("menuitem", { name: new RegExp(`^${label}`) })).toBeVisible();
+    }
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+    fireEvent.keyDown(primary.getByRole("button", { name: "Exam Center" }), { key: "Enter" });
+    const exams = within(await screen.findByRole("menu"));
+    for (const label of ["Exam Center", "Hard Module 2", "PDF to exam", "Practice exams"]) {
+      expect(exams.getByRole("menuitem", { name: new RegExp(`^${label}`) })).toBeVisible();
+    }
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+    fireEvent.keyDown(primary.getByRole("button", { name: "AI Tools" }), { key: "Enter" });
+    const ai = within(await screen.findByRole("menu"));
+    for (const label of ["AI Chatbot", "Score Boost"]) {
+      expect(ai.getByRole("menuitem", { name: new RegExp(`^${label}`) })).toBeVisible();
     }
     fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
     fireEvent.keyDown(primary.getByRole("button", { name: "Competitive" }), { key: "Enter" });
@@ -262,7 +274,7 @@ describe("App routing", () => {
       "page",
     );
   });
-  it("opens the student-only Question Assistant from Prep", async () => {
+  it("opens the student-only Question Assistant from AI Tools", async () => {
     vi.spyOn(auth, "useAuth").mockReturnValue({
       user: { id: "student-test", user_metadata: {} } as NonNullable<
         ReturnType<typeof auth.useAuth>["user"]
@@ -277,7 +289,7 @@ describe("App routing", () => {
     });
     const { router } = await renderAt("/home");
     const prep = within(screen.getByRole("navigation", { name: "Primary" })).getByRole("button", {
-      name: "Prep",
+      name: "AI Tools",
     });
     fireEvent.keyDown(prep, { key: "Enter" });
     const assistant = within(await screen.findByRole("menu")).getByRole("menuitem", {

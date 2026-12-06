@@ -163,7 +163,7 @@ function Dashboard() {
             <>
               <StudyFocusShortcut />
               <StudyOverview />
-              {!loading && <ScoreBoost key={user?.id ?? "guest"} userId={user?.id} />}
+              {!loading && <ScoreBoost key={`boost-${user?.id ?? "guest"}`} userId={user?.id} />}
               {!loading && <SmartRedo key={user?.id ?? "guest"} userId={user?.id} />}
               <WeeklyBrief />
               <InviteFriends className="mt-7" />

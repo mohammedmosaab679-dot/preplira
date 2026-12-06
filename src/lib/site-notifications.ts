@@ -30,6 +30,13 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
+    id: "news-exam-center",
+    title: "A simpler menu: Prep, Exam Center, AI Tools",
+    body: "Every practice test and exam tool, Pro ones included, now lives in the Exam Center. The AI tools have their own menu.",
+    kind: "New",
+    to: "/mock-exam",
+  },
+  {
     id: "news-hard-module-two",
     title: "Hard Module 2 simulator",
     body: "Aiming for 700+? Practise only the harder second module, timed, in English or Math. Pro.",

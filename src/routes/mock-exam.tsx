@@ -60,6 +60,7 @@ import { pacingReplay } from "@/lib/exam-pacing";
 import { createDatedPracticeExam } from "@/lib/dated-practice-exam";
 import { PdfExamStudio } from "@/components/PdfExamStudio";
 import { ModuleTwoSimulator } from "@/components/ModuleTwoSimulator";
+import { ExamCenterShortcuts } from "@/components/ExamCenterShortcuts";
 import {
   TIMED_DATED_FORMS,
   DECEMBER_FORECAST_FORM,
@@ -428,8 +429,11 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
               )}
             </div>
           )}
+        {!selectedDated && <ExamCenterShortcuts />}
         {!selectedDated && (
-          <QuickStartExam key={userId ?? "guest"} userId={userId} onStart={startSession} />
+          <div id="quick-start" className="scroll-mt-28">
+            <QuickStartExam key={userId ?? "guest"} userId={userId} onStart={startSession} />
+          </div>
         )}
         {!selectedDated && <ModuleTwoSimulator onStart={startSession} />}
         {!selectedDated && <PdfExamStudio onStart={startSession} />}

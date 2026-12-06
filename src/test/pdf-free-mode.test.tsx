@@ -70,7 +70,7 @@ describe("PDF free mode", () => {
     expect(screen.getByText("Easy question one?")).toBeTruthy();
     expect(screen.getByText(/Question 1 of 1/)).toBeTruthy();
     expect(screen.getByText("Check answer")).toBeTruthy();
-    fireEvent.click(screen.getByText("Show all questions"));
+    fireEvent.click(screen.getByText("Back to all questions"));
     fireEvent.click(screen.getByText("Hard · 1"));
     fireEvent.click(screen.getByText("Easy · 1"));
 
