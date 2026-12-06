@@ -1,3 +1,6 @@
+import { mathDemandV18 } from "./v18-math-review";
+import { mathWordingV19 } from "./v19-wording";
+import { mathConceptV21, conceptSignatureV21, conceptSimilarityV21, selectionWordingV21 } from "./v21-math";
 import { V10_MATH } from "./v10-math";
 import { V11_MATH } from "./v11-math";
 import { V13_MATH } from "./v13-math";
@@ -288,9 +291,10 @@ export function realisticModuleV2(
   seed: number,
   stage: number,
   hard: boolean,
-  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 = 2,
+  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 = 2,
   /** v14 English: whether the first tests of a group also avoid the end of the group before. */
   carry = true,
+  mathPlan?: Difficulty[],
 ): ExamQuestion[] {
   if (!questions.length) return questions;
   const recent =
@@ -300,7 +304,7 @@ export function realisticModuleV2(
           seed,
           stage,
           hard,
-          version as 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20,
+          version as 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21,
           carry,
         )
       : undefined;
@@ -456,6 +460,17 @@ export function realisticModuleV2(
     });
   }
 
+  // Preserve the actual v20 slot labels, including legacy fallback choices.
+  let budget: Difficulty[] | undefined;
+  if (version >= 21 && stage >= 3) {
+    budget = [];
+    const baselinePrevious = stage === 4
+      ? realisticModuleV2(questions, [], seed, 3, false, 19).map(q => ({
+          ...mathWordingV19(mathDemandV18(q, false)), id: q.id.replace("realism-v19-", "realism-v20-"),
+        }))
+      : [];
+    realisticModuleV2(questions, baselinePrevious, seed, stage, hard, 20, carry, budget);
+  }
   if (v3)
     return shapeMathModule(
       seed,
@@ -468,6 +483,8 @@ export function realisticModuleV2(
       v6 ? 6 : v5 ? 5 : v4,
       version,
       recent,
+      budget,
+      mathPlan,
     );
   const pools = mathByDomain();
   const targets = [8, 8, 3, 3];
@@ -676,6 +693,20 @@ export function mathCatalogV19() {
 export function mathCatalogV20() {
   return mathCatalogV19();
 }
+let catalogV21: MathShape[][] | undefined;
+/** All v20 families remain available, under their existing delivered v18-review
+ * labels. In particular, a previously downgraded family remains selectable on a
+ * standard slot rather than disappearing behind its old catalog label.
+ */
+export function mathCatalogV21() {
+  return (catalogV21 ??= mathCatalogV20().map(shapes => shapes.map(shape => ({
+    ...shape,
+    difficulties: new Set([...shape.difficulties].map(level => {
+      const sample = shape.make(101, level, false);
+      return sample ? mathDemandV18(sample).difficulty : level;
+    })),
+  }))));
+}
 function withFamilies(catalog: MathShape[][], families: typeof V16_MATH) {
   const next = catalog.map((shapes) => [...shapes]);
   for (const f of families) {
@@ -772,7 +803,7 @@ function recentlyUsed(
   seed: number,
   stage: number,
   hard: boolean,
-  version: 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20,
+  version: 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21,
   carry: boolean,
 ): ReadonlyMap<string, number> {
   const paper = seed % 104729 === 0;
@@ -810,11 +841,16 @@ function recentlyUsed(
   }
   for (let other = cycle ? 1 : first; other < (cycle ? position : form); other++) {
     const otherSeed = !cycle && paper ? other * 104729 : other;
-    for (const q of [...build(otherSeed, one, true), ...build(otherSeed, one + 1, path)])
+    for (const q of [...build(otherSeed, one, true), ...build(otherSeed, one + 1, path)]) {
+      if (version >= 21 && stage >= 3) {
+        const delivered = selectionWordingV21(q, q.id.startsWith("realism-v21-4-") ? 4 : 3);
+        used.set("\u0000v21-words:" + JSON.stringify([...wordingOf(delivered.prompt)].sort()), other);
+      }
       used.set(
         stage < 2 ? q.id.split("-pick-").at(-1)! : mathShapeKey(q),
         cycle ? other : linkedTests + other - first + 1,
       );
+    }
   }
   // v18: where this test itself stands on the same scale, so a selector can tell how long ago
   // something was used. No question has this key.
@@ -881,12 +917,16 @@ function shapeMathModule(
   refined: boolean | 5 | 6 = false,
   version = 0,
   recent?: ReadonlyMap<string, number>,
+  budget?: Difficulty[],
+  capturePlan?: Difficulty[],
 ): ExamQuestion[] {
   const v8 = version >= 8;
   // v11 chooses structures by place in the cycle; the real seed still sets every number.
   const seed = version >= 11 ? mathCycle(realSeed) : realSeed;
   const catalog =
-    version >= 20
+    version >= 21
+      ? mathCatalogV21()
+      : version >= 20
       ? mathCatalogV20()
       : version >= 19
       ? mathCatalogV19()
@@ -912,6 +952,8 @@ function shapeMathModule(
                           ? mathCatalogV8()
                           : mathShapes(mathByDomain().flat(), refined);
   const usedShapes = new Set(previous.map(mathShapeKey));
+  const usedConcepts = new Set(previous.map(q => mathConceptV21(mathShapeKey(q))));
+  const conceptTexts = version >= 21 ? previous.map(q => conceptSignatureV21(selectionWordingV21(q, 3).prompt)) : [];
   const counts = MATH_COUNTS[moduleNumber];
   const domains = counts.flatMap((count, domain) => Array<number>(count).fill(domain)) as (
     0 | 1 | 2 | 3
@@ -926,6 +968,8 @@ function shapeMathModule(
     number
   >;
   const chosen: ExamQuestion[] = [];
+  const recentWords = version >= 21 && recent ? [...recent].filter(([key]) => key.startsWith("\u0000v21-words:"))
+    .map(([key, at]) => ({ words: new Set<string>(JSON.parse(key.slice(11))), at })) : [];
   const lastUsed = (shape: MathShape) =>
     !recent
       ? 0
@@ -961,7 +1005,7 @@ function shapeMathModule(
   };
   order.forEach(({ domain }, slot) => {
     // v8: fewer easy questions in Module 1, and typed answers no longer fall on the easy slots.
-    const difficulty: Difficulty =
+    const difficulty: Difficulty = budget?.[slot] ?? (
       version >= 18 && moduleNumber === 2 && hard && (slot === 10 || slot === 20)
         ? "advanced"
         : // v10 difficulty review: one additional hard slot on two of every five Module 1 forms.
@@ -970,7 +1014,7 @@ function shapeMathModule(
           ? "advanced"
           : v8 && moduleNumber === 1 && slot % 8 === 5
             ? "standard"
-            : difficultyFor(moduleNumber, hard, slot);
+            : difficultyFor(moduleNumber, hard, slot));
     const typedSlot = v8 ? (moduleNumber === 1 ? 2 : hard ? 3 : 1) : 1;
     // About a quarter typed answers: slots 1, 5, 9, 13, 17 and 21 ask for one; elsewhere a typed
     // question is accepted only while the module still has fewer than five.
@@ -1006,9 +1050,38 @@ function shapeMathModule(
             2,
           )
         : undefined;
+    const candidates = new Map<MathShape, ExamQuestion | undefined>();
+    const deliveredCandidates = new Map<MathShape, ExamQuestion | undefined>();
+    const deliveredRecencies = new Map<MathShape, number>();
+    const candidate = (shape: MathShape) => {
+      if (!candidates.has(shape)) {
+        const made = shape.make(mix(realSeed, stage, slot, hashText(shape.key)) % 100003, difficulty, typed);
+        candidates.set(shape, made && v8 ? mathPolish(made) : made);
+      }
+      return candidates.get(shape);
+    };
+    const deliveredCandidate = (shape: MathShape) => {
+      if (!deliveredCandidates.has(shape)) {
+        const q = candidate(shape);
+        deliveredCandidates.set(shape, q && selectionWordingV21(q, stage));
+      }
+      return deliveredCandidates.get(shape);
+    };
+    const wordRecency = (shape: MathShape) => {
+      if (!recentWords.length) return 0;
+      if (!deliveredRecencies.has(shape)) {
+        const q = deliveredCandidate(shape);
+        const words = q && wordingOf(q.prompt);
+        deliveredRecencies.set(shape, words ? recentWords.reduce((last, old) =>
+          Math.min(words.size, old.words.size) >= 0.75 * Math.max(words.size, old.words.size) &&
+          conceptSimilarityV21(words, old.words) >= 0.75 ? Math.max(last, old.at) : last, 0) : 0);
+      }
+      return deliveredRecencies.get(shape)!;
+    };
     const ranked = catalog[domain]!.filter(
       (shape) =>
         !usedShapes.has(shape.key) &&
+        (version < 21 || shape.difficulties.has(difficulty)) &&
         (version < 19 || !isModelFamily(shape) || modelHome(shape.key) === now || now === 0),
     )
       .map((shape) => ({
@@ -1034,20 +1107,32 @@ function shapeMathModule(
       (s: (typeof ranked)[number]) => !needFigure || s.figure,
       () => true,
     ];
-    // Last resort ignores the difficulty budget so a module is never short.
-    for (const [tier, relaxed, repeats] of [
-      ...tiers.map((t) => [t, false, false] as const),
-      [() => true, true, false] as const,
-      [() => true, true, true] as const,
+    // v21 exhausts concept-fresh candidates in the seeded ranking before falling
+    // back. Older versions keep their original difficulty-relaxing tiers; v21
+    // always requires the inherited delivered difficulty, even in the fallback.
+    for (const [tier, relaxed, repeats, conceptFallback] of [
+      ...(version >= 21 ? [
+        [(s: MathShape) => (!needFigure || s.figure) && s.difficulties.has(difficulty) && lastUsed(s) === 0 && wordRecency(s) === 0, false, false, false] as const,
+        [(s: MathShape) => s.difficulties.has(difficulty) && lastUsed(s) === 0 && wordRecency(s) === 0, false, false, false] as const,
+        [(s: MathShape) => (!needFigure || s.figure) && s.difficulties.has(difficulty) && lastUsed(s) === 0, false, false, false] as const,
+        [(s: MathShape) => s.difficulties.has(difficulty) && lastUsed(s) === 0, false, false, false] as const,
+        [(s: MathShape) => (!needFigure || s.figure) && s.difficulties.has(difficulty), false, false, false] as const,
+        [(s: MathShape) => s.difficulties.has(difficulty), false, false, false] as const,
+        [(s: MathShape) => s.difficulties.has(difficulty), true, false, false] as const,
+      ] : []),
+      ...tiers.map((t) => [t, false, false, true] as const),
+      [() => true, true, false, true] as const,
+      [() => true, true, true, true] as const,
     ]) {
       let picked: ExamQuestion | undefined;
-      for (const shape of ranked.filter(tier)) {
-        const made = shape.make(
-          mix(realSeed, stage, slot, hashText(shape.key)) % 100003,
-          difficulty,
-          typed,
-        );
-        const q = made && v8 ? mathPolish(made) : made;
+      for (const shape of ranked) {
+        if (!tier(shape)) continue;
+        if (version >= 21 && !conceptFallback && usedConcepts.has(mathConceptV21(shape.key))) continue;
+        const q = candidate(shape);
+        const delivered = version >= 21 && q ? deliveredCandidate(shape) : undefined;
+        const signature = delivered ? conceptSignatureV21(delivered.prompt) : undefined;
+        if (version >= 21 && q && (delivered?.difficulty !== difficulty || !shape.difficulties.has(difficulty))) continue;
+        if (!conceptFallback && signature && conceptTexts.some(s => conceptSimilarityV21(s, signature) >= 0.5)) continue;
         if (
           q &&
           mathFits(q) &&
@@ -1061,11 +1146,16 @@ function shapeMathModule(
         ) {
           picked = q;
           usedShapes.add(shape.key);
+          if (version >= 21) {
+            usedConcepts.add(mathConceptV21(shape.key));
+            if (signature) conceptTexts.push(signature);
+          }
           if (isModel(shape)) modelsLeft--;
           break;
         }
       }
       if (picked) {
+        if (capturePlan) capturePlan[slot] = mathDemandV18(picked, stage === 4).difficulty;
         rules.take(picked);
         if (needFigure && rendersDiagram(picked)) figuresLeft[domain]!--;
         chosen.push(picked);
