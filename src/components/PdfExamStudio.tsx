@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { CloudRain, FileUp, Play, Trash2 } from "lucide-react";
+import { CloudRain, FileUp, Play, SlidersHorizontal, Trash2 } from "lucide-react";
 import { ProFeatureGate } from "./ProFeatureGate";
 import { ExamFigureView } from "./ExamFigureView";
+import { Passage, PdfFreeMode } from "./PdfFreeMode";
 import { extractPdfQuestions } from "@/lib/ai-coach.functions";
 import { isCorrect, type ExamQuestion } from "@/lib/exam-bank";
 import type { ExamState } from "@/lib/exam-engine";
@@ -134,6 +135,7 @@ function Studio({ onStart }: { onStart: (exam: ExamState) => void }) {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState("");
   const [rain, setRain] = useState<PdfQuestionSet | null>(null);
+  const [free, setFree] = useState<PdfQuestionSet | null>(null);
 
   useEffect(() => {
     void store("readonly", (s) => s.getAll())
@@ -216,6 +218,7 @@ function Studio({ onStart }: { onStart: (exam: ExamState) => void }) {
   }
 
   if (rain) return <PdfQuestionRain set={rain} onExit={() => setRain(null)} />;
+  if (free) return <PdfFreeMode set={free} onStart={onStart} onExit={() => setFree(null)} />;
 
   return (
     <div className="mt-5">
@@ -285,6 +288,7 @@ function Studio({ onStart }: { onStart: (exam: ExamState) => void }) {
               set={set}
               onStart={onStart}
               onRain={setRain}
+              onFree={setFree}
               onRemove={(id) => void remove(id)}
             />
           ))}
@@ -298,11 +302,13 @@ function SetCard({
   set,
   onStart,
   onRain,
+  onFree,
   onRemove,
 }: {
   set: PdfQuestionSet;
   onStart: (exam: ExamState) => void;
   onRain: (set: PdfQuestionSet) => void;
+  onFree: (set: PdfQuestionSet) => void;
   onRemove: (id: string) => void;
 }) {
   const rw = set.questions.filter((q) => q.section === "rw").length;
@@ -350,27 +356,50 @@ function SetCard({
           ))}
         </div>
       )}
-      <div className="mt-4 flex flex-wrap gap-2">
-        {exam ? (
-          <button className="lab-button" onClick={() => onStart(createPdfExam(chosen) ?? exam)}>
-            <Play size={14} />
-            Digital exam
+      <ul className="mt-4 grid gap-3">
+        <li>
+          {exam ? (
+            <button className="lab-button" onClick={() => onStart(createPdfExam(chosen) ?? exam)}>
+              <Play size={14} />
+              Digital exam
+            </button>
+          ) : (
+            <span className="text-xs text-muted-foreground">Too few questions for modules.</span>
+          )}
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">
+            A timed digital SAT: Module 1, then Module 2, with the review screen and a score at the
+            end.
+          </p>
+        </li>
+        <li>
+          <button className="lab-button-secondary" onClick={() => onRain(chosen)}>
+            <CloudRain size={14} />
+            Question Rain
           </button>
-        ) : (
-          <span className="text-xs text-muted-foreground">Too few questions for modules.</span>
-        )}
-        <button className="lab-button-secondary" onClick={() => onRain(chosen)}>
-          <CloudRain size={14} />
-          Question Rain
-        </button>
-        <button
-          className="lab-button-secondary"
-          aria-label={`Delete ${set.title}`}
-          onClick={() => onRemove(set.id)}
-        >
-          <Trash2 size={14} />
-        </button>
-      </div>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">
+            One question at a time against the clock. Answer right and the next one gets harder.
+          </p>
+        </li>
+        <li>
+          <button className="lab-button-secondary" onClick={() => onFree(chosen)}>
+            <SlidersHorizontal size={14} />
+            Free mode (custom)
+          </button>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">
+            Your choice of layout: a question bank with Easy, Medium and Hard labels you can filter
+            (for example only Hard), or Module 1 and Module 2. Timed or untimed, with an optional AI
+            tutor.
+          </p>
+        </li>
+      </ul>
+      <button
+        className="mt-4 self-start text-xs text-muted-foreground underline"
+        aria-label={`Delete ${set.title}`}
+        onClick={() => onRemove(set.id)}
+      >
+        <Trash2 size={12} className="mr-1 inline" />
+        Delete
+      </button>
     </li>
   );
 }
@@ -378,24 +407,6 @@ function SetCard({
 function clock(seconds: number) {
   const s = Math.max(0, Math.ceil(seconds));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-}
-
-function Passage({ q }: { q: ExamQuestion }) {
-  if (!q.passage) return null;
-  const at = q.underlinedText ? q.passage.indexOf(q.underlinedText) : -1;
-  return (
-    <p className="whitespace-pre-line text-[15px] leading-7">
-      {at < 0 ? (
-        q.passage
-      ) : (
-        <>
-          {q.passage.slice(0, at)}
-          <u>{q.underlinedText}</u>
-          {q.passage.slice(at + q.underlinedText!.length)}
-        </>
-      )}
-    </p>
-  );
 }
 
 type RainAnswer = { q: ExamQuestion; picked: string; ok: boolean };

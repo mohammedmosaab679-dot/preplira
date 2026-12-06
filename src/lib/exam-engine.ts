@@ -93,6 +93,8 @@ export type ExamState = {
   privatePaper?: string;
   /** Seconds per stage for an imported PDF exam, whose modules can be shorter than official. */
   stageSeconds?: Record<string, number>;
+  /** The student chose to practise without a clock: modules never end on time and the break is skipped. */
+  untimed?: true;
   catalogForm?: number;
   datedForm?: DatedFormId;
   benchmarkWeek?: string;

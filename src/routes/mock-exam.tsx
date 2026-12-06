@@ -151,6 +151,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
   const [style, setStyle] = useState<ExamStyle>(Route.useSearch().style ?? "standard");
   const [paper, setPaper] = useState(freePaper(Route.useSearch().paper));
   const [archive, setArchive] = useState<ExamState[]>([]);
+  const [untimed, setUntimed] = useState(false);
   const resumable = resume && resumeWithPacketText(resume);
   useEffect(() => {
     if (!exam) {
@@ -243,7 +244,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
     setStarting(true);
     setStartError("");
     try {
-      startSession(
+      const chosen =
         style === "adaptive"
           ? markForSolidGeometry(
               hasPro
@@ -254,8 +255,8 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
             )
           : style === "fresh"
             ? createFreshExam(paper)
-            : markForSolidGeometry(createFreeExam(mode, paper)),
-      );
+            : markForSolidGeometry(createFreeExam(mode, paper));
+      startSession(untimed ? { ...chosen, untimed: true } : chosen);
     } catch {
       setStartError(
         "An active Pro membership and a working connection are required to start this exam.",
@@ -273,8 +274,10 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
     setNow(Date.now());
   }, []);
   useEffect(() => {
-    if (exam && exam.stage < 5 && now >= exam.deadline && now > 0) advance();
-  }, [exam?.stage, exam?.deadline, now, advance]);
+    if (!exam || exam.stage >= 5) return;
+    // An untimed sitting never ends a module on the clock, and it skips the break.
+    if (exam.untimed ? exam.stage === 2 : now >= exam.deadline && now > 0) advance();
+  }, [exam?.stage, exam?.deadline, exam?.untimed, now, advance]);
   useEffect(() => {
     if (!exam || exam.stage !== 5 || scoreSaved) return;
     setScoreSaved(true);
@@ -576,9 +579,8 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
                   </div>
                   <div className="mt-7 grid grid-cols-2 gap-4 text-xs text-muted-foreground">
                     {[
-                      style === "adaptive"
-                        ? "Timed, adaptive modules"
-                        : "Timed modules · hard Module 2",
+                      (untimed ? "Untimed" : "Timed") +
+                        (style === "adaptive" ? ", adaptive modules" : " modules · hard Module 2"),
                       "Flag and eliminate answers",
                       "Desmos + formula reference",
                       "Autosaved answers and notes",
@@ -591,13 +593,39 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
                       </span>
                     ))}
                   </div>
+                  <div className="mt-7" role="radiogroup" aria-label="Timing">
+                    <div className="flex flex-wrap gap-2">
+                      {(
+                        [
+                          [false, "Timed"],
+                          [true, "Untimed"],
+                        ] as const
+                      ).map(([value, label]) => (
+                        <button
+                          key={label}
+                          role="radio"
+                          aria-checked={untimed === value}
+                          className={`${untimed === value ? "lab-button" : "lab-button-secondary"} px-3 py-1.5 text-xs`}
+                          onClick={() => setUntimed(value)}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="mt-2 text-xs leading-6 text-muted-foreground">
+                      {untimed
+                        ? "No clock: take as long as you need on each module and submit it when you are ready. The break is skipped. Good for learning, but your pace will not match test day."
+                        : "Real SAT timing: each module ends when its time runs out, with a 10-minute break between sections."}
+                    </p>
+                  </div>
                   <div className="mt-8 border-t border-line pt-6">
                     <button
                       disabled={starting}
                       onClick={() => void start()}
                       className="lab-button bg-tomato disabled:opacity-40"
                     >
-                      Start {mode === "full" ? "full SAT" : mode === "rw" ? "R&W" : "Math"} mock
+                      Start {untimed ? "untimed " : ""}
+                      {mode === "full" ? "full SAT" : mode === "rw" ? "R&W" : "Math"} mock
                       <ArrowRight size={15} />
                     </button>
                     <p className="mt-3 text-xs leading-6 text-muted-foreground">
@@ -983,7 +1011,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
       key={exam.startedAt}
       exam={exam}
       index={index}
-      remaining={left}
+      remaining={exam.untimed ? null : left}
       onChange={(edit) => setExam((old) => (old ? edit(old) : old))}
       onNavigate={(next) => {
         setIndex(next);

@@ -320,7 +320,7 @@ function sectionModules(set: PdfQuestionSet, section: "rw" | "math") {
 }
 
 /** Official seconds per question, so a shorter PDF gets proportionally less time. */
-const SECONDS_PER_QUESTION = { rw: 1920 / 27, math: 2100 / 22 };
+export const SECONDS_PER_QUESTION = { rw: 1920 / 27, math: 2100 / 22 };
 
 /** Builds the Module 1 / Module 2 digital exam. Each section needs at least two questions. */
 export function createPdfExam(set: PdfQuestionSet, now = Date.now()): ExamState | null {
@@ -399,4 +399,19 @@ export function nextRainQuestion(
     (last && q.skill === last.skill ? 2 : 0) +
     (last && q.section === last.section && left.some((o) => o.section !== last.section) ? 1 : 0);
   return left.reduce((best, q) => (score(q) < score(best) ? q : best));
+}
+
+/** Free mode labels a question's level the way students read it. */
+export const LEVEL_LABEL: Record<Difficulty, string> = {
+  foundation: "Easy",
+  standard: "Medium",
+  advanced: "Hard",
+};
+
+/** Seconds a free-mode question bank gets at SAT pace for its questions. */
+export function bankSeconds(questions: ExamQuestion[]) {
+  return Math.max(
+    60,
+    Math.round(questions.reduce((sum, q) => sum + SECONDS_PER_QUESTION[q.section], 0)),
+  );
 }
