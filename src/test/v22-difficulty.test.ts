@@ -12,7 +12,7 @@ import { V22_ENGLISH } from "@/lib/v22-english";
 
 describe("v22 difficulty review", () => {
   it("reviews all 134 new English rows without changing the rotation tiers", () => {
-    // The hard, hard2 and literary groups came after this review; Codex reviews them next.
+    // These original rows retain their source tiers; the later supply is reviewed in place below.
     const reviewed = V22_ENGLISH.filter((q) => !/^v22-(hard2?|literary)-/.test(q.id));
     const original = JSON.stringify(reviewed);
     const delivered = reviewed.map(difficultyV22);
@@ -25,6 +25,30 @@ describe("v22 difficulty review", () => {
     for (let i = 0; i < delivered.length; i++) {
       expect({ ...delivered[i], difficulty: reviewed[i]!.difficulty }).toEqual(reviewed[i]);
     }
+  });
+
+  it("records the applied review and held supply groups for all 132 later English rows", () => {
+    // Words, transitions and boundaries await replacement supply: the complete demotion
+    // proposal breached the variety lock. Their proposed advanced levels remain for now.
+    const groups = [
+      [/^v22-hard-/, 36, 36],
+      [/^v22-hard2-/, 64, 51],
+      [/^v22-literary-/, 32, 12],
+    ] as const;
+    for (const [prefix, count, advanced] of groups) {
+      const rows = V22_ENGLISH.filter((q) => prefix.test(q.id));
+      expect(rows).toHaveLength(count);
+      expect(rows.filter((q) => q.difficulty === "advanced")).toHaveLength(advanced);
+      expect(rows.filter((q) => q.difficulty === "standard")).toHaveLength(count - advanced);
+      for (const q of rows) expect(difficultyV22(q)).toBe(q);
+    }
+    // One modifier attachment is standard; population substitution requires a causal inference.
+    expect(V22_ENGLISH.find((q) => q.id === "v22-hard2-form-28")?.difficulty).toBe("standard");
+    expect(V22_ENGLISH.find((q) => q.id === "v22-hard-words-33")?.difficulty).toBe("advanced");
+    // The absent child rules out removal, then fewer discards imply the potter's changed judgment.
+    expect(V22_ENGLISH.find((q) => q.id === "v22-literary-inference-24")?.difficulty).toBe(
+      "advanced",
+    );
   });
 
   it("matches complete source ids and generated families and is idempotent", () => {
@@ -74,6 +98,18 @@ describe("v22 difficulty review", () => {
     }
     return questions;
   };
+  it.each([1, 7, 30])(
+    "calibrates the easier Math M2 (seed=%s)",
+    (seed) => {
+      const module = sitting(false, seed).slice(-22);
+      expect(module).toHaveLength(22);
+      expect(module.every((q) => q.section === "math")).toBe(true);
+      expect(module.filter((q) => q.difficulty === "foundation")).toHaveLength(11);
+      expect(module.filter((q) => q.difficulty === "standard")).toHaveLength(10);
+      expect(module.filter((q) => q.difficulty === "advanced")).toHaveLength(1);
+    },
+    900000,
+  );
   it.each([
     [true, 1],
     [true, 24],

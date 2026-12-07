@@ -481,6 +481,13 @@ export function realisticModuleV2(
         }))
       : [];
     realisticModuleV2(questions, baselinePrevious, seed, stage, hard, 20, carry, budget);
+    if (version >= 22 && stage === 4 && !hard) {
+      // Lower-route calibration: request 11 foundation, 10 standard and one advanced item.
+      // Interleave the requests across the domain walk; the existing final sort orders delivery.
+      budget = Array.from({ length: 22 }, (_, slot) =>
+        slot === 21 ? "advanced" : slot % 4 < 2 ? "foundation" : "standard",
+      );
+    }
   }
   if (v3)
     return shapeMathModule(

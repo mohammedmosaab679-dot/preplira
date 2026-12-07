@@ -325,7 +325,7 @@ const rows: V8Row[] = [
   ],
   [
     "form",
-    "a",
+    "s",
     "The Merrow Valley lies downstream from a copper mine that operated from 1910 to 1955, and residents have long worried about the soil in their gardens. Having analyzed more than two thousand soil samples collected from the valley’s farms and gardens over three years, ___ that copper levels were highest not near the mine but along the river’s old flood channels.",
     CONVENTIONS,
     "the researchers concluded",
@@ -336,7 +336,7 @@ const rows: V8Row[] = [
   ],
   [
     "form",
-    "a",
+    "s",
     "When the sculptor Rhea Okonjo shipped her six bronze figures from Lagos to the Teatro Gallery in Lisbon for a 2021 exhibition, the wooden crates arrived split and water-stained after a storm at sea. The gallery’s staff opened them with some dread, but ___ contents proved to be unharmed, protected by the thick wool wrapping that Okonjo had insisted on.",
     CONVENTIONS,
     "their",
@@ -358,7 +358,7 @@ const rows: V8Row[] = [
   ],
   [
     "form",
-    "a",
+    "s",
     "Astronomer Lidia Moreno first spotted the faint comet now named for her in 1996, using a small telescope at a public observatory. By the time the Corvo Observatory’s large new telescope began operating in 2009, Moreno ___ the comet’s orbit for more than a decade, and her records allowed the new instrument to find it on its first night.",
     CONVENTIONS,
     "had been tracking",
@@ -380,7 +380,7 @@ const rows: V8Row[] = [
   ],
   [
     "form",
-    "a",
+    "s",
     "Founded in 1794 in the Bohemian town of Kamenice, the Kamen Glassworks is one of the oldest factories of its kind still operating in Europe. Remarkably, the company continues to fire much of its glass in the brick furnaces that ___ founders built more than two centuries ago, though the furnaces now burn natural gas instead of wood.",
     CONVENTIONS,
     "its",
@@ -391,7 +391,7 @@ const rows: V8Row[] = [
   ],
   [
     "form",
-    "a",
+    "s",
     "The merchant Arno Vell traded wool between Bruges and Venice in the 1420s, and for centuries his surviving letters were assumed to be routine accounts. Written in a private cipher that took scholars nearly a century to break, ___ that he was also reporting on Venetian naval movements to a patron in Flanders.",
     CONVENTIONS,
     "the letters of Arno Vell reveal",
@@ -402,7 +402,7 @@ const rows: V8Row[] = [
   ],
   [
     "form",
-    "a",
+    "s",
     "Coffee farming in the Ormo highlands boomed during the early 1920s, when rainfall was reliable and prices high. Between 1928 and 1934, however, a sharp drop in rainfall and the spread of a fungal blight ___ the highlands’ harvest by more than half, a loss from which many family farms never recovered.",
     CONVENTIONS,
     "reduced",
@@ -435,7 +435,7 @@ const rows: V8Row[] = [
   ],
   [
     "form",
-    "a",
+    "s",
     "Most of the nineteenth-century novels in the Pell Library were printed in Edinburgh or London by large commercial firms. Unlike those novels, ___ on a hand press in the author’s own kitchen in the village of Durn, which may explain why fewer than forty copies are known to survive. Collectors now pay more for one of them than for a first edition of any rival novel.",
     CONVENTIONS,
     "Ida Varn’s 1868 novel was printed",
@@ -468,7 +468,7 @@ const rows: V8Row[] = [
   ],
   [
     "form",
-    "a",
+    "s",
     "Ethnographer Lio Pasquale spent two years in the hill villages of Merano recording songs sung at the olive harvest. She focused on the oldest weavers in each village, the women ___ she believed had preserved the songs most faithfully, and she recorded each of them on three separate occasions to check for changes.",
     CONVENTIONS,
     "who",
@@ -479,7 +479,7 @@ const rows: V8Row[] = [
   ],
   [
     "form",
-    "a",
+    "s",
     "When the town of Vellar voted in 2020 to rename its central square, both the mayor and the council debated the choice for months. In the end, neither the mayor nor the council members wanted ___ names attached to the decision, so the ballot listed it simply as a “citizens’ proposal.”",
     CONVENTIONS,
     "their",
@@ -490,7 +490,7 @@ const rows: V8Row[] = [
   ],
   [
     "form",
-    "a",
+    "s",
     "The Halvik Dam was built in 1938 with a plain concrete mix that cracked badly in freezing weather, and by 1965 its spillway had to be torn down and rebuilt. Engineers now estimate that if the builders ___ an air-entrained concrete, which was known but rarely used at the time, the original spillway would still be in service today.",
     CONVENTIONS,
     "had chosen",
@@ -512,7 +512,7 @@ const rows: V8Row[] = [
   ],
   [
     "form",
-    "a",
+    "s",
     "As glaciers in the Lhoso Range retreat, meltwater pools behind loose ridges of rock that can burst without warning. According to satellite surveys published by the Kathal Institute, the number of these glacial lakes ___ by nearly forty percent between 1990 and 2020, and several now threaten villages in the valleys below.",
     CONVENTIONS,
     "grew",
@@ -523,7 +523,7 @@ const rows: V8Row[] = [
   ],
   [
     "form",
-    "a",
+    "s",
     "Few recordings of the Kessler violin sonatas existed before the 1960s, and most critics considered the works unplayable. The violinist Elsa Brandt, ___ recordings of all six sonatas appeared in 1964, changed that view almost overnight, and her interpretations remain the standard against which later performers are measured. Critics credit her with returning the sonatas to the concert hall.",
     CONVENTIONS,
     "whose",
@@ -535,7 +535,7 @@ const rows: V8Row[] = [
 
   [
     "form",
-    "a",
+    "s",
     "Before the Orsk Canal opened in 1846, grain moved between the region’s two largest lakes on ox carts, a trip of four days. A series of petitions from the valley’s mill owners, each signed by dozens of workers and merchants, ___ the provincial assembly to fund the canal in 1839, after two earlier proposals had been voted down.",
     CONVENTIONS,
     "finally persuaded",

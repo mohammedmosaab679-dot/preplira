@@ -22,7 +22,7 @@ const rows: V8Row[] = [
   // ---------- structure (16) ----------
   [
     "structure",
-    "a",
+    "s",
     "Mrs. Hartwell received her son's letter on a Tuesday, and, recognizing the hand at once, placed it unopened upon the mantelpiece, between the clock and the china shepherdess. For three days she dusted around it with great care, and when the vicar called on Thursday she turned the conversation twice toward the weather lest his eye should fall upon it. On Friday evening, the household being abed, she broke the seal. The letter was short; it spoke of debts, of a friend's unkindness, and of a sum that would set all right. Mrs. Hartwell read it through twice. Then she sat down at her desk and wrote, by a single candle, four close pages about the garden, the new curate, and the roses he had planted as a boy, enclosing the sum on the last.",
     OVERALL,
     "It traces a mother's long delay over her son's letter, then shows her meeting his curt request for money with a warm reply that grants it without remarking on it.",
@@ -66,7 +66,7 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "Fifty-three years after he had left it, Mr. Varga returned to the village where he was born. The bus stopped where the well had been; the well was gone, and so was the chestnut tree beside it, and the road that had been dust was now smooth and black. He asked a young woman at the café for the house of the Varga family, near the church, with blue shutters. She thought for a moment and then, politely, pointed him toward a low glass building at the end of the street, with a sign advertising fresh bread and phone cards. Mr. Varga thanked her. He bought a bottle of water there, and on his way out he stood for a long moment in the aisle where, by his reckoning, the kitchen table had been.",
     fn("final"),
     "It shows that Mr. Varga quietly locates and honors a remembered place inside the very building that has replaced it, despite the changes the text has catalogued.",
@@ -110,7 +110,7 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "In thirty years Mr. Thrale had not missed a single day at the grammar school of Upper Wexley, and he spoke of this record, at the smallest provocation, as the foundation of the school's good name. It was therefore a cruelty of fortune that on the morning of the inspector's visit he woke with a fever that would not let him rise. His pupils, finding no master, arranged themselves in their usual places, chose the eldest boy to read the lesson, and recited their declensions without a single error. The inspector, arriving at ten, observed for an hour and wrote that he had seldom seen a school so well governed. When the report was read to Mr. Thrale in his sickbed, he could not decide whether he had received the highest compliment of his life or the gravest injury.",
     OVERALL,
     "It establishes a teacher's pride in his constant presence, recounts an event in which his pupils succeed without him, and ends with his uncertainty about what that success implies.",
@@ -132,7 +132,7 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "The witness was a farmer from the hill country, and he answered the prosecutor's questions slowly, as if each one were a stone he had to lift. Amira, interpreting, kept pace with him. Then, asked why he had not reported the fire sooner, he said a sentence she had heard only once before, from her own grandmother: When the goat is already in the well, you do not argue about the rope. There was no English saying that matched it, and she had perhaps a second to choose. She rendered it word for word. Someone in the gallery laughed, and then several people did, and the judge called for order. The farmer looked from face to face, puzzled, and Amira saw that he had not been joking at all.",
     PURPOSE,
     "To depict an interpreter's split-second choice in rendering a saying and the unintended effect that choice has on how a witness is received.",
@@ -143,7 +143,7 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "Until I was nine I believed that the water tower in Coldridge was the tallest thing in the world. My father, who had seen cities, did nothing to correct me, and I took his silence for agreement. Then the school took us by bus to the capital, and I stood on a corner with my head tipped back so far that my cap fell off, looking at a building whose top I could not see. The other children were thrilled. I was not disappointed, exactly; I was offended on the tower's behalf, as if the city had been showing off. When we got home that night, I walked the long way around so that I would pass the tower, and I remember thinking that at least it had never pretended to be anything else.",
     OVERALL,
     "The narrator recalls a childhood belief, describes the experience that disproved it, and then reports a reaction that kept the old attachment rather than abandoning it.",
@@ -176,7 +176,7 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     "At five in the morning the number 9 bus carries the city's first shift: a baker with flour still in the creases of his knuckles, two nurses asleep against each other, a woman in a hotel uniform reading the same paperback she has been reading since autumn. They do not speak. The driver knows them all. He knows the baker gets off at Fourth and that the nurses will miss their stop unless he calls it loudly; he slows at the corner of Lime Street because the woman in the uniform reads until the last possible second. He has done this for nine years. When he retires in June, there will be a card in the depot signed by forty drivers, and not one of these passengers will know his name.",
     OVERALL,
     "It portrays the passengers of an early bus, shifts to the driver's close knowledge of their habits, and closes by noting that his attention is not returned.",
@@ -200,7 +200,7 @@ const rows: V8Row[] = [
   // ---------- central (8) ----------
   [
     "central",
-    "a",
+    "s",
     "For six weeks Tomas worked on the gold watch every night after the shop had closed. Master Hollub had laid it on his bench without explanation, its mainspring broken and two of its wheels worn nearly smooth, and Tomas had understood that it was a test. He cut new wheels by hand, rejecting nine before he was satisfied with the tenth, and when at last the watch ran, he listened to it for an hour before he dared to carry it to the front of the shop. Master Hollub held it to his ear, checked it against the shop's regulator, and nodded once. Then he handed it back. Good, he said. Now take it apart again, and tell me why every piece is where it is.",
     MAIN,
     "Master Hollub treats the working watch as only half of the test, valuing his apprentice's grasp of the mechanism as much as the successful repair itself.",
@@ -222,7 +222,7 @@ const rows: V8Row[] = [
   ],
   [
     "central",
-    "a",
+    "s",
     "Harjit came home from the agricultural college in May with a folder of soil tests and a plan. The east field, he explained at dinner, was exhausted by forty years of wheat; it should go to lentils for two seasons, and the numbers showed why. His father listened without interrupting, turning the pages of the folder slowly, and when Harjit finished he asked only how much the lentil seed would cost. He said nothing more about it that week, and Harjit decided the plan had been rejected. But in October, when they went out together to plant, his father stopped at a row of stakes he had driven across the middle of the east field. Lentils on that side, he said, pointing. Wheat on this one. Then we will see.",
     MAIN,
     "Harjit's father responds to his son's plan neither by adopting nor by dismissing it, but by arranging a cautious comparison that will let the field decide.",
@@ -233,7 +233,7 @@ const rows: V8Row[] = [
   ],
   [
     "central",
-    "a",
+    "s",
     "All summer I held you up in the shallow end, / one hand beneath your stomach, one beneath your chin, / and told you to kick, and you kicked, / and the water went everywhere but forward. / In August I took my hands away / without telling you, the way my mother did with me, / and you went on kicking, not knowing, / three strokes, then four, then the whole width of the pool, / and turned at the far wall, shining, / to find me where you'd left me, / standing waist-deep with my hands still open, / holding nothing, / proud of you and further away / than I had ever been.",
     MAIN,
     "The speaker's pride in the child's first independent swim is mixed with a sense of the distance that this new independence opens between them.",
@@ -255,7 +255,7 @@ const rows: V8Row[] = [
   ],
   [
     "central",
-    "a",
+    "s",
     "When Ruth Adeyemi retired from the copy desk after thirty-eight years, the newsroom gave her a party with a sheet cake and speeches. The managing editor recalled her brilliant series on the harbor strike. A columnist praised the headline she had written the night the bridge collapsed, which everyone still quoted. A young reporter, flushed with sincerity, said that her obituary of the old mayor had taught him how to write. Ruth had written none of these things. She had fixed every one of them: the strike series had come to her a day late and twice too long, and the famous headline had been someone else's dull one until she changed four words. She thanked them all, cut the cake, and did not correct anyone.",
     MAIN,
     "Ruth's essential but unseen work is misunderstood even as it is honored, and she chooses to accept the praise without correcting her colleagues' mistake.",
@@ -290,7 +290,7 @@ const rows: V8Row[] = [
   // ---------- inference (8) ----------
   [
     "inference",
-    "s",
+    "a",
     "Mrs. Okafor threw away any bowl that came out of the kiln with a flaw, however small: a pinhole in the glaze, a rim a few millimeters out of true. Her granddaughter, Chidinma, who was eight, once rescued a bowl with a hairline crack from the bin and carried it home in her coat. A month later Mrs. Okafor, visiting, found the bowl on the windowsill of Chidinma's room, full of marbles and catching the afternoon light. She looked at it for some time and said nothing. The following week, Chidinma was away on a school trip, yet the bin beside her grandmother's wheel held fewer bowls than it usually did, which suggests that Mrs. Okafor ___",
     INFER,
     "had begun to reconsider whether a small flaw was reason enough to treat a finished bowl as worthless.",
@@ -301,7 +301,7 @@ const rows: V8Row[] = [
   ],
   [
     "inference",
-    "a",
+    "s",
     "In forty years at the Riverside Chess Club, Mr. Dube had told every newcomer that he never studied openings, that books were for clerks, and that he played by instinct alone. On the night he faced the twelve-year-old Priya Raman, she opened with the Kestrel Gambit, a line so rarely played that most club members had never seen it. Mr. Dube answered at once with the single reply the old manuals recommend and made his first twenty moves without pausing once, while Priya stopped to think at nearly every turn. He won in thirty-one moves and shook her hand warmly. Those watching, however, drew a conclusion about him that had little to do with the result: his famous claim, they now suspected, ___",
     INFER,
     "was less true than he wished others to believe, given how readily he knew the book reply to an obscure line.",
@@ -323,7 +323,7 @@ const rows: V8Row[] = [
   ],
   [
     "inference",
-    "a",
+    "s",
     "Dear Brother, You will be glad to know that the farm has never done better. The barley stands thick, the new cow gives more milk than the old two together, and Margaret has had the parlor papered in a pattern of roses, so that you would not know the place. You must on no account send money again this year; what you sent last spring was far more than we needed, and I have not yet found a use for the half of it. Give my regards to your wife and to the children. Your affectionate brother, Thomas. The letter, his brother noticed on unfolding it, had been written on the back of an unpaid bill from the seed merchant in Ashford, which suggests that ___",
     INFER,
     "Thomas's account of the farm's prosperity may be less accurate than his cheerful tone and his refusal of further money would suggest.",
@@ -367,7 +367,7 @@ const rows: V8Row[] = [
   ],
   [
     "inference",
-    "a",
+    "s",
     "For twenty-two years Mr. Ito had guarded Gallery 14, a narrow room at the back of the museum that held, among a dozen minor landscapes, a small painting of a woman at a window by an artist almost no visitor had heard of. Colleagues teased him about the post, the dullest in the building. When the painting was sent to the conservation studio for a year, the head of security offered him the busy entrance hall, with a cushioned chair and a view of the street. Mr. Ito declined politely. He asked instead whether a guard might be needed in the conservation studio, where the painting would be, and, told that one was, requested the transfer. His choice suggests that ___",
     INFER,
     "his long attachment to his post had been an attachment to that particular painting rather than to the quiet of the room in which it hung.",
