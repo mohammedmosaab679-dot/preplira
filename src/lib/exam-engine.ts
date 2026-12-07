@@ -12,6 +12,7 @@ import { mathWordingV19 } from "./v19-wording";
 import { mathWordingV21 } from "./v21-math";
 import { mathWordingV22 } from "./v22-math";
 import { englishFixV22 } from "./v22-english";
+import { difficultyV22 } from "./v22-difficulty";
 import { mathWordingV20 } from "./v20-wording";
 import type { ExamQuestion as RealismQuestion } from "./exam-bank";
 
@@ -44,20 +45,20 @@ function realismPass(
         ? reviewed.map((q) => {
             const demanded = mathDemandV18(q);
             const worded = version >= 19 ? mathWordingV19(demanded) : demanded;
-            return version >= 22 ? mathWordingV22(mathWordingV21(mathWordingV20(worded))) : version === 21 ? mathWordingV21(mathWordingV20(worded)) : version === 20 ? mathWordingV20(worded) : worded;
+            return version >= 22 ? difficultyV22(mathWordingV22(mathWordingV21(mathWordingV20(worded)))) : version === 21 ? mathWordingV21(mathWordingV20(worded)) : version === 20 ? mathWordingV20(worded) : worded;
           })
         : reviewed;
     }
     if (version >= 15 && stage < 2) {
       const demand = selected.map(readingDemandV15);
       const reviewed = version >= 17 ? demand.map(readingDemandV17) : demand;
-      return version >= 22 ? reviewed.map(readingDemandV18).map(englishFixV22) : version >= 18 ? reviewed.map(readingDemandV18) : reviewed;
+      return version >= 22 ? reviewed.map(readingDemandV18).map(englishFixV22).map(difficultyV22) : version >= 18 ? reviewed.map(readingDemandV18) : reviewed;
     }
     return version >= 18 && stage === 3
       ? selected.map((q) => {
           const demanded = mathDemandV18(q, false);
           const worded = version >= 19 ? mathWordingV19(demanded) : demanded;
-          return version >= 22 ? mathWordingV22(mathWordingV21(mathWordingV20(worded))) : version === 21 ? mathWordingV21(mathWordingV20(worded)) : version === 20 ? mathWordingV20(worded) : worded;
+          return version >= 22 ? difficultyV22(mathWordingV22(mathWordingV21(mathWordingV20(worded)))) : version === 21 ? mathWordingV21(mathWordingV20(worded)) : version === 20 ? mathWordingV20(worded) : worded;
         })
       : selected;
   };
