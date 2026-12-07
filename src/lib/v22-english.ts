@@ -1,6 +1,8 @@
 import type { ExamQuestion } from "./exam-bank";
 import { v8Items, type V8Row } from "./v8-items";
 import { V22_SEC_ENGLISH } from "./v22-english-sec";
+import { V22_SEC2_ENGLISH } from "./v22-english-sec2";
+import { V22_READING2_ENGLISH } from "./v22-english-reading2";
 
 /**
  * Realism v22 English. New hard supply for the types that repeated most in v21 (structure 25%,
@@ -350,7 +352,26 @@ const rows: V8Row[] = [
   ],
 ];
 
-export const V22_ENGLISH: ExamQuestion[] = [...v8Items("supply", rows, "v22"), ...V22_SEC_ENGLISH];
+/**
+ * House style puts the blank where the word before the punctuation was, and every choice repeats
+ * that word ("covered in ___" / "rust;"). Rows that kept the word in the passage would show it twice.
+ */
+function blankReplacesWord(q: ExamQuestion): ExamQuestion {
+  const m = /(\S+) ___/.exec(q.passage);
+  if (!m) return q;
+  const word = m[1]!.replace(/[’'".,;:—]+$/, "");
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const starts = new RegExp(`^${escaped}(?![A-Za-z])`);
+  if (!word || word !== m[1] || !q.choices.every((c) => starts.test(c))) return q;
+  return { ...q, passage: q.passage.replace(`${m[1]} ___`, "___") };
+}
+
+export const V22_ENGLISH: ExamQuestion[] = [
+  ...v8Items("supply", rows, "v22"),
+  ...V22_SEC_ENGLISH,
+  ...V22_SEC2_ENGLISH,
+  ...V22_READING2_ENGLISH,
+].map(blankReplacesWord);
 
 /** v22-only replacements, keyed by the shared item's id; the shared items stay as they are. */
 const FIXES: Record<string, (q: ExamQuestion) => ExamQuestion> = {
