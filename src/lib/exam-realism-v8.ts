@@ -436,7 +436,8 @@ export function readingModuleV8(
   // The literary pool lasts about fifteen tests; only later tests in a group may reuse it.
   const reuseLiterary = (((formOf(seed) - 1) % 24) + 24) % 24 >= 15;
   // v18 adds original literary passages of its own; older pools never contain them.
-  const isLiterary = (g: Group) => /^v1[28]-(hard-)?literary-/.test(g.key);
+  // v22 literary ids exist only in the v22 pool, so older versions select exactly as before.
+  const isLiterary = (g: Group) => /^v(1[28]|22)-(hard-)?literary-/.test(g.key);
   // v18: hard Module 2 reaches first for the questions the difficulty review accepted as model
   // hard items, on its first few hard slots; unused questions still come before seen ones.
   let modelsLeft = version >= 18 && stage === 1 && hard ? V18_MODEL_ENGLISH_SLOTS : 0;

@@ -5,6 +5,7 @@ import { V22_SEC2_ENGLISH } from "./v22-english-sec2";
 import { V22_READING2_ENGLISH } from "./v22-english-reading2";
 import { V22_HARD_ENGLISH } from "./v22-english-hard";
 import { V22_HARD2_ENGLISH } from "./v22-english-hard2";
+import { V22_LITERARY_ENGLISH } from "./v22-literary";
 
 /**
  * Realism v22 English. New hard supply for the types that repeated most in v21 (structure 25%,
@@ -375,6 +376,7 @@ export const V22_ENGLISH: ExamQuestion[] = [
   ...V22_READING2_ENGLISH,
   ...V22_HARD_ENGLISH,
   ...V22_HARD2_ENGLISH,
+  ...V22_LITERARY_ENGLISH,
 ].map(blankReplacesWord);
 
 /** v22-only replacements, keyed by the shared item's id; the shared items stay as they are. */

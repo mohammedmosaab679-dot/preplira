@@ -12,8 +12,8 @@ import { V22_ENGLISH } from "@/lib/v22-english";
 
 describe("v22 difficulty review", () => {
   it("reviews all 134 new English rows without changing the rotation tiers", () => {
-    // The hard and hard2 groups came after this review; Codex reviews them next.
-    const reviewed = V22_ENGLISH.filter((q) => !/^v22-hard2?-/.test(q.id));
+    // The hard, hard2 and literary groups came after this review; Codex reviews them next.
+    const reviewed = V22_ENGLISH.filter((q) => !/^v22-(hard2?|literary)-/.test(q.id));
     const original = JSON.stringify(reviewed);
     const delivered = reviewed.map(difficultyV22);
     expect(delivered).toHaveLength(134);
