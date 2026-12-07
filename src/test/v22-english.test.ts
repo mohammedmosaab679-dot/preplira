@@ -14,6 +14,7 @@ const WORD_RANGES: Record<string, [number, number]> = {
   form: [35, 90],
   transition: [35, 90],
   synthesis: [50, 120],
+  words: [40, 90],
 };
 
 const BLANK_TYPES = new Set(["boundaries", "form", "transition", "words"]);
@@ -69,7 +70,9 @@ describe("V22_ENGLISH", () => {
     const seen = new Map<string, string>();
     for (const q of V22_ENGLISH) {
       // Synthesis items share the real SAT opening line, so compare what follows it.
-      const key = (q.id.includes("-synthesis-") ? q.passage.split("\n").slice(1).join("\n") : q.passage).slice(0, 60);
+      const key = (
+        q.id.includes("-synthesis-") ? q.passage.split("\n").slice(1).join("\n") : q.passage
+      ).slice(0, 60);
       expect(seen.has(key), `${q.id} repeats the opening of ${seen.get(key)}`).toBe(false);
       seen.set(key, q.id);
     }
@@ -99,16 +102,16 @@ describe("V22_ENGLISH", () => {
       counts[type] = (counts[type] ?? 0) + 1;
     }
     console.log(`V22_ENGLISH total: ${V22_ENGLISH.length}`, counts);
-    expect(V22_ENGLISH.length).toBe(
-      Object.values(counts).reduce((sum, n) => sum + n, 0),
-    );
+    expect(V22_ENGLISH.length).toBe(Object.values(counts).reduce((sum, n) => sum + n, 0));
   });
   it("the word before a blank is not repeated by every choice", () => {
     for (const q of V22_ENGLISH) {
       const m = /(\S+) ___/.exec(q.passage);
       if (!m) continue;
       const word = m[1]!.replace(/[’'".,;:—]+$/, "");
-      const all = q.choices.every((c) => new RegExp(`^${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![A-Za-z])`).test(c));
+      const all = q.choices.every((c) =>
+        new RegExp(`^${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![A-Za-z])`).test(c),
+      );
       expect(all, `${q.id} repeats "${word}" before the blank`).toBe(false);
     }
   });

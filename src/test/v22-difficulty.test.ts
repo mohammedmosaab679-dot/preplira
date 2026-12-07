@@ -12,16 +12,18 @@ import { V22_ENGLISH } from "@/lib/v22-english";
 
 describe("v22 difficulty review", () => {
   it("reviews all 134 new English rows without changing the rotation tiers", () => {
-    const original = JSON.stringify(V22_ENGLISH);
-    const delivered = V22_ENGLISH.map(difficultyV22);
+    // The hard and hard2 groups came after this review; Codex reviews them next.
+    const reviewed = V22_ENGLISH.filter((q) => !/^v22-hard2?-/.test(q.id));
+    const original = JSON.stringify(reviewed);
+    const delivered = reviewed.map(difficultyV22);
     expect(delivered).toHaveLength(134);
     expect(delivered.filter((q) => q.difficulty === "advanced")).toHaveLength(45);
     expect(delivered.filter((q) => q.difficulty === "foundation")).toHaveLength(5);
     expect(delivered.find((q) => q.id === "v22-sec-form-21")?.difficulty).toBe("advanced");
     expect(delivered.find((q) => q.id === "v22-sec2-form-1")?.difficulty).toBe("standard");
-    expect(JSON.stringify(V22_ENGLISH)).toBe(original);
+    expect(JSON.stringify(reviewed)).toBe(original);
     for (let i = 0; i < delivered.length; i++) {
-      expect({ ...delivered[i], difficulty: V22_ENGLISH[i]!.difficulty }).toEqual(V22_ENGLISH[i]);
+      expect({ ...delivered[i], difficulty: reviewed[i]!.difficulty }).toEqual(reviewed[i]);
     }
   });
 

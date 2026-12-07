@@ -3,6 +3,8 @@ import { v8Items, type V8Row } from "./v8-items";
 import { V22_SEC_ENGLISH } from "./v22-english-sec";
 import { V22_SEC2_ENGLISH } from "./v22-english-sec2";
 import { V22_READING2_ENGLISH } from "./v22-english-reading2";
+import { V22_HARD_ENGLISH } from "./v22-english-hard";
+import { V22_HARD2_ENGLISH } from "./v22-english-hard2";
 
 /**
  * Realism v22 English. New hard supply for the types that repeated most in v21 (structure 25%,
@@ -371,6 +373,8 @@ export const V22_ENGLISH: ExamQuestion[] = [
   ...V22_SEC_ENGLISH,
   ...V22_SEC2_ENGLISH,
   ...V22_READING2_ENGLISH,
+  ...V22_HARD_ENGLISH,
+  ...V22_HARD2_ENGLISH,
 ].map(blankReplacesWord);
 
 /** v22-only replacements, keyed by the shared item's id; the shared items stay as they are. */
@@ -378,11 +382,13 @@ const FIXES: Record<string, (q: ExamQuestion) => ExamQuestion> = {
   // v21 rating: the mammal-bone choice also weakened the population claim (more people would
   // leave more of everything, and mammal bones fell), so D was not the only defensible answer.
   "v10-data-evidence-data-5": (q) => {
-    const old = "The number of mammal bones in the deepest layer was 260, the largest number found at any depth.";
+    const old =
+      "The number of mammal bones in the deepest layer was 260, the largest number found at any depth.";
     const i = q.choices.indexOf(old);
     if (i < 0) return q;
     const choices = [...q.choices];
-    choices[i] = "Mammal bones outnumbered fish bones in the deepest layer, 260 to 22, while the reverse was true near the surface.";
+    choices[i] =
+      "Mammal bones outnumbered fish bones in the deepest layer, 260 to 22, while the reverse was true near the surface.";
     return {
       ...q,
       choices,
