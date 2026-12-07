@@ -1,3 +1,4 @@
+import { difficultyV22 } from "./v22-difficulty";
 import type { Difficulty, ExamQuestion } from "./exam-bank";
 import { distinctTracker, sameTestRepeat } from "./exam-distinct";
 import { reviewedReadingType } from "./exam-selection";
@@ -324,7 +325,8 @@ function grouped(base: Map<RwType, ExamQuestion[]>, pool: 8 | 10 | 12 | 14 | 18 
   const seen = new Set<string>();
   const add = (source: ExamQuestion, type: RwType) => {
     if (v12 && retiredInV12(source, type)) return;
-    const original = v12 ? standardWording(source, type) : source;
+    const reviewed = pool >= 22 ? difficultyV22(source) : source;
+    const original = v12 ? standardWording(reviewed, type) : reviewed;
     // These short pairs have one clearly supported choice, so they are medium practice.
     const q =
       type === "cross-text" &&

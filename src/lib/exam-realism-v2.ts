@@ -1,3 +1,4 @@
+import { difficultyV22 } from "./v22-difficulty";
 import { mathDemandV18 } from "./v18-math-review";
 import { mathWordingV19 } from "./v19-wording";
 import { mathConceptV21, conceptSignatureV21, conceptSimilarityV21, selectionWordingV21 } from "./v21-math";
@@ -286,8 +287,15 @@ function difficultyFor(moduleNumber: 1 | 2, hard: boolean, slot: number): Diffic
   return (["standard", "foundation", "standard", "advanced"] as const)[slot % 4]!;
 }
 
+const reviewedPools = new WeakMap<ExamQuestion[], ExamQuestion[]>();
+function reviewedPoolV22(source: ExamQuestion[]) {
+  let pool = reviewedPools.get(source);
+  if (!pool) reviewedPools.set(source, (pool = source.map(difficultyV22)));
+  return pool;
+}
+
 export function realisticModuleV2(
-  questions: ExamQuestion[],
+  source: ExamQuestion[],
   previous: ExamQuestion[],
   seed: number,
   stage: number,
@@ -297,6 +305,8 @@ export function realisticModuleV2(
   carry = true,
   mathPlan?: Difficulty[],
 ): ExamQuestion[] {
+  // v22: selection sees the reviewed labels, so hard slots go to items that are really hard.
+  const questions = version >= 22 ? reviewedPoolV22(source) : source;
   if (!questions.length) return questions;
   const recent =
     version >= 10
@@ -708,6 +718,18 @@ export function mathCatalogV21() {
     })),
   }))));
 }
+let catalogV22: MathShape[][] | undefined;
+/** v22: the v21 families under the v22 difficulty review, so a hard slot only takes a family
+ * whose delivered item is still hard. */
+export function mathCatalogV22() {
+  return (catalogV22 ??= mathCatalogV21().map((shapes) => shapes.map((shape) => ({
+    ...shape,
+    difficulties: new Set([...shape.difficulties].map((level) => {
+      const sample = shape.make(101, level, false);
+      return sample ? difficultyV22({ ...sample, difficulty: level }).difficulty : level;
+    })),
+  }))));
+}
 function withFamilies(catalog: MathShape[][], families: typeof V16_MATH) {
   const next = catalog.map((shapes) => [...shapes]);
   for (const f of families) {
@@ -925,7 +947,9 @@ function shapeMathModule(
   // v11 chooses structures by place in the cycle; the real seed still sets every number.
   const seed = version >= 11 ? mathCycle(realSeed) : realSeed;
   const catalog =
-    version >= 21
+    version >= 22
+      ? mathCatalogV22()
+      : version >= 21
       ? mathCatalogV21()
       : version >= 20
       ? mathCatalogV20()
