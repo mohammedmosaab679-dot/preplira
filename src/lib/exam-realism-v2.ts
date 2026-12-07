@@ -1,6 +1,7 @@
 import { mathDemandV18 } from "./v18-math-review";
 import { mathWordingV19 } from "./v19-wording";
 import { mathConceptV21, conceptSignatureV21, conceptSimilarityV21, selectionWordingV21 } from "./v21-math";
+import { mathTaskTagsV22 } from "./v22-math";
 import { V10_MATH } from "./v10-math";
 import { V11_MATH } from "./v11-math";
 import { V13_MATH } from "./v13-math";
@@ -291,7 +292,7 @@ export function realisticModuleV2(
   seed: number,
   stage: number,
   hard: boolean,
-  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 = 2,
+  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 = 2,
   /** v14 English: whether the first tests of a group also avoid the end of the group before. */
   carry = true,
   mathPlan?: Difficulty[],
@@ -304,7 +305,7 @@ export function realisticModuleV2(
           seed,
           stage,
           hard,
-          version as 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21,
+          version as 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22,
           carry,
         )
       : undefined;
@@ -803,7 +804,7 @@ function recentlyUsed(
   seed: number,
   stage: number,
   hard: boolean,
-  version: 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21,
+  version: 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22,
   carry: boolean,
 ): ReadonlyMap<string, number> {
   const paper = seed % 104729 === 0;
@@ -843,7 +844,7 @@ function recentlyUsed(
     const otherSeed = !cycle && paper ? other * 104729 : other;
     for (const q of [...build(otherSeed, one, true), ...build(otherSeed, one + 1, path)]) {
       if (version >= 21 && stage >= 3) {
-        const delivered = selectionWordingV21(q, q.id.startsWith("realism-v21-4-") ? 4 : 3);
+        const delivered = selectionWordingV21(q, /^realism-v\d+-4-/.test(q.id) ? 4 : 3);
         used.set("\u0000v21-words:" + JSON.stringify([...wordingOf(delivered.prompt)].sort()), other);
       }
       used.set(
@@ -954,6 +955,9 @@ function shapeMathModule(
   const usedShapes = new Set(previous.map(mathShapeKey));
   const usedConcepts = new Set(previous.map(q => mathConceptV21(mathShapeKey(q))));
   const conceptTexts = version >= 21 ? previous.map(q => conceptSignatureV21(selectionWordingV21(q, 3).prompt)) : [];
+  const usedTags = new Set<string>(
+    version >= 22 ? previous.flatMap(q => mathTaskTagsV22(selectionWordingV21(q, 3).prompt)) : [],
+  );
   const counts = MATH_COUNTS[moduleNumber];
   const domains = counts.flatMap((count, domain) => Array<number>(count).fill(domain)) as (
     0 | 1 | 2 | 3
@@ -1132,6 +1136,7 @@ function shapeMathModule(
         const delivered = version >= 21 && q ? deliveredCandidate(shape) : undefined;
         const signature = delivered ? conceptSignatureV21(delivered.prompt) : undefined;
         if (version >= 21 && q && (delivered?.difficulty !== difficulty || !shape.difficulties.has(difficulty))) continue;
+        if (version >= 22 && !conceptFallback && delivered && mathTaskTagsV22(delivered.prompt).some(t => usedTags.has(t))) continue;
         if (!conceptFallback && signature && conceptTexts.some(s => conceptSimilarityV21(s, signature) >= 0.5)) continue;
         if (
           q &&
@@ -1149,6 +1154,7 @@ function shapeMathModule(
           if (version >= 21) {
             usedConcepts.add(mathConceptV21(shape.key));
             if (signature) conceptTexts.push(signature);
+            if (version >= 22 && delivered) for (const t of mathTaskTagsV22(delivered.prompt)) usedTags.add(t);
           }
           if (isModel(shape)) modelsLeft--;
           break;

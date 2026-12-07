@@ -29,6 +29,7 @@ import { V18_LITERARY_SUPPLY4, V18_SUPPLY4_ENGLISH } from "./v18-supply4-english
 import { V18_LITERARY_SUPPLY5, V18_SUPPLY5_ENGLISH } from "./v18-supply5-english";
 import { V18_FINAL_ENGLISH } from "./v18-final-english";
 import { V18_COPIES_ENGLISH } from "./v18-copies-english";
+import { V22_ENGLISH } from "./v22-english";
 import { V8_DATA } from "./v8-data";
 import { V8_GRAMMAR } from "./v8-grammar";
 import { V8_LANGUAGE } from "./v8-language";
@@ -314,7 +315,7 @@ function template(q: ExamQuestion) {
 }
 type Group = { key: string; items: ExamQuestion[]; words: number; tier: Difficulty };
 const groupCache = new Map<number, Map<RwType, Group[]>>();
-function grouped(base: Map<RwType, ExamQuestion[]>, pool: 8 | 10 | 12 | 14 | 18) {
+function grouped(base: Map<RwType, ExamQuestion[]>, pool: 8 | 10 | 12 | 14 | 18 | 22) {
   const v10 = pool >= 10;
   const v12 = pool >= 12;
   const known = groupCache.get(pool);
@@ -377,6 +378,7 @@ function grouped(base: Map<RwType, ExamQuestion[]>, pool: 8 | 10 | 12 | 14 | 18)
       ...V18_LITERARY_SUPPLY5,
       ...V18_FINAL_ENGLISH,
       ...V18_COPIES_ENGLISH,
+      ...(pool >= 22 ? V22_ENGLISH : []),
     ])
       add(q, reviewedReadingType(q));
   if (v12) for (const q of V12_READING) add(q, reviewedReadingType(q));
@@ -426,7 +428,7 @@ export function readingModuleV8(
   const age = (g: Group) =>
     recent ? g.items.reduce((most, q) => Math.max(most, recent.get(q.id) ?? 0), 0) : 0;
   const v12 = version >= 12;
-  const pool = grouped(base, version >= 18 ? 18 : version >= 14 ? 14 : v12 ? 12 : v10 ? 10 : 8);
+  const pool = grouped(base, version >= 22 ? 22 : version >= 18 ? 18 : version >= 14 ? 14 : v12 ? 12 : v10 ? 10 : 8);
   // v12: a few passages per test are literary prose or poetry.
   let literaryLeft = v12 ? (stage === 0 ? 2 : 1) : 0;
   // The literary pool lasts about fifteen tests; only later tests in a group may reuse it.
