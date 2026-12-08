@@ -1,4 +1,5 @@
 import { writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { expect, it } from "vitest";
 import { advanceExam, createAdaptiveExam, prepareRealisticExam } from "@/lib/exam-engine";
 import type { ExamQuestion } from "@/lib/exam-bank";
@@ -42,13 +43,20 @@ it("measures v22 round 2 on both routes", () => {
         q.id,
       ),
     );
-    // The four reviewed families still reach M1, now carrying their actual demand labels.
-    expect(promoted).toHaveLength(12);
+    // Promotions consume hard slots rather than adding hidden demand to standard slots.
     expect(promoted.every((q) => q.difficulty === "advanced")).toBe(true);
+    for (const sitting of modules) {
+      expect(sitting[3]!.filter((q) => q.difficulty === "advanced")).toHaveLength(5);
+    }
     return {
       route: strong ? "hard" : "easy",
       m1: mix(3),
       m2: mix(4),
+      englishM1: mix(0),
+      englishM2: mix(1),
+      englishFingerprint: createHash("sha256")
+        .update(JSON.stringify(modules.map((m) => [m[0], m[1]])))
+        .digest("hex"),
       samples: [...families].map(([family, q]) => ({
         family,
         difficulty: q.difficulty,

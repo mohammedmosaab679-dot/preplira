@@ -482,6 +482,18 @@ export function realisticModuleV2(
         }))
       : [];
     realisticModuleV2(questions, baselinePrevious, seed, stage, hard, 20, carry, budget);
+    if (version >= 22 && stage === 3) {
+      // Keep the inherited foundation slots; request actual reviewed hard demand of 5/22.
+      let advanced = 0;
+      budget = budget.map(level => level === "advanced" && ++advanced > 5 ? "standard" : level);
+      advanced = budget.filter(level => level === "advanced").length;
+      for (let slot = budget.length - 1; advanced < 5 && slot >= 0; slot--) {
+        if (budget[slot] === "standard") {
+          budget[slot] = "advanced";
+          advanced++;
+        }
+      }
+    }
     if (version >= 22 && stage === 4 && !hard) {
       // Lower-route calibration: request 11 foundation, 10 standard and one advanced item.
       // Interleave the requests across the domain walk; the existing final sort orders delivery.
@@ -739,6 +751,22 @@ export function mathCatalogV22() {
     })),
   }))));
 }
+function reviewedMathM1V22(q: ExamQuestion): ExamQuestion {
+  const reviewed = difficultyV22({ ...q, id: `realism-v22-3-1-pick-${q.id}` });
+  return reviewed.difficulty === q.difficulty ? q : { ...q, difficulty: reviewed.difficulty };
+}
+let catalogM1V22: MathShape[][] | undefined;
+function mathCatalogM1V22() {
+  return (catalogM1V22 ??= mathCatalogV22().map(shapes => shapes
+    .filter(shape => !shape.key.startsWith("v22-"))
+    .map(shape => ({
+      ...shape,
+      difficulties: new Set([...shape.difficulties].map(level => {
+        const sample = shape.make(101, level, false);
+        return sample ? reviewedMathM1V22(selectionWordingV21(sample, 3)).difficulty : level;
+      })),
+    }))));
+}
 function withFamilies(catalog: MathShape[][], families: typeof V16_MATH) {
   const next = catalog.map((shapes) => [...shapes]);
   for (const f of families) {
@@ -958,7 +986,7 @@ function shapeMathModule(
   const catalog =
     version >= 22
       ? moduleNumber === 1
-        ? mathCatalogV22().map((shapes) => shapes.filter((shape) => !shape.key.startsWith("v22-")))
+        ? mathCatalogM1V22()
         : mathCatalogV22()
       : version >= 21
       ? mathCatalogV21()
@@ -1102,7 +1130,8 @@ function shapeMathModule(
     const deliveredCandidate = (shape: MathShape) => {
       if (!deliveredCandidates.has(shape)) {
         const q = candidate(shape);
-        deliveredCandidates.set(shape, q && selectionWordingV21(q, stage));
+        const worded = q && selectionWordingV21(q, stage);
+        deliveredCandidates.set(shape, version >= 22 && stage === 3 && worded ? reviewedMathM1V22(worded) : worded);
       }
       return deliveredCandidates.get(shape);
     };
