@@ -209,3 +209,49 @@ it("v22 keeps same-task pairs rare and modules full", () => {
   ).toBeLessThanOrEqual(0.05);
   expect(v21.perSitting).toBeGreaterThanOrEqual(0);
 }, 900000);
+
+describe("v22 round 2 notation fixes", () => {
+  it("uses an before 80°, 18% and 89-", () => {
+    const p = (prompt: string) => mathWordingV22(item({ prompt })).prompt;
+    expect(p("Two rays form a 80° angle.")).toBe("Two rays form an 80° angle.");
+    expect(p("Mix it with a 18% acid solution.")).toBe("Mix it with an 18% acid solution.");
+    expect(p("A 89-centimeter wire is cut.")).toBe("An 89-centimeter wire is cut.");
+    expect(p("A 9-centimeter wire is cut.")).toBe("A 9-centimeter wire is cut.");
+  });
+  it("cleans double signs and caret exponents in prompt, choices and explanation", () => {
+    const q = mathWordingV22(
+      item({
+        input: "choice",
+        prompt: "(x^5)^2/x^3 is equivalent to x^n. What is n?",
+        choices: ["6g + −10", "6g − −10", "x^2", "7"],
+        answer: "1",
+        explanation: "g(x) = (x − 2)² + −1",
+      }),
+    );
+    expect(q.prompt).toBe("(x⁵)²/x³ is equivalent to xⁿ. What is n?");
+    expect(q.explanation).toBe("g(x) = (x − 2)² − 1");
+    expect(q.choices).toContain("6g + 10");
+    expect(q.choices).toContain("6g − 10");
+    expect(q.choices).toContain("x²");
+  });
+  it("drops 'to the nearest tenth' only when every choice is a whole number", () => {
+    const whole = mathWordingV22(
+      item({
+        input: "choice",
+        prompt: "What is the measure, in degrees, of angle DFG, to the nearest tenth?",
+        choices: ["30", "40", "50", "60"],
+        answer: "0",
+      }),
+    );
+    expect(whole.prompt).toBe("What is the measure, in degrees, of angle DFG?");
+    const tenth = mathWordingV22(
+      item({
+        input: "choice",
+        prompt: "What is x, to the nearest tenth?",
+        choices: ["1.2", "2.4", "3", "4"],
+        answer: "0",
+      }),
+    );
+    expect(tenth.prompt).toBe("What is x, to the nearest tenth?");
+  });
+});

@@ -1,4 +1,5 @@
 import type { ExamQuestion } from "./exam-bank";
+import { fixConstantAnswersV22 } from "./v22-math-fix";
 
 /** Realism v22 Math: task tags (one per sitting) and presentation fixes. */
 
@@ -118,13 +119,57 @@ function sortChoices(q: ExamQuestion): ExamQuestion {
 }
 
 // 4. "A 89-centimeter wire" -> "An 89-centimeter wire" (8, 11 and 18 begin with a vowel sound).
+// Round 2 also covers "a 80° angle" and "a 18% solution".
 function anBeforeVowelSound(prompt: string): string {
-  return prompt.replace(/\b([Aa]) (?=(?:8\d*|11|18)(?:[-\s]|$))/g, "$1n ");
+  return prompt.replace(/\b([Aa]) (?=(?:8\d*|11|18)(?:[-\s%°,.]|$))/g, "$1n ");
 }
 
-export function mathWordingV22(q: ExamQuestion): ExamQuestion {
-  if (q.section !== "math") return q;
-  const prompt = anBeforeVowelSound(joinMidSentenceRelation(dropDuplicateConstant(q.prompt)));
-  const base = prompt === q.prompt ? q : { ...q, prompt };
+// 5. Notation the SAT never prints: "+ −1", "− −10", "x^5", "… ,".
+const SUPERSCRIPT: Record<string, string> = {
+  "0": "⁰",
+  "1": "¹",
+  "2": "²",
+  "3": "³",
+  "4": "⁴",
+  "5": "⁵",
+  "6": "⁶",
+  "7": "⁷",
+  "8": "⁸",
+  "9": "⁹",
+  n: "ⁿ",
+};
+export function cleanNotationV22(text: string): string {
+  return text
+    .replace(/\+ −(?=\d)/g, "− ")
+    .replace(/− −(?=\d)/g, "+ ")
+    .replace(/\^(\d+|n)\b/g, (_, p: string) => [...p].map((c) => SUPERSCRIPT[c] ?? c).join(""))
+    .replace(/… ,/g, "…,");
+}
+
+// 6. "to the nearest tenth" when every choice is a whole number.
+function dropNeedlessRounding(q: ExamQuestion, prompt: string): string {
+  if (q.input !== "choice" || !/nearest tenth/.test(prompt)) return prompt;
+  if (!q.choices.every((c) => Number.isInteger(numericValueV22(c.replace(/°$/, "")))))
+    return prompt;
+  return prompt.replace(/,? (?:rounded )?to the nearest tenth(?: of a degree)?/, "");
+}
+
+export function mathWordingV22(original: ExamQuestion): ExamQuestion {
+  if (original.section !== "math") return original;
+  // Round 2: shared templates whose answer never changed get v22-only numbers.
+  const q = fixConstantAnswersV22(original);
+  const prompt = cleanNotationV22(
+    dropNeedlessRounding(
+      q,
+      anBeforeVowelSound(joinMidSentenceRelation(dropDuplicateConstant(q.prompt))),
+    ),
+  );
+  const explanation = cleanNotationV22(q.explanation);
+  const choices = q.input === "choice" ? q.choices.map(cleanNotationV22) : q.choices;
+  const changed =
+    prompt !== q.prompt ||
+    explanation !== q.explanation ||
+    choices.some((c, i) => c !== q.choices[i]);
+  const base = changed ? { ...q, prompt, explanation, choices } : q;
   return sortChoices(base);
 }

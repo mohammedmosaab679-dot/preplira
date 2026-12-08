@@ -3,6 +3,7 @@ import { mathDemandV18 } from "./v18-math-review";
 import { mathWordingV19 } from "./v19-wording";
 import { mathConceptV21, conceptSignatureV21, conceptSimilarityV21, selectionWordingV21 } from "./v21-math";
 import { mathTaskTagsV22 } from "./v22-math";
+import { V22_MATH_HARD } from "./v22-math-hard";
 import { V10_MATH } from "./v10-math";
 import { V11_MATH } from "./v11-math";
 import { V13_MATH } from "./v13-math";
@@ -729,7 +730,8 @@ let catalogV22: MathShape[][] | undefined;
 /** v22: the v21 families under the v22 difficulty review, so a hard slot only takes a family
  * whose delivered item is still hard. */
 export function mathCatalogV22() {
-  return (catalogV22 ??= mathCatalogV21().map((shapes) => shapes.map((shape) => ({
+  // Round 2: original multistep structures (Module 2 only; see shapeMathModule).
+  return (catalogV22 ??= withFamilies(mathCatalogV21(), V22_MATH_HARD).map((shapes) => shapes.map((shape) => ({
     ...shape,
     difficulties: new Set([...shape.difficulties].map((level) => {
       const sample = shape.make(101, level, false);
@@ -955,7 +957,9 @@ function shapeMathModule(
   const seed = version >= 11 ? mathCycle(realSeed) : realSeed;
   const catalog =
     version >= 22
-      ? mathCatalogV22()
+      ? moduleNumber === 1
+        ? mathCatalogV22().map((shapes) => shapes.filter((shape) => !shape.key.startsWith("v22-")))
+        : mathCatalogV22()
       : version >= 21
       ? mathCatalogV21()
       : version >= 20

@@ -159,7 +159,7 @@ export const V22_MATH_HARD: ShapeFamily[] = [
       k,
       [frac(yB, yA), frac(yA * TB, yB * TA), frac((TB - yB) * TA, (TA - yA) * TB)],
       `For in-person students the probability is ${yB}/${TB}; for online students it is ${yA}/${TA}. Dividing gives k = (${yB}/${TB}) ÷ (${yA}/${TA}) = ${k}. ${frac(yB, yA)} compares the counts without the group totals, ${frac(yA * TB, yB * TA)} is the ratio inverted, and ${frac((TB - yB) * TA, (TA - yA) * TB)} uses the "Did not pass" column.`,
-      near((yB / TB) / (yA / TA), (yB * TA) / (yA * TB)),
+      near(yB / TB / (yA / TA), (yB * TA) / (yA * TB)),
       table(
         "Course results",
         ["Format", "Passed", "Did not pass", "Total"],
@@ -213,14 +213,14 @@ export const V22_MATH_HARD: ShapeFamily[] = [
     );
     const ans = comp(p, q);
     return Q(
-      `The table shows the percent change in the population of two regions during each of two consecutive years. The population of Region B at the end of 2025 was what percent of its population at the start of 2024?`,
+      `The table shows the percent change in the population of two regions during each of two consecutive years. The population of Region B at the end of Year 2 was what percent of its population at the start of Year 1?`,
       `${ans}%`,
       [`${100 + p - q}%`, `${100 + p}%`, `${comp(pa, qa)}%`],
-      `Region B's population was multiplied by ${(100 + p) / 100} in 2024 and then by ${(100 - q) / 100} in 2025, so the end value is ${(100 + p) / 100} × ${(100 - q) / 100} = ${ans / 100} of the start, or ${ans}%. ${100 + p - q}% adds the two percents, ${100 + p}% stops after 2024, and ${comp(pa, qa)}% uses Region A's row.`,
+      `Region B's population was multiplied by ${(100 + p) / 100} in Year 1 and then by ${(100 - q) / 100} in Year 2, so the end value is ${(100 + p) / 100} × ${(100 - q) / 100} = ${ans / 100} of the start, or ${ans}%. ${100 + p - q}% adds the two percents, ${100 + p}% stops after Year 1, and ${comp(pa, qa)}% uses Region A's row.`,
       near(1000 * (1 + p / 100) * (1 - q / 100), 10 * ans),
       table(
         "Population change",
-        ["Region", "Change in 2024", "Change in 2025"],
+        ["Region", "Change in Year 1", "Change in Year 2"],
         ["Region A", `−${qa}%`, `+${pa}%`],
         ["Region B", `+${p}%`, `−${q}%`],
       ),
@@ -319,11 +319,40 @@ export const V22_MATH_HARD: ShapeFamily[] = [
       zero = p1 + A1 / -slope,
       ans = zero / 2;
     const R = (p: number) => p * (A1 + slope * (p - p1));
+    // Each wrong price is one named mistake; take the first three that differ from the answer.
+    const better = R(p2) >= R(p1) ? p2 : p1;
+    const mistakes = (
+      [
+        [K, `${K} is the price at which no tickets sell`],
+        [better, `${better} is only the better of the two given prices`],
+        [(p1 + p2) / 2, `${(p1 + p2) / 2} averages the two given prices`],
+        [ans + m / 2, `${ans + m / 2} adds half the drop of ${m} tickets to the best price`],
+        [K / 4, `${K / 4} halves the best price`],
+        [K - p2, `${K - p2} counts the $1 increases left after $${p2} before sales reach zero`],
+        [K - p1, `${K - p1} counts the $1 increases left after ${p1} before sales reach zero`],
+        [
+          better === p2 ? p1 : p2,
+          `${better === p2 ? p1 : p2} is the given price with the lower revenue`,
+        ],
+        [
+          ans - (p2 - p1),
+          `${ans - (p2 - p1)} subtracts the gap between the two given prices from the best price`,
+        ],
+        [
+          ans + (p2 - p1),
+          `${ans + (p2 - p1)} adds the gap between the two given prices to the best price`,
+        ],
+      ] as [number, string][]
+    )
+      .filter(
+        ([v], i, all) => Number.isInteger(v) && v !== ans && all.findIndex(([w]) => w === v) === i,
+      )
+      .slice(0, 3);
     return Q(
       `A theater finds that the number of tickets it sells for a show is a linear function of the ticket price. At a price of $${p1}, it sells ${A1} tickets, and at a price of $${p2}, it sells ${A2} tickets. Based on this model, what ticket price, in dollars, gives the theater the greatest revenue from ticket sales?`,
       ans,
-      [K, (m * K) / 2, (m * K * K) / 4],
-      `Tickets fall by ${m} for each $1 increase, so the number sold is ${m}(${K} − p). Revenue is R = ${m}p(${K} − p), a downward parabola with zeros at 0 and ${K}, so its maximum is at p = ${ans}. ${K} is the price at which no tickets sell, ${(m * K) / 2} is the number of tickets sold at the best price, and ${(m * K * K) / 4} is the maximum revenue itself.`,
+      mistakes.map(([v]) => v),
+      `Tickets fall by ${m} for each $1 increase, so the number sold is ${m}(${K} − p). Revenue is R = ${m}p(${K} − p), a downward parabola with zeros at 0 and ${K}, so its maximum is at p = ${ans}. ${mistakes.map(([, why]) => why).join("; ")}.`,
       slope === -m && zero === K && R(ans) > R(ans - 1) && R(ans) > R(ans + 1),
     );
   }),
