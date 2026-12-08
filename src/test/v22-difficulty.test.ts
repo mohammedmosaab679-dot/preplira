@@ -9,6 +9,8 @@ import {
 } from "@/lib/exam-engine";
 import { difficultyV22 } from "@/lib/v22-difficulty";
 import { V22_ENGLISH } from "@/lib/v22-english";
+import { V22_MATH_HARD } from "@/lib/v22-math-hard";
+import { mathCatalogV22 } from "@/lib/exam-realism-v2";
 
 describe("v22 difficulty review", () => {
   it("reviews all 134 new English rows without changing the rotation tiers", () => {
@@ -27,20 +29,22 @@ describe("v22 difficulty review", () => {
     }
   });
 
-  it("records the applied review and held supply groups for all 132 later English rows", () => {
-    // Words, transitions and boundaries await replacement supply: the complete demotion
-    // proposal breached the variety lock. Their proposed advanced levels remain for now.
+  it("reviews the rewritten supply without retaining the round 1 deferral", () => {
+    // Source rotation tiers stay intact; round 2 demand judgments are v22 overrides.
     const groups = [
-      [/^v22-hard-/, 36, 36],
-      [/^v22-hard2-/, 64, 51],
+      [/^v22-hard-/, 36, 14],
+      [/^v22-hard2-/, 64, 25],
       [/^v22-literary-/, 32, 12],
     ] as const;
     for (const [prefix, count, advanced] of groups) {
       const rows = V22_ENGLISH.filter((q) => prefix.test(q.id));
+      const delivered = rows.map(difficultyV22);
       expect(rows).toHaveLength(count);
-      expect(rows.filter((q) => q.difficulty === "advanced")).toHaveLength(advanced);
-      expect(rows.filter((q) => q.difficulty === "standard")).toHaveLength(count - advanced);
-      for (const q of rows) expect(difficultyV22(q)).toBe(q);
+      expect(delivered.filter((q) => q.difficulty === "advanced")).toHaveLength(advanced);
+      expect(delivered.filter((q) => q.difficulty === "standard")).toHaveLength(count - advanced);
+      for (let i = 0; i < rows.length; i++) {
+        expect({ ...delivered[i], difficulty: rows[i]!.difficulty }).toEqual(rows[i]);
+      }
     }
     // One modifier attachment is standard; population substitution requires a causal inference.
     expect(V22_ENGLISH.find((q) => q.id === "v22-hard2-form-28")?.difficulty).toBe("standard");
@@ -79,6 +83,47 @@ describe("v22 difficulty review", () => {
       expect(result).toEqual({ ...q, difficulty: to });
       expect(difficultyV22(result)).toBe(result);
       expect(q.difficulty).toBe(from);
+    }
+  });
+
+  it("keeps all 14 new Math families selectable while reviewing their delivered demand", () => {
+    const source = V22_ENGLISH[0]!;
+    const catalog = mathCatalogV22().flat();
+    expect(V22_MATH_HARD).toHaveLength(14);
+    for (const family of V22_MATH_HARD) {
+      const shape = catalog.find((s) => s.key === family.id)!;
+      expect(shape, family.id).toBeDefined();
+      expect([...shape.difficulties], family.id).toEqual(["advanced"]);
+      const made = shape.make(101, "advanced", false)!;
+      expect(made, family.id).toBeDefined();
+      expect(made.difficulty).toBe("advanced");
+      expect(difficultyV22(made)).toBe(made);
+      const delivered = difficultyV22({ ...made, id: `realism-v22-4-1-pick-${made.id}` });
+      expect(delivered.difficulty).toBe(
+        family.id === "v22-compound-percent-region" ? "standard" : "advanced",
+      );
+      expect({ ...delivered, id: made.id, difficulty: made.difficulty }).toEqual(made);
+    }
+    for (const family of [
+      "module-two-square-circle-equation",
+      "module-two-similar-angle-labels",
+      "v5-offset-exponential",
+      "v6-tiered-budget",
+    ]) {
+      // Legacy prompt-keyed shapes do not use the delivery id as their catalog key.
+      const shape = catalog.find((s) => s.make(101, "standard", false)?.id.includes(family));
+      expect(shape, family).toBeDefined();
+      expect(shape!.difficulties.has("standard"), family).toBe(true);
+      const q = {
+        ...source,
+        section: "math" as const,
+        id: `satfam~${family}~101`,
+        difficulty: "standard" as const,
+      };
+      expect(difficultyV22(q)).toBe(q);
+      const delivered = difficultyV22({ ...q, id: `realism-v22-3-1-pick-${q.id}` });
+      expect(delivered.difficulty).toBe("advanced");
+      expect(difficultyV22(delivered)).toBe(delivered);
     }
   });
 

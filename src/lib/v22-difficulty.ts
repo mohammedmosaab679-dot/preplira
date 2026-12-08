@@ -8,6 +8,70 @@ import type { Difficulty, ExamQuestion } from "./exam-bank";
  */
 type ReviewGroup = readonly [Difficulty, Difficulty, readonly string[]];
 const itemReviews: readonly ReviewGroup[] = [
+  // Round 2: a direct contrast, stated outcome, or definition still fixes the word.
+  // The other rewritten rows require competing evidence, causal controls, or scope checks.
+  [
+    "advanced",
+    "standard",
+    [
+      "v22-hard-words-3",
+      "v22-hard-words-4",
+      "v22-hard-words-6",
+      "v22-hard-words-7",
+      "v22-hard-words-8",
+      "v22-hard-words-9",
+      "v22-hard-words-10",
+      "v22-hard-words-13",
+      "v22-hard-words-15",
+      "v22-hard-words-18",
+      "v22-hard-words-21",
+      "v22-hard-words-22",
+      "v22-hard-words-23",
+      "v22-hard-words-24",
+      "v22-hard-words-25",
+      "v22-hard-words-26",
+      "v22-hard-words-27",
+      "v22-hard-words-28",
+      "v22-hard-words-30",
+      "v22-hard-words-31",
+      "v22-hard-words-34",
+      "v22-hard-words-35",
+    ],
+  ],
+  // Round 2: one local rhetorical relation or punctuation constraint remains sufficient.
+  // Rows 48/60/63 also need content repair: their choices repeat the following word.
+  [
+    "advanced",
+    "standard",
+    [
+      "v22-hard2-transition-2",
+      "v22-hard2-transition-5",
+      "v22-hard2-transition-6",
+      "v22-hard2-transition-7",
+      "v22-hard2-transition-8",
+      "v22-hard2-transition-9",
+      "v22-hard2-transition-10",
+      "v22-hard2-transition-11",
+      "v22-hard2-transition-12",
+      "v22-hard2-transition-15",
+      "v22-hard2-transition-16",
+      "v22-hard2-transition-17",
+      "v22-hard2-transition-18",
+      "v22-hard2-transition-19",
+      "v22-hard2-transition-20",
+      "v22-hard2-transition-21",
+      "v22-hard2-transition-23",
+      "v22-hard2-boundaries-48",
+      "v22-hard2-boundaries-50",
+      "v22-hard2-boundaries-51",
+      "v22-hard2-boundaries-53",
+      "v22-hard2-boundaries-57",
+      "v22-hard2-boundaries-58",
+      "v22-hard2-boundaries-60",
+      "v22-hard2-boundaries-62",
+      "v22-hard2-boundaries-63",
+    ],
+  ],
   // One convention, local transition, or explicit note selection; passage length adds no reasoning step.
   [
     "advanced",
@@ -190,15 +254,43 @@ const familyReviews: readonly ReviewGroup[] = [
     ],
   ],
 ];
+// Round 2 Math reviews must run on delivery only. The current v22 catalog relabels
+// advertised tiers, but its candidate check still reads selectionWordingV21's tiers.
+// Applying these reviews to catalog probes would make the families unselectable.
+// Keep all five in their existing rotation until the selection adapter can be fixed.
+const deliveryFamilyReviews: readonly ReviewGroup[] = [
+  // Two supplied percentage changes only require multiplying their two known factors.
+  ["advanced", "standard", ["v22-compound-percent-region"]],
+  [
+    "standard",
+    "advanced",
+    [
+      // Complete squares, recover radius, then connect a circumscribed square's side to it.
+      "module-two-square-circle-equation",
+      // Solve the source angles, map the correspondence, then take the exterior supplement.
+      "module-two-similar-angle-labels",
+      // Differences remove the offset; infer growth, then extrapolate the original model.
+      "v5-offset-exponential",
+      // Exhaust the first pricing tier, apply the second rate, then enforce an integer bound.
+      "v6-tiered-budget",
+    ],
+  ],
+];
 function index(groups: readonly ReviewGroup[]) {
   return new Map(groups.flatMap(([from, to, ids]) => ids.map((id) => [id, { from, to }] as const)));
 }
 const items = index(itemReviews);
 const families = index(familyReviews);
+const deliveryFamilies = index(deliveryFamilyReviews);
 
 export function difficultyV22(q: ExamQuestion): ExamQuestion {
   const id = q.id.split("-pick-").at(-1)!;
   const family = /satfam~([^~]+)~/.exec(id)?.[1] ?? id.replace(/-\d+$/, "");
-  const review = items.get(id) ?? (q.section === "math" ? families.get(family) : undefined);
+  const review =
+    items.get(id) ??
+    (q.section === "math"
+      ? ((q.id.startsWith("realism-v22-") ? deliveryFamilies.get(family) : undefined) ??
+        families.get(family))
+      : undefined);
   return review && q.difficulty === review.from ? { ...q, difficulty: review.to } : q;
 }
