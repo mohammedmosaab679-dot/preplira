@@ -4877,6 +4877,31 @@ html.winter body {
   background-color: var(--background);
   color: var(--foreground);
 }
+/* Light winter page: a clear ice blue washed with drifts of white. Cards stay white on top. */
+html.winter:not(.dark) :is(body, .arcade-world) {
+  --muted-foreground: #0f2a4ac7;
+  background:
+    radial-gradient(ellipse 34% 22% at 10% 14%, #ffffffc7, #ffffff00 72%),
+    radial-gradient(ellipse 28% 20% at 90% 38%, #ffffffad, #ffffff00 72%),
+    radial-gradient(ellipse 38% 24% at 30% 74%, #ffffff9e, #ffffff00 72%),
+    radial-gradient(ellipse 30% 22% at 84% 92%, #ffffffb8, #ffffff00 72%),
+    linear-gradient(180deg, #9cc6f3 0%, #bcd9f8 50%, #a4cbf4 100%);
+  background-attachment: fixed;
+}
+/* Let the winter page background show through the full-page PageShell layer. */
+html.winter .min-h-screen.bg-paper {
+  background: transparent;
+}
+/* Dark winter page: deep Christmas red with soft gold and pine-green glows, dark enough for text. */
+html.dark.winter :is(body, .arcade-world) {
+  background:
+    radial-gradient(ellipse 45% 32% at 12% 10%, #d4a01766, #d4a01700 72%),
+    radial-gradient(ellipse 42% 32% at 90% 30%, #1a8a4a99, #1a8a4a00 72%),
+    radial-gradient(ellipse 50% 34% at 22% 78%, #1a8a4a85, #1a8a4a00 72%),
+    radial-gradient(ellipse 38% 28% at 84% 90%, #d4a01759, #d4a01700 72%),
+    linear-gradient(180deg, #3a0915 0%, #22080f 50%, #330a14 100%);
+  background-attachment: fixed;
+}
 /* Winter top bar. Light: snowy blue, dark blue and white. Dark: pine green, red and gold.
    Each mode sets its own ink so the links stay readable over the decorations. */
 html.winter:not(.dark) .lab-site-header {
