@@ -4877,31 +4877,93 @@ html.winter body {
   background-color: var(--background);
   color: var(--foreground);
 }
-/* Winter top bar: white with a hint of gold, in light and dark mode. Its own ink keeps text readable. */
-html.winter .lab-site-header {
-  --paper: #fffdf6;
+/* Winter top bar. Light: snowy blue, dark blue and white. Dark: pine green, red and gold.
+   Each mode sets its own ink so the links stay readable over the decorations. */
+html.winter:not(.dark) .lab-site-header {
+  --paper: #eef5ff;
   --card: #ffffff;
-  --ink: #2a2110;
+  --ink: #0a2754;
   --foreground: var(--ink);
-  --muted-foreground: #2a2110a6;
-  --line: #d9b45a66;
-  --muted: #d9b45a1f;
-  --accent: #d9b45a2e;
-  --butter: #f3dc9a;
+  --muted-foreground: #1d3f73;
+  --line: #1f5fae55;
+  --muted: #1f5fae14;
+  --accent: #1f5fae1f;
+  --butter: #9cc4f5;
+  --winter-bar-wire: #0b3a78;
+  --winter-bar-bulb-a: #3d8bff;
+  --winter-bar-bulb-b: #ffffff;
+  --winter-bar-bulb-c: #8fd3ff;
+  --winter-bar-string: #0b3a78b3;
+  --winter-bar-tree: #2b7a78;
+  --winter-bar-tree-snow: #ffffff;
+  --winter-bar-trunk: #6b4a2b;
+  --winter-bar-star: #ffffff;
+  --winter-bar-orn-a: #1f5fae;
+  --winter-bar-orn-b: #ffffff;
+  --winter-bar-orn-c: #8fd3ff;
+  --winter-bar-snow: #ffffff;
+  --winter-bar-snow-edge: #9cc4f5;
+  --winter-bar-rail: #0b3a78;
+  --winter-bar-sleeper: #0b3a7899;
+  --winter-bar-deer: #8a5a33;
+  --winter-bar-scarf: #1f5fae;
+  --winter-bar-carrot: #f28c28;
+  --winter-bar-ink-dark: #0a2754;
+  --winter-bar-garland: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='14'%3E%3Cpath d='M0 2Q20 14 40 2' fill='none' stroke='%23195a3d' stroke-width='7' stroke-dasharray='1 1.4'/%3E%3Cpath d='M0 2Q20 14 40 2' fill='none' stroke='%232e7d55' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M0 2Q20 14 40 2' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-dasharray='1 3'/%3E%3Ccircle cx='20' cy='8.6' r='1.9' fill='%231f5fae'/%3E%3Ccircle cx='9' cy='5.6' r='1.2' fill='%23ffffff'/%3E%3Ccircle cx='31' cy='5.6' r='1.2' fill='%23ffffff'/%3E%3C/svg%3E");
   color: var(--ink);
-  background: linear-gradient(180deg, #ffffff, #fdf6e3);
-  border-bottom: 1px solid #d9b45a88;
-  box-shadow: 0 1px 0 #ffffff inset, 0 6px 18px -12px #b8902f80;
+  background: linear-gradient(180deg, #ffffff 0%, #d7e8ff 45%, #a9cdf8 100%);
+  border-bottom: 2px solid #1f5fae;
+  box-shadow: 0 6px 18px -12px #0b3a7899;
 }
-html.winter .lab-site-header .competitive-nav-trigger.is-active {
-  color: #6b4a0e;
-  background: linear-gradient(180deg, #fff3cf, #f6e2a6);
-  border-color: #d9b45a;
-  box-shadow: 0 1px 0 #ffffff inset;
+html.dark.winter .lab-site-header {
+  --paper: #0f2a1d;
+  --card: #133524;
+  --ink: #fff7e6;
+  --foreground: var(--ink);
+  --muted-foreground: #f2d98c;
+  --line: #e8b23a55;
+  --muted: #e8b23a14;
+  --accent: #e8b23a24;
+  --butter: #e8b23a;
+  --winter-bar-wire: #0a1f14;
+  --winter-bar-bulb-a: #ff3b4e;
+  --winter-bar-bulb-b: #ffcf4d;
+  --winter-bar-bulb-c: #4ee07f;
+  --winter-bar-string: #e8b23acc;
+  --winter-bar-tree: #23864a;
+  --winter-bar-tree-snow: transparent;
+  --winter-bar-trunk: #7a4a24;
+  --winter-bar-star: #ffcf4d;
+  --winter-bar-orn-a: #e3263b;
+  --winter-bar-orn-b: #ffcf4d;
+  --winter-bar-orn-c: #ff8a8a;
+  --winter-bar-garland: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='14'%3E%3Cpath d='M0 2Q20 14 40 2' fill='none' stroke='%23124d2a' stroke-width='7' stroke-dasharray='1 1.4'/%3E%3Cpath d='M0 2Q20 14 40 2' fill='none' stroke='%231f7a40' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='8.6' r='1.9' fill='%23e3263b'/%3E%3Ccircle cx='9' cy='5.6' r='1.2' fill='%23ffcf4d'/%3E%3Ccircle cx='31' cy='5.6' r='1.2' fill='%23ffcf4d'/%3E%3C/svg%3E");
+  color: var(--ink);
+  background: linear-gradient(180deg, #17402a 0%, #0f2a1d 100%);
+  border-bottom: 2px solid #b8121f;
+  box-shadow: 0 1px 0 #e8b23a40 inset, 0 6px 18px -12px #000000cc;
 }
-html.winter .lab-site-header .lab-pro-link {
-  color: #b3261e;
-  background: #fff1ee;
+html.winter:not(.dark) .lab-site-header .lab-primary-link.is-active,
+html.winter:not(.dark) .lab-site-header .competitive-nav-trigger.is-active {
+  color: #ffffff;
+  background: linear-gradient(180deg, #2a6fc4, #0b3a78);
+  border-color: #0b3a78;
+  box-shadow: 0 1px 0 #ffffff66 inset;
+}
+html.dark.winter .lab-site-header .lab-primary-link.is-active,
+html.dark.winter .lab-site-header .competitive-nav-trigger.is-active {
+  color: #2a1a02;
+  background: linear-gradient(180deg, #ffe08a, #e8b23a);
+  border-color: #e8b23a;
+  box-shadow: 0 1px 0 #fff3cf inset;
+}
+html.winter:not(.dark) .lab-site-header .lab-pro-link {
+  color: #ffffff;
+  background: #0b3a78;
+}
+html.dark.winter .lab-site-header .lab-pro-link {
+  color: #fff7e6;
+  background: #b8121f;
 }
 /* Winter Competitive menus: icy white on red in dark mode, ice blue in light mode, gold in the top bar. */
 html.winter-season.dark :is(.competitive-nav-trigger, .competitive-nav-menu, .competitive-nav-section, .competitive-nav-cards) {
@@ -4914,8 +4976,408 @@ html.winter-season:not(.dark) :is(.competitive-nav-trigger, .competitive-nav-men
   --competitive-tint: #4da3e01f;
   --competitive-edge: #5b9fd170;
 }
-html.winter .lab-site-header .competitive-nav-trigger {
-  --competitive-accent: #8a6212;
-  --competitive-tint: #f6e2a640;
-  --competitive-edge: #d9b45a99;
+html.winter:not(.dark) .lab-site-header .competitive-nav-trigger {
+  --competitive-accent: #0b3a78;
+  --competitive-tint: #ffffff8c;
+  --competitive-edge: #1f5fae80;
+}
+html.dark.winter .lab-site-header .competitive-nav-trigger {
+  --competitive-accent: #ffd877;
+  --competitive-tint: #e8b23a24;
+  --competitive-edge: #e8b23a8c;
+}
+
+/* Winter top bar decorations (WinterBarDecor.tsx): string lights, a hanging garland and swaying
+   trees in both themes; snow, a snowy track with reindeer and snowmen, and a breeze in light mode.
+   Behind the bar's content (z-index), never clickable, transform/opacity animation only. */
+.winter-bar {
+  display: none;
+}
+html.winter .lab-site-header {
+  overflow-x: clip;
+}
+html.winter .lab-site-header > div:first-of-type {
+  position: relative;
+}
+html.winter .lab-site-header > div:first-of-type > :not(.winter-bar) {
+  position: relative;
+  z-index: 1;
+}
+html.winter .winter-bar {
+  display: block;
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  pointer-events: none;
+  user-select: none;
+}
+body:has(.exam-workspace, .exam-break) .winter-bar {
+  display: none;
+}
+.winter-bar__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.winter-bar svg {
+  display: block;
+  overflow: visible;
+}
+/* String lights along the top edge. */
+.winter-bar__wire {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 14px;
+}
+.winter-bar__wire path {
+  fill: none;
+  stroke: var(--winter-bar-wire);
+  stroke-width: 1.4px;
+  vector-effect: non-scaling-stroke;
+}
+.winter-bar__bulb {
+  position: absolute;
+  top: 6px;
+  left: var(--x);
+  width: 6px;
+  height: 9px;
+  margin-left: -3px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--winter-bar-bulb-a);
+  box-shadow: 0 0 6px 1px var(--winter-bar-bulb-a);
+  animation: winter-bar-twinkle 1.8s ease-in-out var(--d) infinite alternate;
+}
+.winter-bar__bulb::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 1.5px;
+  width: 3px;
+  height: 3px;
+  border-radius: 1px;
+  background: var(--winter-bar-wire);
+}
+.winter-bar__bulb--1 {
+  background: var(--winter-bar-bulb-b);
+  box-shadow: 0 0 6px 1px var(--winter-bar-bulb-b);
+}
+.winter-bar__bulb--2 {
+  background: var(--winter-bar-bulb-c);
+  box-shadow: 0 0 6px 1px var(--winter-bar-bulb-c);
+}
+/* Garland hanging from the bottom edge. */
+.winter-bar__garland {
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 0;
+  width: 100%;
+  height: 14px;
+  background: var(--winter-bar-garland) repeat-x 0 0 / 40px 14px;
+}
+/* Small trees hanging on strings; each sways, and its ornaments swing on their own. */
+.winter-bar__tree {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: var(--x);
+  width: 24px;
+  margin-left: -12px;
+  padding-top: 7px;
+  transform-origin: 50% 0;
+  animation: winter-bar-sway 3.4s ease-in-out var(--d) infinite alternate;
+}
+.winter-bar__tree::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 11.5px;
+  width: 1px;
+  height: 8px;
+  background: var(--winter-bar-string);
+}
+.winter-bar__tree svg {
+  width: 24px;
+  height: 31px;
+  filter: drop-shadow(0 2px 2px #00000033);
+}
+.wb-tree-body {
+  fill: var(--winter-bar-tree);
+}
+.wb-tree-snow {
+  fill: var(--winter-bar-tree-snow);
+}
+.wb-tree-trunk {
+  fill: var(--winter-bar-trunk);
+}
+.wb-tree-star {
+  fill: var(--winter-bar-star);
+}
+.wb-orn {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: winter-bar-swing 1.6s ease-in-out var(--d) infinite alternate;
+}
+.wb-orn path {
+  stroke: var(--winter-bar-string);
+  stroke-width: 0.4;
+}
+.wb-orn circle {
+  fill: var(--winter-bar-orn-a);
+}
+.wb-orn--1 circle {
+  fill: var(--winter-bar-orn-b);
+}
+.wb-orn--2 circle {
+  fill: var(--winter-bar-orn-c);
+}
+/* Light mode only: snow, the snowy track, reindeer, snowmen and the breeze. */
+.winter-bar__snowcap,
+.winter-bar__track,
+.winter-bar__snowman,
+.winter-bar__deer,
+.winter-bar__breeze {
+  display: none;
+}
+html.winter:not(.dark) :is(.winter-bar__snowcap, .winter-bar__track, .winter-bar__snowman, .winter-bar__deer, .winter-bar__breeze) {
+  display: block;
+}
+.winter-bar__snowcap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 7px;
+  fill: var(--winter-bar-snow);
+  filter: drop-shadow(0 1px 1px #1f5fae40);
+}
+.winter-bar__track {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  border-block: 1px solid var(--winter-bar-rail);
+  background: repeating-linear-gradient(90deg, var(--winter-bar-sleeper) 0 2px, transparent 2px 9px);
+}
+.winter-bar__drifts {
+  position: absolute;
+  inset: -3px 0 -2px;
+  background:
+    radial-gradient(ellipse 22px 5px at 30px 60%, var(--winter-bar-snow) 92%, transparent),
+    radial-gradient(ellipse 14px 4px at 85px 55%, var(--winter-bar-snow) 92%, transparent),
+    radial-gradient(ellipse 30px 5px at 150px 60%, var(--winter-bar-snow) 92%, transparent);
+  background-size: 190px 100%;
+  background-repeat: repeat-x;
+}
+.winter-bar__snowman {
+  position: absolute;
+  bottom: 2px;
+  left: var(--x);
+  width: 17px;
+  height: 17px;
+  margin-left: -8px;
+  transform-origin: 50% 100%;
+  animation: winter-bar-bob 2.6s ease-in-out var(--d) infinite alternate;
+}
+.winter-bar__snowman svg {
+  width: 17px;
+  height: 17px;
+  filter: drop-shadow(0 1px 1px #0b2a5440);
+}
+.wb-snow-body {
+  fill: var(--winter-bar-snow);
+  stroke: var(--winter-bar-snow-edge);
+  stroke-width: 0.5;
+}
+.wb-snow-hat,
+.wb-snow-eye {
+  fill: var(--winter-bar-ink-dark);
+}
+.wb-snow-scarf {
+  fill: var(--winter-bar-scarf);
+}
+.wb-snow-nose {
+  fill: var(--winter-bar-carrot);
+}
+.wb-snow-arm {
+  fill: none;
+  stroke: var(--winter-bar-trunk);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  transform-box: fill-box;
+}
+.wb-snow-arm--left {
+  transform-origin: 100% 100%;
+}
+.wb-snow-arm--right {
+  transform-origin: 0 100%;
+  animation: winter-bar-wave 0.9s ease-in-out var(--d) infinite alternate;
+}
+.winter-bar__deer {
+  position: absolute;
+  bottom: 3px;
+  left: 0;
+  width: 100%;
+  height: 11px;
+  animation: winter-bar-run 24s linear var(--d) infinite;
+}
+.winter-bar__deer svg {
+  width: 16px;
+  height: 11px;
+  animation: winter-bar-gallop 0.5s ease-in-out infinite alternate;
+}
+.wb-deer-body,
+.wb-legs path {
+  fill: var(--winter-bar-deer);
+  stroke: var(--winter-bar-deer);
+}
+.wb-deer-body {
+  stroke-width: 0;
+}
+.wb-legs path {
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+.wb-legs {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: winter-bar-legs 0.5s ease-in-out infinite alternate;
+}
+.wb-legs--b {
+  animation-direction: alternate-reverse;
+}
+.wb-deer-antler {
+  fill: none;
+  stroke: var(--winter-bar-trunk);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+.wb-deer-nose {
+  fill: var(--winter-bar-scarf);
+}
+.wb-deer-eye {
+  fill: var(--winter-bar-ink-dark);
+}
+.winter-bar__breeze {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.winter-bar__breeze::before,
+.winter-bar__breeze::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 200%;
+  opacity: 0.8;
+  background:
+    radial-gradient(circle at 12px 24px, var(--winter-bar-snow) 1.3px, transparent 2px),
+    radial-gradient(circle at 70px 44px, var(--winter-bar-snow) 1.6px, transparent 2.3px),
+    radial-gradient(circle at 128px 18px, var(--winter-bar-snow) 1.1px, transparent 1.8px),
+    radial-gradient(circle at 176px 52px, var(--winter-bar-snow) 1.4px, transparent 2.1px),
+    radial-gradient(ellipse 26px 1px at 230px 34px, #ffffffb3 60%, transparent);
+  background-size: 260px 100%;
+  animation: winter-bar-breeze 16s linear infinite;
+}
+.winter-bar__breeze::after {
+  opacity: 0.6;
+  background-size: 190px 100%;
+  background-position: 60px 8px;
+  animation-duration: 11s;
+}
+@keyframes winter-bar-twinkle {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes winter-bar-sway {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+@keyframes winter-bar-swing {
+  from {
+    transform: rotate(-28deg);
+  }
+  to {
+    transform: rotate(28deg);
+  }
+}
+@keyframes winter-bar-bob {
+  from {
+    transform: rotate(-5deg) translateY(0);
+  }
+  to {
+    transform: rotate(5deg) translateY(-1px);
+  }
+}
+@keyframes winter-bar-wave {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(-35deg);
+  }
+}
+@keyframes winter-bar-run {
+  from {
+    transform: translateX(-30px);
+  }
+  to {
+    transform: translateX(calc(100% + 30px));
+  }
+}
+@keyframes winter-bar-gallop {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-2px);
+  }
+}
+@keyframes winter-bar-legs {
+  from {
+    transform: rotate(-22deg);
+  }
+  to {
+    transform: rotate(22deg);
+  }
+}
+@keyframes winter-bar-breeze {
+  from {
+    transform: translate(-50%, 0);
+  }
+  to {
+    transform: translate(0, 3px);
+  }
+}
+/* The mobile menu opens under the bar; keep the hanging trees and garland off it. */
+.lab-site-header:has(#lab-mobile-menu) :is(.winter-bar__tree, .winter-bar__garland) {
+  display: none;
+}
+@media (max-width: 640px) {
+  .winter-bar__tree--wide,
+  .winter-bar__deer--wide {
+    display: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winter-bar *,
+  .winter-bar *::before,
+  .winter-bar *::after {
+    animation: none !important;
+  }
 }

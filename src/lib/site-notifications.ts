@@ -159,6 +159,13 @@ export function siteNotifications(now: number | null): SiteNotification[] {
           body: `${WINTER_DISCOUNT}% off every Pro plan, a winter look in Competitive and a limited Winter crate with better odds. Until 26 December.`,
           to: "/credit-store",
         },
+        {
+          id: "news-winter-top-bar",
+          kind: "New",
+          title: "A festive top bar in Competitive",
+          body: "Lights, garland and little hanging trees. In light mode, snow, snowmen and reindeer too.",
+          to: "/competitive",
+        },
       ]
     : [];
   const christmas: SiteNotification[] = christmasActive(now)

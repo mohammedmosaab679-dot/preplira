@@ -34,6 +34,7 @@ import {
 import { ThemeToggle } from "./ThemeToggle";
 import { SiteNotifications } from "./SiteNotifications";
 import { CompetitiveNavigation } from "./CompetitiveNavigation";
+import { WinterBarDecor } from "./WinterBarDecor";
 
 type MenuGroup = {
   id: "prep" | "exams" | "ai";
@@ -271,6 +272,7 @@ export function SiteHeader() {
             {mobile ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
+        <WinterBarDecor />
       </div>
       {mobile && (
         <div
