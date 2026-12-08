@@ -117,7 +117,7 @@ export function ChristmasQuestion({
         <p className="christmas-question__clock">
           <Clock size={16} aria-hidden="true" />
           <span>
-            Next question in{" "}
+            {day === "2026-12-26" ? "Christmas questions end in" : "Next question in"}{" "}
             <span className="font-mono tabular-nums">{countdown(nextQuestionAt, now)}</span>
           </span>
         </p>

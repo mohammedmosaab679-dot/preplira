@@ -254,7 +254,8 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
       canRetry = Boolean(sessionStorage.getItem(`preplira:credit-draw:${userId}:${selected.id}`));
     } catch {}
   }
-  const christmas = status?.christmasOpen ?? christmasActive(Date.now());
+  // Once the wallet loads, the server decides (so nothing shows before migration 0024 is live).
+  const christmas = status ? Boolean(status.christmasOpen) : christmasActive(Date.now());
   // Signed-out visitors see the free first crate too; signing in is all it takes.
   const freeChristmas = Boolean(christmas && (status ? status.christmasFree : true));
   const freeCrate = (crate: Crate) => crate.id === "christmas" && freeChristmas;
