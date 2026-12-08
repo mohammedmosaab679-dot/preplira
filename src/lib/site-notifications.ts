@@ -5,6 +5,7 @@ import {
   tournamentPrizeMultiplier,
 } from "./arena-tournaments";
 import { WINTER_DISCOUNT, winterActive } from "./winter-update";
+import { christmasActive } from "./christmas";
 
 type SiteNotification = {
   id: string;
@@ -160,5 +161,16 @@ export function siteNotifications(now: number | null): SiteNotification[] {
         },
       ]
     : [];
-  return [...winter, ...events, ...updates];
+  const christmas: SiteNotification[] = christmasActive(now)
+    ? [
+        {
+          id: "event-christmas-2026",
+          kind: "Event",
+          title: "Christmas in the Credit Store",
+          body: "A Christmas wheel with bigger prizes, a Christmas crate with the best odds (your first one is free) and a daily Christmas question. Until 26 December.",
+          to: "/credit-store",
+        },
+      ]
+    : [];
+  return [...christmas, ...winter, ...events, ...updates];
 }

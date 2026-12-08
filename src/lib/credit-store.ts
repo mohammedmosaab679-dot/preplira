@@ -5,7 +5,9 @@ export const CRATES = [
   { id: "legendary", name: "Legendary", cost: 2000, odds: [1800, 3200, 3600, 1140, 260] },
   { id: "master", name: "Master", cost: 3000, odds: [1000, 2500, 4300, 1700, 500] },
   // Winter update only (see winter-update.ts); the server refuses it outside the window.
-  { id: "winter", name: "Winter", cost: 1500, odds: [600, 2400, 4000, 2300, 700] },
+  { id: "winter", name: "Winter", cost: 4750, odds: [600, 2400, 4000, 2300, 700] },
+  // Christmas only (see christmas.ts): the best odds, and each student's first one is free.
+  { id: "christmas", name: "Christmas", cost: 6000, odds: [0, 1000, 3800, 3200, 1400, 600] },
 ] as const;
 
 export const REWARD_TIERS = [
@@ -38,6 +40,11 @@ export const REWARD_TIERS = [
       boost3: "3× practice credits for 24 hours",
       boost4: "4× practice credits for 24 hours",
     },
+  },
+  {
+    // Only in the Christmas crate and the Christmas wheel.
+    name: "Christmas",
+    rewards: { xmasframe: "Christmas frame", credit1000: "+1000 credits" },
   },
 ] as const;
 
@@ -80,6 +87,9 @@ export type StoreStatus = {
   resetsAt: string;
   wheelRewards?: WheelPrize[];
   spin: StoreReceipt | null;
+  christmasOpen?: boolean;
+  christmasFree?: boolean;
+  christmasFrame?: boolean;
 };
 
 export function rewardName(key: string) {

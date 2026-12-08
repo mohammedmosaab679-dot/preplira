@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
-import { BadgePercent, Medal, UserRound, Zap } from "lucide-react";
+import { BadgePercent, Medal, TreePine, UserRound, Zap } from "lucide-react";
 import { CreditToken } from "@/components/CreditToken";
 import type { StoreReceipt } from "@/lib/credit-store";
 import "./crate-opening.css";
@@ -11,6 +11,7 @@ export const REWARD_RARITY = [
   { name: "Epic", color: "#b26bff", locks: 3 },
   { name: "Legendary", color: "#ff63bf", locks: 3 },
   { name: "Master", color: "#ffc93c", locks: 4 },
+  { name: "Christmas", color: "#ff4d5e", locks: 4 },
 ] as const;
 
 // Each lock unlocks in turn between 12% and 38% of the opening; the lid follows.
@@ -52,7 +53,9 @@ export function CrateOpening({
       ? Zap
       : reward === "rank"
         ? Medal
-        : UserRound;
+        : reward === "xmasframe"
+          ? TreePine
+          : UserRound;
   const stageRef = useRef<HTMLDivElement>(null);
   const cameraRef = useRef<HTMLDivElement>(null);
   // Aim the camera at each lock's real on-screen position when the opening starts.

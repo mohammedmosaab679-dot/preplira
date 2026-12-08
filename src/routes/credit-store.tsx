@@ -11,10 +11,14 @@ import {
   Snowflake,
   Sparkles,
   Star,
+  TreePine,
   UserRound,
 } from "lucide-react";
 import { winterActive, winterDaysLeft } from "@/lib/winter-update";
+import { christmasActive } from "@/lib/christmas";
 import { CrateOpening, REWARD_RARITY } from "@/components/CrateOpening";
+import { ChristmasQuestion } from "@/components/ChristmasQuestion";
+import "@/components/christmas.css";
 
 const SKIP_KEY = "preplira:skip-crate-animation";
 import { CreditToken } from "@/components/CreditToken";
@@ -54,10 +58,19 @@ const marks = {
   legendary: Star,
   master: Crown,
   winter: Snowflake,
+  christmas: TreePine,
 };
 type Crate = (typeof CRATES)[number];
 const percent = new Intl.NumberFormat("en", { maximumFractionDigits: 4 });
 const wheelColors = ["#abe9d4", "#d7bbf5", "#ffda9c", "#a9d2ff", "#f4b8c4"];
+const christmasWheelColors = ["#f6b3bd", "#b9e3c6", "#ffe39a", "#ffffff"];
+/** Reward tiers a crate can actually give, with their odds. */
+function crateTiers(crate: Crate) {
+  return REWARD_TIERS.flatMap((tier, index) => {
+    const odds: number | undefined = crate.odds[index];
+    return odds === undefined ? [] : [{ ...tier, odds }];
+  });
+}
 const wheelLabels: Record<string, string> = {
   avatar: "Avatar",
   color: "Color",
@@ -70,6 +83,12 @@ const wheelLabels: Record<string, string> = {
   pro5: "5%",
   pro10: "10%",
   pro25: "25%",
+  credit300: "+300",
+  credit500: "+500",
+  credit1000: "+1000",
+  rank: "Rank",
+  boost3: "3×",
+  pro50: "50%",
 };
 
 function CreditStorePage() {
@@ -235,8 +254,14 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
       canRetry = Boolean(sessionStorage.getItem(`preplira:credit-draw:${userId}:${selected.id}`));
     } catch {}
   }
+  const christmas = status?.christmasOpen ?? christmasActive(Date.now());
+  // Signed-out visitors see the free first crate too; signing in is all it takes.
+  const freeChristmas = Boolean(christmas && (status ? status.christmasFree : true));
+  const freeCrate = (crate: Crate) => crate.id === "christmas" && freeChristmas;
   const canOpen = Boolean(
-    status && selected && (status.creatorMode || status.balance >= selected.cost || canRetry),
+    status &&
+    selected &&
+    (status.creatorMode || status.balance >= selected.cost || canRetry || freeCrate(selected)),
   );
   const cutscene = selected !== null && (busy === selected.id || receipt !== null);
   const duplicate = receipt?.duplicate;
@@ -256,7 +281,9 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
     wheelPrizes
       .map(
         (_, index) =>
-          wheelColors[index % wheelColors.length] +
+          (christmas ? christmasWheelColors : wheelColors)[
+            index % (christmas ? christmasWheelColors : wheelColors).length
+          ] +
           " " +
           index * wedgeAngle +
           "deg " +
@@ -307,7 +334,10 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
           {error}
         </p>
       )}
-      <section className="credit-wheel-panel">
+      {christmas && (
+        <ChristmasQuestion userId={userId} signedIn={signedIn} onAnswered={() => void refetch()} />
+      )}
+      <section className={`credit-wheel-panel${christmas ? " is-christmas" : ""}`}>
         <div
           className="credit-wheel-wrap"
           aria-hidden="true"
@@ -328,7 +358,13 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
                     top: 50 - 33 * Math.cos(angle) + "%",
                   }}
                 >
-                  {reward === "avatar" ? <UserRound size={17} /> : (wheelLabels[reward] ?? "•")}
+                  {reward === "avatar" ? (
+                    <UserRound size={17} />
+                  ) : reward === "xmasframe" ? (
+                    <TreePine size={17} />
+                  ) : (
+                    (wheelLabels[reward] ?? "•")
+                  )}
                 </span>
               );
             })}
@@ -339,14 +375,18 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
           </div>
         </div>
         <div>
-          <h2 className="font-display text-3xl font-semibold">Daily wheel</h2>
+          <h2 className="font-display text-3xl font-semibold">
+            {christmas ? "Christmas wheel" : "Daily wheel"}
+          </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            One free spin each day. Resets at midnight Cairo time.
+            {christmas
+              ? "One free spin each day with bigger Christmas prizes, including the Christmas frame. Until 26 December."
+              : "One free spin each day. Resets at midnight Cairo time."}
           </p>
           {status && (
             <details className="mt-3 rounded-xl border border-line p-3 text-sm">
               <summary className="cursor-pointer font-semibold">
-                Daily wheel rewards and odds
+                {christmas ? "Christmas wheel" : "Daily wheel"} rewards and odds
               </summary>
               <dl className="mt-2 grid gap-1 sm:grid-cols-2 sm:gap-x-5">
                 {wheelPrizes.map((prize) => (
@@ -385,47 +425,61 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
           Crates
         </h2>
         <div className="credit-crates mt-4">
-          {CRATES.filter((crate) => crate.id !== "winter" || winterActive(Date.now())).map(
-            (crate) => {
-              const Icon = marks[crate.id];
-              return (
-                <article className={`credit-crate credit-crate--${crate.id}`} key={crate.id}>
-                  {crate.id === "winter" && (
-                    <span className="credit-crate-ribbon">
-                      Limited · {winterDaysLeft(Date.now())} days left
-                    </span>
+          {CRATES.filter(
+            (crate) =>
+              (crate.id !== "winter" || winterActive(Date.now())) &&
+              (crate.id !== "christmas" || christmas),
+          ).map((crate) => {
+            const Icon = marks[crate.id];
+            return (
+              <article
+                className={`credit-crate credit-crate--${crate.id}${freeCrate(crate) ? " is-free" : ""}`}
+                key={crate.id}
+              >
+                {(crate.id === "winter" || crate.id === "christmas") && (
+                  <span className="credit-crate-ribbon">
+                    {freeCrate(crate)
+                      ? "First one free"
+                      : `Limited · ${winterDaysLeft(Date.now())} days left`}
+                  </span>
+                )}
+                <div className="credit-crate-mark">
+                  <Icon size={31} aria-hidden="true" />
+                </div>
+                <h3 className="mt-3 font-display text-2xl font-semibold">{crate.name} crate</h3>
+                <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold">
+                  <CreditToken className="size-5" />
+                  {freeCrate(crate) ? (
+                    <>
+                      <s className="font-normal opacity-70">{crate.cost.toLocaleString()}</s> Free
+                      for your first one
+                    </>
+                  ) : (
+                    `${crate.cost.toLocaleString()} credits`
                   )}
-                  <div className="credit-crate-mark">
-                    <Icon size={31} aria-hidden="true" />
-                  </div>
-                  <h3 className="mt-3 font-display text-2xl font-semibold">{crate.name} crate</h3>
-                  <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold">
-                    <CreditToken className="size-5" />
-                    {crate.cost.toLocaleString()} credits
-                  </p>
-                  <dl className="mt-3 space-y-1 text-sm">
-                    {REWARD_TIERS.map(({ name }, index) => (
-                      <div key={name} className="flex justify-between gap-2">
-                        <dt>{name}</dt>
-                        <dd>{percent.format(crate.odds[index]! / 100)}%</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  <button
-                    type="button"
-                    className="lab-button-secondary mt-4 w-full"
-                    onClick={() => {
-                      setReceipt(null);
-                      setError("");
-                      select(crate);
-                    }}
-                  >
-                    View {crate.name.toLowerCase()} crate
-                  </button>
-                </article>
-              );
-            },
-          )}
+                </p>
+                <dl className="mt-3 space-y-1 text-sm">
+                  {crateTiers(crate).map(({ name, odds }) => (
+                    <div key={name} className="flex justify-between gap-2">
+                      <dt>{name}</dt>
+                      <dd>{percent.format(odds / 100)}%</dd>
+                    </div>
+                  ))}
+                </dl>
+                <button
+                  type="button"
+                  className="lab-button-secondary mt-4 w-full"
+                  onClick={() => {
+                    setReceipt(null);
+                    setError("");
+                    select(crate);
+                  }}
+                >
+                  View {crate.name.toLowerCase()} crate
+                </button>
+              </article>
+            );
+          })}
         </div>
       </section>
 
@@ -565,7 +619,9 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
                   ? "Opening your crate…"
                   : status?.creatorMode
                     ? "Open with your Creator test credits."
-                    : `Opening costs ${selected.cost.toLocaleString()} credits.`}
+                    : freeCrate(selected)
+                      ? "Your first Christmas crate is free. After that, each one costs 6,000 credits."
+                      : `Opening costs ${selected.cost.toLocaleString()} credits.`}
             </DialogDescription>
             <CrateOpening opening={busy === selected.id} receipt={receipt} />
             {receipt && !skipped && !alwaysSkip && (
@@ -629,7 +685,7 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
                       Rewards and individual odds
                     </summary>
                     <ul className="mt-3 space-y-3">
-                      {REWARD_TIERS.map(({ name, rewards }, index) => (
+                      {crateTiers(selected).map(({ name, rewards, odds }) => (
                         <li key={name}>
                           <strong>{name}</strong>
                           <ul className="mt-1 space-y-1">
@@ -637,10 +693,7 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
                               <li className="flex justify-between gap-2" key={label}>
                                 <span>{label}</span>
                                 <span>
-                                  {percent.format(
-                                    selected.odds[index]! / 100 / Object.keys(rewards).length,
-                                  )}
-                                  %
+                                  {percent.format(odds / 100 / Object.keys(rewards).length)}%
                                 </span>
                               </li>
                             ))}
@@ -684,7 +737,13 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
                     disabled={Boolean(busy) || !canOpen}
                     onClick={() => void collect(selected.id)}
                   >
-                    {busy ? "Opening…" : status && !canOpen ? "Not enough credits" : "Open crate"}
+                    {busy
+                      ? "Opening…"
+                      : status && !canOpen
+                        ? "Not enough credits"
+                        : freeCrate(selected)
+                          ? "Open free crate"
+                          : "Open crate"}
                   </button>
                 )}
               </>

@@ -56,9 +56,13 @@ export function RewardsSection() {
       setWallet(profile.data.credits);
       setEarned(profile.data.lifetime_credits);
       setFrame(profile.data.profile_frame);
-      setOwned(redemptions.data.map((row) => row.reward_key));
+      const ownedKeys = redemptions.data.map((row) => row.reward_key);
+      setOwned(ownedKeys);
       setCatalog(
-        rewards.data.map((row) => ({
+        // The Christmas frame is won, not bought: it shows here only once a student has it.
+        rewards.data
+          .filter((row) => row.key !== "christmas-frame" || ownedKeys.includes(row.key))
+          .map((row) => ({
           ...row,
           icon: REWARDS.find((reward) => reward.key === row.key)?.icon ?? "🎁",
         })) as Reward[],
@@ -266,7 +270,7 @@ export function RewardsSection() {
                         const result = await db().rpc("equip_credit_frame", { _key: selected.key });
                         if (result.error) throw result.error;
                         setFrame(selected.key);
-                        setNotice("Your champion frame is equipped on the leaderboard.");
+                        setNotice("Your frame is equipped on the leaderboard.");
                       } catch {
                         setNotice("The frame could not be equipped.");
                       } finally {

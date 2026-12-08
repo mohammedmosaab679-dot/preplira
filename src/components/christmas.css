@@ -1,0 +1,274 @@
+/* Christmas in the Competitive section (until 26 December): the daily question card, the Christmas
+   crate and the Christmas frame. Red, gold and green, with readable text in both themes. */
+.christmas-question,
+.credit-crate--christmas,
+.arena-avatar.has-christmas-frame {
+  --xmas-red: #c8102e;
+  --xmas-green: #146b3a;
+  --xmas-gold: #d4a017;
+  --xmas-card: #fffaf3;
+  --xmas-ink: #2b1a10;
+  --xmas-soft: #2b1a10b3;
+}
+html.dark :is(.christmas-question, .credit-crate--christmas) {
+  --xmas-red: #ff5a6e;
+  --xmas-green: #4cc47e;
+  --xmas-gold: #ffd166;
+  --xmas-card: #1d1410;
+  --xmas-ink: #fff6ea;
+  --xmas-soft: #fff6eab8;
+}
+
+.christmas-question {
+  margin-bottom: 2rem;
+  border-radius: var(--radius-xl, 1rem);
+  padding: 1.25rem;
+  color: var(--xmas-ink);
+  background:
+    radial-gradient(circle at 8% 12%, #ffffff55 0 2px, transparent 3px),
+    radial-gradient(circle at 92% 20%, #ffffff44 0 2px, transparent 3px),
+    linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--xmas-red) 14%, var(--xmas-card)),
+      var(--xmas-card) 45%,
+      color-mix(in oklab, var(--xmas-green) 16%, var(--xmas-card))
+    );
+  border: 2px solid color-mix(in oklab, var(--xmas-gold) 70%, transparent);
+  box-shadow: 0 12px 30px -18px color-mix(in oklab, var(--xmas-red) 60%, transparent);
+}
+.christmas-question .text-muted-foreground {
+  color: var(--xmas-soft);
+}
+.christmas-question__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+.christmas-question__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.35rem;
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--xmas-red);
+}
+html.dark .christmas-question__kicker {
+  color: #2b0a10;
+}
+.christmas-question__clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid color-mix(in oklab, var(--xmas-green) 55%, transparent);
+  border-radius: var(--radius-lg, 0.75rem);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background: color-mix(in oklab, var(--xmas-green) 12%, var(--xmas-card));
+}
+.christmas-question__card {
+  margin-top: 1rem;
+  border-radius: var(--radius-lg, 0.75rem);
+  padding: 1rem;
+  background: var(--xmas-card);
+  border: 1px solid color-mix(in oklab, var(--xmas-ink) 14%, transparent);
+}
+.christmas-question__subject {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--xmas-green);
+}
+.christmas-question__passage {
+  margin-top: 0.5rem;
+  white-space: pre-line;
+  line-height: 1.6;
+}
+.christmas-question__choices {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+@media (min-width: 640px) {
+  .christmas-question__choices {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.christmas-question__choice {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  border: 1px solid color-mix(in oklab, var(--xmas-ink) 20%, transparent);
+  border-radius: var(--radius-md, 0.5rem);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  color: var(--xmas-ink);
+  background: transparent;
+  transition:
+    background 150ms,
+    border-color 150ms;
+}
+.christmas-question__choice:not(:disabled):hover {
+  border-color: var(--xmas-gold);
+  background: color-mix(in oklab, var(--xmas-gold) 14%, transparent);
+}
+.christmas-question__choice:focus-visible {
+  outline: 2px solid var(--ring, var(--xmas-gold));
+  outline-offset: 2px;
+}
+.christmas-question__choice:disabled {
+  cursor: default;
+}
+.christmas-question__choice > svg {
+  margin-left: auto;
+  flex: none;
+}
+.christmas-question__choice[data-state="key"] {
+  border-color: var(--xmas-green);
+  background: color-mix(in oklab, var(--xmas-green) 16%, transparent);
+}
+.christmas-question__choice[data-state="wrong"] {
+  border-color: var(--xmas-red);
+  background: color-mix(in oklab, var(--xmas-red) 12%, transparent);
+}
+.christmas-question__letter {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  border: 1.5px solid currentColor;
+}
+
+/* Christmas crate card: red velvet, gold trim and a slow shimmer. */
+.credit-crate.credit-crate--christmas {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid var(--xmas-gold);
+  color: var(--xmas-ink);
+  background:
+    radial-gradient(circle at 88% 14%, #ffffffaa 0 2px, transparent 3px),
+    radial-gradient(circle at 72% 32%, #ffffff77 0 1.5px, transparent 2.5px),
+    linear-gradient(
+      160deg,
+      color-mix(in oklab, var(--xmas-red) 22%, var(--xmas-card)),
+      var(--xmas-card) 55%,
+      color-mix(in oklab, var(--xmas-green) 20%, var(--xmas-card))
+    );
+  box-shadow:
+    0 0 0 1px #ffffff33 inset,
+    0 12px 30px -12px color-mix(in oklab, var(--xmas-red) 70%, transparent);
+}
+.credit-crate.credit-crate--christmas::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 40%, #ffe6a040 50%, transparent 60%);
+  animation: xmas-crate-sheen 5s ease-in-out infinite;
+}
+.credit-crate.credit-crate--christmas .credit-crate-mark {
+  color: #ffffff;
+  background:
+    linear-gradient(140deg, #ffffffaa, transparent 55%), linear-gradient(160deg, #146b3a, #0b4a27);
+  box-shadow:
+    0 4px 0 #8a6a0e,
+    0 0 18px #ffd16688;
+  animation: xmas-crate-float 3.2s ease-in-out infinite;
+}
+.credit-crate.credit-crate--christmas .credit-crate-ribbon {
+  color: #ffffff;
+  background: linear-gradient(90deg, #c8102e, #e0314a);
+  box-shadow: 0 2px 8px #c8102e66;
+}
+.credit-crate.credit-crate--christmas .lab-button-secondary {
+  position: relative;
+  z-index: 1;
+}
+.credit-crate.credit-crate--christmas.is-free .lab-button-secondary {
+  border-color: var(--xmas-gold);
+  font-weight: 700;
+}
+@keyframes xmas-crate-sheen {
+  0%,
+  60% {
+    transform: translateX(-60%);
+  }
+  100% {
+    transform: translateX(60%);
+  }
+}
+@keyframes xmas-crate-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(3deg);
+  }
+}
+
+/* The opening dialog for the Christmas crate and the gold reveal for a Christmas prize. */
+.credit-crate-dialog[data-prize-tier="5"] {
+  --stage-time: 7200ms;
+  --glow-strength: 100%;
+}
+.credit-crate--christmas .crate-vault-face {
+  /* Red lacquered gift crate with gold bands and a scatter of snow. */
+  --wood-light: #e0314a;
+  --wood: #a5102a;
+  --wood-dark: #5c0716;
+  --iron: #ffd166;
+  --rivet: #fff6cf;
+  --inlay:
+    radial-gradient(circle at 50% 50%, #ffffff55 0 1.5px, transparent 2px) 0 0 / 16px 16px,
+    linear-gradient(90deg, transparent 46%, #ffd166aa 46% 54%, transparent 54%),
+    linear-gradient(120deg, transparent 25%, #fff7d044 42%, transparent 58%);
+  border-color: #ffd166;
+  box-shadow:
+    inset 0 0 0 1px #00000066,
+    inset 0 -12px 18px #00000059,
+    0 0 16px #ff4d5e66;
+}
+.credit-crate--christmas .crate-vault-lock {
+  background: linear-gradient(160deg, #146b3a, #0b3d21 70%);
+}
+.credit-crate--christmas .crate-vault-shackle {
+  border-color: #ffd166;
+}
+
+/* The Christmas wheel wears red, green and gold. */
+.credit-wheel-panel.is-christmas .credit-wheel-wrap {
+  filter: drop-shadow(0 8px 18px #c8102e40);
+}
+.credit-wheel-panel.is-christmas .credit-wheel-hub {
+  color: #ffffff;
+  background: #c8102e;
+}
+
+/* Christmas frame on the leaderboard: a ring of red and green with gold lights. */
+.arena-avatar.has-christmas-frame {
+  border: 3px solid #c8102e;
+  box-shadow:
+    0 0 0 3px #146b3a,
+    0 0 0 5px #ffd16699;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .credit-crate.credit-crate--christmas::after,
+  .credit-crate.credit-crate--christmas .credit-crate-mark {
+    animation: none;
+  }
+}

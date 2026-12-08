@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import { AVATAR_COLORS, type AvatarColor } from "@/lib/credit-store";
+import "./christmas.css";
 import { Link } from "@tanstack/react-router";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Crown, RefreshCw, Trophy } from "lucide-react";
@@ -130,7 +131,7 @@ export function Leaderboard() {
                         } as CSSProperties)
                       : undefined
                   }
-                  className={`arena-avatar ${row.store_avatar_upgrade ? "store-avatar-upgraded" : ""} ${row.profile_frame === "champion-frame" ? "has-champion-frame" : ""}`}
+                  className={`arena-avatar ${row.store_avatar_upgrade ? "store-avatar-upgraded" : ""} ${row.profile_frame === "champion-frame" ? "has-champion-frame" : ""} ${row.profile_frame === "christmas-frame" ? "has-christmas-frame" : ""}`}
                 >
                   {(row.display_name || "S").charAt(0).toUpperCase()}
                 </span>
