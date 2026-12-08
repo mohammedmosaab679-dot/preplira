@@ -18,7 +18,7 @@ const rows: V8Row[] = [
   [
     "boundaries",
     "a",
-    "Geologist Ines Varga spent three summers mapping the glaciers of the Altai range with a team of graduate students. Her measurements show that the ice there is retreating more slowly than the ice in the Alps ___ the difference appears to stem from a thick layer of rock debris that insulates many Altai glaciers from the heat of summer.",
+    "Geologist Ines Varga spent three summers mapping the glaciers of the Altai range with a team of graduate students. Her measurements show that the ice there is retreating more slowly than the ice in the ___ the difference appears to stem from a thick layer of rock debris that insulates many Altai glaciers from the heat of summer.",
     CONVENTIONS,
     "Alps;",
     "Alps,",
@@ -29,7 +29,7 @@ const rows: V8Row[] = [
   [
     "boundaries",
     "a",
-    "Before the expedition left Lisbon, the ship’s doctor wrote out the four medical supplies that he considered essential ___ quinine, lime juice, carbolic soap, and a sealed case of surgical thread. Everything else, he told the captain, could be bought in port or done without, but a crew sailing without these four would be taking a foolish risk.",
+    "Before the expedition left Lisbon, the ship’s doctor wrote out the four medical supplies that he considered ___ quinine, lime juice, carbolic soap, and a sealed case of surgical thread. Everything else, he told the captain, could be bought in port or done without, but a crew sailing without these four would be taking a foolish risk.",
     CONVENTIONS,
     "essential:",
     "essential,",
@@ -40,7 +40,7 @@ const rows: V8Row[] = [
   [
     "boundaries",
     "a",
-    "The reef-monitoring program—which began in 1998 with only six volunteer divers ___ now relies on more than four hundred divers across twelve countries. Its yearly surveys have become the main source of data on how coral cover responds to warming seas, and several governments use them to set protection rules.",
+    "The reef-monitoring program—which began in 1998 with only six volunteer ___ now relies on more than four hundred divers across twelve countries. Its yearly surveys have become the main source of data on how coral cover responds to warming seas, and several governments use them to set protection rules.",
     CONVENTIONS,
     "divers—",
     "divers,",
@@ -51,7 +51,7 @@ const rows: V8Row[] = [
   [
     "boundaries",
     "a",
-    "In 1923 the cartographer Elias Brandt, a former surveyor for the northern railway ___ published a map of the interior highlands that corrected errors repeated in every earlier atlas. Mountaineers praised it for decades, though Brandt himself never climbed any of the peaks that he so carefully drew, relying instead on the notebooks of the guides who had.",
+    "In 1923 the cartographer Elias Brandt, a former surveyor for the northern ___ published a map of the interior highlands that corrected errors repeated in every earlier atlas. Mountaineers praised it for decades, though Brandt himself never climbed any of the peaks that he so carefully drew, relying instead on the notebooks of the guides who had.",
     CONVENTIONS,
     "railway,",
     "railway",
@@ -62,7 +62,7 @@ const rows: V8Row[] = [
   [
     "boundaries",
     "a",
-    "Over the course of the study, the team visited archives in Leiden, in the Netherlands; Gdańsk, in Poland ___ and Lübeck, in Germany. In each city the researchers copied port records that had never been compared side by side, and the combined data reshaped what historians know about the medieval grain trade.",
+    "Over the course of the study, the team visited archives in Leiden, in the Netherlands; Gdańsk, in ___ and Lübeck, in Germany. In each city the researchers copied port records that had never been compared side by side, and the combined data reshaped what historians know about the medieval grain trade.",
     CONVENTIONS,
     "Poland;",
     "Poland,",
@@ -73,7 +73,7 @@ const rows: V8Row[] = [
   [
     "boundaries",
     "a",
-    "Nutritionists once assumed that the fiber in whole grains passed through the human body unchanged ___ Researchers at the Nordic Institute later showed that bacteria in the large intestine ferment much of that fiber into compounds that the body then absorbs. The finding has changed how dietary guidelines describe fiber.",
+    "Nutritionists once assumed that the fiber in whole grains passed through the human body ___ Researchers at the Nordic Institute later showed that bacteria in the large intestine ferment much of that fiber into compounds that the body then absorbs. The finding has changed how dietary guidelines describe fiber.",
     CONVENTIONS,
     "unchanged.",
     "unchanged,",
@@ -84,7 +84,7 @@ const rows: V8Row[] = [
   [
     "boundaries",
     "s",
-    "The nineteenth-century belief that fresh mountain air alone could cure tuberculosis ___ drew thousands of patients to sanatoriums in the Alps. Many of those buildings were later converted into hotels, and a few of the original treatment terraces still overlook the valleys where invalids once lay wrapped in wool blankets for hours each afternoon, whatever the weather.",
+    "The nineteenth-century belief that fresh mountain air alone could cure ___ drew thousands of patients to sanatoriums in the Alps. Many of those buildings were later converted into hotels, and a few of the original treatment terraces still overlook the valleys where invalids once lay wrapped in wool blankets for hours each afternoon, whatever the weather.",
     CONVENTIONS,
     "tuberculosis",
     "tuberculosis,",
@@ -95,7 +95,7 @@ const rows: V8Row[] = [
   [
     "boundaries",
     "s",
-    "During the final season at the site, the excavation team recovered ___ over two hundred glass beads, a bronze needle, and a fragment of a loom weight from a single burned house. The objects suggest that the household made and traded textiles, though the team has not yet found the workshop itself.",
+    "During the final season at the site, the excavation team ___ over two hundred glass beads, a bronze needle, and a fragment of a loom weight from a single burned house. The objects suggest that the household made and traded textiles, though the team has not yet found the workshop itself.",
     CONVENTIONS,
     "recovered",
     "recovered,",
@@ -106,7 +106,7 @@ const rows: V8Row[] = [
   [
     "boundaries",
     "s",
-    "When the river flooded the lower town in 1911, the school’s printing press was ruined. Because replacement parts could not reach the village for months ___ the teacher copied every lesson by hand, one copy for each pupil, until the roads reopened in the spring. Several of his former pupils still keep those handwritten copies as treasured souvenirs.",
+    "When the river flooded the lower town in 1911, the school’s printing press was ruined. Because replacement parts could not reach the village for ___ the teacher copied every lesson by hand, one copy for each pupil, until the roads reopened in the spring. Several of his former pupils still keep those handwritten copies as treasured souvenirs.",
     CONVENTIONS,
     "months,",
     "months",
@@ -117,7 +117,7 @@ const rows: V8Row[] = [
   [
     "boundaries",
     "a",
-    "Several of the oral histories ___ that Lucía Ferreira collected from retired mill workers in the 1970s contradict the strike’s official record. The owners had published that record a year after the walkout, and no historian had seriously questioned it until Ferreira’s recordings were digitized and made public last year.",
+    "Several of the oral ___ that Lucía Ferreira collected from retired mill workers in the 1970s contradict the strike’s official record. The owners had published that record a year after the walkout, and no historian had seriously questioned it until Ferreira’s recordings were digitized and made public last year.",
     CONVENTIONS,
     "histories",
     "histories,",
@@ -128,7 +128,7 @@ const rows: V8Row[] = [
   [
     "boundaries",
     "a",
-    "The ferry captain had worked the harbor for thirty years, yet he still asked the new engineer, “Why does the water drain away every evening ___” and then pointed to a faded chart on the wall that showed the tide tables for the entire coast. The engineer, who had studied tides only from books, examined the chart in silence.",
+    "The ferry captain had worked the harbor for thirty years, yet he still asked the new engineer, “Why does the water drain away every ___ and then pointed to a faded chart on the wall that showed the tide tables for the entire coast. The engineer, who had studied tides only from books, examined the chart in silence.",
     CONVENTIONS,
     "evening?”",
     "evening.”",
@@ -139,7 +139,7 @@ const rows: V8Row[] = [
   [
     "boundaries",
     "a",
-    "The first survey of Marrow Island found only two nesting pairs of petrels. Rats had been eating the eggs for decades ___ the population has since grown to nearly ninety pairs, after volunteers removed the rats in 2015, and the birds now nest on every beach on the island, even in places that rangers once considered too exposed.",
+    "The first survey of Marrow Island found only two nesting pairs of petrels. Rats had been eating the eggs for ___ the population has since grown to nearly ninety pairs, after volunteers removed the rats in 2015, and the birds now nest on every beach on the island, even in places that rangers once considered too exposed.",
     CONVENTIONS,
     "decades; however,",
     "decades, however,",

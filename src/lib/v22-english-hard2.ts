@@ -549,7 +549,7 @@ const rows: V8Row[] = [
   [
     "boundaries",
     "a",
-    "The three scouts of the 1931 Vardal expedition—Nils Orrin, a former surveyor; Hana Dole, a glaciologist; and Piet Lund, a mountaineer ___ were the only members able to read the shifting snow for hidden crevasses, and the others came to rely on their judgment daily.",
+    "The three scouts of the 1931 Vardal expedition—Nils Orrin, a former surveyor; Hana Dole, a glaciologist; and Piet Lund, a mountaineer ___ the only members able to read the shifting snow for hidden crevasses, and the others came to rely on their judgment daily.",
     CONVENTIONS,
     "—were",
     ", were",
@@ -681,7 +681,7 @@ const rows: V8Row[] = [
   [
     "boundaries",
     "a",
-    "The ferry Marta Lind carried passengers between Skel and Borra for nearly a century and, after its engine was rebuilt in ___ also hauled freight until inspectors withdrew it in 2015 because its hull had begun to leak.",
+    "The ferry Marta Lind carried passengers between Skel and Borra for nearly a century and, after its engine was rebuilt in ___ hauled freight until inspectors withdrew it in 2015 because its hull had begun to leak.",
     CONVENTIONS,
     "1970, also",
     "1970 also",
@@ -714,7 +714,7 @@ const rows: V8Row[] = [
   [
     "boundaries",
     "a",
-    "In 1784, the year after the war ___ the cartographer Elin Holm spent two summers sailing the inlets of the Sundby coast in a borrowed fishing boat. Her soundings were so precise that naval charts copied them without change until 1880.",
+    "In 1784, the year after the war ___ cartographer Elin Holm spent two summers sailing the inlets of the Sundby coast in a borrowed fishing boat. Her soundings were so precise that naval charts copied them without change until 1880.",
     CONVENTIONS,
     "ended, the",
     "ended—the",
