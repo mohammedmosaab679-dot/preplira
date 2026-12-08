@@ -1,24 +1,75 @@
 import { describe, expect, it } from "vitest";
 import type { ExamQuestion } from "@/lib/exam-bank";
-import { advanceExam, createAdaptiveExam, createFreshExam, prepareRealisticExam } from "@/lib/exam-engine";
+import {
+  advanceExam,
+  createAdaptiveExam,
+  createFreshExam,
+  prepareRealisticExam,
+} from "@/lib/exam-engine";
 import { mathShapeKey } from "@/lib/math-shapes";
 import { mathTaskTagsV22, mathWordingV22 } from "@/lib/v22-math";
 
 const item = (over: Partial<ExamQuestion>): ExamQuestion =>
-  ({ id: "t", section: "math", input: "number", prompt: "", passage: "", choices: [], answer: "1", explanation: "", ...over }) as ExamQuestion;
+  ({
+    id: "t",
+    section: "math",
+    input: "number",
+    prompt: "",
+    passage: "",
+    choices: [],
+    answer: "1",
+    explanation: "",
+    ...over,
+  }) as ExamQuestion;
 
 describe("v22 task tags", () => {
   it("tags same-task word problems alike", () => {
-    const a = "A freight elevator can carry at most 570 kilograms. Each crate weighs 41 kilograms. What is the greatest number of crates?";
-    const b = "A delivery van can carry at most 958 kilograms. Each additional box weighs 28 kilograms. What is the maximum number of boxes?";
+    const a =
+      "A freight elevator can carry at most 570 kilograms. Each crate weighs 41 kilograms. What is the greatest number of crates?";
+    const b =
+      "A delivery van can carry at most 958 kilograms. Each additional box weighs 28 kilograms. What is the maximum number of boxes?";
     expect(mathTaskTagsV22(a)).toContain("capacity-limit");
     expect(mathTaskTagsV22(b)).toContain("capacity-limit");
   });
   it("tags other tasks", () => {
-    expect(mathTaskTagsV22("A tutor earns $16 per hour plus a weekly bonus of $20.")).toContain("fee-plus-rate");
-    expect(mathTaskTagsV22("Two candles burn. How tall are they when their heights are equal?")).toContain("two-rates-meet");
+    expect(mathTaskTagsV22("A tutor earns $16 per hour plus a weekly bonus of $20.")).toContain(
+      "fee-plus-rate",
+    );
+    expect(
+      mathTaskTagsV22("Two candles burn. How tall are they when their heights are equal?"),
+    ).toContain("two-rates-meet");
     expect(mathTaskTagsV22("Its mass is halved every 2 hours.")).toContain("exponential-step");
-    expect(mathTaskTagsV22("A population is multiplied by the same positive factor each year.")).toContain("exponential-step");
+    expect(
+      mathTaskTagsV22("A population is multiplied by the same positive factor each year."),
+    ).toContain("exponential-step");
+  });
+  it("tags the structures found twice in one sitting", () => {
+    const pairs: [string, string, string][] = [
+      [
+        "box-volume",
+        "A box has a square base with sides of length x inches. The volume of the box is 144 cubic inches.",
+        "An open box is made by cutting squares from a sheet. The volume of the box is 676 cubic inches.",
+      ],
+      [
+        "root-distance",
+        "The graph of y = x³ − 7x² intersects y = 3 at three points. What is the positive difference between the x-coordinates?",
+        "The graph of y = (x − 2)⁴ − 65(x − 2)² + 784 crosses the x-axis. What is the distance between the two points?",
+      ],
+      [
+        "least-count",
+        "What is the least number of visits for which the first service costs less?",
+        "What is the least number of attendees for which the profit is positive?",
+      ],
+      [
+        "table-linear-predict",
+        "The table shows the pages a copier has printed. The copier prints at a constant rate.",
+        "The table shows three values of a linear function g.",
+      ],
+    ];
+    for (const [tag, a, b] of pairs) {
+      expect(mathTaskTagsV22(a)).toContain(tag);
+      expect(mathTaskTagsV22(b)).toContain(tag);
+    }
   });
   it("leaves plain algebra untagged", () => {
     expect(mathTaskTagsV22("What is the value of x if 3x + 5 = 20?")).toEqual([]);
@@ -26,9 +77,31 @@ describe("v22 task tags", () => {
 });
 
 describe("v22 wording", () => {
+  it("uses an before numbers that begin with a vowel sound", () => {
+    const q = {
+      id: "x",
+      section: "math",
+      skill: "Algebra",
+      passage: "",
+      prompt: "A 89-centimeter wire and a 18-inch rod and a 9-foot pole.",
+      choices: [],
+      answer: "1",
+      explanation: "",
+      difficulty: "standard",
+      input: "number",
+    } as ExamQuestion;
+    expect(mathWordingV22(q).prompt).toBe(
+      "An 89-centimeter wire and an 18-inch rod and a 9-foot pole.",
+    );
+  });
   it("removes a duplicate constant declaration", () => {
-    const q = item({ prompt: "For a constant k, x = 14 solves √(x + 22) = x − k, where k is a constant. What is the other solution?" });
-    expect(mathWordingV22(q).prompt).toBe("For a constant k, x = 14 solves √(x + 22) = x − k. What is the other solution?");
+    const q = item({
+      prompt:
+        "For a constant k, x = 14 solves √(x + 22) = x − k, where k is a constant. What is the other solution?",
+    });
+    expect(mathWordingV22(q).prompt).toBe(
+      "For a constant k, x = 14 solves √(x + 22) = x − k. What is the other solution?",
+    );
     const q2 = item({ prompt: "Here m is a constant. If 2m = x, where m is a constant, find x." });
     expect(mathWordingV22(q2).prompt).toBe("Here m is a constant. If 2m = x, find x.");
   });
@@ -37,10 +110,18 @@ describe("v22 wording", () => {
     expect(mathWordingV22(q)).toBe(q);
   });
   it("joins a mid-sentence relation", () => {
-    const a = item({ prompt: "Point D is chosen so that DE is parallel to BC and\nAD/AB = 1/5.\nWhat is the area?" });
-    expect(mathWordingV22(a).prompt).toBe("Point D is chosen so that DE is parallel to BC and AD/AB = 1/5. What is the area?");
-    const b = item({ prompt: "The scatterplot includes the line\ny = x + 2.\nA residual is the difference." });
-    expect(mathWordingV22(b).prompt).toBe("The scatterplot includes the line y = x + 2. A residual is the difference.");
+    const a = item({
+      prompt: "Point D is chosen so that DE is parallel to BC and\nAD/AB = 1/5.\nWhat is the area?",
+    });
+    expect(mathWordingV22(a).prompt).toBe(
+      "Point D is chosen so that DE is parallel to BC and AD/AB = 1/5. What is the area?",
+    );
+    const b = item({
+      prompt: "The scatterplot includes the line\ny = x + 2.\nA residual is the difference.",
+    });
+    expect(mathWordingV22(b).prompt).toBe(
+      "The scatterplot includes the line y = x + 2. A residual is the difference.",
+    );
   });
   it("keeps SAT-style leading displays and sentence-final lines", () => {
     const a = item({ prompt: "x² − 12x + k = 0\nIn the given equation, k is a constant." });
@@ -55,10 +136,14 @@ describe("v22 wording", () => {
     const r = mathWordingV22(q);
     expect(r.choices).toEqual(["2π/3", "4π/3", "8π/3", "16π"]);
     expect(r.answer).toBe("1");
-    const f = mathWordingV22(item({ input: "choice", choices: ["3/4", "−1/2", "2", "0.6"], answer: "0" }));
+    const f = mathWordingV22(
+      item({ input: "choice", choices: ["3/4", "−1/2", "2", "0.6"], answer: "0" }),
+    );
     expect(f.choices).toEqual(["−1/2", "0.6", "3/4", "2"]);
     expect(f.answer).toBe("2");
-    const s = mathWordingV22(item({ input: "choice", choices: ["2√3", "3", "√2", "4"], answer: "0" }));
+    const s = mathWordingV22(
+      item({ input: "choice", choices: ["2√3", "3", "√2", "4"], answer: "0" }),
+    );
     expect(s.choices).toEqual(["√2", "3", "2√3", "4"]);
     expect(s.answer).toBe("2");
   });
@@ -67,7 +152,12 @@ describe("v22 wording", () => {
     expect(mathWordingV22(a)).toBe(a);
     const b = item({ input: "choice", choices: ["1", "2", "3", "4"], answer: "2" });
     expect(mathWordingV22(b)).toBe(b);
-    const c = item({ input: "choice", choices: ["4", "3", "2", "1"], answer: "0", choiceFigures: [] as never });
+    const c = item({
+      input: "choice",
+      choices: ["4", "3", "2", "1"],
+      answer: "0",
+      choiceFigures: [] as never,
+    });
     expect(mathWordingV22(c)).toBe(c);
     const d = item({ section: "reading" as never, input: "choice", choices: ["4", "3", "2", "1"] });
     expect(mathWordingV22(d)).toBe(d);
@@ -75,11 +165,15 @@ describe("v22 wording", () => {
 });
 
 function measure(version: 21 | 22) {
-  let pairs = 0, sittings = 0;
+  let pairs = 0,
+    sittings = 0;
   for (let n = 1; n <= 30; n++)
     for (const strong of [true, false]) {
       const make = strong ? createFreshExam : (k: number) => createAdaptiveExam("full", k, 0);
-      let exam = prepareRealisticExam((make as (k: number, t?: number) => ReturnType<typeof createFreshExam>)(n, 0), version);
+      let exam = prepareRealisticExam(
+        (make as (k: number, t?: number) => ReturnType<typeof createFreshExam>)(n, 0),
+        version,
+      );
       const qs: ExamQuestion[] = [];
       let g = 0;
       while (exam.stage < 5 && g++ < 10) {
@@ -106,7 +200,12 @@ function measure(version: 21 | 22) {
 it("v22 keeps same-task pairs rare and modules full", () => {
   const v21 = measure(21);
   const v22 = measure(22);
-  console.log(`same-tag pairs per sitting: v21 ${v21.perSitting.toFixed(3)}, v22 ${v22.perSitting.toFixed(3)} (${v22.sittings} sittings)`);
-  expect(v22.perSitting, `v21 ${v21.perSitting.toFixed(3)} v22 ${v22.perSitting.toFixed(3)}`).toBeLessThanOrEqual(0.05);
+  console.log(
+    `same-tag pairs per sitting: v21 ${v21.perSitting.toFixed(3)}, v22 ${v22.perSitting.toFixed(3)} (${v22.sittings} sittings)`,
+  );
+  expect(
+    v22.perSitting,
+    `v21 ${v21.perSitting.toFixed(3)} v22 ${v22.perSitting.toFixed(3)}`,
+  ).toBeLessThanOrEqual(0.05);
   expect(v21.perSitting).toBeGreaterThanOrEqual(0);
 }, 900000);

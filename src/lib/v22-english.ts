@@ -379,6 +379,13 @@ export const V22_ENGLISH: ExamQuestion[] = [
   ...V22_LITERARY_ENGLISH,
 ].map(blankReplacesWord);
 
+function swapChoices(map: Record<string, string>, explanation: string) {
+  return (q: ExamQuestion): ExamQuestion => {
+    if (!Object.keys(map).every((c) => q.choices.includes(c))) return q;
+    return { ...q, choices: q.choices.map((c) => map[c] ?? c), explanation };
+  };
+}
+
 /** v22-only replacements, keyed by the shared item's id; the shared items stay as they are. */
 const FIXES: Record<string, (q: ExamQuestion) => ExamQuestion> = {
   // v21 rating: the mammal-bone choice also weakened the population claim (more people would
@@ -390,14 +397,44 @@ const FIXES: Record<string, (q: ExamQuestion) => ExamQuestion> = {
     if (i < 0) return q;
     const choices = [...q.choices];
     choices[i] =
-      "Mammal bones outnumbered fish bones in the deepest layer, 260 to 22, while the reverse was true near the surface.";
+      "The layer nearest the surface held more bones in all (335) than the deepest layer did (282).";
     return {
       ...q,
       choices,
       explanation:
-        "Stone tools stayed nearly constant (13 to 15), so a growing population, which would leave more of everything, is unlikely. The other choices describe the shift from mammal to fish bones, which a larger population could also produce or which merely restates the passage.",
+        "Stone tools stayed nearly constant (13 to 15), so a growing population, which would leave more of everything, is unlikely. The rise in total bones fits the first member's suggestion rather than weakening it, and the fish-bone figures describe the change in diet, which a larger population could also produce.",
     };
   },
+  // v22 rating: "contrived" also suggests "forced"; "plotted" says only "planned in advance".
+  "v8-language-words-6": (q) => {
+    const i = q.choices.indexOf("contrived");
+    if (i < 0) return q;
+    const choices = [...q.choices];
+    choices[i] = "plotted";
+    return {
+      ...q,
+      choices,
+      explanation:
+        "The notebooks show the coincidences were prepared in advance by planted details, so they were plotted, not spontaneous. Deferred means postponed, recounted means retold, and condoned means excused; none describes planning a chance meeting ahead of time.",
+    };
+  },
+  // v22 rating: wrong choices nobody would pick; each now fits one half of the passage.
+  "v10-language-words-74": swapChoices(
+    { angry: "lengthy", popular: "rehearsed", formal: "solemn" },
+    "The audience expected an hour but she finished in under five minutes, so the speech was brief. Lengthy is what the audience expected, not what happened; rehearsed and solemn describe a speech's manner, which the passage never mentions.",
+  ),
+  "v14-language-words-52": swapChoices(
+    { sleepy: "cautious", fearful: "drowsy", quiet: "content" },
+    "Exploring every box, shelf, and drawer on its first afternoon shows a curious kitten. A cautious or drowsy kitten would explore little, and content says nothing about the exploring the sentence describes.",
+  ),
+  // v22 rating: "at dusk" led nowhere, so the shared schedule behind the objections was thin.
+  "reviewed-rw-old-clock": (q) => ({
+    ...q,
+    passage: q.passage.replace(
+      "For decades its keeper made his adjustments at dusk.",
+      "For decades, trains, work shifts, and lessons had all run by its reading.",
+    ),
+  }),
 };
 
 export function englishFixV22(q: ExamQuestion): ExamQuestion {

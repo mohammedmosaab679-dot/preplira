@@ -116,3 +116,29 @@ describe("V22_ENGLISH", () => {
     }
   });
 });
+
+describe("v22 fixes of shared items", () => {
+  it("each fix finds its item and changes it", async () => {
+    const { englishFixV22 } = await import("@/lib/v22-english");
+    const { V8_LANGUAGE } = await import("@/lib/v8-language");
+    const { V10_LANGUAGE } = await import("@/lib/v10-language");
+    const { V14_LANGUAGE } = await import("@/lib/v14-language");
+    const { V10_DATA } = await import("@/lib/v10-reading");
+    const pool = [...V8_LANGUAGE, ...V10_LANGUAGE, ...V14_LANGUAGE, ...V10_DATA];
+    for (const id of [
+      "v8-language-words-6",
+      "v10-language-words-74",
+      "v14-language-words-52",
+      "v10-data-evidence-data-5",
+    ]) {
+      const q = pool.find((item) => item.id === id);
+      expect(q, id).toBeDefined();
+      const fixed = englishFixV22({ ...q!, id: `realism-v22-0-0-pick-${id}` });
+      expect(fixed.choices, id).not.toEqual(q!.choices);
+      expect(new Set(fixed.choices).size, id).toBe(4);
+      expect(fixed.choices[Number(fixed.answer)], id).toBe(
+        q!.choices[Number(q!.answer)] === "contrived" ? "plotted" : q!.choices[Number(q!.answer)],
+      );
+    }
+  });
+});
