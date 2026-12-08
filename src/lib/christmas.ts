@@ -7,7 +7,7 @@
 import { WINTER_END, winterActive } from "./winter-update";
 
 export const CHRISTMAS_END = WINTER_END;
-export const CHRISTMAS_CRATE_COST = 6000;
+export const CHRISTMAS_CRATE_COST = 4750;
 export const CHRISTMAS_QUESTION_CREDITS = 100;
 
 export function christmasActive(now: number) {

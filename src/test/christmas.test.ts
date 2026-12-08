@@ -40,7 +40,7 @@ describe("Christmas question content", () => {
 
   it("gives the Christmas crate the best odds of any crate", () => {
     const christmasCrate = CRATES.find((crate) => crate.id === "christmas")!;
-    expect(christmasCrate.cost).toBe(6000);
+    expect(christmasCrate.cost).toBe(4750);
     expect((christmasCrate.odds as readonly number[]).reduce((a, b) => a + b, 0)).toBe(10000);
     expect(christmasCrate.odds).toHaveLength(REWARD_TIERS.length);
     const top = (odds: readonly number[]) => odds.slice(3).reduce((a, b) => a + b, 0);
@@ -75,7 +75,7 @@ describe("Christmas on the server", () => {
     await db?.close();
   });
 
-  it("opens the first Christmas crate free, then charges 6,000 credits", async () => {
+  it("opens the first Christmas crate free, then charges 4,750 credits", async () => {
     await christmas(true);
     await as(student);
     const status = (await scalar("SELECT credit_store_status()")) as Record<string, unknown>;
@@ -95,7 +95,7 @@ describe("Christmas on the server", () => {
         `SELECT cost FROM credit_store_draws WHERE user_id='${student}' AND kind='christmas'`,
       ),
     ).toBe(0);
-    await db.exec(`UPDATE profiles SET credits = credits + 6000 WHERE id='${student}'`);
+    await db.exec(`UPDATE profiles SET credits = credits + 4750 WHERE id='${student}'`);
     const before = Number(await scalar(`SELECT credits FROM profiles WHERE id='${student}'`));
     await as(student);
     const paid = (await scalar("SELECT draw_credit_store('christmas',gen_random_uuid())")) as {
@@ -104,7 +104,7 @@ describe("Christmas on the server", () => {
     await admin();
     const gain = paid.reward.startsWith("credit") ? Number(paid.reward.slice(6)) : 0;
     expect(Number(await scalar(`SELECT credits FROM profiles WHERE id='${student}'`))).toBe(
-      before - 6000 + gain,
+      before - 4750 + gain,
     );
   });
 
@@ -130,19 +130,19 @@ describe("Christmas on the server", () => {
     );
   });
 
-  it("charges 4,750 credits for the Winter crate", async () => {
-    expect(CRATES.find((crate) => crate.id === "winter")!.cost).toBe(4750);
+  it("charges 3,000 credits for the Winter crate", async () => {
+    expect(CRATES.find((crate) => crate.id === "winter")!.cost).toBe(3000);
     const buyer = "00000000-0000-4000-8000-00000000c004";
     await admin();
     await db.exec(`INSERT INTO auth.users VALUES ('${buyer}','winter@example.test','{"account_type":"student"}');
-      UPDATE profiles SET credits = 4749 WHERE id='${buyer}'`);
+      UPDATE profiles SET credits = 2999 WHERE id='${buyer}'`);
     await as(buyer);
     await expect(
       db.exec("SELECT draw_credit_store('winter',gen_random_uuid())"),
     ).rejects.toThrow(/Not enough credits|not available/);
     if (Date.now() < Date.parse("2026-12-27T00:00:00+02:00")) {
       await admin();
-      await db.exec(`UPDATE profiles SET credits = 4750 WHERE id='${buyer}'`);
+      await db.exec(`UPDATE profiles SET credits = 3000 WHERE id='${buyer}'`);
       await as(buyer);
       const draw = (await scalar("SELECT draw_credit_store('winter',gen_random_uuid())")) as {
         reward: string;

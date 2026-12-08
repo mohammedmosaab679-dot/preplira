@@ -1,5 +1,5 @@
--- Also raises the Winter crate to 4,750 credits (owner's decision, 8 December 2026).
--- Christmas: a Christmas daily wheel with better prizes, a 6,000-credit Christmas crate with the
+-- Also raises the Winter crate to 3,000 credits (owner's decision, 8 December 2026).
+-- Christmas: a Christmas daily wheel with better prizes, a 4,750-credit Christmas crate with the
 -- best odds (each student's first one is free) and a daily Christmas question. All three run until
 -- the end of 26 December 2026 (Cairo time) and are checked here on the server. The answer keys of
 -- the daily questions live only in this file; the site shows the questions without them.
@@ -144,13 +144,13 @@ BEGIN
         OR pg_catalog.clock_timestamp() >= '2026-12-27 00:00:00+02'::timestamptz THEN
         RAISE EXCEPTION 'The Winter crate is not available';
       END IF;
-      price := 4750; limits := ARRAY[600,3000,7000,9300,10000];
+      price := 3000; limits := ARRAY[600,3000,7000,9300,10000];
     WHEN 'christmas' THEN
       IF NOT public.christmas_open() THEN
         RAISE EXCEPTION 'The Christmas crate is not available';
       END IF;
       -- No Basic prizes; tier 5 holds the Christmas-only prizes.
-      price := 6000; limits := ARRAY[0,1000,4800,8000,9400,10000];
+      price := 4750; limits := ARRAY[0,1000,4800,8000,9400,10000];
     WHEN 'wheel' THEN price := 0;
     ELSE RAISE EXCEPTION 'Unknown crate';
   END CASE;

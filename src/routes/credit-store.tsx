@@ -621,7 +621,7 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
                   : status?.creatorMode
                     ? "Open with your Creator test credits."
                     : freeCrate(selected)
-                      ? "Your first Christmas crate is free. After that, each one costs 6,000 credits."
+                      ? "Your first Christmas crate is free. After that, each one costs 4,750 credits."
                       : `Opening costs ${selected.cost.toLocaleString()} credits.`}
             </DialogDescription>
             <CrateOpening opening={busy === selected.id} receipt={receipt} />
