@@ -9,11 +9,12 @@ import { deliveredDifficultyV22, difficultyV22 } from "@/lib/v22-difficulty";
 import { V22_MID_ENGLISH } from "@/lib/v22-english-long";
 import { mathCatalogV22 } from "@/lib/exam-realism-v2";
 
-it("reviews all six mid-length rows as standard without changing source tiers or keys", () => {
+it("re-reviews all six rewritten mid-length rows without changing source tiers or keys", () => {
   const keys = ["Thus,", "Even so,", "Accordingly,", "incomplete", "fragmentary", "practical"];
   expect(V22_MID_ENGLISH).toHaveLength(keys.length);
-  // Conclusion, concession, result; the three vocabulary keys are explicitly
-  // defined after a colon. Extra context and plausible distractors add no demand.
+  const standard = new Set(["v22-mid-transition-1", "v22-mid-words-4"]);
+  // The limitation/finding contrast and trimmed record remain local decisions;
+  // the other four now require reconciling chronology, evidence or scope.
   for (const source of V22_MID_ENGLISH) {
     const before = JSON.stringify(source);
     expect(new Set(source.choices).size).toBe(4);
@@ -23,7 +24,10 @@ it("reviews all six mid-length rows as standard without changing source tiers or
       for (const hard of [false, true]) {
         const q = { ...source, id: `realism-v22-${stage}-1-pick-${source.id}` };
         const delivered = deliveredDifficultyV22(q, stage, hard);
-        expect(delivered).toEqual({ ...q, difficulty: "standard" });
+        expect(delivered).toEqual({
+          ...q,
+          difficulty: standard.has(source.id) ? "standard" : "advanced",
+        });
         expect(deliveredDifficultyV22(delivered, stage, hard)).toBe(delivered);
         const old = { ...q, id: q.id.replace("v22", "v21") };
         expect(deliveredDifficultyV22(old, stage, hard)).toBe(old);
@@ -32,8 +36,7 @@ it("reviews all six mid-length rows as standard without changing source tiers or
   }
 });
 
-// Independent reading catches three source-key defects in Claude's round 6.
-// Keep them visible for the content owner rather than silently fixing content.
+// Independent reading confirms the three repaired keys and the other three.
 it.each(["Thus,", "Even so,", "Accordingly,", "incomplete", "fragmentary", "practical"])(
   "requires the mid-length row's supported key: %s",
   (key) => {

@@ -382,14 +382,13 @@ const englishStandard = new Set([
   "v8-grammar-transition-56",
 ]);
 const longEnglishStandard = new Set([
-  // Round 6: local conclusion/concession/result transitions, then explicit colon
-  // definitions. Distractors reuse details, but do not add a reasoning constraint.
-  "v22-mid-transition-0",
+  // Round 6b: retain the direct limitation/finding contrast and the locally
+  // defined fragmentary record as standard. The other four rewrites now earn
+  // advanced: chronology versus retrospective fame; complaints versus the
+  // recurring commission; seasonal coverage versus obsolescence; and a matched
+  // settlement comparison separating orientation from doorway width.
   "v22-mid-transition-1",
-  "v22-mid-transition-2",
-  "v22-mid-words-3",
   "v22-mid-words-4",
-  "v22-mid-words-5",
   // Explicit definition, conclusion, contrast or sequence; length adds no inference.
   "v22-long-words-0",
   "v22-long-central-1",

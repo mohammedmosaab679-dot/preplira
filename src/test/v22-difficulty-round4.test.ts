@@ -10,7 +10,7 @@ import {
 import type { ExamQuestion } from "@/lib/exam-bank";
 import { deliveredDifficultyV22, difficultyV22 } from "@/lib/v22-difficulty";
 
-it("preserves the audited round-6 selection while calibrating delivered difficulty", () => {
+it("preserves the audited round-6b selection while calibrating delivered difficulty", () => {
   const routes = [false, true].map((strong, routeIndex) => {
     const modules: ExamQuestion[][][] = [];
     for (let seed = 1; seed <= 30; seed++) {
@@ -54,15 +54,19 @@ it("preserves the audited round-6 selection while calibrating delivered difficul
     expect(selection).toBe(
       [
         "67183630ca0eec72f72ae294593a5a6a1ffa517b29ca45474f134e4ca060a6d7",
-        "5759ead164b2a33c26d761683f81cdf9e7df9d80a41680e7c8b379ea6538a5eb",
+        "aa0da59a36da063ce4d252a3976c94442a55b46b7b96673193e6471ced122253",
       ][routeIndex],
     );
-    // The easier route includes the reviewed one-bound budget finish; the hard
-    // fingerprint is exactly HEAD's pre-review fingerprint with labels omitted.
+    // HEAD 221b9e4 changes only the six midRows (plus their comment): verified
+    // against 2648ff9, with all earlier rows identical and skills/order/key
+    // positions unchanged. The easier-route content hash includes those rewrites
+    // and the reviewed one-bound budget finish. A baseline audit restoring all
+    // six prior delivered labels reproduces the new hard selection hash: the
+    // rewrite, rather than this label review, changed that route's selection.
     expect(fingerprint).toBe(
       [
-        "e195d1ecdcec340fa50f15783a0ad36602238da9a5a23a12984a73aa6d9ca65f",
-        "0da9f2f297311426591559cf4c36dd3cfc1e5e167eafd11e13ebef7fda9fb429",
+        "ecf421f742a0e69e346162edd52e7089339ac861232d5ed0fc1924b9044ea6b8",
+        "33f7a170c8ea4ba6695fd3d43c13fbf1633b1c9747f7ab6ccd6ad708a4a52cac",
       ][routeIndex],
     );
     expect(mix(3)[0]).toBeCloseTo(strong ? 24.54545 : 25.75758, 4);
@@ -70,7 +74,7 @@ it("preserves the audited round-6 selection while calibrating delivered difficul
     if (strong) {
       // Exact calibration of these 30 seeds. The independent 36-sitting lock
       // still enforces its unchanged 90% English / 80% Math floors.
-      expect(mix(1)[2]).toBeCloseTo(88.024691, 4);
+      expect(mix(1)[2]).toBeCloseTo(88.765432, 4);
       expect(mix(4)[2]).toBeCloseTo(79.69697, 4);
     } else {
       expect(mix(4)[1]).toBeCloseTo(50.454545, 4);
