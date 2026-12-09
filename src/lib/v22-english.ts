@@ -72,8 +72,8 @@ const rows: V8Row[] = [
     "It shows that a scene seeming to depart from the author's usual practice began in that practice, setting up the critic's claim of continuity.",
     "It explains that the author gave up crowded scenes after his notebooks showed him that they were less effective than scenes with two people.",
     "It presents the evidence that critics use to describe the author as a writer of crowded scenes, evidence the critic then rejects.",
-    "It suggests that the chapter is admired chiefly because the traders who were removed from it would have distracted readers.",
-    "The notebooks reveal the two-person chapter was first drafted as a crowded scene, which prepares the claim that it extends his method. Nothing says he abandoned crowded scenes, the notebooks are not the critics' evidence, and the text gives no reason for the chapter's reputation involving distraction.",
+    "It provides the evidence for the critic's view that the admired chapter departs sharply from the author's usual method.",
+    "The notebooks show the two-person chapter began as another crowded scene, which sets up the critic's claim that it extends, rather than departs from, his method. Nothing says the author gave up crowded scenes; the sentence is not the critics' evidence for calling him a writer of crowds; and the critic argues for continuity, not a sharp departure.",
   ],
   [
     "structure",
@@ -116,8 +116,8 @@ const rows: V8Row[] = [
     "It reports an unexpected result, rules out one explanation with a test, identifies a different explanation, and draws a lesson for future predictions.",
     "It reports an unexpected result, credits it to a new coating, and recommends that the coating be applied to the cables of older bridges.",
     "It compares two bridges' cables, shows that both corroded at the expected rate, and attributes the difference in their age to their materials.",
-    "It describes a prediction about a bridge's cables, explains why that prediction proved correct, and suggests ways to extend the life of other bridges.",
-    "The cables outlasted expectations, the coating explanation failed the chamber test, the freshwater setting explains the result, and the engineers draw a general lesson. The coating was ruled out, the cables did not corrode as expected, and the original prediction proved wrong.",
+    "It reports an unexpected result, rules out one explanation with a test, and concludes that a bridge's materials matter little to how long its cables last.",
+    "The cables lasted unexpectedly, an uncoated-cable test ruled out the coating, the freshwater location explains the result, and the engineers draw a lesson for future predictions. The coating was ruled out, not credited; the cables did not corrode at the expected rate; and the engineers say surroundings matter as much as materials, not that materials matter little.",
   ],
   [
     "structure",
@@ -238,9 +238,9 @@ const rows: V8Row[] = [
     "Based on the texts, how would Abernathy (Text 2) most likely respond to the argument in Text 1?",
     "She would say that it overstates how far almanacs replaced local guidance, since farmers appear to have used both.",
     "She would say that almanacs were less widely owned by farmers than the argument in Text 1 assumes.",
-    "She would say that farmers relied on almanacs only because local authorities encouraged their use.",
+    "She would say that farmers used almanacs mainly to record saints' days and market fairs rather than to plan their planting.",
     "She would say that the annotated margins show farmers rejecting the advice that almanacs printed.",
-    "The margins show farmers adding local dates to printed advice, so the almanac supplemented rather than replaced local authority. She grants that almanacs spread widely, says nothing of authorities promoting them, and the notes combine rather than reject the printed advice.",
+    "Abernathy accepts that almanacs spread but finds local dates written in their margins, so farmers combined printed advice with local custom instead of replacing it. She agrees almanacs spread widely; the notes show local dates added to the almanacs, not that farmers ignored the printed planting advice; and nothing shows farmers rejecting that advice.",
   ],
   [
     "cross-text",
@@ -270,10 +270,10 @@ const rows: V8Row[] = [
     "Text 1\nMany teachers tell students to reread a chapter before a test, believing that a second reading fixes the material in memory. Students tend to agree: in surveys, rereading is the study method they use most and rate as most effective, often because the second pass through a chapter goes so much more smoothly than the first.\nText 2\nPsychologist Omar Haddad compared students who reread a chapter with students who spent the same time answering questions about it without looking at the text. A week later, the second group recalled far more. Haddad suggests that rereading feels effective because the material seems familiar, but familiarity is not the same as being able to retrieve information when it is needed.",
     "Based on the texts, how would Haddad (Text 2) most likely explain the students' ratings described in Text 1?",
     "The smoothness of a second reading makes the material feel learned, though that feeling does not show how much will be recalled.",
-    "Students rate rereading highly because it takes less time than answering questions about a chapter.",
+    "Students rate rereading highly because familiar material is in fact easier to retrieve a week after studying it.",
     "Students who reread a chapter recall more of it a week later than they expect to.",
     "Students rate rereading highly because teachers assign it more often than other study methods.",
-    "Haddad attributes rereading's appeal to familiarity, which matches the smooth second pass students describe. His study held time equal, found rereaders recalled less rather than more, and does not tie ratings to what teachers assign.",
+    "Haddad says rereading feels effective because the material seems familiar, and Text 1 says the second pass goes smoothly, but familiarity is not the ability to retrieve. Haddad's point is that familiarity does not mean easy retrieval; the passage reports recall, not what students expected; and Haddad explains the rating by familiarity, not by teachers' assignments.",
   ],
   [
     "cross-text",
@@ -294,9 +294,9 @@ const rows: V8Row[] = [
     INFER,
     "the conditions inside the burrows, rather than freezing alone, helped the stored seeds survive.",
     "the squirrels selected only those seeds that were most likely to survive centuries of freezing.",
-    "seeds outside the burrows failed to sprout because squirrels had eaten the seeds' embryos.",
+    "the grass lining the burrow chambers, rather than their dryness, kept the stored seeds from freezing.",
     "freezing protects seeds from damage as long as they are buried deep enough underground.",
-    "Seeds at the same depth and temperature failed outside burrows, and the burrows were drier, so burrow conditions made the difference. Nothing shows the squirrels chose seeds, nothing mentions eaten embryos, and depth alone did not protect the seeds outside the burrows.",
+    "Only seeds stored in the drier burrow chambers still sprouted, and dryness matters because ice crystals in damp seeds rupture cells, so burrow conditions, not freezing alone, preserved them. Nothing shows squirrels choosing hardier seeds; the passage stresses dryness, not the grass lining, and the seeds did freeze; and seeds at the same depth outside burrows failed, so depth alone was not protection.",
   ],
   [
     "inference",
@@ -304,10 +304,10 @@ const rows: V8Row[] = [
     "In the 1880s, the town of Holloway built a reservoir to supply its growing population with water. Engineers sized it using rainfall records from the preceding twenty years, which happened to be unusually wet. Tree-ring studies now show that the region's rainfall in those decades was the highest in three centuries, and that the decades since have been closer to the long-term average. The reservoir has run low in most dry summers, even though the town's population is smaller today than its builders expected. A planner sizing a new reservoir for the region should therefore conclude that ___",
     INFER,
     "rainfall records covering only a few recent decades may not reflect the conditions a reservoir will face.",
-    "the town's population will likely grow faster than the builders of the original reservoir predicted.",
+    "a new reservoir should be sized using the town's present population rather than the population its builders expected.",
     "the region's rainfall is likely to return soon to the levels recorded in the decades before the 1880s.",
     "the reservoir ran low because the town used more water per person than its engineers had assumed.",
-    "The reservoir failed because a short, unusually wet record misled the engineers. The population is smaller than expected, nothing predicts a return to the wet decades, and water use per person is never mentioned.",
+    "The reservoir was sized on two unusually wet decades, and the decades since have been drier, so short recent records may mislead. The town is smaller than expected and still runs low, so population is not the lesson; nothing predicts a return to earlier rainfall; and nothing describes water use per person.",
   ],
   [
     "inference",
@@ -316,9 +316,9 @@ const rows: V8Row[] = [
     INFER,
     "mainly changed which roads existing cyclists used, rather than greatly increasing the number of people who cycle.",
     "failed to attract any cyclists, since most of the people using them had already cycled before the lanes were built.",
-    "made the city's side streets more dangerous for cyclists than they had been before the new lanes opened.",
+    "drew new cyclists onto the main roads while long-time cyclists continued to ride mostly on the quieter side streets.",
     "tripled the number of residents who cycle, although some of those residents now avoid the side streets.",
-    "Side-street counts fell as main-road counts rose, and most lane users already cycled, so riders moved rather than multiplied. The lanes did attract riders, nothing concerns side-street safety, and the total number of cyclists did not triple.",
+    "Most lane users had cycled before, and side-street counts fell by about as much as main-road counts rose, so riders mostly shifted routes. Some users may be new, so 'failed to attract any' goes too far; side-street counts fell, showing long-time cyclists left them; and the evidence does not show the number of cyclists tripling.",
   ],
   [
     "inference",
@@ -339,8 +339,8 @@ const rows: V8Row[] = [
     "simplifying the sign-up page may not serve that goal, since the extra sign-ups it brings mostly do not stay.",
     "version B should be adopted, since it produced 30 percent more sign-ups than version A did.",
     "asking users for a phone number causes them to keep their subscriptions longer than they would otherwise.",
-    "the company should stop asking for email addresses, since that information had no effect on whether users stayed.",
-    "Equal numbers of paying users after six months mean B's extra sign-ups did not last. More sign-ups do not meet the stated goal, a correlation with giving a phone number does not show the request causes retention, and both versions asked for email.",
+    "version A should be adopted, since it led to more long-term paying users than version B did.",
+    "Version B brought more sign-ups, yet roughly the same number from each version were still paying six months later, so the simpler page does not advance the long-term goal. More sign-ups do not mean more paying users; giving a phone number is linked to staying, which does not show it causes staying; and version A did not produce more paying users, only about the same number.",
   ],
   [
     "inference",
@@ -426,6 +426,19 @@ const FIXES: Record<string, (q: ExamQuestion) => ExamQuestion> = {
   "v14-language-words-52": swapChoices(
     { sleepy: "cautious", fearful: "drowsy", quiet: "content" },
     "Exploring every box, shelf, and drawer on its first afternoon shows a curious kitten. A cautious or drowsy kitten would explore little, and content says nothing about the exploring the sentence describes.",
+  ),
+  // v22 rating: the three wrong choices overreached so plainly that the key needed no reasoning;
+  // each now restates the notes accurately or one step beyond them without naming the limitation.
+  "reviewed-rw-migration-notes": swapChoices(
+    {
+      "With no comparison bay, the higher counts after the lighting change establish that lighting alone altered the plovers’ flights.":
+        "The study logged flights over Bay A before and after the shoreline lighting changed, and the gray plover feeds in shallow coastal water.",
+      "Because counts were higher only from midnight to 2 a.m., the study establishes that lighting had no effect at other times.":
+        "Counts were higher between midnight and 2 a.m. after the change, so the lighting draws gray plovers to Bay A at night.",
+      "The study counted flights before and after the lighting change, so other simultaneous changes were already controlled for.":
+        "Because the study counted flights both before and after the change, it could not show how many gray plovers fed in Bay A.",
+    },
+    "The student wants the study’s main limitation, and only the notes’ last point supplies one: with no comparison bay, other changes at the same time could not be separated from the lighting. The first alternative accurately restates the study but names no limitation. The second treats a before-and-after rise as proof of what drew the birds, which a missing comparison bay prevents. The third invents a limitation about feeding counts that the notes never mention.",
   ),
   // v22 rating: "at dusk" led nowhere, so the shared schedule behind the objections was thin.
   "reviewed-rw-old-clock": (q) => ({

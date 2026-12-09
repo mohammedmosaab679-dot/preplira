@@ -1,5 +1,8 @@
 import type { ExamQuestion } from "./exam-bank";
+import { addFigureV22 } from "./v22-math-figures";
 import { fixConstantAnswersV22 } from "./v22-math-fix";
+import { fixDistractorsV22 } from "./v22-math-distractors";
+import { fixLayoutV22 } from "./v22-math-layout";
 
 /** Realism v22 Math: task tags (one per sitting) and presentation fixes. */
 
@@ -143,7 +146,9 @@ export function cleanNotationV22(text: string): string {
     .replace(/\+ −(?=\d)/g, "− ")
     .replace(/− −(?=\d)/g, "+ ")
     .replace(/\^(\d+|n)\b/g, (_, p: string) => [...p].map((c) => SUPERSCRIPT[c] ?? c).join(""))
-    .replace(/… ,/g, "…,");
+    .replace(/… ,/g, "…,")
+    .replace(/([xy]) [+−] 0(?![\d.,])/g, "$1")
+    .replace(/(?<![\d.,])1 pairs\b/g, "1 pair");
 }
 
 // 6. "to the nearest tenth" when every choice is a whole number.
@@ -171,5 +176,6 @@ export function mathWordingV22(original: ExamQuestion): ExamQuestion {
     explanation !== q.explanation ||
     choices.some((c, i) => c !== q.choices[i]);
   const base = changed ? { ...q, prompt, explanation, choices } : q;
-  return sortChoices(base);
+  // Distractors first, then layout; figures last so they match the final prompt.
+  return addFigureV22(fixLayoutV22(sortChoices(fixDistractorsV22(base))));
 }
