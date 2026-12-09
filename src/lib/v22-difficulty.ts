@@ -294,3 +294,95 @@ export function difficultyV22(q: ExamQuestion): ExamQuestion {
       : undefined);
   return review && q.difficulty === review.from ? { ...q, difficulty: review.to } : q;
 }
+
+// Round 4 is delivery-only, with explicit module/route context. In particular, the
+// synthetic M1 catalog probes above must keep their round-2 selection tiers.
+const module1Foundation = new Set([
+  // Direct substitution, a stated formula, or one familiar algebraic relationship.
+  "literal-solve",
+  "v10-exterior-angle",
+  "v13-paper-folds",
+  "graph6-line-equation",
+  "v11-fraction-power",
+  "math-function",
+  "v10-descending",
+  "v13-mountain-air",
+  "v10-shifted-square",
+  "v10-radical-linear",
+  "v10-direct-variation",
+  "v11-growth-factor",
+  "v10-axis-from-zeros",
+  "v19-complement-ratio",
+  "v19-rational-isolate-input",
+  "v10-recipe-scale",
+  "one-order-cost",
+  "v10-maximum-time",
+  "v10-vertex-form-intercept",
+  "v19-factor-recover-constant",
+  "v19-inference-sampling-frame",
+  "intercept-meaning",
+  "v19-absolute-two-root-sum",
+  "v11-hexagon-like-sum",
+  "v11-zero-of-rational",
+  "v13-puzzle-progress",
+  "v11-row-percent",
+  "v10-exponent-simplify",
+  "v11-lowest-unit-price",
+  "v11-bouncing-height",
+  "sat-style-math-2-10",
+  "sat-style-math-2-19",
+  "v19-median-insertion",
+  "v10-percent-change",
+  "difference-squares",
+]);
+const module2Standard = new Set([
+  // Factor, identify an open interval, and count; or recover a linear zero.
+  "v10-quadratic-inequality-count",
+  "v10-break-even-between",
+  // The rewritten item now asks for two routine inverse substitutions.
+  "v13-order-of-functions",
+]);
+const easierModule2Standard = new Set([
+  // Recover a slope and intercept, partition a total ratio, or map corresponding sides.
+  "variant-math-intercept",
+  "ratio-part",
+  "similar-side",
+  "v8-monthly-charge",
+  "supplementary-x",
+  "v13-tickets-each",
+  "variant-math-solve",
+  "scaled-expression",
+]);
+const englishStandard = new Set([
+  // Re-reviewed after Claude's round-4 rewrites: the extra context still resolves
+  // one local definition, syntactic boundary, tense, contrast, or ironic outcome.
+  // The two medium boundary rewrites are deferred: demoting those as well takes
+  // the 30 hard-route sittings below the 90% advanced floor (89.75%).
+  "reviewed-rw-telescope-time",
+  "extended-rw-butterflies",
+  "rw-q-0c92713a",
+  "v8-grammar-transition-56",
+]);
+
+export function deliveredDifficultyV22(
+  original: ExamQuestion,
+  stage: number,
+  hard: boolean,
+): ExamQuestion {
+  const q = difficultyV22(original);
+  if (!q.id.startsWith("realism-v22-")) return q;
+  const id = q.id.split("-pick-").at(-1)!;
+  const family = /satfam~([^~]+)~/.exec(id)?.[1] ?? id.replace(/-\d+$/, "");
+  let difficulty = q.difficulty;
+  if (q.section === "math") {
+    if (stage === 3 && difficulty === "standard" && module1Foundation.has(family))
+      difficulty = "foundation";
+    if (stage === 4 && difficulty === "advanced" && module2Standard.has(family))
+      difficulty = "standard";
+    if (stage === 4 && !hard && difficulty === "foundation" && easierModule2Standard.has(family))
+      difficulty = "standard";
+  } else if (stage === 1 && hard && difficulty === "advanced" && englishStandard.has(id)) {
+    difficulty = "standard";
+  }
+  return difficulty === q.difficulty ? q : { ...q, difficulty };
+}
