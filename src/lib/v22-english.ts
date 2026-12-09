@@ -386,6 +386,17 @@ function swapChoices(map: Record<string, string>, explanation: string) {
   };
 }
 
+/**
+ * Replaces whole fields of a shared item in v22 only. It applies only when the item still reads
+ * as expected (a phrase of its passage and its keyed choice), and the key keeps its position.
+ */
+function rewrite(marker: string, key: string, patch: Partial<ExamQuestion>) {
+  return (q: ExamQuestion): ExamQuestion => {
+    if (!q.passage.includes(marker) || q.choices[Number(q.answer)] !== key) return q;
+    return { ...q, ...patch };
+  };
+}
+
 /** v22-only replacements, keyed by the shared item's id; the shared items stay as they are. */
 const FIXES: Record<string, (q: ExamQuestion) => ExamQuestion> = {
   // v21 rating: the mammal-bone choice also weakened the population claim (more people would
@@ -447,6 +458,144 @@ const FIXES: Record<string, (q: ExamQuestion) => ExamQuestion> = {
       "For decades its keeper made his adjustments at dusk.",
       "For decades, trains, work shifts, and lessons had all run by its reading.",
     ),
+  }),
+
+  // ---- v22 rating round 2 ----
+  // Same idea twice in one sitting: the hospital trial (v18-exemplar-evidence-text-0) already tests
+  // analysis by lottery group, so the museum item now tests a comparison at equal starting interest.
+  "extended-rw-long-statistical-museum": rewrite(
+    "An art museum introduced an audio tour",
+    "Visitors assigned the audio tour reported greater interest on average than visitors assigned the written guide, even when visitors who did not finish were included.",
+    {
+      passage:
+        "An art museum introduced an audio tour using short recordings from people who had helped restore the objects on display. Visitors who selected the audio tour reported being more interested in restoration than the museum's other visitors. The museum wanted to know whether playing the recordings increased interest or whether people who were already interested were more likely to select them. During the next month, it let visitors select either the tour or a written guide with the same factual information, but first asked each of them, as they entered, to rate their interest in restoration. Both groups then completed the same brief questionnaire about their interest as they left.",
+      prompt:
+        "Which result from the second month, if true, would most directly support the idea that the audio tour increased interest in restoration?",
+      choices: [
+        "Visitors who selected the audio tour reported more interest on the questionnaire than visitors who selected the written guide, as they had in the first month.",
+        "Visitors who selected the audio tour rated their interest higher as they entered than those who selected the guide, by about the same margin as on the questionnaire.",
+        "Most visitors who selected the audio tour said on the questionnaire that the recordings of the restorers were the most memorable part of their visit.",
+        "Among visitors who gave the same rating as they entered, those who selected the audio tour reported more interest on the questionnaire than those who selected the guide.",
+      ],
+      explanation:
+        "The museum must separate the tour's effect from the fact that interested visitors may select it. Comparing visitors who started with the same rating removes that difference, so more interest at the end for the tour group points to the tour. More interest at the end alone repeats the first month's ambiguous result; an equal gap already present at the entrance suggests the tour only attracted interested visitors; and calling the recordings memorable says nothing about interest in restoration.",
+    },
+  ),
+  // Town clock twice in one sitting (with reviewed-rw-old-clock): same rule, new subject. Rewritten
+  // passages keep most of their words, because Module 2 selection compares against the delivered
+  // Module 1 text; a passage changed beyond recognition could be picked again in Module 2.
+  "v8-grammar-boundaries-25": rewrite("The town's clock has been wrong since 1962", "it", {
+    passage:
+      "The town's weather vane has been wrong since 1962, when a flood damaged its pivot. Residents who set their forecasts by ___ do so out of affection.",
+    explanation:
+      "“Residents who set their forecasts by it” is the subject of the sentence, and its verb is “do,” so no punctuation may come between them. Any mark after “it” would cut the subject off from its verb.",
+  }),
+
+  // Central Ideas stems in College Board wording; keys unchanged.
+  "extended-rw-map": (q) =>
+    q.prompt === "Which explanation accounts for the complete pattern?"
+      ? {
+          ...q,
+          prompt:
+            "Based on the text, which choice best describes the scholar's current view of how the two maps were made?",
+        }
+      : q,
+  // Stem in College Board wording, and the wrong choices are now as qualified as the key.
+  "extended-rw-long-terraces": rewrite(
+    "On a hillside farming site",
+    "They show why comparing all east-facing terraces with all west-facing ones exaggerates evidence for an orientation effect, because the groups differ systematically in age.",
+    {
+      prompt: "Which choice best states the main idea of the text?",
+      choices: [
+        "The thicker soil on east-facing terraces probably reflects morning sunlight, although the earlier construction of those terraces may have added somewhat to the difference.",
+        "Construction age appears to explain the entire difference in soil thickness, although the weather records are too limited to rule out every other factor.",
+        "Older terraces seem to develop deeper soils mainly when they face east, though too few west-facing sections were compared for the researchers to be certain.",
+        "Much of the soil difference once attributed to orientation likely reflects the earlier construction of the east-facing terraces, though a smaller orientation effect remains possible.",
+      ],
+      explanation:
+        "Same-decade sections differed only slightly and older terraces of the same orientation had deeper soil, so age explains much of the difference while a small orientation effect stays open. The authors do not keep sunlight as the main cause, they leave an orientation effect open rather than crediting age with all of it, and the text reports deeper soils in older terraces within the same orientation without limiting that to east-facing ones.",
+    },
+  ),
+  // The key was the only qualified choice; each wrong choice is now qualified too.
+  "extended-rw-long-shell-replicas": rewrite(
+    "an archaeologist manufactures copies",
+    "They show that a proposed manufacturing method is plausible and guide further tests, although a matching edge alone cannot identify the actual ancient method.",
+    {
+      choices: [
+        "They come close to verifying which tools made the ornaments, although the archaeologist grants that a different tool can produce a similar uneven edge.",
+        "They probably reveal the actual manufacturing sequence, although inspecting the originals for interior marks would add little to what the copies already show.",
+        "They are probably of limited value, since a different tool's matching edge suggests that copies cannot narrow down how the ornaments were actually made.",
+        "They show that a proposed manufacturing method is plausible and guide further tests, although a matching edge alone cannot identify the actual ancient method.",
+      ],
+      explanation:
+        "The archaeologist says the copies identify one process that could give the observed edge and generate predictions, such as interior marks to look for, while she stops short of naming the tools. She does not claim to come close to verifying the tools, she treats inspecting the originals as the next test rather than as adding little, and she uses the copies to narrow down the possibilities rather than dismissing them.",
+    },
+  ),
+  "extended-rw-long-copies": rewrite(
+    "A librarian preparing a digital edition",
+    "The librarian preserves differences next to the relevant text so readers can study how changes spread, while also providing a simpler view for readers who mainly want the guide's content.",
+    {
+      choices: [
+        "The librarian keeps the disagreements in the text mainly so that editors can recover the author's preferred wording, while also providing a clean view in which printing errors are corrected.",
+        "The librarian accepts that the disagreements record changing plant names but, like the proposal, lists them separately, while also keeping a single corrected text as the main display.",
+        "The librarian preserves differences next to the relevant text so readers can study how changes spread, while also providing a simpler view for readers who mainly want the guide's content.",
+        "The librarian places the disagreements in the text for most readers, while also reserving the clean view for specialists who already know the history of the workshops' revisions.",
+      ],
+      explanation:
+        "The librarian shows the disagreements in place because they let a reader trace how names spread through the workshops, and keeps a clean view for visitors who do not need that. The reason given is tracing names, not recovering the author's preferred wording; the disagreements are shown in place rather than in a separate list as the proposal suggested; and the clean view serves readers who do not need every disagreement, not specialists in the workshops' history.",
+    },
+  ),
+  // Foundation words: each wrong choice now fits one half of the sentence.
+  "v10-language-words-67": swapChoices(
+    { generous: "outgoing", healthy: "lonely", curious: "different" },
+    "Unlike her brother, who talks to everyone, Noor rarely speaks to strangers, so she is shy. Outgoing describes her brother, not Noor; different repeats the first sentence without saying how she behaves; and lonely is about wanting company, not about avoiding people she does not know.",
+  ),
+  "v10-language-words-66": swapChoices(
+    { expanded: "brightened", arrived: "dried" },
+    "Paint that has faded has lost its color, which is why the name could barely be read. Brightened and improved paint would make the name easier to read, and dried describes paint without explaining why the name is hard to see.",
+  ),
+
+  // One-step items labelled advanced: the same rule, but the row now needs more reasoning.
+  "reviewed-rw-telescope-time": rewrite("enough telescope time", "feasible", {
+    passage:
+      "The group had enough telescope time to look for three faint objects, each chosen to test the same prediction. Only one observation was ___: the first target could be imaged before the approaching storm, but once clouds arrived, they would hide the other two targets.",
+    choices: ["relevant", "feasible", "affordable", "unprecedented"],
+    explanation:
+      "The colon explains that only the first target could be imaged before the clouds, so only that observation was feasible, or possible to carry out. Each object was chosen to test the prediction, so all three were relevant; the group had enough telescope time for all three, so cost was not what limited them; and nothing suggests the observation had never been made before.",
+  }),
+  "v8-grammar-boundaries-19": rewrite("The fossil was too delicate", "engines,", {
+    passage:
+      "The fossil was too delicate to be removed from the rock that enclosed it. Using a scanner that engineers had designed, at considerable expense, to find hairline cracks in the turbine blades of jet ___ the team produced a model of every bone without disturbing a grain of the surrounding rock.",
+    choices: ["engines;", "engines", "engines—", "engines,"],
+    explanation:
+      "Everything from “Using” to “engines” is a long introductory phrase, with “at considerable expense” already closed off inside it, so a comma must separate the whole phrase from the main clause, “the team produced.” Without punctuation the phrase runs into the clause, and the other two marks either need a complete clause before them or a matching mark earlier in the sentence.",
+  }),
+  "v8-grammar-boundaries-4": rewrite("three kinds of clay", "white,", {
+    passage:
+      "The island's potters use three kinds of clay: red, which is dug from the ___ gray, which is traded, in small amounts, from the mainland; and white, which is found only beneath the roots of fallen trees.",
+    choices: ["riverbank", "riverbank:", "riverbank;", "riverbank,"],
+    explanation:
+      "The items in this list contain commas of their own, and the second and third items are separated by a semicolon, so a semicolon must also separate the first item from the second. A comma would blur where one item ends, a colon would introduce rather than separate, and no punctuation runs two items together.",
+  }),
+  "extended-rw-butterflies": rewrite("To investigate why butterflies", "had counted", {
+    passage:
+      "To investigate why butterflies were rarely seen near one road, researchers established two observation areas with almost identical plants. They screened the first from the road and left the second open. By the time the research team dismantled the screens, its volunteers, who had rotated between the plots each morning, ___ dozens of visits to each plot. A difference became apparent only days later, when the researchers compared how much time butterflies spent feeding at flowers in the two areas, rather than comparing just the number of visits recorded.",
+    choices: ["were counting", "had counted", "has counted", "would count"],
+    explanation:
+      "The subject is the plural “volunteers,” and the counting was finished before a past event, the dismantling of the screens, so the past perfect “had counted” is needed. “Were counting” describes counting still in progress rather than a finished total, “has counted” is present tense and singular, as if it agreed with “the team,” and “would count” places the counting after the screens came down.",
+  }),
+  "rw-q-0c92713a": rewrite("Early balloons could drift for hours", "However,", {
+    passage:
+      "Early balloons could drift for hours but could not be steered; pilots were entirely at the mercy of the wind. Inventors fitted some with oars and sails, but these made no headway. ___ by 1852 Henri Giffard had flown the first steam-powered airship, which could be directed against a light breeze.",
+    explanation:
+      "Giffard's airship succeeded where the earlier devices had failed, so the sentence contrasts with what comes before it, and “However” signals that contrast. Giffard is not another example of a failed device, so “For instance” and “Similarly” do not fit, and the earlier failures did not cause his success, so “Consequently” does not fit.",
+  }),
+  "v8-grammar-transition-56": rewrite("Photographs of the ruined abbey", "Ironically,", {
+    passage:
+      "Photographers in the 1890s documented the ruined abbey so that a record of its carvings would survive the weather that was slowly wearing them away. The photographs made the abbey famous, and its fame brought visitors in numbers that the soft stone floors could not bear. ___ the images that had been meant to preserve the building hastened its decay.",
+    choices: ["Ironically,", "Nevertheless,", "For example,", "In addition,"],
+    explanation:
+      "The photographs were taken to preserve the abbey, yet the visitors they attracted wore it down, an outcome opposite to their purpose, so “Ironically” fits. The last sentence follows from the one before it rather than happening in spite of it, so “Nevertheless” does not fit; it sums up the earlier sentences rather than giving an example of them or adding a separate point.",
   }),
 };
 
