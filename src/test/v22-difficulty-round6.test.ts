@@ -1,0 +1,93 @@
+import { expect, it } from "vitest";
+import {
+  advanceExam,
+  createAdaptiveExam,
+  createFreshExam,
+  prepareRealisticExam,
+} from "@/lib/exam-engine";
+import { deliveredDifficultyV22, difficultyV22 } from "@/lib/v22-difficulty";
+import { V22_MID_ENGLISH } from "@/lib/v22-english-long";
+import { mathCatalogV22 } from "@/lib/exam-realism-v2";
+
+it("reviews all six mid-length rows as standard without changing source tiers or keys", () => {
+  const keys = ["Thus,", "Even so,", "Accordingly,", "incomplete", "fragmentary", "practical"];
+  expect(V22_MID_ENGLISH).toHaveLength(keys.length);
+  // Conclusion, concession, result; the three vocabulary keys are explicitly
+  // defined after a colon. Extra context and plausible distractors add no demand.
+  for (const source of V22_MID_ENGLISH) {
+    const before = JSON.stringify(source);
+    expect(new Set(source.choices).size).toBe(4);
+    expect(source.difficulty).toBe("advanced");
+    expect(difficultyV22(source)).toBe(source);
+    for (const stage of [0, 1])
+      for (const hard of [false, true]) {
+        const q = { ...source, id: `realism-v22-${stage}-1-pick-${source.id}` };
+        const delivered = deliveredDifficultyV22(q, stage, hard);
+        expect(delivered).toEqual({ ...q, difficulty: "standard" });
+        expect(deliveredDifficultyV22(delivered, stage, hard)).toBe(delivered);
+        const old = { ...q, id: q.id.replace("v22", "v21") };
+        expect(deliveredDifficultyV22(old, stage, hard)).toBe(old);
+      }
+    expect(JSON.stringify(source)).toBe(before);
+  }
+});
+
+// Independent reading catches three source-key defects in Claude's round 6.
+// Keep them visible for the content owner rather than silently fixing content.
+it.each(["Thus,", "Even so,", "Accordingly,", "incomplete", "fragmentary", "practical"])(
+  "requires the mid-length row's supported key: %s",
+  (key) => {
+    const source = V22_MID_ENGLISH.find((q) => q.choices.includes(key))!;
+    expect(source).toBeDefined();
+    expect(source.choices[Number(source.answer)]).toBe(key);
+  },
+);
+
+it("keeps general-form circle area standard: complete both squares and use the resulting r²", () => {
+  const shape = mathCatalogV22()
+    .flat()
+    .find((s) => s.key === "v22-circle-general-form-area")!;
+  expect(shape).toBeDefined();
+  expect([...shape.difficulties]).toEqual(["advanced"]);
+  for (const seed of [1, 7, 101, 104729]) {
+    const source = shape.make(seed, "advanced", false)!;
+    expect(source).toBeDefined();
+    const q = { ...source, id: `realism-v22-4-1-pick-${source.id}` };
+    expect(deliveredDifficultyV22(q, 4, true)).toEqual({ ...q, difficulty: "standard" });
+    expect(deliveredDifficultyV22(q, 3, true)).toBe(q);
+  }
+});
+
+it("rejudges the seed contrast, ticket system, inverse/forward composition and easier opening", () => {
+  const sit = (hard: boolean, seed = 1) => {
+    let exam = prepareRealisticExam(
+      hard ? createFreshExam(seed, 0) : createAdaptiveExam("full", seed, 0),
+      22,
+    );
+    while (exam.stage < 4) {
+      for (const q of exam.modules[exam.stage] ?? []) exam.answers[q.id] = hard ? q.answer : "x";
+      exam = advanceExam(exam, 0);
+    }
+    return exam.modules;
+  };
+  const hard = sit(true);
+  const seed = sit(true, 26)[1]!.find((q) => q.id.includes("reviewed-rw-seed-vault"))!;
+  expect(seed.id).toContain("reviewed-rw-seed-vault");
+  expect(seed.passage).toContain("single collection");
+  expect(seed.choices[Number(seed.answer)]).toBe("differentiate");
+  expect(seed.difficulty).toBe("standard");
+  const tickets = hard[4]![9]!;
+  expect(tickets.id).toContain("~v11-quotient-and-remainder~");
+  expect(tickets.difficulty).toBe("standard");
+  expect(Number(tickets.choices[Number(tickets.answer)])).toBe(15);
+  // This sitting takes the g(t) fallback. Recover f(t), undo f, then evaluate
+  // g at the recovered input: advanced remains earned, without changing M1 mix.
+  const composition = hard[3]![21]!;
+  expect(composition.id).toContain("~v13-order-of-functions~");
+  expect(composition.prompt).toContain("what is the value of g(t)?");
+  expect(composition.choices[Number(composition.answer)]).toBe("16");
+  expect(composition.difficulty).toBe("advanced");
+  // Each opening task is a direct read, substitution, formula or basic operation.
+  const easy = sit(false)[4]!;
+  expect(easy.slice(0, 11).map((q) => q.difficulty)).toEqual(Array(11).fill("foundation"));
+}, 900000);

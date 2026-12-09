@@ -10,7 +10,7 @@ import {
 import type { ExamQuestion } from "@/lib/exam-bank";
 import { deliveredDifficultyV22, difficultyV22 } from "@/lib/v22-difficulty";
 
-it("preserves the audited round-5 selection while calibrating delivered difficulty", () => {
+it("preserves the audited round-6 selection while calibrating delivered difficulty", () => {
   const routes = [false, true].map((strong, routeIndex) => {
     const modules: ExamQuestion[][][] = [];
     for (let seed = 1; seed <= 30; seed++) {
@@ -45,24 +45,24 @@ it("preserves the audited round-5 selection while calibrating delivered difficul
         ),
       )
       .digest("hex");
-    // HEAD's new supply, repeat guards and key-position fix were audited before
-    // round-5 delivery reviews. Existing source labels did not change. Pin IDs
+    // Claude's b04b9c8 rotation and content changes were audited before
+    // round-6 delivery reviews. The difficulty overlay was unchanged. Pin IDs
     // separately so a delivery rewrite cannot conceal any selection drift.
     const selection = createHash("sha256")
       .update(JSON.stringify(modules.map((m) => m.map((qs) => qs?.map((q) => q.id)))))
       .digest("hex");
     expect(selection).toBe(
       [
-        "a9c4609ba2b8fb0b9d610ec346adac8a22158cb6c3085746931eb93ae3b8affd",
-        "eddb78df916fe349a80cfd2ad92e9024fed11b08f027ee29102ba948ba18e1e1",
+        "67183630ca0eec72f72ae294593a5a6a1ffa517b29ca45474f134e4ca060a6d7",
+        "5759ead164b2a33c26d761683f81cdf9e7df9d80a41680e7c8b379ea6538a5eb",
       ][routeIndex],
     );
     // The easier route includes the reviewed one-bound budget finish; the hard
     // fingerprint is exactly HEAD's pre-review fingerprint with labels omitted.
     expect(fingerprint).toBe(
       [
-        "8092eab738b5009add311ccd6ef3f4e41061d1120809d376ed8844eca3b7abbb",
-        "056baa83a0bdd63a2f58bfcfe00dfc82153be79d1af3c80000de98566eaf9706",
+        "e195d1ecdcec340fa50f15783a0ad36602238da9a5a23a12984a73aa6d9ca65f",
+        "0da9f2f297311426591559cf4c36dd3cfc1e5e167eafd11e13ebef7fda9fb429",
       ][routeIndex],
     );
     expect(mix(3)[0]).toBeCloseTo(strong ? 24.54545 : 25.75758, 4);
@@ -70,8 +70,8 @@ it("preserves the audited round-5 selection while calibrating delivered difficul
     if (strong) {
       // Exact calibration of these 30 seeds. The independent 36-sitting lock
       // still enforces its unchanged 90% English / 80% Math floors.
-      expect(mix(1)[2]).toBeCloseTo(89.382716, 4);
-      expect(mix(4)[2]).toBeCloseTo(80.151515, 4);
+      expect(mix(1)[2]).toBeCloseTo(88.024691, 4);
+      expect(mix(4)[2]).toBeCloseTo(79.69697, 4);
     } else {
       expect(mix(4)[1]).toBeCloseTo(50.454545, 4);
     }

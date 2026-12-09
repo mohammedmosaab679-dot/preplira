@@ -336,6 +336,8 @@ const module1Foundation = new Set([
   "difference-squares",
 ]);
 const module2Standard = new Set([
+  // Round 6: translating a total and one linear relationship is a routine system.
+  "v11-quotient-and-remainder",
   // Round 5: complement/equation/ratio/graph-reading procedures. Delivery only:
   // difficultyV22 also runs on synthetic M1 probes and must retain their tiers.
   "v22-sine-cosine-complement-angle",
@@ -364,6 +366,9 @@ const easierModule2Standard = new Set([
   "scaled-expression",
 ]);
 const englishStandard = new Set([
+  // Round 6: the explicit germination contrast and "even though" resolve the word;
+  // the abandoned storage plan does not introduce a second inference.
+  "reviewed-rw-seed-vault",
   // Round 5: one agreement or parallelism decision, regardless of the topic.
   "v8-language-form-53",
   "v8-grammar-form-47",
@@ -377,6 +382,14 @@ const englishStandard = new Set([
   "v8-grammar-transition-56",
 ]);
 const longEnglishStandard = new Set([
+  // Round 6: local conclusion/concession/result transitions, then explicit colon
+  // definitions. Distractors reuse details, but do not add a reasoning constraint.
+  "v22-mid-transition-0",
+  "v22-mid-transition-1",
+  "v22-mid-transition-2",
+  "v22-mid-words-3",
+  "v22-mid-words-4",
+  "v22-mid-words-5",
   // Explicit definition, conclusion, contrast or sequence; length adds no inference.
   "v22-long-words-0",
   "v22-long-central-1",
