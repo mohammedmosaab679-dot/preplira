@@ -187,11 +187,22 @@ function fixHypotenuse(q: ExamQuestion): ExamQuestion {
   const c = Math.sqrt(a * a + b * b);
   if (!Number.isInteger(c) || !same(keyValue(q), c) || a === b) return q;
   const diff = { ...radical(Math.abs(b * b - a * a)), why: "subtracts the squares of the legs" };
+  // Round 6: a radical among whole choices stood out. When the legs add to a perfect square, use
+  // the root of their sum (the legs added without being squared) instead.
+  const rootSum = Math.sqrt(a + b);
+  const unsquared = Number.isInteger(rootSum)
+    ? [int(rootSum, `takes the square root of ${a} + ${b} without squaring the legs`)]
+    : [];
   const solve = `By the Pythagorean theorem, c² = ${a}² + ${b}² = ${a * a + b * b}, so c = ${c}.`;
   return withChoices(
     q,
     int(c),
-    [diff, int(a + b, "adds the legs"), int(c * c, "forgets to take the square root")],
+    [
+      int(a + b, "adds the legs"),
+      int(c * c, "forgets to take the square root"),
+      ...unsquared,
+      diff,
+    ],
     {},
     (picked) => (picked.length === 3 ? `${solve} ${named(picked)}.` : q.explanation),
   );
@@ -207,6 +218,10 @@ function fixRectangleArea(q: ExamQuestion): ExamQuestion {
   const [w, l] = [toNum(m[1]), toNum(m[2])];
   if (!same(keyValue(q), w * l)) return q;
   const solve = `The area is width times length: ${w} × ${l} = ${w * l} square meters.`;
+  // Round 6: the figure restated the prose. Now only the figure gives the side lengths.
+  const prompt =
+    "The figure shows a rectangle with its side lengths in meters. What is the area of the rectangle, in square meters?";
+  const figure: ExamQuestion["figure"] = { kind: "rectangle", length: String(l), width: String(w) };
   return withChoices(
     q,
     int(w * l),
@@ -215,7 +230,7 @@ function fixRectangleArea(q: ExamQuestion): ExamQuestion {
       int(w + l, "adds the width and the length"),
       int(2 * w * l, "doubles the area"),
     ],
-    {},
+    { prompt, figure },
     (picked) => (picked.length === 3 ? `${solve} ${named(picked)}.` : q.explanation),
   );
 }

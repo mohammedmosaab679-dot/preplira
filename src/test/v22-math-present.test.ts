@@ -46,6 +46,7 @@ const frac = (top: number, bottom: number) => {
 describe("v22 round 4: composition", () => {
   it("replaces the identity with g(f(t)) = N over the whole generator range", () => {
     let checked = 0;
+    let composed = 0;
     for (let a = 2; a <= 9; a++)
       for (let b = 2; b <= 4; b++)
         for (let c = 2; c <= 5; c++)
@@ -58,11 +59,40 @@ describe("v22 round 4: composition", () => {
             });
             const out = fixPresentationV22(q);
             expect(out.prompt).not.toContain("+ k");
+            expect(out.difficulty).toBe("advanced");
+            wellFormed(out);
+            // Round 6: f(g(t)) when it and f(t) are whole numbers.
+            const both = /If g\(f\(t\)\) = (\d+), what is the value of f\(g\(t\)\)\?$/.exec(
+              out.prompt,
+            );
+            if (both) {
+              const N = Number(both[1]);
+              const inner = (N + d) / c;
+              const t = b * inner - a;
+              const gt = c * t - d;
+              expect(key(out)).toBe((gt + a) / b);
+              for (const v of out.choices.map(value))
+                if (v !== key(out)) expect([t, inner, gt]).toContain(v);
+              expect(out.explanation).toMatch(/is g\(t\)/);
+              composed++;
+              checked++;
+              continue;
+            }
+            const outer = /If g\(f\(t\)\) = (\d+), what is the value of g\(t\)\?$/.exec(out.prompt);
+            if (outer) {
+              const N = Number(outer[1]);
+              const inner = (N + d) / c;
+              const t = b * inner - a;
+              expect(key(out)).toBe(c * t - d);
+              for (const v of out.choices.map(value))
+                if (v !== key(out)) expect([t, inner, N]).toContain(v);
+              composed++;
+              checked++;
+              continue;
+            }
             const m = /If g\(f\(t\)\) = (\d+), what is the value of t\?$/.exec(out.prompt)!;
             const t = key(out);
             expect(c * ((t + a) / b) - d).toBe(Number(m[1]));
-            expect(out.difficulty).toBe("advanced");
-            wellFormed(out);
             // Every wrong choice is a named mistake, never a key + 1 filler.
             const inner = (t + a) / b;
             const named = [inner, (b * Number(m[1]) + d - a) / c, inner - a, t + a];
@@ -71,6 +101,7 @@ describe("v22 round 4: composition", () => {
             checked++;
           }
     expect(checked).toBe(8 * 3 * 4 * 7);
+    expect(composed / checked).toBeGreaterThan(0.9);
   });
 
   it("leaves a mismatched key alone", () => {

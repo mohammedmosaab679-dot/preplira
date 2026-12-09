@@ -604,13 +604,13 @@ const rows: V8Row[] = [
   [
     "boundaries",
     "a",
-    "Anders Hult wrote home often during his three years in the Arctic, though rarely about his fears. Having read all forty of the letters that Anders Hult sent home from the Arctic ___ concluded that only one, the letter describing the loss of his ship’s cook, shows him admitting to fear.",
+    "Anders Hult wrote home often during his three years in the Arctic, though rarely about his fears. Having read all forty of the letters that Hult sent home from the Arctic ___ concluded that only one, the letter describing the loss of his ship’s cook, shows him admitting to fear.",
     CONVENTIONS,
     ", historian Pilar Ocampo",
     " historian, Pilar Ocampo,",
     "—historian Pilar Ocampo",
     " historian Pilar Ocampo",
-    "The long introductory phrase “Having read … Arctic” needs a comma before the subject, “historian Pilar Ocampo,” which is a single unit with no further commas. The second choice sets off the name as if “Arctic historian” were the subject, the dash has no partner, and omitting the comma runs the introductory phrase into the subject.",
+    "The long introductory phrase “Having read … Arctic” needs a comma before the subject, “historian Pilar Ocampo,” which is a single unit with no further commas. Placing the comma after “historian” instead sets off the name as if “the Arctic historian” were the subject, the dash has no partner, and omitting the comma runs the introductory phrase into the subject.",
   ],
   [
     "boundaries",
@@ -698,7 +698,7 @@ const rows: V8Row[] = [
     ", which came from the lower slopes in 2011",
     " which came from the lower slopes in 2011,",
     ", which came from the lower slopes in 2011;",
-    "Because all the samples came from one site, the “which” clause adds extra information and needs a comma on both sides. The second choice never closes the clause, the third never opens it, and the fourth closes it with a semicolon, which cannot separate the subject “samples” from its verb “had been stored.”",
+    "Because all the samples came from one site, the “which” clause adds extra information and needs a comma on both sides. The choice ending “2011” with no mark never closes the clause, the choice without the opening comma never opens it, and the choice ending in a semicolon closes it with a mark that cannot separate the subject “samples” from its verb “had been stored.”",
   ],
   [
     "boundaries",

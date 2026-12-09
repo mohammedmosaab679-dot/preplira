@@ -5,6 +5,7 @@ import { mathConceptV21, conceptSignatureV21, conceptSimilarityV21, selectionWor
 import { mathTaskTagsV22 } from "./v22-math";
 import { V22_MATH_HARD } from "./v22-math-hard";
 import { V22_MATH_HARD_R5 } from "./v22-math-hard-r5";
+import { V22_MATH_FEATURED, V22_MATH_HOMES } from "./v22-math-homes";
 import { V10_MATH } from "./v10-math";
 import { V11_MATH } from "./v11-math";
 import { V13_MATH } from "./v13-math";
@@ -1071,6 +1072,15 @@ function shapeMathModule(
     V18_MODEL_MATH.has(shape.key) || (version >= 19 && V19_MODEL_MATH.has(shape.key));
   const isModel = (shape: MathShape) => modelsLeft > 0 && isModelFamily(shape);
   // v18 retains its three-test shortcut; v19 keeps a model out for the complete cycle.
+  // v22 round 6: on the hard route, families with a cycle home (v22-math-homes.ts) appear only
+  // there, and on hard Module 2 the round-5 families come first at their home.
+  const atHomeV22 = (shape: MathShape) =>
+    version < 22 ||
+    now === 0 ||
+    (moduleNumber === 2 && !hard) ||
+    (V22_MATH_HOMES.get(shape.key) ?? now) === now;
+  const featuredV22 = (shape: MathShape) =>
+    version >= 22 && moduleNumber === 2 && hard && V22_MATH_FEATURED.has(shape.key);
   const recency = (shape: MathShape) => {
     const last = lastUsed(shape);
     return isModel(shape) && last > 0 && now - last >= (version >= 19 ? 12 : V18_MODEL_MATH_GAP)
@@ -1157,7 +1167,8 @@ function shapeMathModule(
       (shape) =>
         !usedShapes.has(shape.key) &&
         (version < 21 || shape.difficulties.has(difficulty)) &&
-        (version < 19 || !isModelFamily(shape) || modelHome(shape.key) === now || now === 0),
+        (version < 19 || !isModelFamily(shape) || modelHome(shape.key) === now || now === 0) &&
+        atHomeV22(shape),
     )
       .map((shape) => ({
         shape,
@@ -1173,6 +1184,7 @@ function shapeMathModule(
         (a, b) =>
           recency(a.shape) - recency(b.shape) ||
           Number(!isModel(a.shape)) - Number(!isModel(b.shape)) ||
+          Number(!featuredV22(a.shape)) - Number(!featuredV22(b.shape)) ||
           lastWorded(a.shape, domain) - lastWorded(b.shape, domain) ||
           a.rank - b.rank,
       )

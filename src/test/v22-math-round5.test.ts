@@ -89,8 +89,22 @@ describe("v22 round 5 presentation fixes", () => {
         answer: "1",
       }),
     );
-    expect(h.choices).toEqual(["7√7", "35", "49", "1225"]);
+    // Round 6: √(21 + 28) = 7 replaces the radical 7√7; every wrong choice is named.
+    expect(h.choices).toEqual(["7", "35", "49", "1225"]);
     expect(keyOf(h)).toBe("35");
+    expect(h.explanation).toMatch(/7 takes the square root of 21 \+ 28/);
+    expect(h.explanation).toMatch(/49 adds the legs/);
+    expect(h.explanation).toMatch(/1225 forgets to take the square root/);
+    // Legs whose sum is not a square keep the subtracted-squares radical.
+    const h2 = fixRound5V22(
+      item({
+        prompt:
+          "A right triangle has legs of lengths 9 and 12. What is the length of its hypotenuse?",
+        choices: ["13", "15", "17", "19"],
+        answer: "1",
+      }),
+    );
+    expect(h2.choices).toEqual(["3√7", "15", "21", "225"]);
     const r = fixRound5V22(
       item({
         prompt:
@@ -101,6 +115,9 @@ describe("v22 round 5 presentation fixes", () => {
     );
     expect(r.choices).toEqual(["29", "58", "208", "416"]);
     expect(keyOf(r)).toBe("208");
+    // Round 6: the side lengths are only in the figure.
+    expect(r.prompt).not.toMatch(/\d/);
+    expect(r.figure).toEqual({ kind: "rectangle", length: "16", width: "13" });
   });
 
   it("makes the residual a reading task on a gridded scatterplot", () => {

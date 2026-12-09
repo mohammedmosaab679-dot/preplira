@@ -6,7 +6,7 @@ import { V22_READING2_ENGLISH } from "./v22-english-reading2";
 import { V22_HARD_ENGLISH } from "./v22-english-hard";
 import { V22_HARD2_ENGLISH } from "./v22-english-hard2";
 import { V22_LITERARY_ENGLISH } from "./v22-literary";
-import { V22_LONG_ENGLISH } from "./v22-english-long";
+import { V22_LONG_ENGLISH, V22_MID_ENGLISH } from "./v22-english-long";
 
 /**
  * Realism v22 English. New hard supply for the types that repeated most in v21 (structure 25%,
@@ -379,6 +379,7 @@ export const V22_ENGLISH: ExamQuestion[] = [
   ...V22_HARD2_ENGLISH,
   ...V22_LITERARY_ENGLISH,
   ...V22_LONG_ENGLISH,
+  ...V22_MID_ENGLISH,
 ].map(blankReplacesWord);
 
 function swapChoices(map: Record<string, string>, explanation: string) {
@@ -455,11 +456,11 @@ const FIXES: Record<string, (q: ExamQuestion) => ExamQuestion> = {
       "With no comparison bay, the higher counts after the lighting change establish that lighting alone altered the plovers’ flights.":
         "The study logged flights over Bay A before and after the shoreline lighting changed, and the gray plover feeds in shallow coastal water.",
       "Because counts were higher only from midnight to 2 a.m., the study establishes that lighting had no effect at other times.":
-        "Counts were higher between midnight and 2 a.m. after the change, so the lighting draws gray plovers to Bay A at night.",
+        "Because flights were logged only after the lighting changed, the study had no earlier counts against which to compare the later ones.",
       "The study counted flights before and after the lighting change, so other simultaneous changes were already controlled for.":
-        "As a pilot study of a single bay, it logged too few nights of flights to show any change in the plovers’ behavior.",
+        "By comparing Bay A with other bays under different lighting, the study let differences between the bays explain the higher counts.",
     },
-    "The student wants the study’s main limitation, and only the notes’ last point supplies one: with no comparison bay, other changes at the same time could not be separated from the lighting. The first alternative accurately restates the study but names no limitation. The second treats a before-and-after rise as proof of what drew the birds, which a missing comparison bay prevents. The third names a limitation the notes contradict, since counts did change after the lighting changed.",
+    "The student wants the study’s main limitation, and only the notes’ last point supplies one: with no comparison bay, other changes at the same time could not be separated from the lighting. The choice pairing Bay A with the plover’s feeding restates the notes accurately but names no limitation. The choice saying flights were logged only after the change misreads the notes, which say they were logged before and after it. The choice about other bays misreads them too, since no comparison bay was included.",
   ),
   // v22 rating: "at dusk" led nowhere, so the shared schedule behind the objections was thin.
   "reviewed-rw-old-clock": (q) => ({
@@ -612,6 +613,41 @@ const FIXES: Record<string, (q: ExamQuestion) => ExamQuestion> = {
     explanation:
       "Giffard's airship succeeded where the earlier devices had failed, so the sentence contrasts with what comes before it, and “However” signals that contrast. Giffard is not another example of a failed device, so “For instance” and “Similarly” do not fit, and the earlier failures did not cause his success, so “Consequently” does not fit.",
   }),
+
+  // ---- v22 rating round 6 ----
+  // The passage called the diplomat "Count Orsay" and "he", then switched to "her" and "she".
+  "v12-reading-words-1": rewrite("negotiated with Count Orsay", "expedience", {
+    passage:
+      "Few people who negotiated with Count Orsay came away without feeling that he had agreed with them. Admirers of the diplomat speak of his tact, but his letters suggest something closer to ___. He rarely expressed an opinion at all until he had learned which opinion would be welcome.",
+    explanation:
+      "Admirers call it tact, but the letters show that Orsay withheld his opinion until he knew which one would please, and adopting whatever view is welcome is expedience. Indecision would mean he could not choose, yet he chose readily once he knew the welcome answer; diffidence is shyness rather than calculation; and impartiality would mean favoring no side, whereas he took whichever side pleased.",
+  }),
+  // The first sentence stated the germination contrast so plainly that "differentiate" needed no
+  // reading; now a shared label and a plan to merge the batches make "consolidate" tempting.
+  "reviewed-rw-seed-vault": rewrite("looked identical under a microscope", "differentiate", {
+    passage:
+      "Two batches of seed recovered from a flooded vault carried the same faded label, and the botanist had planned to store them as a single collection. Under a microscope the seeds looked identical. Yet in trial sowings one batch germinated after a single cool night, whereas the other sprouted only after several weeks of cold. That requirement led the botanist to ___ the two batches, even though they shared a label and looked alike.",
+    explanation:
+      "The batches looked alike and shared a label, but one needed weeks of cold to sprout, and “even though” signals that the botanist acted against those likenesses, so she came to differentiate, or tell apart, the batches. Consolidate fits her original plan and the shared label, but the cold requirement is a reason not to merge them; propagate fits the trial sowings, not a response to the batches differing; and reconstruct fits the flooded vault and faded label, not a germination difference.",
+  }),
+  // Two sittings of the same number (a fresh test and an adaptive test) both delivered the
+  // Curitiba sentence, once in Module 1 and once in Module 2. Module 2 now gets a different
+  // sentence that tests the same rule, so the passage text never repeats across that pair.
+  "sat-style-rw-boundaries-10-0-foundation": (q) =>
+    q.id.startsWith("realism-v22-1-")
+      ? rewrite(
+          "Curitiba",
+          "1970s,",
+          {
+            passage:
+              "Because the village of Marsh End stood on soft clay that flooded every ___ its residents raised their houses on timber posts and kept their grain in lofts above the waterline.",
+            choices: ["spring;", "spring,", "spring.", "spring:"],
+            explanation:
+              "The sentence opens with a dependent clause, “Because the village… flooded every spring,” and an introductory clause like this is joined to the main clause, “its residents raised their houses,” with a comma. Each of the other three marks would cut the “Because” clause off from the main clause it depends on, leaving it standing alone as a fragment.",
+          },
+          "spring,",
+        )(q)
+      : q,
   "v8-grammar-transition-56": rewrite("Photographs of the ruined abbey", "Ironically,", {
     passage:
       "Photographers in the 1890s documented the ruined abbey so that a record of its carvings would survive the weather that was slowly wearing them away. The photographs made the abbey famous, and its fame brought visitors in numbers that the soft stone floors could not bear. ___ the images that had been meant to preserve the building hastened its decay.",

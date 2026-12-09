@@ -245,8 +245,8 @@ const rows: V8Row[] = [
     "to note",
     "noting",
     "that they note",
-    "also note",
-    "The series “to identify… to record… and ___” needs a third infinitive, “to note.” The gerund, the clause “that they note” and the bare “also note” are not parallel.",
+    "to noting",
+    "The series “to identify… to record… and ___” needs a third infinitive, “to note.” The gerund “noting” breaks the parallel series, the clause “that they note” cannot follow “teaches volunteers” as a third item, and “to noting” puts a gerund after “to,” which “teaches volunteers to” does not allow.",
   ],
   [
     "form",
@@ -349,7 +349,7 @@ const rows: V8Row[] = [
     "Osei’s study of whether sleep affects teenagers’ vocabulary learning found that students who slept recalled 20 percent more words than those who did not.",
     "In a study of 120 students aged 14 to 16, those who had slept recalled 20 percent more words, although Osei did not measure how long each student slept.",
     "Osei studied how sleep affects vocabulary learning in teenagers, drawing 120 students aged 14 to 16 from four schools, and he noted that he did not measure how long each student slept.",
-    "The correct choice gives both the question being tested and how it was tested. The second choice gives the aim and a result but no method, the third gives the result and a limit, and the fourth gives the aim and the sample but not how the students were tested.",
+    "The choice about studying in the evening or the morning gives both the question being tested and how it was tested. The choice that reports 20 percent more words gives the aim and a result but no method, the choice about students aged 14 to 16 gives the result and a limit, and the choice about four schools gives the aim and the sample but not how the students were tested.",
   ],
   [
     "synthesis",
@@ -360,7 +360,7 @@ const rows: V8Row[] = [
     "Dr. Yara Lindqvist’s fossil of Tarnia minor, found in a quarry near Tarn Valley, preserves fin bones arranged much as the limb bones of early four-legged animals were.",
     "The nearly complete fossil of Tarnia minor, found in a quarry near Tarn Valley, is about 380 million years old and comes from a fish the size of a sardine.",
     "The fossil of Tarnia minor, a nearly complete fish that Dr. Yara Lindqvist found in a quarry near Tarn Valley, is held at the Tarn Valley Museum and will go on display next spring.",
-    "A general audience needs the fish described in plain terms, along with why the find matters. The second choice names the species and the quarry but gives no meaning, the third gives the age and size but not why they matter, and the fourth gives practical visiting information.",
+    "A general audience needs the fish described in plain terms, along with why the find matters, which only the sardine-sized fish choice gives. The choice naming Dr. Yara Lindqvist leads with names an unfamiliar audience does not need and omits that such bones were known only in larger fish, the choice giving the age and size does not say why they matter, and the museum choice gives practical visiting information.",
   ],
   [
     "synthesis",
@@ -371,7 +371,7 @@ const rows: V8Row[] = [
     "One of Quillon’s tapestries won a bronze medal at the 1937 Paris Exposition, years before she began teaching her dyeing method to village women.",
     "Between 1940 and 1965, Quillon taught a method of dyeing wool with tree bark to more than two hundred village women, many of whom later sold their own work.",
     "Most of the original tapestries that Quillon wove during her long career in Orrin were lost in a flood in 1971, years after she stopped teaching.",
-    "The correct choice says who Quillon was and names her central achievement. The second choice gives an honor without introducing her or the dye, the third gives a teaching record without saying who she was, and the fourth reports a loss rather than an accomplishment.",
+    "Only the choice that calls Quillon a weaver from Orrin says who she was and names her central achievement, the bark-based dye. The medal choice gives an honor without introducing her or the dye, the teaching choice gives a record without saying who she was, and the flood choice reports a loss rather than an accomplishment.",
   ],
   [
     "synthesis",
@@ -382,7 +382,7 @@ const rows: V8Row[] = [
     "Teo Navarro measured summer afternoon temperatures both on streets near Alder Park and on similar streets elsewhere in the city of Verlan.",
     "Most of the trees in Alder Park are mature oaks that were planted in the 1920s.",
     "Verlan plans to add three new parks to the city by 2030.",
-    "The correct choice reports measured temperatures that show the effect. The second choice describes the method but not the result, the third describes the park’s trees, and the fourth describes a future plan, so none of them shows that green space lowers temperatures.",
+    "Only the choice giving 31°C near the park against similar streets without green space reports measured temperatures that show the effect. The choice about what Navarro measured describes the method but not the result, the oak choice describes the park’s trees, and the 2030 choice describes a future plan, so none of them shows that green space lowers temperatures.",
   ],
   [
     "synthesis",
@@ -393,7 +393,7 @@ const rows: V8Row[] = [
     "Tree-ring analysis dated the felling of the Hessel Barn’s oak beams to 1412, and radiocarbon dating of the same beams placed them between 1400 and 1430.",
     "Tree-ring analysis cost about four times as much as radiocarbon dating and took three months, compared with two weeks for the radiocarbon results on the same oak beams.",
     "After dating the oak beams with two methods, Dr. Pia Lund concluded that either one was precise enough to confirm that the Hessel Barn dates from the fifteenth century.",
-    "The correct choice states the agreement and the cost-and-speed contrast together. The second choice gives only the agreement, the third gives only the cost and time, and the fourth gives Lund’s conclusion without either comparison.",
+    "Only the choice beginning “Both methods” states the agreement and the cost-and-speed contrast together. The choice giving 1412 and 1400 to 1430 shows only the agreement, the choice about four times the cost gives only the cost and time, and the choice about Lund’s conclusion gives neither comparison.",
   ],
 ];
 

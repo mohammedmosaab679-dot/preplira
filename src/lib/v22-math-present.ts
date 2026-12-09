@@ -74,6 +74,43 @@ function fixOrderOfFunctions(q: ExamQuestion): ExamQuestion {
   if (!same(keyValue(q), (a * (c - 1) - d * (b - 1)) / b)) return q;
   const f = (x: number) => (x + a) / b;
   const g = (x: number) => c * x - d;
+  // Round 6: solving for t was one short inverse procedure. v22 asks for f(g(t)), so the student
+  // also has to compose in the other order. Needs whole f(t) and f(g(t)); otherwise the round-4 ask.
+  for (let t = 1; t <= 4 * b + a; t++) {
+    if ((t + a) % b !== 0 || (g(t) + a) % b !== 0) continue;
+    const inner = f(t);
+    const target = g(inner);
+    const key = f(g(t));
+    if (inner === t || target <= 0 || g(t) <= 0 || [t, inner, g(t), target].includes(key)) continue;
+    const mistakes = [
+      { ...int(g(t)), why: `is g(t), before f is applied` },
+      { ...int(t), why: `is t itself` },
+      { ...int(inner), why: `is f(t), the inner value of g(f(t))` },
+    ];
+    if (new Set(mistakes.map((o) => o.value)).size !== 3) continue;
+    const prompt = `The functions f and g are defined by f(x) = (x + ${a})/${b} and g(x) = ${c}x − ${d}. If g(f(t)) = ${target}, what is the value of f(g(t))?`;
+    const explanation = `g(f(t)) = ${c}·f(t) − ${d} = ${target}, so f(t) = ${inner}. Then (t + ${a})/${b} = ${inner}, so t = ${t}. Now g(${t}) = ${g(t)} and f(${g(t)}) = (${g(t)} + ${a})/${b} = ${key}. ${mistakes.map((o) => `${o.label} ${o.why}`).join("; ")}.`;
+    const next = withChoices(q, int(key), mistakes, { prompt, explanation });
+    if (next !== q) return next;
+  }
+  // When f(g(t)) is never whole, ask for g(t): t must still be found through both functions.
+  for (let t = 1; t <= 4 * b + a; t++) {
+    if ((t + a) % b !== 0) continue;
+    const inner = f(t);
+    const target = g(inner);
+    const key = g(t);
+    if (inner === t || target <= 0 || key <= 0) continue;
+    const mistakes = [
+      { ...int(target), why: `is g(f(t)), not g(t)` },
+      { ...int(t), why: `is t itself` },
+      { ...int(inner), why: `is f(t)` },
+    ];
+    if (new Set([key, ...mistakes.map((o) => o.value)]).size !== 4) continue;
+    const prompt = `The functions f and g are defined by f(x) = (x + ${a})/${b} and g(x) = ${c}x − ${d}. If g(f(t)) = ${target}, what is the value of g(t)?`;
+    const explanation = `g(f(t)) = ${c}·f(t) − ${d} = ${target}, so f(t) = ${inner}. Then (t + ${a})/${b} = ${inner}, so t = ${t}, and g(${t}) = ${c}(${t}) − ${d} = ${key}. ${mistakes.map((o) => `${o.label} ${o.why}`).join("; ")}.`;
+    const next = withChoices(q, int(key), mistakes, { prompt, explanation });
+    if (next !== q) return next;
+  }
   for (let t = 1; t <= 4 * b + a; t++) {
     if ((t + a) % b !== 0) continue;
     const inner = f(t);

@@ -44,10 +44,15 @@ describe("v22 English fixes keep their passage recognizable", { timeout: 300000 
       if (fixed === q) continue;
       fixedCount++;
       const id = q.id.split("-pick-").at(-1)!;
-      expect(sameTestRepeat(q, { ...fixed }), id).toBe(true);
+      // Round 6: the Curitiba fix applies only in Module 2, which no later English selection
+      // reads, and exists to change the text a student sees in the paired fresh/adaptive test.
+      const moduleTwoOnly = id === "sat-style-rw-boundaries-10-0-foundation";
+      if (!moduleTwoOnly) expect(sameTestRepeat(q, { ...fixed }), id).toBe(true);
+      else expect(q.id.startsWith("realism-v22-1-"), id).toBe(true);
       // The clay list now tests semicolons between list items, which is what it asks.
       if (id !== "v8-grammar-boundaries-4") expect(testedConcept(fixed), id).toBe(testedConcept(q));
     }
-    expect(fixedCount).toBeGreaterThanOrEqual(15);
+    // 15 in round 5; the round 6 rows reshuffle these two sittings, which now exercise 14 fixes.
+    expect(fixedCount).toBeGreaterThanOrEqual(14);
   });
 });

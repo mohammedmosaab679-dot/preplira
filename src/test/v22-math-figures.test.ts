@@ -141,6 +141,17 @@ describe("v22 math figures", () => {
               const { figure: delivered, ...rest } = q;
               const bare = rest as typeof q;
               const out = addFigureV22(bare);
+              // Round 6: the rectangle-area item gives its sides only in the figure it carries.
+              if (
+                out === bare &&
+                delivered?.kind === "rectangle" &&
+                /^The figure shows a rectangle with its side lengths/.test(q.prompt)
+              ) {
+                added++;
+                kinds.add("rectangle");
+                expect(q.prompt).not.toMatch(/\d/);
+                continue;
+              }
               if (out === bare) continue;
               added++;
               if (delivered) expect(delivered).toEqual(out.figure);
