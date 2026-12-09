@@ -6,6 +6,7 @@ import { V22_READING2_ENGLISH } from "./v22-english-reading2";
 import { V22_HARD_ENGLISH } from "./v22-english-hard";
 import { V22_HARD2_ENGLISH } from "./v22-english-hard2";
 import { V22_LITERARY_ENGLISH } from "./v22-literary";
+import { V22_LONG_ENGLISH } from "./v22-english-long";
 
 /**
  * Realism v22 English. New hard supply for the types that repeated most in v21 (structure 25%,
@@ -377,6 +378,7 @@ export const V22_ENGLISH: ExamQuestion[] = [
   ...V22_HARD_ENGLISH,
   ...V22_HARD2_ENGLISH,
   ...V22_LITERARY_ENGLISH,
+  ...V22_LONG_ENGLISH,
 ].map(blankReplacesWord);
 
 function swapChoices(map: Record<string, string>, explanation: string) {
@@ -389,11 +391,18 @@ function swapChoices(map: Record<string, string>, explanation: string) {
 /**
  * Replaces whole fields of a shared item in v22 only. It applies only when the item still reads
  * as expected (a phrase of its passage and its keyed choice), and the key keeps its position.
+ * Selection has already moved the key to a seeded position, so new choices are written in any
+ * order and `newKey` is placed where the old key was (a fixed order put a wrong choice there in
+ * 46 of 78 deliveries outside the first sitting).
  */
-function rewrite(marker: string, key: string, patch: Partial<ExamQuestion>) {
+function rewrite(marker: string, key: string, patch: Partial<ExamQuestion>, newKey = key) {
   return (q: ExamQuestion): ExamQuestion => {
     if (!q.passage.includes(marker) || q.choices[Number(q.answer)] !== key) return q;
-    return { ...q, ...patch };
+    if (!patch.choices) return { ...q, ...patch };
+    const others = patch.choices.filter((c) => c !== newKey);
+    if (others.length !== 3) return q;
+    others.splice(Number(q.answer), 0, newKey);
+    return { ...q, ...patch, choices: others };
   };
 }
 
@@ -434,9 +443,10 @@ const FIXES: Record<string, (q: ExamQuestion) => ExamQuestion> = {
     { angry: "lengthy", popular: "rehearsed", formal: "solemn" },
     "The audience expected an hour but she finished in under five minutes, so the speech was brief. Lengthy is what the audience expected, not what happened; rehearsed and solemn describe a speech's manner, which the passage never mentions.",
   ),
+  // v22 round 5: each wrong choice now fits one half of the sentence.
   "v14-language-words-52": swapChoices(
-    { sleepy: "cautious", fearful: "drowsy", quiet: "content" },
-    "Exploring every box, shelf, and drawer on its first afternoon shows a curious kitten. A cautious or drowsy kitten would explore little, and content says nothing about the exploring the sentence describes.",
+    { sleepy: "weary", fearful: "timid", quiet: "tiny" },
+    "Exploring every box, shelf, and drawer on its first afternoon shows a curious kitten. Timid fits a kitten's first afternoon in a new house but not the exploring; weary might describe the kitten after a long afternoon of exploring, not the cause of it; and tiny fits squeezing into boxes and drawers but does not explain why it explored them.",
   ),
   // v22 rating: the three wrong choices overreached so plainly that the key needed no reasoning;
   // each now restates the notes accurately or one step beyond them without naming the limitation.
@@ -447,9 +457,9 @@ const FIXES: Record<string, (q: ExamQuestion) => ExamQuestion> = {
       "Because counts were higher only from midnight to 2 a.m., the study establishes that lighting had no effect at other times.":
         "Counts were higher between midnight and 2 a.m. after the change, so the lighting draws gray plovers to Bay A at night.",
       "The study counted flights before and after the lighting change, so other simultaneous changes were already controlled for.":
-        "Because the study counted flights both before and after the change, it could not show how many gray plovers fed in Bay A.",
+        "As a pilot study of a single bay, it logged too few nights of flights to show any change in the plovers’ behavior.",
     },
-    "The student wants the study’s main limitation, and only the notes’ last point supplies one: with no comparison bay, other changes at the same time could not be separated from the lighting. The first alternative accurately restates the study but names no limitation. The second treats a before-and-after rise as proof of what drew the birds, which a missing comparison bay prevents. The third invents a limitation about feeding counts that the notes never mention.",
+    "The student wants the study’s main limitation, and only the notes’ last point supplies one: with no comparison bay, other changes at the same time could not be separated from the lighting. The first alternative accurately restates the study but names no limitation. The second treats a before-and-after rise as proof of what drew the birds, which a missing comparison bay prevents. The third names a limitation the notes contradict, since counts did change after the lighting changed.",
   ),
   // v22 rating: "at dusk" led nowhere, so the shared schedule behind the objections was thin.
   "reviewed-rw-old-clock": (q) => ({
@@ -480,6 +490,7 @@ const FIXES: Record<string, (q: ExamQuestion) => ExamQuestion> = {
       explanation:
         "The museum must separate the tour's effect from the fact that interested visitors may select it. Comparing visitors who started with the same rating removes that difference, so more interest at the end for the tour group points to the tour. More interest at the end alone repeats the first month's ambiguous result; an equal gap already present at the entrance suggests the tour only attracted interested visitors; and calling the recordings memorable says nothing about interest in restoration.",
     },
+    "Among visitors who gave the same rating as they entered, those who selected the audio tour reported more interest on the questionnaire than those who selected the guide.",
   ),
   // Town clock twice in one sitting (with reviewed-rw-old-clock): same rule, new subject. Rewritten
   // passages keep most of their words, because Module 2 selection compares against the delivered
@@ -506,53 +517,59 @@ const FIXES: Record<string, (q: ExamQuestion) => ExamQuestion> = {
     "They show why comparing all east-facing terraces with all west-facing ones exaggerates evidence for an orientation effect, because the groups differ systematically in age.",
     {
       prompt: "Which choice best states the main idea of the text?",
+      // v22 round 5: shorter choices about the terraces themselves rather than abstract hedges.
       choices: [
-        "The thicker soil on east-facing terraces probably reflects morning sunlight, although the earlier construction of those terraces may have added somewhat to the difference.",
-        "Construction age appears to explain the entire difference in soil thickness, although the weather records are too limited to rule out every other factor.",
-        "Older terraces seem to develop deeper soils mainly when they face east, though too few west-facing sections were compared for the researchers to be certain.",
-        "Much of the soil difference once attributed to orientation likely reflects the earlier construction of the east-facing terraces, though a smaller orientation effect remains possible.",
+        "The thicker soil on the east-facing terraces probably comes mainly from their greater exposure to morning sunlight.",
+        "Construction age appears to account for the entire soil difference between east- and west-facing terraces.",
+        "Older terraces seem to build deeper soil mainly when they face east rather than west.",
+        "The east-facing terraces' greater age likely explains much of the soil difference, though orientation may still matter.",
       ],
       explanation:
-        "Same-decade sections differed only slightly and older terraces of the same orientation had deeper soil, so age explains much of the difference while a small orientation effect stays open. The authors do not keep sunlight as the main cause, they leave an orientation effect open rather than crediting age with all of it, and the text reports deeper soils in older terraces within the same orientation without limiting that to east-facing ones.",
+        "Sections built in the same decade differed only slightly, and older terraces had deeper soil whatever their orientation, so age explains much of the difference while a small orientation effect stays open. Sunlight is the survey's first explanation, which the later comparisons undercut; the authors leave an orientation effect open rather than crediting age with all of it; and the text finds deeper soil in older terraces of the same orientation without limiting that to east-facing ones.",
     },
+    "The east-facing terraces' greater age likely explains much of the soil difference, though orientation may still matter.",
   ),
   // The key was the only qualified choice; each wrong choice is now qualified too.
   "extended-rw-long-shell-replicas": rewrite(
     "an archaeologist manufactures copies",
     "They show that a proposed manufacturing method is plausible and guide further tests, although a matching edge alone cannot identify the actual ancient method.",
     {
+      // v22 round 5: shorter choices about the copies themselves rather than abstract hedges.
       choices: [
-        "They come close to verifying which tools made the ornaments, although the archaeologist grants that a different tool can produce a similar uneven edge.",
-        "They probably reveal the actual manufacturing sequence, although inspecting the originals for interior marks would add little to what the copies already show.",
-        "They are probably of limited value, since a different tool's matching edge suggests that copies cannot narrow down how the ornaments were actually made.",
-        "They show that a proposed manufacturing method is plausible and guide further tests, although a matching edge alone cannot identify the actual ancient method.",
+        "They probably identify the stone tools used at the site, since some copies match the originals' uneven edges.",
+        "They are likely of little use, since a different tool produced the same uneven edge in her demonstration.",
+        "They probably matter mainly as teaching aids that let students watch how an uneven edge forms.",
+        "They likely show one way the ornaments could have been made and point to interior marks worth checking.",
       ],
       explanation:
-        "The archaeologist says the copies identify one process that could give the observed edge and generate predictions, such as interior marks to look for, while she stops short of naming the tools. She does not claim to come close to verifying the tools, she treats inspecting the originals as the next test rather than as adding little, and she uses the copies to narrow down the possibilities rather than dismissing them.",
+        "The archaeologist uses the copies to find one process that could give the observed edge and to predict marks to look for inside the originals, while she stops short of naming the tools. Matching edges do not identify the tools, as she says herself; the different tool shows a limit of the copies, not that they are useless; and the classroom demonstration is an aside, not the purpose she gives for the copies.",
     },
+    "They likely show one way the ornaments could have been made and point to interior marks worth checking.",
   ),
   "extended-rw-long-copies": rewrite(
     "A librarian preparing a digital edition",
     "The librarian preserves differences next to the relevant text so readers can study how changes spread, while also providing a simpler view for readers who mainly want the guide's content.",
     {
+      // v22 round 5: shorter choices about the field guide rather than abstract hedges.
       choices: [
-        "The librarian keeps the disagreements in the text mainly so that editors can recover the author's preferred wording, while also providing a clean view in which printing errors are corrected.",
-        "The librarian accepts that the disagreements record changing plant names but, like the proposal, lists them separately, while also keeping a single corrected text as the main display.",
-        "The librarian preserves differences next to the relevant text so readers can study how changes spread, while also providing a simpler view for readers who mainly want the guide's content.",
-        "The librarian places the disagreements in the text for most readers, while also reserving the clean view for specialists who already know the history of the workshops' revisions.",
+        "Like the proposal, the librarian likely aims at one corrected text, but she adds the disagreements as footnotes.",
+        "The librarian likely rejects the proposal because most disagreements are printing errors that readers ought to see.",
+        "Unlike the proposal, the librarian likely shows disagreements in place so readers can trace how names spread, keeping a clean view too.",
+        "The librarian likely rejects the proposal entirely, offering no clean text because every reader needs the disagreements.",
       ],
       explanation:
-        "The librarian shows the disagreements in place because they let a reader trace how names spread through the workshops, and keeps a clean view for visitors who do not need that. The reason given is tracing names, not recovering the author's preferred wording; the disagreements are shown in place rather than in a separate list as the proposal suggested; and the clean view serves readers who do not need every disagreement, not specialists in the workshops' history.",
+        "The proposal lists disagreements separately; the librarian shows them in place because they let a reader trace how plant names spread through the workshops, and keeps a clean view for other visitors. She does not move them into footnotes under one corrected text, her reason is tracing names rather than exposing printing errors, and she does keep a clean reading view.",
     },
+    "Unlike the proposal, the librarian likely shows disagreements in place so readers can trace how names spread, keeping a clean view too.",
   ),
   // Foundation words: each wrong choice now fits one half of the sentence.
   "v10-language-words-67": swapChoices(
-    { generous: "outgoing", healthy: "lonely", curious: "different" },
-    "Unlike her brother, who talks to everyone, Noor rarely speaks to strangers, so she is shy. Outgoing describes her brother, not Noor; different repeats the first sentence without saying how she behaves; and lonely is about wanting company, not about avoiding people she does not know.",
+    { generous: "outgoing", healthy: "lonely", curious: "unfriendly" },
+    "Unlike her brother, who talks to everyone, Noor rarely speaks to strangers, so she is shy. Outgoing describes her brother, not Noor; unfriendly reads her silence as dislike, which the text never suggests; and lonely is about wanting company, not about avoiding people she does not know.",
   ),
   "v10-language-words-66": swapChoices(
-    { expanded: "brightened", arrived: "dried" },
-    "Paint that has faded has lost its color, which is why the name could barely be read. Brightened and improved paint would make the name easier to read, and dried describes paint without explaining why the name is hard to see.",
+    { expanded: "lasted", improved: "hardened", arrived: "been restored" },
+    "Paint that has faded has lost its color, which is why the name could barely be read. Lasted fits a sign ninety years old, but paint that had lasted would still be readable; hardened fits old paint without explaining why the letters are hard to see; and paint that had been restored would make the name easier to read.",
   ),
 
   // One-step items labelled advanced: the same rule, but the row now needs more reasoning.
@@ -570,13 +587,18 @@ const FIXES: Record<string, (q: ExamQuestion) => ExamQuestion> = {
     explanation:
       "Everything from “Using” to “engines” is a long introductory phrase, with “at considerable expense” already closed off inside it, so a comma must separate the whole phrase from the main clause, “the team produced.” Without punctuation the phrase runs into the clause, and the other two marks either need a complete clause before them or a matching mark earlier in the sentence.",
   }),
-  "v8-grammar-boundaries-4": rewrite("three kinds of clay", "white,", {
-    passage:
-      "The island's potters use three kinds of clay: red, which is dug from the ___ gray, which is traded, in small amounts, from the mainland; and white, which is found only beneath the roots of fallen trees.",
-    choices: ["riverbank", "riverbank:", "riverbank;", "riverbank,"],
-    explanation:
-      "The items in this list contain commas of their own, and the second and third items are separated by a semicolon, so a semicolon must also separate the first item from the second. A comma would blur where one item ends, a colon would introduce rather than separate, and no punctuation runs two items together.",
-  }),
+  "v8-grammar-boundaries-4": rewrite(
+    "three kinds of clay",
+    "white,",
+    {
+      passage:
+        "The island's potters use three kinds of clay: red, which is dug from the ___ gray, which is traded, in small amounts, from the mainland; and white, which is found only beneath the roots of fallen trees.",
+      choices: ["riverbank", "riverbank:", "riverbank;", "riverbank,"],
+      explanation:
+        "The items in this list contain commas of their own, and the second and third items are separated by a semicolon, so a semicolon must also separate the first item from the second. A comma would blur where one item ends, a colon would introduce rather than separate, and no punctuation runs two items together.",
+    },
+    "riverbank;",
+  ),
   "extended-rw-butterflies": rewrite("To investigate why butterflies", "had counted", {
     passage:
       "To investigate why butterflies were rarely seen near one road, researchers established two observation areas with almost identical plants. They screened the first from the road and left the second open. By the time the research team dismantled the screens, its volunteers, who had rotated between the plots each morning, ___ dozens of visits to each plot. A difference became apparent only days later, when the researchers compared how much time butterflies spent feeding at flowers in the two areas, rather than comparing just the number of visits recorded.",

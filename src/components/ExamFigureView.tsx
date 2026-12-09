@@ -41,7 +41,15 @@ function describe(figure: ExamFigure) {
       return `Table titled ${figure.title}.`;
     case "scatter":
       return `Scatterplot of ${figure.yLabel} against ${figure.xLabel} with ${figure.points.length} points and a line of best fit, y = ${figure.slope}x + ${figure.intercept}.`;
+    case "histogram":
+      return `Histogram titled ${figure.title}. ${figure.counts.map((c, i) => `${figure.edges[i]} to ${figure.edges[i + 1]}: ${c}`).join("; ")}.`;
+    case "line":
+      return `Line graph titled ${figure.title}: ${figure.points.map((p) => `${p.label}, ${p.value}`).join("; ")}.`;
+    case "boxplot":
+      return `Box plots titled ${figure.title}. ${figure.boxes.map((b) => `${b.label}: minimum ${b.values[0]}, first quartile ${b.values[1]}, median ${b.values[2]}, third quartile ${b.values[3]}, maximum ${b.values[4]}`).join(". ")}.`;
     case "right-triangle":
+      if (figure.vertices && !figure.vertical && !figure.base)
+        return `Right triangle ${figure.vertices.join("")} with the right angle at ${figure.vertices[1]}.`;
       if (figure.altitudeSegments)
         return `Right triangle with an altitude to its hypotenuse, dividing it into segments ${figure.altitudeSegments.join(" and ")}.`;
       if (figure.incircle)
@@ -103,6 +111,65 @@ function niceTicks(max: number) {
   const ticks: number[] = [];
   for (let t = 0; t <= max + 1e-9; t += step) ticks.push(Number(t.toFixed(4)));
   return ticks;
+}
+
+/** Every multiple of step from `from` to max (v22 data figures, read exactly). */
+function stepTicks(max: number, step: number, from = 0) {
+  const ticks: number[] = [];
+  for (let t = from; t <= max + 1e-9; t += step) ticks.push(Number(t.toFixed(4)));
+  return ticks;
+}
+
+function Small({
+  x,
+  y,
+  children,
+  anchor = "middle",
+}: {
+  x: number;
+  y: number;
+  children: string | number;
+  anchor?: "middle" | "start" | "end";
+}) {
+  return (
+    <text x={x} y={y} textAnchor={anchor} fill="currentColor" stroke="none" fontSize="9.5">
+      {mathNumbersV20(String(children))}
+    </text>
+  );
+}
+
+function SideLabel({ children }: { children: string }) {
+  return (
+    <text
+      transform="translate(11 88) rotate(-90)"
+      textAnchor="middle"
+      fill="currentColor"
+      stroke="none"
+      fontSize="10.5"
+    >
+      {children}
+    </text>
+  );
+}
+
+/** v22: vertical value axis with a gridline at every step and labels that stay legible. */
+function ValueGrid({ top, step, y }: { top: number; step: number; y: (v: number) => number }) {
+  const grid = stepTicks(top, step);
+  const every = grid.length > 9 ? 2 : 1;
+  return (
+    <>
+      {grid.map((t, i) => (
+        <g key={t}>
+          <path d={`M45 ${y(t)}H305`} strokeWidth="0.6" opacity="0.22" />
+          {i % every === 0 && (
+            <Small x={39} y={y(t) + 3} anchor="end">
+              {t}
+            </Small>
+          )}
+        </g>
+      ))}
+    </>
+  );
 }
 
 function marks(figure: ExamFigure) {
@@ -197,14 +264,18 @@ function marks(figure: ExamFigure) {
     }
     case "scatter": {
       const maxX = Math.max(...figure.points.map(([x]) => x)) + 1;
-      const maxY = Math.max(
+      const highest = Math.max(
         ...figure.points.map(([, y]) => y),
         figure.slope * maxX + figure.intercept,
       );
+      // v22: an explicit yStep draws a gridline at every step so a point's value can be read.
+      const step = figure.yStep;
+      const maxY = step ? Math.ceil(highest / step) * step : highest;
       const px = (x: number) => 45 + (x / maxX) * 255;
       const py = (y: number) => 155 - (y / maxY) * 135;
       const xTicks = niceTicks(maxX);
-      const yTicks = niceTicks(maxY);
+      const yGrid = step ? stepTicks(maxY, step) : niceTicks(maxY);
+      const yTicks = step ? yGrid.filter((_, i) => yGrid.length <= 8 || i % 2 === 0) : yGrid;
       return (
         <>
           <path d="M45 15V155H305" />
@@ -212,7 +283,7 @@ function marks(figure: ExamFigure) {
             {xTicks.map((t) => (
               <path key={`gx${t}`} d={`M${px(t)} 20V155`} />
             ))}
-            {yTicks.map((t) => (
+            {yGrid.map((t) => (
               <path key={`gy${t}`} d={`M45 ${py(t)}H300`} />
             ))}
           </g>
@@ -274,6 +345,136 @@ function marks(figure: ExamFigure) {
         </>
       );
     }
+    case "histogram": {
+      const top = Math.max(2, Math.ceil((Math.max(...figure.counts) + 1) / 2) * 2);
+      const y = (v: number) => 150 - (v / top) * 124;
+      const w = 252 / figure.counts.length;
+      return (
+        <>
+          <Label x={175} y={13}>
+            {figure.title}
+          </Label>
+          <ValueGrid top={top} step={1} y={y} />
+          {figure.counts.map((c, i) => (
+            <rect
+              key={`h${i}`}
+              x={48 + i * w}
+              y={y(c)}
+              width={w}
+              height={150 - y(c)}
+              fill="currentColor"
+              fillOpacity="0.28"
+              strokeWidth="1"
+            />
+          ))}
+          <path d="M45 24V150H305" />
+          {figure.edges.map((e, i) => (
+            <Small key={`e${i}`} x={48 + i * w} y={161}>
+              {e}
+            </Small>
+          ))}
+          <Label x={175} y={180}>
+            {figure.xLabel}
+          </Label>
+          <SideLabel>{figure.yLabel}</SideLabel>
+        </>
+      );
+    }
+    case "line": {
+      const highest = Math.max(...figure.points.map((p) => p.value));
+      const top = (Math.floor(highest / figure.yStep) + 1) * figure.yStep;
+      const y = (v: number) => 150 - (v / top) * 124;
+      const x = (i: number) => 62 + (i * 228) / Math.max(1, figure.points.length - 1);
+      return (
+        <>
+          <Label x={175} y={13}>
+            {figure.title}
+          </Label>
+          <ValueGrid top={top} step={figure.yStep} y={y} />
+          <path d="M45 24V150H305" />
+          <path d={figure.points.map((p, i) => `${i ? "L" : "M"}${x(i)} ${y(p.value)}`).join("")} />
+          {figure.points.map((p, i) => (
+            <g key={p.label}>
+              <circle cx={x(i)} cy={y(p.value)} r="3" fill="currentColor" stroke="none" />
+              <path d={`M${x(i)} 150v4`} />
+              {/* Labels are years or names, never grouped with commas. */}
+              <text
+                x={x(i)}
+                y={163}
+                textAnchor="middle"
+                fill="currentColor"
+                stroke="none"
+                fontSize="9.5"
+              >
+                {p.label}
+              </text>
+            </g>
+          ))}
+          <Label x={175} y={180}>
+            {figure.xLabel}
+          </Label>
+          <SideLabel>{figure.yLabel}</SideLabel>
+        </>
+      );
+    }
+    case "boxplot": {
+      const { min, max, step } = figure.axis;
+      const x = (v: number) => 72 + ((v - min) / (max - min)) * 228;
+      const ticks = stepTicks(max, step, min);
+      const every = ticks.length > 13 ? 2 : 1;
+      const rowY = (i: number) => 32 + ((i + 0.5) * 104) / figure.boxes.length;
+      return (
+        <>
+          <Label x={186} y={13}>
+            {figure.title}
+          </Label>
+          {ticks.map((t, i) => (
+            <g key={`t${t}`}>
+              <path d={`M${x(t)} 22V142`} strokeWidth="0.6" opacity="0.22" />
+              <path d={`M${x(t)} 142v4`} />
+              {i % every === 0 && (
+                <Small x={x(t)} y={157}>
+                  {t}
+                </Small>
+              )}
+            </g>
+          ))}
+          <path d={`M${x(min)} 142H${x(max)}`} />
+          {figure.boxes.map((box, i) => {
+            const [lo, q1, med, q3, hi] = box.values.map(x) as [
+              number,
+              number,
+              number,
+              number,
+              number,
+            ];
+            const c = rowY(i);
+            return (
+              <g key={box.label}>
+                <Small x={64} y={c + 3} anchor="end">
+                  {box.label}
+                </Small>
+                <path
+                  d={`M${lo} ${c}H${q1}M${q3} ${c}H${hi}M${lo} ${c - 7}v14M${hi} ${c - 7}v14`}
+                />
+                <rect
+                  x={q1}
+                  y={c - 12}
+                  width={q3 - q1}
+                  height={24}
+                  fill="currentColor"
+                  fillOpacity="0.12"
+                />
+                <path d={`M${med} ${c - 12}v24`} strokeWidth="2.2" />
+              </g>
+            );
+          })}
+          <Label x={186} y={178}>
+            {figure.axisLabel}
+          </Label>
+        </>
+      );
+    }
     case "right-triangle":
       return (
         <>
@@ -308,6 +509,19 @@ function marks(figure: ExamFigure) {
           <Label x={178} y={74}>
             {figure.hypotenuse}
           </Label>
+          {figure.vertices && (
+            <>
+              <Label x={72} y={30}>
+                {figure.vertices[0]}
+              </Label>
+              <Label x={72} y={152}>
+                {figure.vertices[1]}
+              </Label>
+              <Label x={259} y={152}>
+                {figure.vertices[2]}
+              </Label>
+            </>
+          )}
         </>
       );
     case "cone":
@@ -578,7 +792,7 @@ export function ExamFigureView({ figure }: { figure: ExamFigure }) {
       </figure>
     );
   }
-  const data = figure.kind === "bars" || figure.kind === "scatter";
+  const data = ["bars", "scatter", "histogram", "line", "boxplot"].includes(figure.kind);
   return (
     <figure
       className="my-4 w-full max-w-[360px] sat-figure-paper"

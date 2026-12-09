@@ -4,6 +4,7 @@ import { fixConstantAnswersV22 } from "./v22-math-fix";
 import { fixDistractorsV22 } from "./v22-math-distractors";
 import { fixLayoutV22 } from "./v22-math-layout";
 import { fixPresentationV22 } from "./v22-math-present";
+import { fixRound5V22 } from "./v22-math-round5";
 
 /** Realism v22 Math: task tags (one per sitting) and presentation fixes. */
 
@@ -49,6 +50,13 @@ const TASK_TAGS_V22: [string, RegExp][] = [
   ["integer-count", /\bhow many (?:different )?(?:positive )?(?:integers|integer values)\b/i],
   // Matches both the selection-time and the delivered wording of the v22 composition rewrite.
   ["composition", /\b[fg]\([fg]\(/],
+  // Round 5 (joint rating after round 4): a probability read from a table. Tags for two linear
+  // rates and for angle sums were tried and left out: each pulls in a replacement that delivery
+  // relabels (Module 1 foundation, easier Module 2 standard), which would move a module's mix.
+  [
+    "table-probability",
+    /\btable\b[\s\S]*\b(?:probability|at random|randomly)\b|\b(?:probability|at random|randomly)\b[\s\S]*\btable\b/i,
+  ],
 ];
 
 /** Word-problem task tags; one tag should appear at most once per sitting. */
@@ -177,7 +185,8 @@ export function mathWordingV22(original: ExamQuestion): ExamQuestion {
   if (original.section !== "math") return original;
   // Round 2: shared templates whose answer never changed get v22-only numbers.
   // Round 4: composition, wording and distractor fixes (v22-math-present.ts).
-  const q = fixPresentationV22(fixConstantAnswersV22(original));
+  // Round 5: wording, money format, named distractors and a readable residual (v22-math-round5.ts).
+  const q = fixRound5V22(fixPresentationV22(fixConstantAnswersV22(original)));
   const prompt = cleanNotationV22(
     dropNeedlessRounding(
       q,

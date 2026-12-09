@@ -4,6 +4,7 @@ import { mathWordingV19 } from "./v19-wording";
 import { mathConceptV21, conceptSignatureV21, conceptSimilarityV21, selectionWordingV21 } from "./v21-math";
 import { mathTaskTagsV22 } from "./v22-math";
 import { V22_MATH_HARD } from "./v22-math-hard";
+import { V22_MATH_HARD_R5 } from "./v22-math-hard-r5";
 import { V10_MATH } from "./v10-math";
 import { V11_MATH } from "./v11-math";
 import { V13_MATH } from "./v13-math";
@@ -743,7 +744,8 @@ let catalogV22: MathShape[][] | undefined;
  * whose delivered item is still hard. */
 export function mathCatalogV22() {
   // Round 2: original multistep structures (Module 2 only; see shapeMathModule).
-  return (catalogV22 ??= withFamilies(mathCatalogV21(), V22_MATH_HARD).map((shapes) => shapes.map((shape) => ({
+  // Round 5: trigonometry, circle equations, a parameter system and new data figures.
+  return (catalogV22 ??= withFamilies(mathCatalogV21(), [...V22_MATH_HARD, ...V22_MATH_HARD_R5]).map((shapes) => shapes.map((shape) => ({
     ...shape,
     difficulties: new Set([...shape.difficulties].map((level) => {
       const sample = shape.make(101, level, false);
@@ -889,13 +891,18 @@ function recentlyUsed(
   // with six, the seventh test of a group forgot the end of the group before.
   const carried = version >= 18 ? 12 : CARRIED;
   const linkedTests = version >= 14 && stage < 2 && carry && form - first < carried ? carried : 0;
+  // v22: an unlinked rebuild differed from what that test delivered in 12-25 of 27 items, so most
+  // repeats crossed a group boundary. Groups now pair into blocks; inside a block the group before
+  // is rebuilt with its own history, exactly as delivered; a block's first group keeps the old rebuild.
+  const carriedLink =
+    version >= 22 && carry && Math.floor((first - 1) / RECENT_GROUP) % 2 === 1;
   for (let i = 0; i < linkedTests; i++) {
     const other = first - carried + i;
     if (other < 1) continue;
     const otherSeed = paper ? other * 104729 : other;
     for (const q of [
-      ...build(otherSeed, one, true, false),
-      ...build(otherSeed, one + 1, path, false),
+      ...build(otherSeed, one, true, carriedLink),
+      ...build(otherSeed, one + 1, path, carriedLink),
     ])
       used.set(q.id.split("-pick-").at(-1)!, i + 1);
   }

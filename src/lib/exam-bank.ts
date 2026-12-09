@@ -58,6 +58,34 @@ export type ExamFigure =
       points: [number, number][];
       slope: number;
       intercept: number;
+      /** v22: horizontal gridlines every yStep, so a plotted value can be read exactly. */
+      yStep?: number;
+    }
+  /** v22: bars over consecutive intervals [edges[i], edges[i + 1]); one count per interval. */
+  | {
+      kind: "histogram";
+      title: string;
+      xLabel: string;
+      yLabel: string;
+      edges: number[];
+      counts: number[];
+    }
+  /** v22: values over time joined by segments; gridlines every yStep. */
+  | {
+      kind: "line";
+      title: string;
+      xLabel: string;
+      yLabel: string;
+      points: { label: string; value: number }[];
+      yStep: number;
+    }
+  /** v22: one or more box plots (min, Q1, median, Q3, max) on a shared number line. */
+  | {
+      kind: "boxplot";
+      title: string;
+      axisLabel: string;
+      axis: { min: number; max: number; step: number };
+      boxes: { label: string; values: [number, number, number, number, number] }[];
     }
   | {
       kind: "right-triangle";
@@ -66,6 +94,8 @@ export type ExamFigure =
       hypotenuse: string;
       incircle?: true;
       altitudeSegments?: [string, string];
+      /** v22: vertex letters at the top, the right angle, and the far end of the base. */
+      vertices?: [string, string, string];
     }
   | { kind: "inscribed-square"; vertical: number; base: number }
   | { kind: "cone"; radius: string; height: string; slant: string; cutRatio?: number }

@@ -1,4 +1,5 @@
 import { difficultyV22 } from "./v22-difficulty";
+import { designIdeaV22 } from "./v22-english-ideas";
 import type { Difficulty, ExamQuestion } from "./exam-bank";
 import { distinctTracker, sameTestRepeat } from "./exam-distinct";
 import { reviewedReadingType } from "./exam-selection";
@@ -461,6 +462,11 @@ export function readingModuleV8(
     const concept = testedConcept(q, typeOf.get(q.id));
     if (concept) testConcepts.set(concept, (testConcepts.get(concept) ?? 0) + 1);
   }
+  // v22: each study-design idea (who chose the treatment, groups that already differed) once a test.
+  const ideaOf = (q: ExamQuestion) => (version >= 22 ? designIdeaV22(q) : undefined);
+  const testIdeas = new Set(earlier.map(ideaOf).filter(Boolean));
+  // v22: an item from the last eleven tests waits while a fresher one of the same kind fits.
+  const rested = (g: Group) => !(age(g) > 0 && now - age(g) < 12);
   const moduleConcepts = new Map<string, number>();
   const usedGroups = new Set<string>();
   const usedInModule = new Map<string, number>();
@@ -486,6 +492,8 @@ export function readingModuleV8(
         if (q.difficulty === "advanced" && advancedLeft <= 0) return false;
         if (!tracker.accepts(q)) return false;
         if (level >= 4) return true;
+        const idea = level < 3 ? ideaOf(q) : undefined;
+        if (idea && testIdeas.has(idea)) return false;
         const answer = repeatedAnswer(q, type);
         if (answer && usedAnswers.has(answer)) return false;
         const c = concept(q);
@@ -514,6 +522,7 @@ export function readingModuleV8(
         level: number,
         unused = false,
         only?: (g: Group) => boolean,
+        restedOnly = false,
       ) => {
         const list = all.filter(
           (g) =>
@@ -534,6 +543,7 @@ export function readingModuleV8(
                 .map((g, i) => ({ g, i, age: age(g) }))
                 .sort((a, b) => a.age - b.age || a.i - b.i)
                 .map(({ g }) => g);
+        if (restedOnly) walk = walk.filter(rested);
         for (let i = 0; i < walk.length; i++) {
           const group = walk[i]!;
           if (usedGroups.has(group.key)) continue;
@@ -547,13 +557,17 @@ export function readingModuleV8(
         for (let level = 0; level <= 1 && !found; level++)
           found =
             search(wanted, measured, level, true, isLiterary) ??
-            (reuseLiterary ? search(wanted, measured, level, false, isLiterary) : undefined);
+            (reuseLiterary
+              ? search(wanted, measured, level, false, isLiterary, version >= 22)
+              : undefined);
       if (modelsLeft > 0 && wanted === "advanced")
         for (let level = 0; level <= 1 && !found; level++)
           found = search(wanted, measured, level, true, isModel);
       // v10: anything unused of the requested kind comes before anything already seen.
       for (let level = 0; v10 && level <= 2 && !found; level++)
         found = search(wanted, measured, level, true);
+      for (let level = 0; version >= 22 && level <= 2 && !found; level++)
+        found = search(wanted, measured, level, false, undefined, true);
       for (let level = 0; level <= 4 && !found; level++)
         for (const tier of level < 3 ? tiers.slice(0, 1) : tiers) {
           if (measured && level < 3) found = search(tier, true, level);
@@ -577,6 +591,8 @@ export function readingModuleV8(
         moduleConcepts.set(c, (moduleConcepts.get(c) ?? 0) + 1);
         testConcepts.set(c, (testConcepts.get(c) ?? 0) + 1);
       }
+      const idea = ideaOf(q);
+      if (idea) testIdeas.add(idea);
       return {
         ...moveAnswer(q, positions[slot]!),
         skill: canonicalRwSkill(type),
