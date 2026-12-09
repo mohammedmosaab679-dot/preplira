@@ -77,7 +77,11 @@ export type ExamFigure =
   | { kind: "annulus-chord"; chord: string }
   | { kind: "chord-triangle"; centerBelowChord: boolean; radius: string; offsetRatio: number }
   | { kind: "triangle"; angles: [string, string, string] }
-  | { kind: "parallel"; first: string; second: string };
+  | { kind: "parallel"; first: string; second: string }
+  /** Triangle ABC with D on AB and E on AC, DE parallel to BC, AD/AB = ratio (v22). */
+  | { kind: "triangle-parallel"; ratio: number }
+  /** Equilateral triangle whose altitude is the shorter leg of a 30-60-90 triangle (v22). */
+  | { kind: "linked-triangles"; side: string };
 export type ExamQuestion = {
   choiceFigures?: ExamFigure[];
   diagramSourceId?: string;

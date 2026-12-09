@@ -85,11 +85,40 @@ const RULES: Rule[] = [
       incircle: true,
     }),
   },
+  {
+    // Round 4: similar triangles cut by DE parallel to BC. Letters only; D sits at AD/AB.
+    pattern: re(
+      String.raw`Triangle ABC has an area of [\d,]+ square units\. Point D lies on AB and point E lies on AC so that DE is parallel to BC and AD/AB = (\d+)/(\d+)\. What is the area of quadrilateral DBCE, in square units\?`,
+    ),
+    figure: ([p, q]) => {
+      const ratio = num(p) / num(q);
+      return ratio > 0 && ratio < 1 ? { kind: "triangle-parallel", ratio } : undefined;
+    },
+  },
+  {
+    // Round 4: linked triangles. Only the given side and angles; the altitude and the
+    // asked-for hypotenuse stay unlabeled.
+    pattern: re(
+      String.raw`An equilateral triangle has side length (\d+√3)\. Its altitude is also the shorter leg of a second right triangle whose acute angles measure 30° and 60°\. What is the hypotenuse length of the second triangle\?`,
+    ),
+    figure: ([side]) => ({ kind: "linked-triangles", side }),
+  },
 ];
 
+// Round 4: a bare circle labeled "r" beside a coordinate item adds nothing, and an accurate
+// circle on a grid would show the radius (the answer). v22 drops it.
+const CIRCLE_THROUGH_POINTS = re(
+  String.raw`A circle has center \(h, [−-]?\d+\) and passes through \([−-]?\d+, [−-]?\d+\) and \([−-]?\d+, [−-]?\d+\)\. Its area is cπ square units\. What is (?:the value of )?c\?`,
+);
+
 export function addFigureV22(q: ExamQuestion): ExamQuestion {
-  if (q.section !== "math" || q.figure) return q;
+  if (q.section !== "math") return q;
   const prompt = q.prompt.trim();
+  if (q.figure?.kind === "circle" && CIRCLE_THROUGH_POINTS.test(prompt)) {
+    const { figure: _drop, ...rest } = q;
+    return rest;
+  }
+  if (q.figure) return q;
   for (const rule of RULES) {
     const m = prompt.match(rule.pattern);
     if (!m) continue;

@@ -15,9 +15,18 @@ function Label({
   anchor?: "middle" | "start" | "end";
 }) {
   return (
-    <text x={x} y={y} textAnchor={anchor} fill="currentColor" stroke="none" fontSize="13"
-      fontStyle={typeof children === "string" && /^[A-Za-z]$/.test(children) ? "italic" : undefined}>
-      {typeof children === "string" || typeof children === "number" ? mathNumbersV20(String(children)) : children}
+    <text
+      x={x}
+      y={y}
+      textAnchor={anchor}
+      fill="currentColor"
+      stroke="none"
+      fontSize="13"
+      fontStyle={typeof children === "string" && /^[A-Za-z]$/.test(children) ? "italic" : undefined}
+    >
+      {typeof children === "string" || typeof children === "number"
+        ? mathNumbersV20(String(children))
+        : children}
     </text>
   );
 }
@@ -79,6 +88,10 @@ function describe(figure: ExamFigure) {
       return `Triangle ABC, with angles at A, B, and C labeled ${figure.angles.join(", ")}, respectively.`;
     case "parallel":
       return `Two parallel lines cut by a transversal, with corresponding angles labeled ${figure.first} and ${figure.second}.`;
+    case "triangle-parallel":
+      return "Triangle ABC. Point D lies on side AB and point E lies on side AC, and segment DE is parallel to side BC.";
+    case "linked-triangles":
+      return `Equilateral triangle with side length ${figure.side} and its altitude drawn. The altitude is the shorter leg of a right triangle with acute angles 30° and 60°.`;
   }
 }
 
@@ -372,12 +385,11 @@ function marks(figure: ExamFigure) {
       return (
         <>
           <circle cx="160" cy="82" r="62" />
-          <path
-            d={`M160 82H222A62 62 0 ${figure.angle > 180 ? 1 : 0} 0 ${x} ${y}Z`}
-            fill="none"
-          />
+          <path d={`M160 82H222A62 62 0 ${figure.angle > 180 ? 1 : 0} 0 ${x} ${y}Z`} fill="none" />
           <circle cx="160" cy="82" r="2.5" fill="currentColor" stroke="none" />
-          <Label x={149} y={97}>O</Label>
+          <Label x={149} y={97}>
+            O
+          </Label>
           <Label x={194} y={98}>
             {figure.radius}
           </Label>
@@ -393,7 +405,9 @@ function marks(figure: ExamFigure) {
           <circle cx="160" cy="80" r="62" />
           <path d="M160 80H222" />
           <circle cx="160" cy="80" r="2.8" fill="currentColor" stroke="none" />
-          <Label x={150} y={96}>O</Label>
+          <Label x={150} y={96}>
+            O
+          </Label>
           <Label x={191} y={73}>
             {figure.radius}
           </Label>
@@ -468,6 +482,52 @@ function marks(figure: ExamFigure) {
           </Label>
           <Label x={150} y={111} anchor="start">
             {figure.second}
+          </Label>
+        </>
+      );
+    case "triangle-parallel": {
+      const r = Math.min(0.85, Math.max(0.15, figure.ratio));
+      const [d, e] = [
+        [150 - 110 * r, 26 + 136 * r],
+        [150 + 130 * r, 26 + 136 * r],
+      ] as const;
+      return (
+        <>
+          <path d="M150 26L40 162H280Z" />
+          <path d={`M${d[0]} ${d[1]}H${e[0]}`} />
+          <Label x={150} y={17}>
+            A
+          </Label>
+          <Label x={30} y={175}>
+            B
+          </Label>
+          <Label x={290} y={175}>
+            C
+          </Label>
+          <Label x={d[0] - 12} y={d[1] + 4}>
+            D
+          </Label>
+          <Label x={e[0] + 12} y={e[1] + 4}>
+            E
+          </Label>
+        </>
+      );
+    }
+    case "linked-triangles":
+      return (
+        <>
+          <path d="M40 165H140L90 78.4Z" />
+          <path d="M90 78.4V165" strokeDasharray="5 4" />
+          <path d="M90 78.4H240L90 165" />
+          <path d="M100 78.4V88.4H90 M80 165V155H90" strokeWidth="1.1" />
+          <Label x={58} y={122} anchor="end">
+            {figure.side}
+          </Label>
+          <Label x={212} y={92} anchor="end">
+            30°
+          </Label>
+          <Label x={99} y={148} anchor="start">
+            60°
           </Label>
         </>
       );
