@@ -336,6 +336,16 @@ const module1Foundation = new Set([
   "difference-squares",
 ]);
 const module2Standard = new Set([
+  // Round 5: complement/equation/ratio/graph-reading procedures. Delivery only:
+  // difficultyV22 also runs on synthetic M1 probes and must retain their tiers.
+  "v22-sine-cosine-complement-angle",
+  "v22-circle-general-form-area",
+  "v22-system-infinite-parameters",
+  "v22-histogram-conditional-percent",
+  "v22-line-graph-peak-drop-percent",
+  "v22-box-plots-iqr-difference",
+  "v11-always-positive-count",
+  "v5-rational-excluded-solution",
   // Factor, identify an open interval, and count; or recover a linear zero.
   "v10-quadratic-inequality-count",
   "v10-break-even-between",
@@ -354,6 +364,9 @@ const easierModule2Standard = new Set([
   "scaled-expression",
 ]);
 const englishStandard = new Set([
+  // Round 5: one agreement or parallelism decision, regardless of the topic.
+  "v8-language-form-53",
+  "v8-grammar-form-47",
   // Re-reviewed after Claude's round-4 rewrites: the extra context still resolves
   // one local definition, syntactic boundary, tense, contrast, or ironic outcome.
   // The two medium boundary rewrites are deferred: demoting those as well takes
@@ -363,16 +376,57 @@ const englishStandard = new Set([
   "rw-q-0c92713a",
   "v8-grammar-transition-56",
 ]);
+const longEnglishStandard = new Set([
+  // Explicit definition, conclusion, contrast or sequence; length adds no inference.
+  "v22-long-words-0",
+  "v22-long-central-1",
+  "v22-long-inference-2",
+  "v22-long-structure-4",
+  "v22-long-cross-text-5",
+  "v22-long-cross-text-6",
+  "v22-long-structure-9",
+]);
+
+function easierBudgetV22(q: ExamQuestion): ExamQuestion {
+  // The hard route retains both modeled inequalities. On the easier route the
+  // minimum is supplied, leaving one cost model and an inclusive integer count.
+  if (!q.prompt.includes("units of space")) return q;
+  const numbers =
+    /contains (\d+) boxes[\s\S]*small box costs \$(\d+)[\s\S]*large box costs \$(\d+)[\s\S]*cannot exceed \$(\d+)/.exec(
+      q.prompt,
+    );
+  const bounds = /Thus (\d+) ≤ l ≤ (\d+)/.exec(q.explanation);
+  if (!numbers || !bounds) return q;
+  const [n, small, large, budget] = numbers.slice(1).map(Number) as [
+    number,
+    number,
+    number,
+    number,
+  ];
+  const lo = Number(bounds[1]),
+    hi = Number(bounds[2]);
+  const count = hi - lo + 1;
+  const key = q.input === "choice" ? q.choices[Number(q.answer)] : q.answer;
+  if (Number(key) !== count || Math.floor((budget - small * n) / (large - small)) !== hi) return q;
+  return {
+    ...q,
+    difficulty: "standard",
+    prompt: `A shipment contains ${n} boxes, each small or large, including at least ${lo} large boxes. A small box costs $${small} to ship and a large box costs $${large}. Shipping cost cannot exceed $${budget}. How many different whole numbers of large boxes satisfy these conditions?`,
+    explanation: `For l large boxes, shipping costs ${small * n} + ${large - small}l dollars. The budget gives l ≤ ${hi}; the stated minimum gives l ≥ ${lo}. Thus ${lo} ≤ l ≤ ${hi}, giving ${count} whole numbers.`,
+  };
+}
 
 export function deliveredDifficultyV22(
   original: ExamQuestion,
   stage: number,
   hard: boolean,
 ): ExamQuestion {
-  const q = difficultyV22(original);
+  let q = difficultyV22(original);
   if (!q.id.startsWith("realism-v22-")) return q;
   const id = q.id.split("-pick-").at(-1)!;
   const family = /satfam~([^~]+)~/.exec(id)?.[1] ?? id.replace(/-\d+$/, "");
+  if (q.section === "math" && stage === 4 && !hard && family === "v9-two-budget-bounds")
+    q = easierBudgetV22(q);
   let difficulty = q.difficulty;
   if (q.section === "math") {
     if (stage === 3 && difficulty === "standard" && module1Foundation.has(family))
@@ -381,7 +435,10 @@ export function deliveredDifficultyV22(
       difficulty = "standard";
     if (stage === 4 && !hard && difficulty === "foundation" && easierModule2Standard.has(family))
       difficulty = "standard";
-  } else if (stage === 1 && hard && difficulty === "advanced" && englishStandard.has(id)) {
+  } else if (
+    difficulty === "advanced" &&
+    (longEnglishStandard.has(id) || (stage === 1 && hard && englishStandard.has(id)))
+  ) {
     difficulty = "standard";
   }
   return difficulty === q.difficulty ? q : { ...q, difficulty };

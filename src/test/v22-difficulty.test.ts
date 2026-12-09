@@ -13,13 +13,13 @@ import { V22_MATH_HARD } from "@/lib/v22-math-hard";
 import { mathCatalogV22 } from "@/lib/exam-realism-v2";
 
 describe("v22 difficulty review", () => {
-  it("reviews all 134 new English rows without changing the rotation tiers", () => {
+  it("reviews all 144 new English rows without changing the rotation tiers", () => {
     // These original rows retain their source tiers; the later supply is reviewed in place below.
     const reviewed = V22_ENGLISH.filter((q) => !/^v22-(hard2?|literary)-/.test(q.id));
     const original = JSON.stringify(reviewed);
     const delivered = reviewed.map(difficultyV22);
-    expect(delivered).toHaveLength(134);
-    expect(delivered.filter((q) => q.difficulty === "advanced")).toHaveLength(45);
+    expect(delivered).toHaveLength(144);
+    expect(delivered.filter((q) => q.difficulty === "advanced")).toHaveLength(55);
     expect(delivered.filter((q) => q.difficulty === "foundation")).toHaveLength(5);
     expect(delivered.find((q) => q.id === "v22-sec-form-21")?.difficulty).toBe("advanced");
     expect(delivered.find((q) => q.id === "v22-sec2-form-1")?.difficulty).toBe("standard");
@@ -150,8 +150,8 @@ describe("v22 difficulty review", () => {
       expect(module).toHaveLength(22);
       expect(module.every((q) => q.section === "math")).toBe(true);
       expect(module.filter((q) => q.difficulty === "foundation")).toHaveLength(11);
-      expect(module.filter((q) => q.difficulty === "standard")).toHaveLength(10);
-      expect(module.filter((q) => q.difficulty === "advanced")).toHaveLength(1);
+      expect(module.filter((q) => q.difficulty === "standard")).toHaveLength(seed === 1 ? 11 : 10);
+      expect(module.filter((q) => q.difficulty === "advanced")).toHaveLength(seed === 1 ? 0 : 1);
     },
     900000,
   );
