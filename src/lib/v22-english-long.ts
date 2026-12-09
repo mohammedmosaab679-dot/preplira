@@ -132,78 +132,80 @@ export const V22_LONG_ENGLISH = v8Items("long", rows, "v22");
 const TRANSITION = "Which choice completes the text with the most logical transition?";
 
 /**
- * Round 6, "mid" group: six original rows of 60-90 words for two skills whose hard Module 2
- * passages run short and whose pools are small (Transitions 76% under 60 words, Words in Context
- * 50%). Each needs two linked steps, and every wrong choice fits one detail of the passage. A
- * Form row and a fourth transition row were tried and dropped: either one reshuffled selection
- * enough to take the English Module 2 advanced lock below 90%. Labels are proposals for Codex.
+ * Round 6, "mid" group: six original rows for two skills whose hard Module 2 passages run short
+ * and whose pools are small (Transitions 76% under 60 words, Words in Context 50%). Rewritten in
+ * round 7 after Codex's review: rows 2, 3 and 5 had a distractor in the key slot, and the word
+ * rows defined their answer after a colon. Now each transition sits after a sentence that opens
+ * with a concession, so the tempting choice fits only that sentence's first clause; each word
+ * needs facts from two or three sentences, and one distractor fits only the nearest sentence.
+ * Passages run 60-90 words. Labels are proposals for Codex.
  */
 const midRows: V8Row[] = [
   [
     "transition",
     "a",
-    "Archivists at the Leland Museum assumed that its whaling logs had been donated by a single captain's family, since every volume bore the same bookplate. A conservator examining the bindings, however, found three styles of stitching, each typical of a different decade. The bookplate, she realized, had been added when the museum rebound the logs in 1931. ___ the logs may have come from several families, and the single donor in the catalog reflects the rebinding rather than the gift.",
+    "Histories of Carrow credit an 1888 flood map by engineer Edwin Hale with persuading the council to build its river wall. Council minutes transcribed by historian Ruth Abara, however, record the vote for the wall in March 1887, more than a year before Hale's survey. Abara grants that the map was later hung in the council chamber and reprinted in town guides, but none of those reprints appeared before 1900. ___ the map cannot have shaped the council's decision; its role as the wall's cause was assigned only in hindsight.",
     TRANSITION,
     "Thus,",
     "Nevertheless,",
     "Similarly,",
-    "In contrast,",
-    "Once the bookplate is dated to the 1931 rebinding, it no longer shows who gave the logs, and the three stitching styles point to several sources, so the last sentence is a conclusion drawn from the one before it: “Thus.” Nevertheless would set the conclusion against the rebinding that supports it; similarly would add a parallel case rather than a result; and in contrast would oppose the last sentence to the conservator's finding, though it follows from that finding.",
+    "For instance,",
+    "The vote in 1887 came before Hale's 1888 survey, and the map's fame began only after 1900, so the last sentence is a conclusion drawn from both facts: “Thus.” Nevertheless answers only the granted point that the map was displayed and reprinted, but the sentence's main clause dates that fame after 1900, which supports the conclusion; similarly would add a parallel case rather than a result; and for instance would make the conclusion an example of the reprints.",
   ],
   [
     "transition",
     "a",
-    "Most studies of the desert tortoise follow adults, because hatchlings are too small to carry radio tags. Biologist Imani Okoro tried another method: she dusted hatchlings with a harmless fluorescent powder and followed their trails at night with ultraviolet lamps. The powder wore off within three days, so she could follow each hatchling only briefly. ___ those three days revealed something no study of adults could: hatchlings traveled up to forty meters a night, much farther than biologists had thought animals so small could go.",
+    "Most studies of the desert tortoise follow adults, because hatchlings are too small to carry radio tags. Biologist Imani Okoro instead dusted hatchlings with fluorescent powder and followed their glowing trails at night. The powder glowed clearly on open sand, but it wore off within three days and vanished under the shrubs where hatchlings shelter, so each trail was short and full of gaps. ___ those partial trails showed hatchlings traveling up to forty meters in a single night, far more than biologists expected of animals so small.",
     TRANSITION,
     "Even so,",
-    "For this reason,",
+    "In fact,",
+    "Consequently,",
     "Likewise,",
-    "In short,",
-    "The sentence before the blank names a limit of Okoro's method, three days of tracking, and the next sentence reports what the method found despite that limit, so “Even so” fits. For this reason would make the short tracking period the cause of the finding; likewise would present the finding as another limit like the first; and in short would sum up the earlier sentences, though the finding is new information.",
+    "The sentence before the blank concedes that the powder worked on open sand, but its main point is a limit: the trails were short and full of gaps. The last sentence reports a striking finding despite that limit, so “Even so” fits. In fact would strengthen the point before it, but a finding of long travel does not strengthen the gaps; consequently would make the gaps the cause of the finding; and likewise would present the finding as another limit.",
   ],
   [
     "transition",
     "a",
-    "Composer Lidia Varga wrote her first symphony for an orchestra of eighty players, but the only orchestra in her town had twenty-six. Rather than wait for a larger ensemble, she rewrote the work for the players she had, giving the horn lines to clarinets and dividing the strings into solo parts. Critics who heard the reduced version praised its clarity above all. ___ Varga never returned to the original score, and every symphony she wrote afterward was planned for a small orchestra from the start.",
+    "Composer Lidia Varga wrote her first symphony for eighty players, but her town's only orchestra had twenty-six. She rewrote the work for the players she had, giving the horn lines to clarinets and dividing the strings into solo parts. Several players complained that the solo parts were exhausting; still, critics praised the reduced version's clarity, and the orchestra's director asked Varga for a new work every season. ___ every symphony she wrote afterward was planned for twenty-odd players from the start rather than cut down from a larger score.",
     TRANSITION,
-    "Nonetheless,",
     "Accordingly,",
+    "Nonetheless,",
     "By comparison,",
-    "For example,",
-    "Critics praised the clarity of the small version, and Varga then kept to small orchestras for good, a choice that follows from that praise, so “Accordingly” fits. Nonetheless would mean she abandoned the original despite the praise, though the praise was for the version she kept; by comparison would set her later symphonies against the critics' response rather than present them as a result; and for example would treat her later practice as an instance of the critics' praise.",
+    "Granted,",
+    "Varga's only local orchestra had twenty-six players, and its director asked her for a new work every season after critics praised the reduced symphony, so writing for a small orchestra from the start follows from both facts: “Accordingly.” Nonetheless answers only the players' complaints, but the sentence turns on the praise and the request; by comparison would set her later symphonies against the first rather than present them as a result; and granted would concede a point, though this sentence is the text's main claim.",
   ],
   [
     "words",
     "a",
-    "Surveyors once mapped the Hallam marsh by walking it at low tide each summer, and their maps show channels that seemed fixed for decades. Drone images taken every month since 2018 tell a different story: the channels shift by several meters between seasons and return to their old courses each spring. The older maps were not wrong, ecologist Pere Vidal argues, but they were ___: each recorded a single summer moment of a pattern that changes all year.",
+    "Surveyors once mapped the Hallam marsh by walking it at low tide each July, and their maps show channels that seemed fixed for decades. Drone images taken every month since 2018 tell a different story. The channels drift several meters through autumn and winter, then settle back into their July courses by early summer, so a surveyor working this July would draw much the same map. The older maps were not wrong, ecologist Pere Vidal argues, but they were ___.",
     WORDS,
-    "outdated",
     "incomplete",
+    "outdated",
     "inaccurate",
     "careless",
-    "Vidal says the maps were right about what they showed but captured only one summer moment of a year-round pattern, so they were incomplete. Outdated fits the contrast between old maps and new drone images, but the channels return to their old courses each spring, so the maps still show the summer pattern; inaccurate contradicts “not wrong”; and careless would fault how the surveyors worked, which the text never criticizes.",
+    "The maps record only July, and the drone images show channels that move through the rest of the year, so the maps were right about what they showed but incomplete. Outdated fits the contrast between old maps and new drone images, but the channels return to their July courses and a survey today would match the old maps; inaccurate contradicts “not wrong”; and careless would fault the surveyors' work, which the text never criticizes.",
   ],
   [
     "words",
     "a",
-    "When the Tessaly glassworks closed in 1924, its account books were sold as scrap paper, and historians assumed its records were lost. In 2021 a conservator restoring a village church found that pages from the books had been used to line the backs of its painted panels. The pages are stained and trimmed to fit the frames, but their columns of sales can still be read. What survives of the glassworks' records is therefore ___: too trimmed to show every sale, yet far more than historians believed remained.",
+    "When the Tessaly glassworks closed in 1924, its account books were sold as scrap paper, and historians assumed its records were lost. In 2021 a conservator restoring a village church found pages from the books lining the backs of its painted panels. Each page had been trimmed to fit a frame, so many entries break off mid-line, though the columns that remain are clear. The surviving record is thus ___, yet historian Ada Kemp has already used it to date the firm's shift from bottles to window glass.",
     WORDS,
     "fragmentary",
     "intact",
-    "inconsequential",
+    "indecipherable",
     "decorative",
-    "The pages are trimmed and cannot show every sale, yet their sales columns can still be read, so the surviving records are fragmentary. Intact fits “far more than historians believed” but not pages trimmed to fit frames; inconsequential fits the stains and the sale as scrap but not readable columns of sales; and decorative fits their use behind painted panels, which describes how the pages survived rather than what they now are as records.",
+    "The trimmed pages leave entries broken off mid-line, yet the clear columns that remain let Kemp date the firm's shift, so the record is fragmentary: partial but usable. Intact contradicts the trimming; indecipherable fits the broken entries but not the clear columns Kemp has read; and decorative fits the pages' place behind painted panels, which describes how they survived rather than what they are as a record.",
   ],
   [
     "words",
     "a",
-    "Archaeologists long read the narrow doorways of the Kerrow roundhouses as a defense, since a single guard could block each one. But every doorway faces southeast, away from the prevailing wind, and hearth ash is thickest just inside them, where light and fresh air would have been best. The doorways, excavator Mona Sesay concludes, were ___: shaped by the needs of daily work and weather rather than by fear of attack.",
+    "Archaeologists have read the narrow, southeast-facing doorways of the Kerrow ridge roundhouses as evidence of a sunrise ritual. Excavator Mona Sesay points to a second settlement in the sheltered valley below, built by the same community in the same century, where the doorways are just as narrow but face every direction. On the exposed ridge, she notes, southeast is the only direction shielded from the prevailing wind. In her view, the ridge doorways' shared orientation was essentially ___.",
     WORDS,
-    "defensive",
     "practical",
-    "ceremonial",
-    "improvised",
-    "Sesay ties the doorways to wind, light and the work done at the hearth, and says they answered daily needs rather than fear, so they were practical. Defensive is the older reading she rejects; ceremonial fits the shared southeast direction, but she explains that direction by the wind, not by ritual; and improvised fits nothing in the text, since every doorway follows the same deliberate plan.",
+    "symbolic",
+    "defensive",
+    "accidental",
+    "A ritual would have shaped the same community's valley doorways too, yet those face every direction; on the ridge, southeast is the one direction out of the wind, so the shared orientation answered a need: it was practical. Symbolic is the ritual reading that the valley settlement undercuts; defensive fits the narrow doorways, but narrowness is shared by both settlements and does not explain direction; and accidental fits the valley's varied doorways but not the uniform ridge.",
   ],
 ];
 

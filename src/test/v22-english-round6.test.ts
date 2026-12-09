@@ -163,7 +163,26 @@ describe("v22 round 6 English", { timeout: 600000 }, () => {
     console.log(`fresh/adaptive pairs sharing an English passage: ${pairs}/12`);
   });
 
-  it("new 60-90 word rows are well formed, advanced proposals and reach a sitting", () => {
+  // Round 7: rows 2, 3 and 5 had shipped with a distractor in the key slot.
+  it.each([
+    ["v22-mid-transition-0", "Thus,", ["Nevertheless,", "Similarly,", "For instance,"]],
+    ["v22-mid-transition-1", "Even so,", ["In fact,", "Consequently,", "Likewise,"]],
+    ["v22-mid-transition-2", "Accordingly,", ["Nonetheless,", "By comparison,", "Granted,"]],
+    ["v22-mid-words-3", "incomplete", ["outdated", "inaccurate", "careless"]],
+    ["v22-mid-words-4", "fragmentary", ["intact", "indecipherable", "decorative"]],
+    ["v22-mid-words-5", "practical", ["symbolic", "defensive", "accidental"]],
+  ])("%s keys the supported answer %s", (id, key, wrong) => {
+    const q = V22_MID_ENGLISH.find((item) => item.id === id)!;
+    expect(q).toBeDefined();
+    expect(q.choices[Number(q.answer)]).toBe(key);
+    expect(q.choices.filter((c) => c !== key).sort()).toEqual([...wrong].sort());
+    // The explanation names every wrong choice, and no colon gloss defines a word key.
+    for (const w of wrong)
+      expect(q.explanation.toLowerCase()).toContain(w.replace(",", "").toLowerCase());
+    if (id.includes("words")) expect(q.passage).not.toMatch(/___:/);
+  });
+
+  it("new mid-length rows are well formed, advanced proposals and reach a sitting", () => {
     expect(V22_MID_ENGLISH).toHaveLength(6);
     const more = Array.from({ length: 30 }, (_, i) => english(i + 13, true));
     const seen = new Set(hard.concat(easier, more).flat(2).map(base));
