@@ -7,21 +7,38 @@ import {
   createFreshExam,
   prepareRealisticExam,
 } from "@/lib/exam-engine";
-import { difficultyV22 } from "@/lib/v22-difficulty";
+import { deliveredDifficultyV22, difficultyV22 } from "@/lib/v22-difficulty";
 import { V22_ENGLISH } from "@/lib/v22-english";
 import { V22_MATH_HARD } from "@/lib/v22-math-hard";
 import { mathCatalogV22 } from "@/lib/exam-realism-v2";
 
 describe("v22 difficulty review", () => {
-  it("reviews all 176 new English rows without changing the rotation tiers", () => {
-    // These original rows retain their source tiers; the later supply is reviewed in place below.
-    // Round-7 long2 labels apply only at delivery and are checked in the round-7 test.
+  it("reviews all 176 new English rows with the round-7c rotation tiers", () => {
+    // Claude aligned twelve long2 source tiers with the round-7b delivery verdicts.
+    // The remaining delivery judgments are checked in the round-7 test.
     const reviewed = V22_ENGLISH.filter((q) => !/^v22-(hard2?|literary)-/.test(q.id));
     const original = JSON.stringify(reviewed);
     const delivered = reviewed.map(difficultyV22);
     expect(delivered).toHaveLength(176);
-    expect(delivered.filter((q) => q.difficulty === "advanced")).toHaveLength(86);
+    expect(delivered.filter((q) => q.difficulty === "advanced")).toHaveLength(74);
     expect(delivered.filter((q) => q.difficulty === "foundation")).toHaveLength(5);
+    const aligned = [
+      ...Array.from({ length: 7 }, (_, i) => `v22-long2-words-${i}`),
+      "v22-long2-synthesis-8",
+      "v22-long2-synthesis-10",
+      "v22-long2-central-16",
+      "v22-long2-cross-text-21",
+      "v22-long2-evidence-text-22",
+    ];
+    for (const id of aligned) {
+      const source = reviewed.find((q) => q.id === id)!;
+      expect(source.difficulty, id).toBe("standard");
+      for (const stage of [0, 1])
+        for (const hard of [false, true]) {
+          const q = { ...source, id: `realism-v22-${stage}-1-pick-${id}` };
+          expect(deliveredDifficultyV22(q, stage, hard).difficulty, id).toBe("standard");
+        }
+    }
     expect(delivered.find((q) => q.id === "v22-sec-form-21")?.difficulty).toBe("advanced");
     expect(delivered.find((q) => q.id === "v22-sec2-form-1")?.difficulty).toBe("standard");
     expect(JSON.stringify(reviewed)).toBe(original);

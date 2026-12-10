@@ -74,8 +74,8 @@ it("rejudges the seed contrast, ticket system, inverse/forward composition and e
     return exam.modules;
   };
   const hard = sit(true);
-  // Claude's round-7 home/rotation change moves this item from sitting 26 to 4.
-  const seed = sit(true, 4)[1]!.find((q) => q.id.includes("reviewed-rw-seed-vault"))!;
+  // Claude's round-7c source-tier/home change moves this M2 item from sitting 4 to 16.
+  const seed = sit(true, 16)[1]!.find((q) => q.id.includes("reviewed-rw-seed-vault"))!;
   expect(seed.id).toContain("reviewed-rw-seed-vault");
   expect(seed.passage).toContain("single collection");
   expect(seed.choices[Number(seed.answer)]).toBe("differentiate");

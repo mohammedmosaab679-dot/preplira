@@ -10,7 +10,7 @@ import {
 import type { ExamQuestion } from "@/lib/exam-bank";
 import { deliveredDifficultyV22, difficultyV22 } from "@/lib/v22-difficulty";
 
-it("preserves the audited round-7 selection while calibrating delivered difficulty", () => {
+it("preserves the audited round-7c selection while calibrating delivered difficulty", () => {
   const routes = [false, true].map((strong, routeIndex) => {
     const modules: ExamQuestion[][][] = [];
     for (let seed = 1; seed <= 30; seed++) {
@@ -45,16 +45,15 @@ it("preserves the audited round-7 selection while calibrating delivered difficul
         ),
       )
       .digest("hex");
-    // Captured directly at Claude's 575d10c before this review. Pin unordered
-    // identities separately: only the easier Math M2 presentation is reordered.
-    // All 60 sittings retain exactly the same selected items in every module.
+    // Re-pinned at Claude's fe8dd6d after verifying only source tiers and homes changed.
+    // Pin unordered identities separately from presentation order across all 60 sittings.
     const selectedItems = createHash("sha256")
       .update(JSON.stringify(modules.map((m) => m.map((qs) => qs?.map((q) => q.id).sort()))))
       .digest("hex");
     expect(selectedItems).toBe(
       [
-        "7ac9d37487b3e8e1d855f2605b968540277d467dc46cd91c773c3d495270566f",
-        "fc1becee006395fce8a24979e5a8add756bfa639edd238b7b18be6ff16c79c52",
+        "dd7b0cfe1bfe48b01da2febafb89daafcd09f1edbdeb6f1f98e3abbfeb32ddb3",
+        "bd56df1fce77afa2650d62443e62a3e897f45cb2a20e6d7a4a64e2b9fd7db907",
       ][routeIndex],
     );
     const selection = createHash("sha256")
@@ -62,16 +61,16 @@ it("preserves the audited round-7 selection while calibrating delivered difficul
       .digest("hex");
     expect(selection).toBe(
       [
-        "f7c2372fa1e09e3fa8f141b8155f77b49d99baa51ef36fdd375d8706f64430bc",
-        "817c719d29764f76825e1cd42d73bc2a62129fb38aaec51d82c5ba72b4e1b386",
+        "9d4222aa8943066458d83a53e6a72d3b59cb9de50cb28d06257bda8caaa83a44",
+        "c44ae0ab0342a49b03a43a6f0d21e1c74f256bdf0a4269dba1528839118aba27",
       ][routeIndex],
     );
-    // Content includes Claude's 6315346 round-7b rewrites, independently reviewed
-    // against its parent. Labels are excluded; IDs, order and key slots stayed fixed.
+    // Round-7b wording and keys are unchanged; round-7c changes the selected rows.
+    // Labels are excluded from this content-and-order fingerprint.
     expect(fingerprint).toBe(
       [
-        "5c4bfe63eb61dc7fd833731c2b8eef9bddc415796cd83f6e8adcc5b8b065ef1e",
-        "bde30eca6b5577dc8af66ab2cdf05db404ec37662665a33aa373c8ca842e4098",
+        "53865d17195375539d71cae73db30148fc315845c9c5f16ffa123de691ee0080",
+        "2d7131494e330b896c08f99fe8f38203f9ae07f6600c908fbc70946a47aa2f9a",
       ][routeIndex],
     );
     expect(mix(3)[0]).toBeCloseTo(strong ? 24.54545 : 25.75758, 4);
@@ -79,7 +78,7 @@ it("preserves the audited round-7 selection while calibrating delivered difficul
     if (strong) {
       // Exact calibration of these 30 seeds. The independent 36-sitting lock
       // still enforces its unchanged 90% English / 80% Math floors.
-      expect(mix(1)[2]).toBeCloseTo(85.061728, 4);
+      expect(mix(1)[2]).toBeCloseTo(89.135802, 4);
       expect(mix(4)[2]).toBeCloseTo(79.242424, 4);
     } else {
       expect(mix(4)[1]).toBeCloseTo(50.151515, 4);
@@ -87,7 +86,7 @@ it("preserves the audited round-7 selection while calibrating delivered difficul
     return {
       route: strong ? "hard" : "easy",
       mix: [0, 1, 3, 4].map(mix),
-      // Includes IDs, order, keys, figures and wording; only labels may change.
+      // Includes IDs, order, keys, figures and wording for the round-7c selection.
       fingerprint,
       modules,
     };
