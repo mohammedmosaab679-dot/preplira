@@ -480,7 +480,8 @@ export function readingModuleV8(
   const delivers = (g: Group, wanted: Difficulty) =>
     g.items.every(
       (q) =>
-        deliveredDifficultyV22({ ...q, id: `realism-v22-${stage}-0-pick-${q.id}` }, stage, hard)
+        // Freeze Claude's round-7 selection check at the pre-review tiers.
+        deliveredDifficultyV22({ ...q, id: `realism-v22-${stage}-0-pick-${q.id}` }, stage, hard, false)
           .difficulty === wanted,
     );
   const moduleConcepts = new Map<string, number>();

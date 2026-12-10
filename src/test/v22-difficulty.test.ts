@@ -13,13 +13,14 @@ import { V22_MATH_HARD } from "@/lib/v22-math-hard";
 import { mathCatalogV22 } from "@/lib/exam-realism-v2";
 
 describe("v22 difficulty review", () => {
-  it("reviews all 150 new English rows without changing the rotation tiers", () => {
+  it("reviews all 176 new English rows without changing the rotation tiers", () => {
     // These original rows retain their source tiers; the later supply is reviewed in place below.
+    // Round-7 long2 labels apply only at delivery and are checked in the round-7 test.
     const reviewed = V22_ENGLISH.filter((q) => !/^v22-(hard2?|literary)-/.test(q.id));
     const original = JSON.stringify(reviewed);
     const delivered = reviewed.map(difficultyV22);
-    expect(delivered).toHaveLength(150);
-    expect(delivered.filter((q) => q.difficulty === "advanced")).toHaveLength(61);
+    expect(delivered).toHaveLength(176);
+    expect(delivered.filter((q) => q.difficulty === "advanced")).toHaveLength(86);
     expect(delivered.filter((q) => q.difficulty === "foundation")).toHaveLength(5);
     expect(delivered.find((q) => q.id === "v22-sec-form-21")?.difficulty).toBe("advanced");
     expect(delivered.find((q) => q.id === "v22-sec2-form-1")?.difficulty).toBe("standard");

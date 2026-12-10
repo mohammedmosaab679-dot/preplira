@@ -326,7 +326,8 @@ export const V22_MATH_R7_HARD: ShapeFamily[] = [
     const t = (n: number) => (n / 10).toFixed(1);
     const separate = v.gap > 0;
     const [A, B] = ctx.from;
-    const overlapText = `The data do not give convincing evidence that the mean ${ctx.what}s differ, because the two intervals of plausible values overlap.`;
+    const overlapText =
+      "The population means could be equal, because the two intervals of plausible values overlap.";
     const sepText = `It is plausible that the mean ${ctx.what} of all ${ctx.who} at ${A} is greater, because the two intervals of plausible values do not overlap.`;
     const exact = `The mean ${ctx.what} of all ${ctx.who} at ${A} is exactly ${t(v.ma - mb)} ${ctx.unit} greater than at ${B}.`;
     const every = `Every ${ctx.each} at ${A} has a greater ${ctx.what} than every ${ctx.each} at ${B}.`;
@@ -563,7 +564,7 @@ export const V22_MATH_R7_MEDIUM: ShapeFamily[] = [
       `For a set of data, the line of best fit is y = ${m}x + ${b}, where y is the predicted ${ctx.y} and x is the number of ${ctx.x}. According to this model, an increase of how many ${ctx.xu} corresponds to a predicted increase of ${dec(D)} ${ctx.yu}?`,
       n,
       [dec(D * m), dec(m), dec((b + D) / m)],
-      `The slope ${m} is the predicted increase in y for each 1-unit increase in x, so an increase of ${dec(D)} needs ${dec(D)} ÷ ${m} = ${n} ${ctx.xu}. ${dec(D * m)} multiplies instead of dividing, ${m} is the increase for one unit of x, and ${dec((b + D) / m)} solves ${m}x + ${b} = ${dec(b + D)}, which treats ${dec(D)} as an increase from 0 instead of from ${b}.`,
+      `The slope ${m} is the predicted increase in y for each 1-unit increase in x, so an increase of ${dec(D)} needs ${dec(D)} ÷ ${m} = ${n} ${ctx.xu}. ${dec(D * m)} multiplies instead of dividing, ${m} is the increase for one unit of x, and ${dec((b + D) / m)} incorrectly adds the intercept ${b} to the change ${dec(D)} before dividing by the slope; the intercept cancels when comparing two predicted values.`,
       near(m * n, D),
     );
   }),

@@ -103,11 +103,11 @@ const rows: V8Row[] = [
     "a",
     `${NOTES}• Marine biologist Teodora Lis studied sea urchins in the kelp forests of the Varn Islands.\n• Urchins graze on kelp, and when their numbers rise sharply, a kelp forest can be reduced to bare rock.\n• Lis compared reefs where sea otters, which eat urchins, had returned with reefs where they had not.\n• On reefs with otters, urchins hid in crevices and fed mainly on drifting kelp fragments rather than living plants.\n• Urchin numbers on the two kinds of reef were similar, but kelp cover was three times higher where otters had returned.`,
     `The student wants to explain how otters protected the kelp without greatly reducing the number of urchins.${GOAL}`,
-    "Where otters had returned, urchins hid in crevices and ate mostly drifting fragments, so kelp cover tripled though urchin numbers stayed similar.",
+    "Where otters had returned, urchins hid and ate drifting fragments, so kelp cover was three times higher despite similar urchin numbers.",
     "Otters eat sea urchins, and on reefs of the Varn Islands where otters had returned, kelp cover was three times higher than on reefs without them.",
     "Urchin numbers were similar on reefs with and without otters, which suggests that the returning otters had little effect on the urchins of the Varn Islands.",
     "When urchin numbers rise sharply, kelp forests can be reduced to bare rock, a change Lis studied on reefs of the Varn Islands with and without otters.",
-    "The goal needs both the similar urchin numbers and what changed instead: urchins hid and ate drifting fragments, so living kelp was spared. The choice that otters eat urchins implies the kelp recovered because urchins were eaten, which the similar numbers rule out; the choice that otters had little effect ignores the tripled kelp cover and the urchins' hiding; and the bare-rock choice gives only background.",
+    "The goal needs both the similar urchin numbers and the behavior that differed: urchins hid and ate drifting fragments, sparing living kelp. The choice that otters eat urchins omits this behavioral mechanism; the choice that otters had little effect ignores the higher kelp cover and the urchins' hiding; and the bare-rock choice gives only background.",
   ],
   [
     "synthesis",

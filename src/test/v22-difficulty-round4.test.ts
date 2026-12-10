@@ -10,7 +10,7 @@ import {
 import type { ExamQuestion } from "@/lib/exam-bank";
 import { deliveredDifficultyV22, difficultyV22 } from "@/lib/v22-difficulty";
 
-it("preserves the audited round-6b selection while calibrating delivered difficulty", () => {
+it("preserves the audited round-7 selection while calibrating delivered difficulty", () => {
   const routes = [false, true].map((strong, routeIndex) => {
     const modules: ExamQuestion[][][] = [];
     for (let seed = 1; seed <= 30; seed++) {
@@ -45,28 +45,33 @@ it("preserves the audited round-6b selection while calibrating delivered difficu
         ),
       )
       .digest("hex");
-    // Claude's b04b9c8 rotation and content changes were audited before
-    // round-6 delivery reviews. The difficulty overlay was unchanged. Pin IDs
-    // separately so a delivery rewrite cannot conceal any selection drift.
+    // Captured directly at Claude's 575d10c before this review. Pin unordered
+    // identities separately: only the easier Math M2 presentation is reordered.
+    // All 60 sittings retain exactly the same selected items in every module.
+    const selectedItems = createHash("sha256")
+      .update(JSON.stringify(modules.map((m) => m.map((qs) => qs?.map((q) => q.id).sort()))))
+      .digest("hex");
+    expect(selectedItems).toBe(
+      [
+        "7ac9d37487b3e8e1d855f2605b968540277d467dc46cd91c773c3d495270566f",
+        "fc1becee006395fce8a24979e5a8add756bfa639edd238b7b18be6ff16c79c52",
+      ][routeIndex],
+    );
     const selection = createHash("sha256")
       .update(JSON.stringify(modules.map((m) => m.map((qs) => qs?.map((q) => q.id)))))
       .digest("hex");
     expect(selection).toBe(
       [
-        "67183630ca0eec72f72ae294593a5a6a1ffa517b29ca45474f134e4ca060a6d7",
-        "aa0da59a36da063ce4d252a3976c94442a55b46b7b96673193e6471ced122253",
+        "f7c2372fa1e09e3fa8f141b8155f77b49d99baa51ef36fdd375d8706f64430bc",
+        "817c719d29764f76825e1cd42d73bc2a62129fb38aaec51d82c5ba72b4e1b386",
       ][routeIndex],
     );
-    // HEAD 221b9e4 changes only the six midRows (plus their comment): verified
-    // against 2648ff9, with all earlier rows identical and skills/order/key
-    // positions unchanged. The easier-route content hash includes those rewrites
-    // and the reviewed one-bound budget finish. A baseline audit restoring all
-    // six prior delivered labels reproduces the new hard selection hash: the
-    // rewrite, rather than this label review, changed that route's selection.
+    // Content also includes the small otter-comparison and Math explanation
+    // repairs. Labels are excluded; keys, figures and wording remain pinned.
     expect(fingerprint).toBe(
       [
-        "ecf421f742a0e69e346162edd52e7089339ac861232d5ed0fc1924b9044ea6b8",
-        "33f7a170c8ea4ba6695fd3d43c13fbf1633b1c9747f7ab6ccd6ad708a4a52cac",
+        "9aa1051b0bd74a40c7d47affa312bd43a4447cf3ddc455ab795f2ab251a47a6d",
+        "ee98d217eaff85ffa3820028710208542446f7f722f0dae55b1e4cdab8784d86",
       ][routeIndex],
     );
     expect(mix(3)[0]).toBeCloseTo(strong ? 24.54545 : 25.75758, 4);
@@ -74,10 +79,10 @@ it("preserves the audited round-6b selection while calibrating delivered difficu
     if (strong) {
       // Exact calibration of these 30 seeds. The independent 36-sitting lock
       // still enforces its unchanged 90% English / 80% Math floors.
-      expect(mix(1)[2]).toBeCloseTo(88.765432, 4);
-      expect(mix(4)[2]).toBeCloseTo(79.69697, 4);
+      expect(mix(1)[2]).toBeCloseTo(83.580247, 4);
+      expect(mix(4)[2]).toBeCloseTo(79.242424, 4);
     } else {
-      expect(mix(4)[1]).toBeCloseTo(50.454545, 4);
+      expect(mix(4)[1]).toBeCloseTo(50.151515, 4);
     }
     return {
       route: strong ? "hard" : "easy",

@@ -382,6 +382,25 @@ const englishStandard = new Set([
   "v8-grammar-transition-56",
 ]);
 const longEnglishStandard = new Set([
+  // Round 7: a locally defined word; explicit goal/note selection; a stated
+  // conclusion, proxy direction, or hypothesis matched directly to evidence.
+  "v22-long2-words-0",
+  "v22-long2-words-1",
+  "v22-long2-words-2",
+  "v22-long2-words-3",
+  "v22-long2-words-4",
+  "v22-long2-words-5",
+  "v22-long2-words-6",
+  "v22-long2-synthesis-8",
+  "v22-long2-synthesis-10",
+  "v22-long2-central-15",
+  "v22-long2-central-16",
+  "v22-long2-inference-18",
+  "v22-long2-inference-19",
+  "v22-long2-cross-text-21",
+  "v22-long2-evidence-text-22",
+  "v22-long2-evidence-text-23",
+  "v22-long2-evidence-text-25",
   // Round 6b: retain the direct limitation/finding contrast and the locally
   // defined fragmentary record as standard. The other four rewrites now earn
   // advanced: chronology versus retrospective fame; complaints versus the
@@ -432,6 +451,7 @@ export function deliveredDifficultyV22(
   original: ExamQuestion,
   stage: number,
   hard: boolean,
+  round7 = true,
 ): ExamQuestion {
   let q = difficultyV22(original);
   if (!q.id.startsWith("realism-v22-")) return q;
@@ -441,6 +461,11 @@ export function deliveredDifficultyV22(
     q = easierBudgetV22(q);
   let difficulty = q.difficulty;
   if (q.section === "math") {
+    // Round 7 reviews are delivery-only; source/catalog tiers retain rotation.
+    if (round7 && stage === 4 && family === "v22-margin-of-error-two-farms")
+      difficulty = "standard";
+    if (round7 && stage === 4 && family === "v22-vertex-form-shift-evaluate")
+      difficulty = "advanced";
     if (stage === 3 && difficulty === "standard" && module1Foundation.has(family))
       difficulty = "foundation";
     if (stage === 4 && difficulty === "advanced" && module2Standard.has(family))
@@ -449,9 +474,26 @@ export function deliveredDifficultyV22(
       difficulty = "standard";
   } else if (
     difficulty === "advanced" &&
-    (longEnglishStandard.has(id) || (stage === 1 && hard && englishStandard.has(id)))
+    ((longEnglishStandard.has(id) && (round7 || !id.startsWith("v22-long2-"))) ||
+      (stage === 1 && hard && englishStandard.has(id)))
   ) {
     difficulty = "standard";
   }
   return difficulty === q.difficulty ? q : { ...q, difficulty };
+}
+
+/** Ease into standard tasks after three opening foundation items, then alternate.
+ * Keeps every selected item, its identity, input mode and within-tier order.
+ */
+export function easierOrderV22(questions: ExamQuestion[]): ExamQuestion[] {
+  const foundation = questions.filter((q) => q.difficulty === "foundation");
+  const rest = questions.filter((q) => q.difficulty !== "foundation");
+  const ordered = foundation.slice(0, 3);
+  let f = ordered.length,
+    r = 0;
+  while (f < foundation.length || r < rest.length) {
+    if (r < rest.length) ordered.push(rest[r++]!);
+    if (f < foundation.length) ordered.push(foundation[f++]!);
+  }
+  return ordered;
 }

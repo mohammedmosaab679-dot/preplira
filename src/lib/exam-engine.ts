@@ -12,7 +12,7 @@ import { mathWordingV19 } from "./v19-wording";
 import { mathWordingV21 } from "./v21-math";
 import { mathWordingV22 } from "./v22-math";
 import { englishFixV22 } from "./v22-english";
-import { deliveredDifficultyV22 } from "./v22-difficulty";
+import { deliveredDifficultyV22, easierOrderV22 } from "./v22-difficulty";
 import { mathWordingV20 } from "./v20-wording";
 import type { ExamQuestion as RealismQuestion } from "./exam-bank";
 
@@ -41,13 +41,14 @@ function realismPass(
     if (stage === 4 && version >= 14) {
       const demand = selected.map(mathDemandV14);
       const reviewed = version >= 15 ? demand.map(mathDemandV15) : demand;
-      return version >= 18
+      const delivered = version >= 18
         ? reviewed.map((q) => {
             const demanded = mathDemandV18(q);
             const worded = version >= 19 ? mathWordingV19(demanded) : demanded;
             return version >= 22 ? deliveredDifficultyV22(mathWordingV22(mathWordingV21(mathWordingV20(worded))), stage, hard) : version === 21 ? mathWordingV21(mathWordingV20(worded)) : version === 20 ? mathWordingV20(worded) : worded;
           })
         : reviewed;
+      return version >= 22 && !hard ? easierOrderV22(delivered) : delivered;
     }
     if (version >= 15 && stage < 2) {
       const demand = selected.map(readingDemandV15);

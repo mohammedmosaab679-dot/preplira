@@ -74,7 +74,8 @@ it("rejudges the seed contrast, ticket system, inverse/forward composition and e
     return exam.modules;
   };
   const hard = sit(true);
-  const seed = sit(true, 26)[1]!.find((q) => q.id.includes("reviewed-rw-seed-vault"))!;
+  // Claude's round-7 home/rotation change moves this item from sitting 26 to 4.
+  const seed = sit(true, 4)[1]!.find((q) => q.id.includes("reviewed-rw-seed-vault"))!;
   expect(seed.id).toContain("reviewed-rw-seed-vault");
   expect(seed.passage).toContain("single collection");
   expect(seed.choices[Number(seed.answer)]).toBe("differentiate");
@@ -90,7 +91,13 @@ it("rejudges the seed contrast, ticket system, inverse/forward composition and e
   expect(composition.prompt).toContain("what is the value of g(t)?");
   expect(composition.choices[Number(composition.answer)]).toBe("16");
   expect(composition.difficulty).toBe("advanced");
-  // Each opening task is a direct read, substitution, formula or basic operation.
+  // Three direct opening tasks, then a standard task before the fourth foundation.
   const easy = sit(false)[4]!;
-  expect(easy.slice(0, 11).map((q) => q.difficulty)).toEqual(Array(11).fill("foundation"));
+  expect(easy.slice(0, 4).map((q) => q.difficulty)).toEqual([
+    "foundation",
+    "foundation",
+    "foundation",
+    "standard",
+  ]);
+  expect(easy.filter((q) => q.difficulty === "foundation")).toHaveLength(11);
 }, 900000);
