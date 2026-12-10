@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/LabNavigation";
+import { PolicyLinks } from "@/components/PolicyLinks";
 import { HomeStudyCard } from "@/components/HomeStudyCard";
 import { HomeTrainingStrip } from "@/components/HomeTrainingStrip";
 import { LESSONS } from "@/lib/lessons";
@@ -45,8 +46,9 @@ function Index() {
                 Preplira
               </h1>
               <p className="animate-rise mt-6 max-w-[42ch] text-pretty text-muted-foreground [animation-delay:120ms]">
-                Understand the rule. Spot the trap. Make the next question easier. A connected space
-                for clear lessons, focused practice, full mock exams, and teacher-led learning.
+                Preplira is an SAT practice website for students and teachers: clear lessons,
+                focused practice, full-length mock exams with score estimates, and teacher-led
+                classes. You can sign in with Google or email to save your progress.
               </p>
               <div className="animate-rise mt-8 flex flex-wrap gap-3 [animation-delay:180ms]">
                 <Link
@@ -254,6 +256,9 @@ function Index() {
               Pro · $9.99/month
             </Link>
           </div>
+        </div>
+        <div className="mx-auto max-w-6xl px-6 pb-8 text-xs text-muted-foreground">
+          <PolicyLinks />
         </div>
       </footer>
     </div>

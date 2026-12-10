@@ -31,6 +31,13 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
+    id: "news-v23-math-wording",
+    title: "Math questions read like the real SAT",
+    body: "Function questions such as g(f(x)) and sine and cosine questions are now laid out the way the SAT writes them.",
+    kind: "New",
+    to: "/mock-exam",
+  },
+  {
     id: "news-exam-center",
     title: "A simpler menu: Prep, Exam Center, AI Tools",
     body: "Every practice test and exam tool, Pro ones included, now lives in the Exam Center. The AI tools have their own menu.",

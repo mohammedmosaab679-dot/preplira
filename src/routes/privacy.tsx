@@ -18,12 +18,49 @@ function PrivacyPage() {
     <PageShell kicker="Preplira" title="Privacy Policy">
       <div className="max-w-3xl space-y-6 rounded-2xl border border-line bg-card p-6 text-base leading-7">
         <section>
-          <h2 className="font-semibold">What Preplira processes</h2>
+          <h2 className="font-semibold">About Preplira</h2>
           <p>
-            We use account details such as your email, profile name, and account type to provide
-            sign-in and personalize your account. Your answers, scores, and activity support
-            progress tracking, streaks, and competitive features. We use browser storage for sign-in
-            and preferences.
+            Preplira (preplira.fyi) is an SAT practice website with lessons, practice questions,
+            full-length mock exams, score estimates, competitive games and classes run by teachers.
+            This policy explains what data the site collects, why, who can see it and how to have it
+            deleted.
+          </p>
+        </section>
+        <section>
+          <h2 className="font-semibold">Google sign-in</h2>
+          <p>
+            If you choose “Continue with Google”, Google shares your name, email address and profile
+            picture with Preplira. We use them only to create your account, sign you in and show
+            your name in your account. Preplira does not ask for access to your Gmail, Drive,
+            Calendar, contacts or other Google data.
+          </p>
+          <p className="mt-2">
+            We do not sell Google account data, use it for advertising or use it to train AI models.
+            It is stored with your account by our sign-in provider, Supabase, until you ask us to
+            delete the account.
+          </p>
+        </section>
+        <section>
+          <h2 className="font-semibold">What Preplira collects and why</h2>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            <li>
+              Account details, such as your email, profile name and account type, to sign you in and
+              personalize your account.
+            </li>
+            <li>
+              Answers, scores and study activity, to show your progress, estimate scores, keep
+              streaks and run competitive features.
+            </li>
+            <li>
+              Classroom content, such as assignments, submissions and messages, to run classes
+              between teachers and students.
+            </li>
+            <li>Anything you send to an AI feature, to answer you and apply usage limits.</li>
+            <li>Subscription status, to give you Pro access.</li>
+          </ul>
+          <p className="mt-2">
+            We use browser storage to keep you signed in, save unfinished tests and remember your
+            preferences.
           </p>
         </section>
         <section>
@@ -49,6 +86,16 @@ function PrivacyPage() {
               Paddle’s privacy notice
             </a>{" "}
             for information about its processing.
+          </p>
+        </section>
+        <section>
+          <h2 className="font-semibold">Storage, security and deletion</h2>
+          <p>
+            Account and study data is stored in Supabase, and the website is hosted on Cloudflare,
+            which processes technical request data such as IP addresses to deliver and protect the
+            site. Data is sent over encrypted connections, and access rules limit each account to
+            the data it is allowed to see. We keep your data while your account exists. You can ask
+            us to delete your account and its data using the contact below.
           </p>
         </section>
         {PREPLIRA_SUPPORT_EMAIL && (
