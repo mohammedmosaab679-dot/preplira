@@ -20,6 +20,9 @@ const THIRD_FACTOR =
 export function designIdeaV22(q: ExamQuestion): string | undefined {
   if (q.section !== "rw" || !q.passage || q.choices.length !== 4) return undefined;
   const text = q.passage;
+  // Round 7: a town or square clock is a scene, not a design idea, but two in one sitting read as
+  // a repeat (the round-2 rating), so it takes the same once-a-test place.
+  if (/\bclock\b/i.test(text) && /\b(town|square)\b/i.test(text)) return "topic:town-clock";
   if (!COMPARES.test(text)) return undefined;
   if (ASSIGNMENT.test(text)) return "design:group-assignment";
   if (THIRD_FACTOR.test(text)) return "design:third-factor";

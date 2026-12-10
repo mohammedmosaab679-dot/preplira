@@ -30,6 +30,36 @@ export const V22_MATH_HOMES: ReadonlyMap<string, number> = new Map([
   // other families (24 of 1,320 either way), so they are left out.
 ]);
 
+/**
+ * Round 7: each new family (v22-math-r7.ts) joins the Module 2 catalog only at its home place and
+ * only on its own route (hard: the advanced families; easier: the standard ones), where it is
+ * ranked right after the round-5 featured families. Anywhere else the catalog is exactly the
+ * round-6 one. Hard homes sit at places 10-12 only: test 1 is place 9, and a change at any earlier
+ * place cascades into it (and moved delivered-standard items, so hard Module 2's mix). Measured over
+ * 60 sittings per route: every module's mix unchanged, each family 5 times except
+ * rational-equation-extraneous (0: the same-idea guard prefers the pool's rational-excluded items).
+ */
+export const V22_R7_HOMES: ReadonlyMap<string, { place: number; hard: boolean }> = new Map([
+  // Hard Module 2
+  ["v22-parabola-line-one-intersection", { place: 11, hard: true }],
+  ["v22-margin-of-error-two-farms", { place: 11, hard: true }],
+  ["v22-tangent-two-triangles-cosine", { place: 11, hard: true }],
+  ["v22-exponential-table-hourly-percent", { place: 11, hard: true }],
+  ["v22-frequency-tables-mean-sd", { place: 12, hard: true }],
+  ["v22-rational-equation-extraneous", { place: 11, hard: true }],
+  ["v22-system-solution-line-constant", { place: 10, hard: true }],
+  ["v22-two-way-conditional-excluding", { place: 12, hard: true }],
+  ["v22-parabola-graph-shifted-value", { place: 12, hard: true }],
+  ["v22-circle-chord-on-horizontal-line", { place: 12, hard: true }],
+  // Easier Module 2
+  ["v22-best-fit-change-interpretation", { place: 2, hard: false }],
+  ["v22-exponential-table-equation", { place: 4, hard: false }],
+  ["v22-sine-hypotenuse-adjacent-leg", { place: 5, hard: false }],
+  ["v22-vertex-form-shift-evaluate", { place: 11, hard: false }],
+  ["v22-margin-of-error-greatest-count", { place: 8, hard: false }],
+  ["v22-circle-center-through-point", { place: 10, hard: false }],
+]);
+
 /** Round-5 families ranked first at their home on hard Module 2. */
 export const V22_MATH_FEATURED: ReadonlySet<string> = new Set(
   V22_MATH_HARD_R5.map((f) => f.id).filter((id) => V22_MATH_HOMES.has(id)),

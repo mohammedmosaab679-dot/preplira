@@ -5,7 +5,8 @@ import { mathConceptV21, conceptSignatureV21, conceptSimilarityV21, selectionWor
 import { mathTaskTagsV22 } from "./v22-math";
 import { V22_MATH_HARD } from "./v22-math-hard";
 import { V22_MATH_HARD_R5 } from "./v22-math-hard-r5";
-import { V22_MATH_FEATURED, V22_MATH_HOMES } from "./v22-math-homes";
+import { V22_MATH_FEATURED, V22_MATH_HOMES, V22_R7_HOMES } from "./v22-math-homes";
+import { V22_MATH_R7 } from "./v22-math-r7";
 import { V10_MATH } from "./v10-math";
 import { V11_MATH } from "./v11-math";
 import { V13_MATH } from "./v13-math";
@@ -746,13 +747,36 @@ let catalogV22: MathShape[][] | undefined;
 export function mathCatalogV22() {
   // Round 2: original multistep structures (Module 2 only; see shapeMathModule).
   // Round 5: trigonometry, circle equations, a parameter system and new data figures.
-  return (catalogV22 ??= withFamilies(mathCatalogV21(), [...V22_MATH_HARD, ...V22_MATH_HARD_R5]).map((shapes) => shapes.map((shape) => ({
+  // Round 7: sixteen more; each is used only at its home (atHomeR7V22 below).
+  return (catalogV22 ??= withFamilies(mathCatalogV21(), [...V22_MATH_HARD, ...V22_MATH_HARD_R5, ...V22_MATH_R7]).map((shapes) => shapes.map((shape) => ({
     ...shape,
     difficulties: new Set([...shape.difficulties].map((level) => {
       const sample = shape.make(101, level, false);
       return sample ? difficultyV22({ ...sample, difficulty: level }).difficulty : level;
     })),
   }))));
+}
+const catalogsR7V22 = new Map<string, MathShape[][]>();
+let roundSixV22: MathShape[][] | undefined;
+/** v22 round 7: Module 2 sees a round-7 family only at its home place on its own route. A domain
+ * with none at home gets one fixed array equal to the round-6 catalog, so rankings stay as they were. */
+function atHomeR7V22(catalog: MathShape[][], hard: boolean, now: number): MathShape[][] {
+  roundSixV22 ??= catalog.map((shapes) => shapes.filter((s) => !V22_R7_HOMES.has(s.key)));
+  const key = `${hard}|${now}`;
+  let made = catalogsR7V22.get(key);
+  if (!made) {
+    const atHome = (s: MathShape) => {
+      const home = V22_R7_HOMES.get(s.key);
+      return home !== undefined && home.place === now && home.hard === hard;
+    };
+    made = catalog.map((shapes, d) =>
+      shapes.some(atHome)
+        ? shapes.filter((s) => !V22_R7_HOMES.has(s.key) || atHome(s))
+        : roundSixV22![d]!,
+    );
+    catalogsR7V22.set(key, made);
+  }
+  return made;
 }
 function reviewedMathM1V22(q: ExamQuestion): ExamQuestion {
   const reviewed = difficultyV22({ ...q, id: `realism-v22-3-1-pick-${q.id}` });
@@ -991,11 +1015,12 @@ function shapeMathModule(
   const v8 = version >= 8;
   // v11 chooses structures by place in the cycle; the real seed still sets every number.
   const seed = version >= 11 ? mathCycle(realSeed) : realSeed;
+  const catalogR7Now = recent?.get(RECENT_NOW) ?? 0;
   const catalog =
     version >= 22
       ? moduleNumber === 1
         ? mathCatalogM1V22()
-        : mathCatalogV22()
+        : atHomeR7V22(mathCatalogV22(), hard, catalogR7Now)
       : version >= 21
       ? mathCatalogV21()
       : version >= 20
@@ -1081,6 +1106,8 @@ function shapeMathModule(
     (V22_MATH_HOMES.get(shape.key) ?? now) === now;
   const featuredV22 = (shape: MathShape) =>
     version >= 22 && moduleNumber === 2 && hard && V22_MATH_FEATURED.has(shape.key);
+  // Round 7: present only at home (atHomeR7V22), and ranked right after the round-5 families.
+  const featuredR7V22 = (shape: MathShape) => version >= 22 && V22_R7_HOMES.has(shape.key);
   const recency = (shape: MathShape) => {
     const last = lastUsed(shape);
     return isModel(shape) && last > 0 && now - last >= (version >= 19 ? 12 : V18_MODEL_MATH_GAP)
@@ -1185,6 +1212,7 @@ function shapeMathModule(
           recency(a.shape) - recency(b.shape) ||
           Number(!isModel(a.shape)) - Number(!isModel(b.shape)) ||
           Number(!featuredV22(a.shape)) - Number(!featuredV22(b.shape)) ||
+          Number(!featuredR7V22(a.shape)) - Number(!featuredR7V22(b.shape)) ||
           lastWorded(a.shape, domain) - lastWorded(b.shape, domain) ||
           a.rank - b.rank,
       )

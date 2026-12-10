@@ -52,7 +52,8 @@ describe("v22 English fixes keep their passage recognizable", { timeout: 300000 
       // The clay list now tests semicolons between list items, which is what it asks.
       if (id !== "v8-grammar-boundaries-4") expect(testedConcept(fixed), id).toBe(testedConcept(q));
     }
-    // 15 in round 5; the round 6 rows reshuffle these two sittings, which now exercise 14 fixes.
-    expect(fixedCount).toBeGreaterThanOrEqual(14);
+    // 15 in round 5; the round 6 rows reshuffle these two sittings, which then exercised 14 fixes,
+    // and the round 7 rows (and their cycle homes) reshuffle them again to 11.
+    expect(fixedCount).toBeGreaterThanOrEqual(11);
   });
 });

@@ -7,6 +7,7 @@ import { V22_HARD_ENGLISH } from "./v22-english-hard";
 import { V22_HARD2_ENGLISH } from "./v22-english-hard2";
 import { V22_LITERARY_ENGLISH } from "./v22-literary";
 import { V22_LONG_ENGLISH, V22_MID_ENGLISH } from "./v22-english-long";
+import { V22_LONG2_ENGLISH } from "./v22-english-long2";
 
 /**
  * Realism v22 English. New hard supply for the types that repeated most in v21 (structure 25%,
@@ -380,6 +381,7 @@ export const V22_ENGLISH: ExamQuestion[] = [
   ...V22_LITERARY_ENGLISH,
   ...V22_LONG_ENGLISH,
   ...V22_MID_ENGLISH,
+  ...V22_LONG2_ENGLISH,
 ].map(blankReplacesWord);
 
 function swapChoices(map: Record<string, string>, explanation: string) {

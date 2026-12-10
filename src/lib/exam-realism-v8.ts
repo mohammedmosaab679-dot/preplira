@@ -1,5 +1,6 @@
-import { difficultyV22 } from "./v22-difficulty";
+import { deliveredDifficultyV22, difficultyV22 } from "./v22-difficulty";
 import { designIdeaV22 } from "./v22-english-ideas";
+import { V22_ENGLISH_FIRST_MODULE, V22_ENGLISH_HOMES, englishPlaceV22 } from "./v22-english-homes";
 import type { Difficulty, ExamQuestion } from "./exam-bank";
 import { distinctTracker, sameTestRepeat } from "./exam-distinct";
 import { reviewedReadingType } from "./exam-selection";
@@ -467,6 +468,21 @@ export function readingModuleV8(
   const testIdeas = new Set(earlier.map(ideaOf).filter(Boolean));
   // v22: an item from the last eleven tests waits while a fresher one of the same kind fits.
   const rested = (g: Group) => !(age(g) > 0 && now - age(g) < 12);
+  // v22 round 7: homed rows are tried first at their cycle home (v22-english-homes.ts).
+  const place = englishPlaceV22(formOf(seed));
+  const atHome = (g: Group) =>
+    g.items.some(
+      (q) =>
+        V22_ENGLISH_HOMES.get(q.id) === place &&
+        V22_ENGLISH_FIRST_MODULE.has(q.id) === (stage === 0),
+    );
+  // These first looks never take an item that delivery relabels below what the slot asks for.
+  const delivers = (g: Group, wanted: Difficulty) =>
+    g.items.every(
+      (q) =>
+        deliveredDifficultyV22({ ...q, id: `realism-v22-${stage}-0-pick-${q.id}` }, stage, hard)
+          .difficulty === wanted,
+    );
   const moduleConcepts = new Map<string, number>();
   const usedGroups = new Set<string>();
   const usedInModule = new Map<string, number>();
@@ -553,6 +569,22 @@ export function readingModuleV8(
         return undefined;
       };
       let found: { group: Group; q: ExamQuestion } | undefined;
+      // A homed row may also fill a medium reading slot, which lengthens that passage.
+      const homes = version >= 22 && (strict || stage === 0);
+      for (let step = 0; homes && step < 4 && !found; step++)
+        found = search(
+          wanted,
+          measured && step < 2,
+          step % 2,
+          false,
+          (g) => atHome(g) && (stage === 0 || delivers(g, wanted)),
+          true,
+        );
+      // Hard Module 2 Words in Context reaches first for a rested passage of 60 or more words.
+      const fuller = (g: Group) => g.words >= 60 && !isLiterary(g) && delivers(g, wanted);
+      const wordsFirst = version >= 22 && strict && type === "words";
+      for (let level = 0; wordsFirst && level <= 1 && !found; level++)
+        found = search(wanted, false, level, false, fuller, true);
       if (literaryLeft > 0 && LITERARY_TYPES.has(type))
         for (let level = 0; level <= 1 && !found; level++)
           found =
