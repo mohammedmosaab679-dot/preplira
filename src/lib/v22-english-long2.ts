@@ -21,7 +21,7 @@ const rows: V8Row[] = [
   // ---------- Words in Context (75-90 words) ----------
   [
     "words",
-    "a",
+    "s",
     "The Harlow city council approved engineer Dalia Serrano's design for the Mill Street bridge in 1931 without amendment, after a meeting of barely ten minutes, and the minutes record warm praise from every member. Archivist Paul Renner, however, found the council's copy of Serrano's structural appendix with its pages still uncut, and at a later inquiry no member could say what material the bridge's arches were made of. Renner concludes that the council's approval, for all its warmth, was ___.",
     WORDS,
     "perfunctory",
@@ -32,7 +32,7 @@ const rows: V8Row[] = [
   ],
   [
     "words",
-    "a",
+    "s",
     "Readers of essayist Marguerite Osei often describe her prose as casual: sentences trail off, digressions interrupt her arguments, and paragraphs end in the middle of a thought. Her drafts, recently given to the Kellner Library, complicate that impression. The earliest version of each essay is tidy and orderly; the broken sentences and digressions appear only in the final drafts, added one by one over months of revision. The looseness that readers admire in Osei's essays, it seems, is ___.",
     WORDS,
     "studied",
@@ -43,7 +43,7 @@ const rows: V8Row[] = [
   ],
   [
     "words",
-    "a",
+    "s",
     "For decades, salt carried by groundwater had flaked the paint from the fresco in San Teodoro's chapel when conservator Lucía Ruiz installed drainage beneath its wall in 2012. Critics suspected that the fresh lime wash she applied around the damaged areas merely made them harder to see, but raking-light photographs taken every year since show no new flaking anywhere on the wall. The areas already lost remain bare, and the blues are as faded as before. Ruiz's drainage system, the photographs suggest, has managed to ___ the fresco's decay.",
     WORDS,
     "arrest",
@@ -54,7 +54,7 @@ const rows: V8Row[] = [
   ],
   [
     "words",
-    "a",
+    "s",
     "In Hedda Lind's novel The Long Corridor, the pupils of the Arnholt school fear their headmistress, Mrs. Vogt, whose rules, each with a penalty listed beside it, hang on every classroom door. Years later, the narrator, once a school monitor, reads the punishment book. Mrs. Vogt recorded every broken rule in her own hand, yet beside each offense, without exception, she wrote only “spoken to,” never one of the posted penalties. Behind the rules on the doors, the narrator realizes, Mrs. Vogt had been ___.",
     WORDS,
     "indulgent",
@@ -65,7 +65,7 @@ const rows: V8Row[] = [
   ],
   [
     "words",
-    "a",
+    "s",
     "Hundreds of carvings line the old pilgrim path across the Sarrat plateau, and for a century scholars read them as prayers left by travelers on their way to the shrine at its summit. Archaeologist Yusuf Demir has shown that most of the marks follow the same tally system that herders on the plateau still use to count goats and record rainfall, and today's herders read many of them at a glance. Though the carvings line a sacred route, their subjects, Demir argues, were mostly ___.",
     WORDS,
     "pedestrian",
@@ -76,7 +76,7 @@ const rows: V8Row[] = [
   ],
   [
     "words",
-    "a",
+    "s",
     "The 1702 statutes of the Ledbury weavers' guild forbade members to sell cloth anywhere but the town's weekly market. Historians have long assumed that the trade members carried on at country fairs was illicit, a defiance of the guild. The guild's own account books suggest otherwise. They show its wardens issuing licenses to peddlers who carried members' cloth to the fairs and collecting a fee for each license. The guild, historian Ruth Oyelaran argues, in fact acted to ___ that trade.",
     WORDS,
     "sanction",
@@ -87,7 +87,7 @@ const rows: V8Row[] = [
   ],
   [
     "words",
-    "a",
+    "s",
     "In 1890, the counties of Ashby and Penhallow asked Judge Amos Feld to settle where the border between them should run. Feld owned no land in either county and had no relatives in either, yet his letters from that year show that he cared intensely about the outcome, writing to his wife nearly every night about the maps. Both counties accepted his ruling, historian Clare Abbott notes, not because Feld was famous, for he was little known outside his own district, but because he was ___.",
     WORDS,
     "disinterested",
@@ -111,7 +111,7 @@ const rows: V8Row[] = [
   ],
   [
     "synthesis",
-    "a",
+    "s",
     `${NOTES}• From 2010 to 2020, glaciologist Hana Ruud measured two neighboring glaciers in the Torvik range.\n• In each year of the study, Brenn Glacier and Sola Glacier lost about the same total amount of ice.\n• Brenn Glacier ends on dry land, while Sola Glacier ends in a deep glacial lake.\n• Over the full decade, Brenn's front retreated 40 meters and Sola's front retreated 600 meters.\n• Ruud found that lake water melting Sola's submerged front caused large blocks of ice to break away.`,
     `The student wants to explain why Sola's front retreated so much farther than Brenn's even though the two glaciers lost similar amounts of ice.${GOAL}`,
     "Lake water melting Sola's submerged front broke off big blocks, so Sola retreated 600 meters to Brenn's 40 despite similar ice loss.",
@@ -133,7 +133,7 @@ const rows: V8Row[] = [
   ],
   [
     "synthesis",
-    "a",
+    "s",
     `${NOTES}• Entomologist Rui Matos studied two species of solitary bee in the apple orchards of the Ribeira district.\n• Both mason bees and leafcutter bees lay their eggs in hollow plant stems.\n• Mason bees are active in early spring; leafcutter bees are active in midsummer.\n• Before the study, Matos had predicted that the two species would compete for scarce nest sites.\n• He found that many single stems held both a spring mason bee nest and a later summer leafcutter nest in the same year.`,
     `The student wants to explain why the two species did not have to compete for nest sites.${GOAL}`,
     "Both species nest in hollow stems, but mason bees are active in spring and leafcutters in summer, so one stem could serve both.",
@@ -203,7 +203,7 @@ const rows: V8Row[] = [
   ],
   [
     "central",
-    "a",
+    "s",
     "City planners often plant street trees to cool neighborhoods, and studies measuring air temperature at midday have found tree-lined streets about 2°C cooler than treeless ones. Climatologist Tomasz Wiecek suspected that midday readings tell only part of the story. Using sensors left on 40 streets in the city of Lodvik for a full summer, he found the midday difference that earlier studies reported. After dark, however, the pattern changed: on narrow streets, dense canopies trapped heat rising from the pavement, and those streets stayed up to 1°C warmer than treeless ones until nearly dawn. On wide streets, where heat could escape between the crowns, trees cooled the air at every hour. Street width mattered more than tree species: oaks and lindens behaved alike on streets of the same width. Wiecek does not advise against planting trees.",
     MAIN,
     "Wiecek finds that street trees cool the air by day but that at night their effect depends on whether a street lets heat escape.",
@@ -262,7 +262,7 @@ const rows: V8Row[] = [
   ],
   [
     "cross-text",
-    "a",
+    "s",
     "Text 1\nWhen the island of Kerr opened schools teaching in Kerrish in 1985, the number of children able to speak Kerrish rose from a few hundred to several thousand in twenty years. Linguist Agnes Morrow argues that the schools have therefore secured the language's future. A language survives, she reasons, as long as each generation of children learns it, and the schools now ensure that they do.\nText 2\nLinguist Rhian Talbot does not doubt that Kerr's schools have produced thousands of young speakers; her own surveys count them too. But when she recorded which language those speakers used outside class, at home, with friends, at work, she heard Kerrish in fewer than one conversation in twenty. A language that children can speak but do not use, Talbot argues, is not yet being passed on, since those children will have little reason to speak it to their own children.",
     "Based on the texts, how would Talbot (Text 2) most likely respond to Morrow's conclusion in Text 1?",
     "By accepting that the schools have greatly increased the number of young Kerrish speakers but disputing that this ensures the language is passed on",
@@ -275,7 +275,7 @@ const rows: V8Row[] = [
   // ---------- Command of Evidence: textual (135-150 words) ----------
   [
     "evidence-text",
-    "a",
+    "s",
     "In Oren Valdés's novel The Ferryman's Ledger, Teodor runs the river ferry that his family has kept for three generations, carrying farmers and their goods to the market town and back. As a young man he had planned to study in the city, but when his father's eyesight failed, the ferry passed to him, and he never left. Now in his forties, he keeps the ledger just as his father taught him. Valdés gives Teodor few speeches; much of what readers learn about him comes from the short notes he writes each evening in the ferry's ledger. Critics have argued that Teodor's feelings about the ferry are divided: he resents it as the work that kept him from the life he wanted, yet he takes a private pride in running it better than his father ever did.",
     "Which quotation from The Ferryman's Ledger most effectively illustrates the claim?",
     "“Another year chained to this river,” Teodor wrote in the ledger, and below it: “Not one crossing late this year. Father could never say that.”",

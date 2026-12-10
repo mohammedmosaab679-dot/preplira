@@ -115,6 +115,8 @@ describe("v22 round 7 long English rows", () => {
     const seen = new Map<string, number>();
     for (let n = 1; n <= 60; n++)
       for (const q of hardSitting(n)) seen.set(base(q), (seen.get(base(q)) ?? 0) + 1);
-    for (const q of V22_LONG2_ENGLISH) expect(seen.get(q.id) ?? 0, q.id).toBeGreaterThanOrEqual(4);
+    // Rows judged standard in review have no home: they rotate naturally.
+    for (const q of V22_LONG2_ENGLISH.filter((item) => item.difficulty === "advanced"))
+      expect(seen.get(q.id) ?? 0, q.id).toBeGreaterThanOrEqual(4);
   });
 });
