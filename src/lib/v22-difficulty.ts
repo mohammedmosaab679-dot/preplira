@@ -382,25 +382,24 @@ const englishStandard = new Set([
   "v8-grammar-transition-56",
 ]);
 const longEnglishStandard = new Set([
-  // Round 7: a locally defined word; explicit goal/note selection; a stated
-  // conclusion, proxy direction, or hypothesis matched directly to evidence.
-  "v22-long2-words-0",
-  "v22-long2-words-1",
-  "v22-long2-words-2",
-  "v22-long2-words-3",
-  "v22-long2-words-4",
-  "v22-long2-words-5",
-  "v22-long2-words-6",
-  "v22-long2-synthesis-8",
-  "v22-long2-synthesis-10",
-  "v22-long2-central-15",
-  "v22-long2-central-16",
-  "v22-long2-inference-18",
-  "v22-long2-inference-19",
-  "v22-long2-cross-text-21",
-  "v22-long2-evidence-text-22",
-  "v22-long2-evidence-text-23",
-  "v22-long2-evidence-text-25",
+  // Round 7b: direct lexical contrasts, explicit note combinations, stated
+  // day/night conditions, agreement/disagreement, or a literal two-part quote.
+  // Advanced rewrites now require continuity versus reoccupation (central-15),
+  // cohort replacement (inference-18), a repaired dating proxy (inference-19),
+  // or separating competing causes (evidence-text-23/25).
+  "v22-long2-words-0", // Unread plans directly establish superficial approval.
+  "v22-long2-words-1", // Months of deliberate additions directly define studied.
+  "v22-long2-words-2", // No new flaking directly gives stopped, not restored.
+  "v22-long2-words-3", // Consistent warnings instead of penalties give leniency.
+  "v22-long2-words-4", // Goat/rainfall tallies directly give everyday subjects.
+  "v22-long2-words-5", // Issuing licenses directly gives official approval.
+  "v22-long2-words-6", // No personal stake directly resolves disinterested.
+  "v22-long2-synthesis-8", // Combines an explicit cause with the stated retreat gap.
+  "v22-long2-synthesis-10", // Combines the stated shared sites and separate seasons.
+  // Synthesis-9 also remains source-standard: explicit scoring/occasion pairing.
+  "v22-long2-central-16", // Restates the explicit day/night and street-width findings.
+  "v22-long2-cross-text-21", // Restates explicit agreement on numbers and dissent on survival.
+  "v22-long2-evidence-text-22", // Matches resentment/pride to two literal ledger statements.
   // Round 6b: retain the direct limitation/finding contrast and the locally
   // defined fragmentary record as standard. The other four rewrites now earn
   // advanced: chronology versus retrospective fame; complaints versus the

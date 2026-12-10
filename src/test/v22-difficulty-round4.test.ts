@@ -66,12 +66,12 @@ it("preserves the audited round-7 selection while calibrating delivered difficul
         "817c719d29764f76825e1cd42d73bc2a62129fb38aaec51d82c5ba72b4e1b386",
       ][routeIndex],
     );
-    // Content also includes the small otter-comparison and Math explanation
-    // repairs. Labels are excluded; keys, figures and wording remain pinned.
+    // Content includes Claude's 6315346 round-7b rewrites, independently reviewed
+    // against its parent. Labels are excluded; IDs, order and key slots stayed fixed.
     expect(fingerprint).toBe(
       [
-        "9aa1051b0bd74a40c7d47affa312bd43a4447cf3ddc455ab795f2ab251a47a6d",
-        "ee98d217eaff85ffa3820028710208542446f7f722f0dae55b1e4cdab8784d86",
+        "5c4bfe63eb61dc7fd833731c2b8eef9bddc415796cd83f6e8adcc5b8b065ef1e",
+        "bde30eca6b5577dc8af66ab2cdf05db404ec37662665a33aa373c8ca842e4098",
       ][routeIndex],
     );
     expect(mix(3)[0]).toBeCloseTo(strong ? 24.54545 : 25.75758, 4);
@@ -79,7 +79,7 @@ it("preserves the audited round-7 selection while calibrating delivered difficul
     if (strong) {
       // Exact calibration of these 30 seeds. The independent 36-sitting lock
       // still enforces its unchanged 90% English / 80% Math floors.
-      expect(mix(1)[2]).toBeCloseTo(83.580247, 4);
+      expect(mix(1)[2]).toBeCloseTo(85.061728, 4);
       expect(mix(4)[2]).toBeCloseTo(79.242424, 4);
     } else {
       expect(mix(4)[1]).toBeCloseTo(50.151515, 4);

@@ -6,32 +6,32 @@ import { deliveredDifficultyV22, difficultyV22, easierOrderV22 } from "@/lib/v22
 
 it("checks all 26 English keys against the independent reading", () => {
   const supported = [
-    "qualified",
-    "economical",
-    "provisional",
-    "guarded",
-    "bolster",
-    "nominal",
-    "constrained",
+    "perfunctory",
+    "studied",
+    "arrest",
+    "indulgent",
+    "pedestrian",
+    "sanction",
+    "disinterested",
     "Where otters had returned, urchins hid",
-    "Unlike earlier charts drawn from offshore",
-    "In Tidewater, Varis had the players lower",
-    "Fenn and Rask concluded that free weekend buses",
+    "Lake water melting Sola's submerged front",
+    "Varga used full orchestra in 1921",
+    "Both species nest in hollow stems",
     "It describes an accepted method, reports a test showing that the method fails under one set",
     "To show a character finding that an unexpected sign of care unsettles her",
     "It introduces a circumstance that offers a narrower explanation",
     "Diop finds that the usual correction for dust can itself overstate",
-    "Meer argues that the Van Dael workshop's blues came from how it prepared",
-    "Ibarra accepts that output per hour rose but argues that the measure misses",
+    "Lameira's seed dates indicate that Castro Velho was emptied in stages",
+    "Wiecek finds that street trees cool the air by day",
     "produce fewer young corals than the dark reefs do",
-    "understate the number of people in the period who were able to read.",
-    "responding to how many syllables they hear",
+    "younger birds that arrive early all their lives replacing older ones",
+    "not by itself show that the print is an early impression",
     "She would say that at some lakes the fall in spores may reflect a change in the lake",
-    "He would argue that the critics mistook a change in how Ilves treated politics",
-    "“Keep the gown, then,” Nell said",
-    "Island moths' ears have fewer working sensory cells",
+    "By accepting that the schools have greatly increased",
+    "“Another year chained to this river,” Teodor wrote",
+    "In a cooler valley beside the basin",
     "Sales on the converted streets rose 6 percent, about as much as the 5 percent rise",
-    "Aphids were 40 percent fewer within 10 meters of wildflower borders, but 50 meters",
+    "Among villages at the same elevation, those behind mangrove belts wider than 500 meters",
   ];
   expect(V22_LONG2_ENGLISH).toHaveLength(supported.length);
   V22_LONG2_ENGLISH.forEach((q, i) =>
@@ -83,7 +83,7 @@ it("checks three separately solved seeds for every Math family", () => {
 });
 
 it("reviews round-7 delivery without changing source tiers, selection checks or old versions", () => {
-  const advanced = new Set([7, 11, 12, 13, 14, 17, 20, 24]);
+  const advanced = new Set([7, 11, 12, 13, 14, 15, 17, 18, 19, 20, 23, 24, 25]);
   V22_LONG2_ENGLISH.forEach((source, i) => {
     expect(difficultyV22(source)).toBe(source);
     for (const stage of [0, 1]) {
