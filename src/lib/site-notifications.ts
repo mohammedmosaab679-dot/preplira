@@ -31,6 +31,13 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
+    id: "news-clearer-graphs",
+    title: "Clearer graphs in practice tests",
+    body: "We fixed bar charts that cut off their labels and a triangle diagram with a crossed-out number.",
+    kind: "New",
+    to: "/mock-exam",
+  },
+  {
     id: "news-v23-math-wording",
     title: "Math questions read like the real SAT",
     body: "Function questions such as g(f(x)) and sine and cosine questions are now laid out the way the SAT writes them.",

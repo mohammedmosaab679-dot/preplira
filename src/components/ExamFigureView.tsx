@@ -491,7 +491,7 @@ function marks(figure: ExamFigure) {
                 d="M80 138L130.17 60.46 M125.81 67.18L132.53 71.54L136.89 64.82"
                 strokeDasharray="4 3"
               />
-              <Label x={94} y={41}>
+              <Label x={116} y={37}>
                 {figure.altitudeSegments[0]}
               </Label>
               <Label x={210} y={93}>
@@ -793,6 +793,10 @@ export function ExamFigureView({ figure }: { figure: ExamFigure }) {
     );
   }
   const data = ["bars", "scatter", "histogram", "line", "boxplot"].includes(figure.kind);
+  // Bar labels put one word on each line; two lines fit, so make room for any more.
+  const labelLines =
+    figure.kind === "bars" ? Math.max(...figure.bars.map((bar) => bar.label.split(" ").length)) : 0;
+  const height = 185 + Math.max(0, labelLines - 2) * 11;
   return (
     <figure
       className="my-4 w-full max-w-[360px] sat-figure-paper"
@@ -800,7 +804,7 @@ export function ExamFigureView({ figure }: { figure: ExamFigure }) {
     >
       <svg
         className="block h-auto w-full"
-        viewBox="0 0 320 185"
+        viewBox={`0 0 320 ${height}`}
         role="img"
         aria-label={describe(figure)}
         stroke="currentColor"
