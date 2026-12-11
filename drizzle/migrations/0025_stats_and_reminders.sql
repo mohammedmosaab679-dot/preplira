@@ -60,7 +60,11 @@ AS $$
 DECLARE
   student uuid := auth.uid();
 BEGIN
-  IF student IS NULL THEN RAISE EXCEPTION 'Sign in first' USING ERRCODE = '42501'; END IF;
+  IF student IS NULL OR NOT EXISTS (
+    SELECT 1 FROM public.account_roles WHERE user_id = student AND account_type = 'student'
+  ) THEN
+    RAISE EXCEPTION 'Student accounts only' USING ERRCODE = '42501';
+  END IF;
   INSERT INTO public.push_subscriptions (endpoint, user_id) VALUES (_endpoint, student)
     ON CONFLICT (endpoint) DO UPDATE SET user_id = student;
   -- Keep the five newest devices.

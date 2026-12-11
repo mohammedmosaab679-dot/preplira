@@ -15,6 +15,7 @@ import { StudyReminders } from "@/components/StudyReminders";
 import { ReviewPlanPage } from "@/components/pages/ReviewPlanPage";
 import { MistakeLab } from "@/components/pages/MistakeLab";
 import { useAuth } from "@/hooks/use-auth";
+import { useAccountRole } from "@/hooks/use-account-role";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { ArrowRight, BookOpen, Users } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -129,6 +130,7 @@ function ClassroomSummary() {
 }
 function Dashboard() {
   const { user, loading } = useAuth();
+  const { role } = useAccountRole(user);
   const { view = "overview", ai = false, exam, focus } = Route.useSearch();
   const heading =
     view === "revision"
@@ -168,7 +170,7 @@ function Dashboard() {
               {!loading && <SmartRedo key={user?.id ?? "guest"} userId={user?.id} />}
               <WeeklyBrief />
               <InviteFriends className="mt-7" />
-              {user && (
+              {role === "student" && (
                 <div className="mt-7">
                   <StudyReminders />
                 </div>

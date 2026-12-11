@@ -11,6 +11,7 @@ import {
 
 const student = "11111111-1111-4111-8111-111111111111";
 const owner = "22222222-2222-4222-8222-222222222222";
+const teacher = "33333333-3333-4333-8333-333333333333";
 const endpoint = "https://fcm.googleapis.com/fcm/send/abc";
 
 describe("visitor stats and streak reminders database", () => {
@@ -34,7 +35,8 @@ describe("visitor stats and streak reminders database", () => {
       await db.exec(await readFile(`drizzle/migrations/${entry.tag}.sql`, "utf8"));
     await db.exec(`INSERT INTO auth.users VALUES
       ('${student}','s@example.test','{"account_type":"student"}'),
-      ('${owner}','o@example.test','{"account_type":"student"}');
+      ('${owner}','o@example.test','{"account_type":"student"}'),
+      ('${teacher}','t@example.test','{"account_type":"teacher"}');
       UPDATE public.profiles SET creator_mode = true WHERE id = '${owner}';`);
   }, 60000);
   afterAll(async () => {
@@ -86,6 +88,13 @@ describe("visitor stats and streak reminders database", () => {
       ('${student}', (now() AT TIME ZONE 'Africa/Cairo')::date - 1, 3, 5); SET ROLE service_role`);
     expect(await rows("SELECT * FROM claim_streak_reminders(20)")).toEqual([{ endpoint }]);
     expect(await rows("SELECT * FROM claim_streak_reminders(20)")).toEqual([]);
+  });
+
+  it("does not store a device for a teacher", async () => {
+    await as(teacher);
+    await expect(db.query(`SELECT save_push_subscription('${endpoint}')`)).rejects.toThrow(
+      /Student accounts only/,
+    );
   });
 
   it("lets only the device's owner remove it", async () => {
