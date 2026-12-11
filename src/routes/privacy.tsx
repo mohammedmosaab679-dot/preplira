@@ -57,6 +57,14 @@ function PrivacyPage() {
             </li>
             <li>Anything you send to an AI feature, to answer you and apply usage limits.</li>
             <li>Subscription status, to give you Pro access.</li>
+            <li>
+              Anonymous visit counts (which page, on which day), to see what is used. They are not
+              linked to you or your device.
+            </li>
+            <li>
+              If you turn on streak reminders, the notification address your browser gives us, so we
+              can send them. Turning reminders off deletes it.
+            </li>
           </ul>
           <p className="mt-2">
             We use browser storage to keep you signed in, save unfinished tests and remember your

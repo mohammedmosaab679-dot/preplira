@@ -17,6 +17,8 @@
   "workers_dev": true,
   "preview_urls": false,
   "observability": { "enabled": true },
+  // Streak reminders: every 10 minutes from 16:00 to 16:50 UTC (early evening in Cairo).
+  "triggers": { "crons": ["*/10 16 * * *"] },
   // Rate limits for username sign-up and sign-in (src/lib/rate-limit.server.ts, AUTH_LIMITS).
   // They count across every Worker instance in a Cloudflare location. Limits and periods must
   // match AUTH_LIMITS; namespace_id only has to be unique within the Cloudflare account.

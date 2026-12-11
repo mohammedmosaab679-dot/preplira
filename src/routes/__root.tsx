@@ -13,6 +13,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { BackgroundRain } from "@/components/WelcomeTour";
+import { recordPageView } from "@/lib/page-views";
 import { WinterSnow } from "@/components/WinterSnow";
 import { FirstVisitTours } from "@/components/FirstVisitTours";
 import { competitiveDestination } from "@/lib/navigation";
@@ -114,6 +115,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/preplira-icon-64.png", type: "image/png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/preplira-icon-192.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
@@ -158,6 +160,8 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const router = useRouter();
+
+  useEffect(() => recordPageView(pathname), [pathname]);
 
   // Remember a friend's invite (?ref=) so it can pay out after the first practice test.
   useEffect(() => rememberReferral(window.location.search), []);

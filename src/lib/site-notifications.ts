@@ -31,6 +31,13 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
+    id: "news-streak-reminders",
+    title: "Streak reminders",
+    body: "Turn them on from your dashboard to get a nudge in the evening before your streak ends.",
+    kind: "New",
+    to: "/dashboard",
+  },
+  {
     id: "news-clearer-graphs",
     title: "Clearer graphs in practice tests",
     body: "We fixed bar charts that cut off their labels and a triangle diagram with a crossed-out number.",

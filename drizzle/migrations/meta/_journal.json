@@ -176,6 +176,13 @@
       "when": 1796700000000,
       "tag": "0024_christmas",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796987195786,
+      "tag": "0025_stats_and_reminders",
+      "breakpoints": true
     }
   ]
 }

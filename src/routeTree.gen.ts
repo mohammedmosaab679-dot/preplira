@@ -41,6 +41,7 @@ import { Route as ReviewPlanRouteImport } from './routes/review-plan'
 import { Route as RevisionRouteImport } from './routes/revision'
 import { Route as RewardsRouteImport } from './routes/rewards'
 import { Route as RuleLabRouteImport } from './routes/rule-lab'
+import { Route as StatsRouteImport } from './routes/stats'
 import { Route as StudentRouteImport } from './routes/student'
 import { Route as TeacherRouteImport } from './routes/teacher'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -214,6 +215,11 @@ const RuleLabRoute = RuleLabRouteImport.update({
   path: '/rule-lab',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StatsRoute = StatsRouteImport.update({
+  id: '/stats',
+  path: '/stats',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StudentRoute = StudentRouteImport.update({
   id: '/student',
   path: '/student',
@@ -308,6 +314,7 @@ export interface FileRoutesByFullPath {
   '/revision': typeof RevisionRoute
   '/rewards': typeof RewardsRoute
   '/rule-lab': typeof RuleLabRoute
+  '/stats': typeof StatsRoute
   '/student': typeof StudentRoute
   '/teacher': typeof TeacherRoute
   '/terms': typeof TermsRoute
@@ -354,6 +361,7 @@ export interface FileRoutesByTo {
   '/revision': typeof RevisionRoute
   '/rewards': typeof RewardsRoute
   '/rule-lab': typeof RuleLabRoute
+  '/stats': typeof StatsRoute
   '/student': typeof StudentRoute
   '/teacher': typeof TeacherRoute
   '/terms': typeof TermsRoute
@@ -401,6 +409,7 @@ export interface FileRoutesById {
   '/revision': typeof RevisionRoute
   '/rewards': typeof RewardsRoute
   '/rule-lab': typeof RuleLabRoute
+  '/stats': typeof StatsRoute
   '/student': typeof StudentRoute
   '/teacher': typeof TeacherRoute
   '/terms': typeof TermsRoute
@@ -449,6 +458,7 @@ export interface FileRouteTypes {
     | '/revision'
     | '/rewards'
     | '/rule-lab'
+    | '/stats'
     | '/student'
     | '/teacher'
     | '/terms'
@@ -495,6 +505,7 @@ export interface FileRouteTypes {
     | '/revision'
     | '/rewards'
     | '/rule-lab'
+    | '/stats'
     | '/student'
     | '/teacher'
     | '/terms'
@@ -541,6 +552,7 @@ export interface FileRouteTypes {
     | '/revision'
     | '/rewards'
     | '/rule-lab'
+    | '/stats'
     | '/student'
     | '/teacher'
     | '/terms'
@@ -588,6 +600,7 @@ export interface RootRouteChildren {
   RevisionRoute: typeof RevisionRoute
   RewardsRoute: typeof RewardsRoute
   RuleLabRoute: typeof RuleLabRoute
+  StatsRoute: typeof StatsRoute
   StudentRoute: typeof StudentRoute
   TeacherRoute: typeof TeacherRoute
   TermsRoute: typeof TermsRoute
@@ -827,6 +840,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RuleLabRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/stats': {
+      id: '/stats'
+      path: '/stats'
+      fullPath: '/stats'
+      preLoaderRoute: typeof StatsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/student': {
       id: '/student'
       path: '/student'
@@ -959,6 +979,7 @@ const rootRouteChildren: RootRouteChildren = {
   RevisionRoute: RevisionRoute,
   RewardsRoute: RewardsRoute,
   RuleLabRoute: RuleLabRoute,
+  StatsRoute: StatsRoute,
   StudentRoute: StudentRoute,
   TeacherRoute: TeacherRoute,
   TermsRoute: TermsRoute,
