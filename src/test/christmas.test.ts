@@ -108,6 +108,12 @@ describe("Christmas on the server", () => {
     );
   });
 
+  it("can save the Christmas-only top prize", async () => {
+    await admin();
+    await db.exec("UPDATE credit_store_draws SET tier = 5 WHERE kind = 'christmas'");
+    expect(await scalar("SELECT max(tier) FROM credit_store_draws")).toBe(5);
+  });
+
   it("refuses teachers and closes everything outside the window", async () => {
     await christmas(true);
     await as(teacher);

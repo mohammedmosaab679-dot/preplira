@@ -31,6 +31,13 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
+    id: "news-streak-rewards",
+    title: "Streak rewards",
+    body: "Long streaks now earn money off your first month of Pro, and Pro members can miss a day twice a month without losing their streak.",
+    kind: "New",
+    to: "/dashboard",
+  },
+  {
     id: "news-streak-reminders",
     title: "Streak reminders",
     body: "Turn them on from your dashboard to get a nudge in the evening before your streak ends.",

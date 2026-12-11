@@ -55,6 +55,8 @@ export function LoginStreak({ userId }: { userId: string }) {
           <li>5 credits every day</li>
           <li>10 bonus credits every 7 consecutive days</li>
           <li>25 bonus credits every 30 consecutive days</li>
+          <li>Pro: miss a day and keep your streak, twice a month</li>
+          <li>First month of Pro: 10% off at 50 days, 25% at 75, 50% at 100</li>
         </ul>
         <p className="text-xs text-muted-foreground">Each new day starts at midnight Cairo time.</p>
       </PopoverContent>

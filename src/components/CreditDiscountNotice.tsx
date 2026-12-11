@@ -11,6 +11,7 @@ import {
   bestCreditDiscount,
   PRO_DISCOUNT_MILESTONE,
 } from "../../supabase/functions/_shared/credit-discount";
+import { streakDiscount } from "@/lib/streak-rewards";
 
 export function CreditDiscountNotice({
   earned,
@@ -35,9 +36,20 @@ export function CreditDiscountNotice({
       return Number(data?.lifetime_credits ?? 0);
     },
   });
+  const best = useQuery({
+    queryKey: ["best-streak", user?.id],
+    enabled: !!user && isSupabaseConfigured(),
+    retry: false,
+    queryFn: async () => {
+      const { data, error } = await (supabase as unknown as SupabaseClient).rpc("best_streak");
+      if (error) throw error;
+      return Number(data ?? 0);
+    },
+  });
+  const streak = streakDiscount(best.data ?? 0);
   const total = earned ?? profile.data ?? 0;
   const discount = bestCreditDiscount(total, store.data?.discount);
-  if (!discount && !showProgress) return null;
+  if (!discount && !streak && !showProgress) return null;
 
   return (
     <section className="my-5 rounded-2xl border border-butter bg-butter/15 p-6">
@@ -45,8 +57,18 @@ export function CreditDiscountNotice({
         <Gift size={16} /> Pro discount
       </span>
       <h2 className="mt-3 font-display text-2xl">
-        {discount ? `You've unlocked ${discount}% off Pro` : "Unlock 50% off Pro"}
+        {discount
+          ? `You've unlocked ${discount}% off Pro`
+          : streak
+            ? `You've unlocked ${streak}% off your first month`
+            : "Unlock 50% off Pro"}
       </h2>
+      {streak > 0 && (
+        <p className="mt-2 text-sm text-muted-foreground">
+          Streak reward: {streak}% off your first month on the monthly plan, saved for when checkout
+          opens. Discounts don’t add up.
+        </p>
+      )}
       {discount > 0 && (
         <p className="mt-2 text-sm text-muted-foreground">
           Your best earned discount brings Pro to $

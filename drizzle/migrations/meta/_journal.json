@@ -183,6 +183,20 @@
       "when": 1796987195786,
       "tag": "0025_stats_and_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796989243284,
+      "tag": "0026_streak_rewards",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796989615694,
+      "tag": "0027_christmas_top_prize",
+      "breakpoints": true
     }
   ]
 }
