@@ -1,7 +1,13 @@
+import { useState } from "react";
 import { ArrowRight, Flame, Mountain } from "lucide-react";
 import { ProFeatureGate } from "./ProFeatureGate";
 import { STAGES, type ExamState } from "@/lib/exam-engine";
-import { createModuleTwoDrill, randomDrillPaper, type DrillLevel } from "@/lib/module-two-drill";
+import {
+  createModuleTwoDrill,
+  familyOf,
+  randomDrillPaper,
+  type DrillLevel,
+} from "@/lib/module-two-drill";
 
 const SECTIONS = [
   { section: "rw", title: "Reading and Writing", stage: 1 },
@@ -26,7 +32,41 @@ const LEVELS: { level: DrillLevel; name: string; aim: string; blurb: string }[] 
 ];
 
 /** Pro: practise only the harder Module 2, the part that separates high scores. */
+const RECENT_KEY = "preplira.module-two.recent";
+const readRecent = (): string[] => {
+  try {
+    const list = JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]");
+    return Array.isArray(list) ? list.filter((item) => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+};
+
 export function ModuleTwoSimulator({ onStart }: { onStart: (exam: ExamState) => void }) {
+  const [building, setBuilding] = useState<string | null>(null);
+  // Build after the screen shows "Building…", so the wait is visible. Remember which question
+  // types were used, so the next drill starts with ones the student has not just seen.
+  const begin = (section: "rw" | "math", level: "hard" | "extreme") => {
+    setBuilding(`${level}-${section}`);
+    setTimeout(() => {
+      const recent = readRecent();
+      const exam = createModuleTwoDrill(
+        section,
+        randomDrillPaper(section),
+        Date.now(),
+        level,
+        new Set(recent),
+      );
+      try {
+        const used = (exam.modules[exam.stage] ?? []).map(familyOf);
+        localStorage.setItem(RECENT_KEY, JSON.stringify([...used, ...recent].slice(0, 120)));
+      } catch {
+        // Private mode: variety still works within one drill.
+      }
+      setBuilding(null);
+      onStart(exam);
+    }, 30);
+  };
   return (
     <section id="module-two" className="lab-card mb-6 scroll-mt-28 p-6">
       <span className="lab-eyebrow text-tomato">Pro · For high scorers</span>
@@ -61,16 +101,8 @@ export function ModuleTwoSimulator({ onStart }: { onStart: (exam: ExamState) => 
                     <button
                       key={option.section}
                       className="rounded-2xl border border-line p-5 text-left transition-colors hover:border-tomato"
-                      onClick={() =>
-                        onStart(
-                          createModuleTwoDrill(
-                            option.section,
-                            randomDrillPaper(option.section),
-                            Date.now(),
-                            level.level,
-                          ),
-                        )
-                      }
+                      disabled={building !== null}
+                      onClick={() => begin(option.section, level.level)}
                     >
                       <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                         {level.aim} {option.section === "rw" ? "English" : "Math"}
@@ -82,7 +114,13 @@ export function ModuleTwoSimulator({ onStart }: { onStart: (exam: ExamState) => 
                         {stage.count} questions · {stage.seconds / 60} minutes
                       </span>
                       <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-tomato">
-                        Start <ArrowRight size={14} />
+                        {building === `${level.level}-${option.section}` ? (
+                          "Building your module…"
+                        ) : (
+                          <>
+                            Start <ArrowRight size={14} />
+                          </>
+                        )}
                       </span>
                     </button>
                   );

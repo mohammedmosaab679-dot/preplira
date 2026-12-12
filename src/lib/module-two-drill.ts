@@ -109,6 +109,8 @@ const EXTREME_AVOID = new Set([
   "satfam~v18-five-integers-greatest",
   "satfam~v11-factorable-count",
   "satfam~multi-rebound-distance",
+  "satfam~v13-rental-car-miles",
+  "satfam~v22-tables-seats-rental-cost",
 ]);
 const RW_REASONING = [
   "Inferences",
@@ -145,6 +147,8 @@ export function demandScore(q: ExamQuestion) {
 }
 
 const pickId = (q: ExamQuestion) => q.id.split("-pick-")[1] ?? q.id;
+/** The question type: generated Math questions share one, every other question is its own. */
+export const familyOf = (q: ExamQuestion) => questionFamily(pickId(q));
 const sameTask = (section: "rw" | "math", q: ExamQuestion) =>
   section === "math" ? mathShapeKey(q) : q.passage.slice(0, 60) + q.prompt.slice(0, 40);
 
@@ -163,6 +167,8 @@ export function createModuleTwoDrill(
   paper: number,
   now = Date.now(),
   level: DrillLevel = "hard",
+  /** Question types this student saw in recent drills; others are taken first. */
+  recent: ReadonlySet<string> = new Set(),
 ): ExamState {
   const limit = adaptiveFormLimit(section);
   const number = Math.min(limit, Math.max(1, Math.floor(paper)));
@@ -193,7 +199,8 @@ export function createModuleTwoDrill(
   const tasks = new Set<string>();
   let constantCount = 0;
   let replaceCount = 0;
-  const replaces = (q: ExamQuestion) => /\breplace[ds]?\b/i.test(q.prompt);
+  const replaces = (q: ExamQuestion) =>
+    /\b(?:replace[ds]?|poured? (?:away|out)|pours? (?:away|out)|evaporat\w+)\b/i.test(q.prompt);
   const take = (q: ExamQuestion) => {
     if (replaces(q)) replaceCount++;
     chosen.push(q);
@@ -219,6 +226,7 @@ export function createModuleTwoDrill(
       .sort(
         (a, b) =>
           Number(approved(b)) - Number(approved(a)) ||
+          Number(recent.has(familyOf(a))) - Number(recent.has(familyOf(b))) ||
           (approved(a) ? shuffle(a) - shuffle(b) : demandScore(b) - demandScore(a)),
       )[0];
   // Read more tests until an approved question turns up, as far as is cheap.
@@ -233,7 +241,9 @@ export function createModuleTwoDrill(
     if (section === "rw")
       skills = Object.entries(RW_PLAN).flatMap(([skill, count]) => Array(count).fill(skill));
     const dataFamilies = [...EXTREME_DATA_FAMILIES].sort(
-      (x, y) => shuffle({ id: x } as ExamQuestion) - shuffle({ id: y } as ExamQuestion),
+      (x, y) =>
+        Number(recent.has(`satfam~${x}`)) - Number(recent.has(`satfam~${y}`)) ||
+        shuffle({ id: x } as ExamQuestion) - shuffle({ id: y } as ExamQuestion),
     );
     let nextData = 0;
     skills.forEach((skill, index) => {

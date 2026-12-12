@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { advanceExam, createAdaptiveExam, prepareRealisticExam } from "@/lib/exam-engine";
-import { createModuleTwoDrill, demandScore, usesConstantParameter } from "@/lib/module-two-drill";
+import {
+  familyOf,
+  createModuleTwoDrill,
+  demandScore,
+  usesConstantParameter,
+} from "@/lib/module-two-drill";
 
 const hardShare = (qs: { difficulty: string }[]) =>
   qs.filter((q) => q.difficulty === "advanced").length / qs.length;
@@ -78,6 +83,17 @@ describe("Hard (650+) and Extreme (750+) Module 2", () => {
       else expect(score("extreme")).toBeGreaterThan(0);
     }, 180000);
   }
+
+  it("extreme drills avoid recent question types and keep mixtures to one", () => {
+    const first = createModuleTwoDrill("math", 11, now, "extreme").modules[4]!;
+    const recent = new Set(first.map(familyOf));
+    const second = createModuleTwoDrill("math", 11, now, "extreme", recent).modules[4]!;
+    const repeated = (qs: typeof first) => qs.filter((q) => recent.has(familyOf(q))).length;
+    expect(repeated(second)).toBeLessThan(repeated(first));
+    const mixture = /\b(?:replace[ds]?|poured? (?:away|out)|evaporat\w+)\b/i;
+    expect(first.filter((q) => mixture.test(q.prompt)).length).toBeLessThanOrEqual(1);
+    expect(second.filter((q) => mixture.test(q.prompt)).length).toBeLessThanOrEqual(1);
+  }, 180000);
 
   it("does not treat a constant rate as a constant parameter", () => {
     const q = (prompt: string) => ({ prompt, passage: "" });
