@@ -166,15 +166,15 @@ function Dashboard() {
             <>
               <StudyFocusShortcut />
               <StudyOverview />
+              {role === "student" && (
+                <div className="mt-5">
+                  <StudyReminders />
+                </div>
+              )}
               {!loading && <ScoreBoost key={`boost-${user?.id ?? "guest"}`} userId={user?.id} />}
               {!loading && <SmartRedo key={user?.id ?? "guest"} userId={user?.id} />}
               <WeeklyBrief />
               <InviteFriends className="mt-7" />
-              {role === "student" && (
-                <div className="mt-7">
-                  <StudyReminders />
-                </div>
-              )}
               <div className="mt-7 grid gap-5 md:grid-cols-2">
                 <ClassroomSummary />
                 <section className="lab-card p-6">
