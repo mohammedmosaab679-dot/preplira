@@ -109,6 +109,8 @@ export type ExamState = {
   untimed?: true;
   /** A Hard Module 2 drill: only the harder second module of one subject, with no 200–800 score. */
   moduleTwoDrill?: "rw" | "math";
+  /** The extreme (750+) Module 2 drill; without it the drill is the hard (650+) one. */
+  moduleTwoLevel?: "extreme";
   catalogForm?: number;
   datedForm?: DatedFormId;
   benchmarkWeek?: string;

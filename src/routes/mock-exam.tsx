@@ -329,7 +329,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
     }));
     const completedDated = TIMED_DATED_FORMS.find((form) => form.id === exam.datedForm);
     const source = exam.moduleTwoDrill
-      ? `Hard Module 2 drill · ${exam.moduleTwoDrill === "rw" ? "Reading & Writing" : "Math"}`
+      ? `${exam.moduleTwoLevel ? "Extreme" : "Hard"} Module 2 drill · ${exam.moduleTwoDrill === "rw" ? "Reading & Writing" : "Math"}`
       : completedDated
         ? datedFormTitle(completedDated)
         : exam.benchmarkWeek
@@ -779,7 +779,9 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
             ← My dashboard
           </Link>
           <h1 className="mt-5 font-display text-5xl font-bold">
-            {exam.moduleTwoDrill ? "Hard Module 2 complete." : "Exam complete. Time to improve."}
+            {exam.moduleTwoDrill
+              ? `${exam.moduleTwoLevel ? "Extreme" : "Hard"} Module 2 complete.`
+              : "Exam complete. Time to improve."}
           </h1>
           {dated && (
             <p className="mt-3 text-sm">
@@ -792,8 +794,10 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
           </p>
           {exam.moduleTwoDrill ? (
             <p className="mt-3 text-sm text-muted-foreground">
-              One hard Module 2 is not a whole section, so there is no 200–800 score. On the real
-              SAT, getting most of this module right is what puts a section score above 700.
+              One Module 2 is not a whole section, so there is no 200–800 score.{" "}
+              {exam.moduleTwoLevel
+                ? "This module is built from the hardest questions in each skill, tougher than the real thing on purpose. Getting most of it right means you are ready for 750+."
+                : "On the real SAT, getting most of this module right is what puts a section score above 700."}
             </p>
           ) : exam.privatePaper ? (
             <p className="mt-3 text-sm text-muted-foreground">

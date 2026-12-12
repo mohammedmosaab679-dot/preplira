@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { advanceExam, createAdaptiveExam, prepareRealisticExam } from "@/lib/exam-engine";
-import { createModuleTwoDrill } from "@/lib/module-two-drill";
+import { createModuleTwoDrill, demandScore, usesConstantParameter } from "@/lib/module-two-drill";
 
 const hardShare = (qs: { difficulty: string }[]) =>
   qs.filter((q) => q.difficulty === "advanced").length / qs.length;
@@ -28,4 +28,54 @@ describe("Hard Module 2 simulator", () => {
       expect(advanceExam(drill, now).stage).toBe(5);
     });
   }
+});
+
+describe("Hard (650+) and Extreme (750+) Module 2", () => {
+  const now = 1_800_000_000_000;
+  const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
+  for (const [section, stage] of [
+    ["rw", 1],
+    ["math", 4],
+  ] as const) {
+    it(`${section}: constant-parameter questions are capped and the mix stays the same`, () => {
+      for (const paper of [1, 9, 23, 40, 77]) {
+        const hard = createModuleTwoDrill(section, paper, now).modules[stage]!;
+        const extreme = createModuleTwoDrill(section, paper, now, "extreme");
+        const hardest = extreme.modules[stage]!;
+        expect(extreme.moduleTwoLevel).toBe("extreme");
+        expect(hard.filter(usesConstantParameter).length).toBeLessThanOrEqual(3);
+        expect(hardest.filter(usesConstantParameter).length).toBeLessThanOrEqual(2);
+        expect(hardest).toHaveLength(hard.length);
+        // Same skills as the real hard module, no repeated question or task.
+        const skills = (qs: typeof hard) => qs.map((q) => q.skill).sort();
+        expect(skills(hardest)).toEqual(skills(hard));
+        expect(new Set(hardest.map((q) => q.id.split("-pick-")[1] ?? q.id)).size).toBe(
+          hardest.length,
+        );
+        expect(hardest.every((q) => q.difficulty === "advanced")).toBe(true);
+      }
+    });
+
+    it(`${section}: the extreme module is clearly more demanding than the hard one`, () => {
+      const papers = [3, 17, 31, 52, 88];
+      const score = (level: "hard" | "extreme") =>
+        mean(
+          papers.flatMap((p) =>
+            createModuleTwoDrill(section, p, now, level).modules[stage]!.map(demandScore),
+          ),
+        );
+      expect(score("extreme")).toBeGreaterThan(score("hard") * 1.15);
+    });
+  }
+
+  it("does not treat a constant rate as a constant parameter", () => {
+    const q = (prompt: string) => ({ prompt, passage: "" });
+    expect(
+      usesConstantParameter(q("The graph of y = x² + k, where k is a constant, opens up.")),
+    ).toBe(true);
+    expect(usesConstantParameter(q("a, b, and c are positive constants."))).toBe(true);
+    expect(usesConstantParameter(q("A car travels at a constant rate of 40 miles per hour."))).toBe(
+      false,
+    );
+  });
 });

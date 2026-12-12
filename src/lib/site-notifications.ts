@@ -31,6 +31,13 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
+    id: "news-extreme-module-two",
+    title: "Extreme Module 2 for 750+",
+    body: "Pro now has a harder Module 2 for students aiming above 750, next to the 650+ one. The 650+ one also repeats fewer \"k is a constant\" questions.",
+    kind: "New",
+    to: "/mock-exam",
+  },
+  {
     id: "news-streak-rewards",
     title: "Streak rewards",
     body: "Long streaks now earn money off your first month of Pro, and Pro members can miss a day twice a month without losing their streak.",
