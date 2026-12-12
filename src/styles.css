@@ -2299,6 +2299,22 @@ summary {
     padding-inline: 7px;
   }
 }
+/* Narrow phones: keep the logo, drop the wordmark, so the header never scrolls sideways. */
+@media (max-width: 360px) {
+  .lab-site-header a[href="/home"] > span {
+    display: none;
+  }
+  .lab-site-header > div:first-of-type {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .lab-header-actions {
+    gap: 4px;
+  }
+  .lab-account-link {
+    padding-inline: 10px;
+  }
+}
 @media (max-width: 375px) {
   .lab-site-header:has(.lab-credit-balance) > div:first-of-type {
     padding-inline: 8px;

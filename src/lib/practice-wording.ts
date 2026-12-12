@@ -25,6 +25,46 @@ const AGREEMENT_ENDINGS = [
   "in the latest report",
 ];
 
+/** The noun that controls the verb, the nearby noun that does not, and the rule, one per row. */
+const AGREEMENT_NOTES: [string, string, string][] = [
+  ["collection", "manuscripts", "A collection is one group, so it takes a singular verb."],
+  ["committee", "researchers", "A committee acting as one body takes a singular verb."],
+  [
+    "painting",
+    "sketches",
+    "With “neither … nor”, the verb agrees with the subject nearest to it, and that is “painting”.",
+  ],
+  ["Each", "solutions", "“Each” means one at a time, so it takes a singular verb."],
+  ["series", "lectures", "A series is one set, so it takes a singular verb."],
+  [
+    "number",
+    "internships",
+    "“The number of” points to a single count, so it takes a singular verb.",
+  ],
+  ["map", "routes", "One map is the thing being described, so the verb is singular."],
+  ["One", "treatments", "“One of the …” is about a single item, so the verb is singular."],
+  ["book and article", "archive", "“Every” makes each item singular, so the verb is singular."],
+  ["purpose", "discussions", "A single purpose takes a singular verb."],
+  ["list", "species", "One list is the subject, so the verb is singular."],
+  ["pattern", "rainfall", "One pattern is the subject, so the verb is singular."],
+  ["sound", "whistles", "One sound is the subject, so the verb is singular."],
+  ["analysis", "maps", "One analysis is the subject, so the verb is singular."],
+  ["collection", "bowls", "One collection is the subject, so the verb is singular."],
+  ["result", "tests", "One result is the subject, so the verb is singular."],
+];
+
+function agreementExplanation(question: ExamQuestion, index: number) {
+  const note = AGREEMENT_NOTES[index];
+  if (!note) return question.explanation;
+  const [head, nearby, rule] = note;
+  const [wrong, correct] = [question.choices[0], question.choices[1]];
+  return (
+    `The word that controls the verb is “${head}”, not “${nearby}”, which only belongs to the phrase that describes it. ${rule} ` +
+    `So “${correct}” is correct and “${wrong}” would need a plural subject. ` +
+    `The versions with a comma are wrong because a comma does not belong between a subject and its verb.`
+  );
+}
+
 const fixed = new WeakMap<ExamQuestion, ExamQuestion>();
 
 /** The same input always gives the same object, so ids resolve to the question the bank holds. */
@@ -42,5 +82,6 @@ function reword(question: ExamQuestion): ExamQuestion {
   const ending = index === undefined ? undefined : AGREEMENT_ENDINGS[Number(index)];
   if (!ending) return question;
   const passage = question.passage.replace(/___ [^_]*\.$/, `___ ${ending}.`);
-  return passage === question.passage ? question : { ...question, passage };
+  if (passage === question.passage) return question;
+  return { ...question, passage, explanation: agreementExplanation(question, Number(index)) };
 }

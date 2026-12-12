@@ -50,3 +50,16 @@ describe("practice wording", () => {
     }
   });
 });
+
+describe("practice explanations", () => {
+  it("explain which word controls each agreement verb", async () => {
+    const { practiceWording } = await import("@/lib/practice-wording");
+    const { ALL_EXAM_QUESTIONS } = await import("@/lib/exam-bank");
+    for (const row of ALL_EXAM_QUESTIONS.filter((q) => /^rw-agreement-\d+$/.test(q.id))) {
+      const fixed = practiceWording(row);
+      expect(fixed.explanation, row.id).toContain("controls the verb");
+      expect(fixed.explanation, row.id).toContain(row.choices[1]!);
+      expect(fixed.explanation.length, row.id).toBeGreaterThan(150);
+    }
+  });
+});
