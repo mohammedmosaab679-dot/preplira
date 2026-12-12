@@ -46,9 +46,19 @@ describe("Hard (650+) and Extreme (750+) Module 2", () => {
         expect(hard.filter(usesConstantParameter).length).toBeLessThanOrEqual(3);
         expect(hardest.filter(usesConstantParameter).length).toBeLessThanOrEqual(2);
         expect(hardest).toHaveLength(hard.length);
-        // Same skills as the real hard module, no repeated question or task.
         const skills = (qs: typeof hard) => qs.map((q) => q.skill).sort();
-        expect(skills(hardest)).toEqual(skills(hard));
+        if (section === "math") expect(skills(hardest)).toEqual(skills(hard));
+        else {
+          // Reading and Writing: at most one each of punctuation, sentence form and transitions.
+          const easy = ["Boundaries", "Form, Structure, and Sense", "Transitions"];
+          for (const skill of easy)
+            expect(hardest.filter((q) => q.skill === skill).length).toBeLessThanOrEqual(1);
+          const order = hardest.map((q) => q.skill);
+          expect(order.indexOf("Transitions")).toBeGreaterThan(order.indexOf("Words in Context"));
+        }
+        const ids = hardest.map((q) => q.id.split("-pick-")[1] ?? q.id);
+        expect(ids).not.toContain("v8-language-synthesis-74");
+        expect(ids).not.toContain("v22-hard2-form-24");
         expect(new Set(hardest.map((q) => q.id.split("-pick-")[1] ?? q.id)).size).toBe(
           hardest.length,
         );
@@ -64,7 +74,7 @@ describe("Hard (650+) and Extreme (750+) Module 2", () => {
             createModuleTwoDrill(section, p, now, level).modules[stage]!.map(demandScore),
           ),
         );
-      expect(score("extreme")).toBeGreaterThan(score("hard") * 1.15);
+      expect(score("extreme")).toBeGreaterThan(score("hard") * 1.1);
     });
   }
 

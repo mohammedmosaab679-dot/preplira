@@ -16,17 +16,79 @@ export type DrillLevel = "hard" | "extreme";
  * so Module 2 avoids its questions, then dropped, so the student sees one module and gets accuracy
  * rather than a 200–800 score.
  *
- * "hard" is a real hard Module 2 (650+). "extreme" (750+) keeps the same skill mix but takes the
- * most demanding question of each skill from several tests, in the same places as the real module. Both are built here, so exams and
- * their locks are untouched.
+ * "hard" is a real hard Module 2 (650+). "extreme" (750+) takes the most demanding question of each
+ * skill from several tests. In Math it keeps the real skill mix and places; in Reading and Writing
+ * it keeps one question from each of the three easiest skills (punctuation, sentence form,
+ * transitions) and gives the rest of those places to reasoning questions. Both are built here, so
+ * exams and their locks are untouched.
  */
+
 /** Most other tests a swap may read. */
 const MOST_PAPERS = 14;
 
 const LEVELS = {
-  hard: { papers: 1, constants: 3 },
-  extreme: { papers: 5, constants: 2 },
+  hard: { papers: { rw: 1, math: 1 }, constants: 3 },
+  extreme: { papers: { rw: 8, math: 5 }, constants: 2 },
 } as const;
+
+/** Left out of both drills after Codex's review (2026-12-12): a claim the text does not establish, and a time that can be negative. */
+const FLAWED = new Set(["v8-language-synthesis-74", "module-two-quadratic-vertex-piecewise-15"]);
+
+/** Left out of the extreme drill: Codex judged them too easy for 750+. */
+const TOO_EASY = new Set([
+  "v22-mid-words-5",
+  "reviewed-rw-focus-microfilm-captions",
+  "v8-language-boundaries-22",
+  "v14-language-boundaries-2",
+  "v10-language-form-36",
+  "v22-hard2-form-24",
+  "v10-language-form-32",
+  "v8-language-form-34",
+  "v22-hard2-transition-22",
+  "extended-rw-brushes",
+  "v8-grammar-synthesis-97",
+  "reasoning-rw-v6-7",
+  "v22-hard2-boundaries-61",
+  "v14-language-form-20",
+  "v10-language-form-23",
+  "v14-language-form-25",
+  "extended-rw-census",
+  "v22-long2-synthesis-7",
+  "v8-language-synthesis-79",
+  "satfam~v22-system-solution-line-constant~86039",
+  "variant-math-weighted-percent-155",
+  "satfam~v17-phone-plans~91506",
+  "satfam~v18-draining-tank-fraction~96811",
+  "satfam~v13-two-viewpoints~94301",
+  "satfam~v19-conditional-missing-cell~37269",
+  "satfam~graph6-residual-comparison~94512",
+  "satfam~v19-system-table-intersection~21014",
+  "satfam~v17-tank-two-stages~74799",
+]);
+
+/** Reading and Writing skills in the order of the real test's sections. */
+const RW_ORDER = [
+  "Words in Context",
+  "Text Structure and Purpose",
+  "Cross-Text Connections",
+  "Central Ideas and Details",
+  "Command of Evidence",
+  "Inferences",
+  "Boundaries",
+  "Form, Structure, and Sense",
+  "Transitions",
+  "Rhetorical Synthesis",
+];
+const RW_EASY = ["Boundaries", "Form, Structure, and Sense", "Transitions"];
+const RW_REASONING = [
+  "Inferences",
+  "Command of Evidence",
+  "Cross-Text Connections",
+  "Rhetorical Synthesis",
+  "Central Ideas and Details",
+  "Text Structure and Purpose",
+  "Words in Context",
+];
 
 const words = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
@@ -37,23 +99,19 @@ export function usesConstantParameter(q: Pick<ExamQuestion, "prompt" | "passage"
   );
 }
 
-const READING_WEIGHT: Record<string, number> = {
-  "Cross-Text Connections": 3,
-  Inferences: 2,
-  "Command of Evidence": 2,
-  "Rhetorical Synthesis": 1.5,
-  "Words in Context": 1,
-  "Central Ideas and Details": 1,
-};
-
-/** How demanding a question is to read and reason through. Only used to rank questions. */
+/**
+ * A rough rank of how demanding a question is, only used to pick among questions of one skill.
+ * Surface measures cannot tell a 750+ question from a merely long one (Codex's review), so they are
+ * capped and the "too easy" list above does the rest.
+ */
 export function demandScore(q: ExamQuestion) {
   if (q.section === "math") {
-    const steps = (q.explanation.match(/[=⇒→]|so |then |gives/g) ?? []).length;
-    return steps * 3 + words(q.prompt) / 6 + (q.input === "number" ? 2 : 0) + (q.figure ? 1 : 0);
+    const parts = q.explanation.split(/[.?!]\s/).filter((part) => part.trim()).length;
+    return Math.min(parts, 6) * 2 + Math.min(words(q.prompt) / 8, 5) + (q.figure ? 1 : 0);
   }
+  if (RW_EASY.includes(q.skill)) return 5;
   const choiceWords = q.choices.reduce((sum, c) => sum + words(c), 0) / (q.choices.length || 1);
-  return words(q.passage) / 10 + choiceWords + (READING_WEIGHT[q.skill] ?? 0);
+  return Math.min(words(q.passage) / 12, 10) + Math.min(choiceWords, 10) / 2;
 }
 
 const pickId = (q: ExamQuestion) => q.id.split("-pick-")[1] ?? q.id;
@@ -80,7 +138,10 @@ export function createModuleTwoDrill(
   const number = Math.min(limit, Math.max(1, Math.floor(paper)));
   const { second, firstStage, questions } = hardModuleTwo(section, number, now);
   const stage = firstStage + 1;
-  const { papers, constants } = LEVELS[level];
+  const { constants } = LEVELS[level];
+  const papers = LEVELS[level].papers[section];
+  const skip = (q: ExamQuestion) =>
+    FLAWED.has(pickId(q)) || (level === "extreme" && TOO_EASY.has(pickId(q)));
 
   // The same skills, from other tests' hard Module 2: for variety, or to take the hardest. More
   // tests are read only when a swap needs them.
@@ -108,24 +169,47 @@ export function createModuleTwoDrill(
   const fits = (q: ExamQuestion, skill: string, difficulty: string) =>
     q.skill === skill &&
     q.difficulty === difficulty &&
+    !skip(q) &&
     !used.has(pickId(q)) &&
     !tasks.has(sameTask(section, q)) &&
     (!usesConstantParameter(q) || constantCount < constants);
+  const hardest = (skill: string) =>
+    pool()
+      .filter((q) => fits(q, skill, "advanced"))
+      .sort((a, b) => demandScore(b) - demandScore(a))[0];
 
-  for (const original of questions) {
-    // Extreme: the most demanding fitting question of this skill. Hard: keep the question, unless
-    // it is one of too many "constant" questions, then swap in one of the same skill and level.
-    if (level === "extreme") {
-      const best = pool()
-        .filter((q) => fits(q, original.skill, "advanced"))
-        .sort((a, b) => demandScore(b) - demandScore(a))[0];
-      take(best ?? original);
-    } else if (usesConstantParameter(original) && constantCount >= constants) {
-      const wanted = (q: ExamQuestion) => fits(q, original.skill, original.difficulty);
-      let swap = others.find(wanted);
-      while (!swap && loadMore()) swap = others.find(wanted);
-      take(swap ?? original);
-    } else take(original);
+  if (level === "extreme") {
+    // Reading and Writing: one question from each easy skill, the freed places go to reasoning.
+    let skills = questions.map((q) => q.skill);
+    if (section === "rw") {
+      const keep = RW_EASY.filter((skill) => skills.includes(skill));
+      const freed = skills.filter((skill) => RW_EASY.includes(skill)).length - keep.length;
+      skills = [
+        ...skills.filter((skill) => !RW_EASY.includes(skill)),
+        ...keep,
+        ...Array.from({ length: freed }, (_, i) => RW_REASONING[i % RW_REASONING.length]!),
+      ];
+    }
+    skills.forEach((skill, index) => {
+      const best =
+        hardest(skill) ??
+        (section === "rw" ? RW_REASONING.map(hardest).find(Boolean) : undefined) ??
+        questions[index]!;
+      take(best);
+    });
+    if (section === "rw")
+      chosen.sort((a, b) => RW_ORDER.indexOf(a.skill) - RW_ORDER.indexOf(b.skill));
+  } else {
+    for (const original of questions) {
+      // Keep the real question, unless it is flawed or one of too many "constant" questions: then
+      // swap in one of the same skill and level from another test.
+      if (skip(original) || (usesConstantParameter(original) && constantCount >= constants)) {
+        const wanted = (q: ExamQuestion) => fits(q, original.skill, original.difficulty);
+        let swap = others.find(wanted);
+        while (!swap && loadMore()) swap = others.find(wanted);
+        take(swap ?? original);
+      } else take(original);
+    }
   }
 
   const modules = { ...second.modules, [firstStage]: [], [stage]: chosen };
