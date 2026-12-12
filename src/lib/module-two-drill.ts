@@ -8,6 +8,12 @@ import {
 } from "./exam-engine";
 import type { ExamQuestion } from "./exam-bank";
 import { mathShapeKey } from "./math-shapes";
+import {
+  APPROVED_MATH_FAMILIES,
+  APPROVED_READING,
+  FLAWED_FOR_DRILLS,
+  questionFamily,
+} from "./extreme-approved";
 
 export type DrillLevel = "hard" | "extreme";
 
@@ -23,16 +29,19 @@ export type DrillLevel = "hard" | "extreme";
  * exams and their locks are untouched.
  */
 
-/** Most other tests a swap may read. */
-const MOST_PAPERS = 14;
+/** Most other tests a swap may read. Reading tests are cheap to build, Math ones are not. */
+const MOST_PAPERS = { hard: { rw: 14, math: 14 }, extreme: { rw: 40, math: 7 } } as const;
+
+/** Codex judged this question truly 750+ (see extreme-approved.ts). */
+const approved = (q: ExamQuestion) => {
+  const id = q.id.split("-pick-")[1] ?? q.id;
+  return APPROVED_READING.has(id) || APPROVED_MATH_FAMILIES.has(questionFamily(id));
+};
 
 const LEVELS = {
   hard: { papers: { rw: 1, math: 1 }, constants: 3 },
   extreme: { papers: { rw: 8, math: 5 }, constants: 2 },
 } as const;
-
-/** Left out of both drills after Codex's review (2026-12-12): a claim the text does not establish, and a time that can be negative. */
-const FLAWED = new Set(["v8-language-synthesis-74", "module-two-quadratic-vertex-piecewise-15"]);
 
 /** Left out of the extreme drill: Codex judged them too easy for 750+. */
 const TOO_EASY = new Set([
@@ -141,14 +150,14 @@ export function createModuleTwoDrill(
   const { constants } = LEVELS[level];
   const papers = LEVELS[level].papers[section];
   const skip = (q: ExamQuestion) =>
-    FLAWED.has(pickId(q)) || (level === "extreme" && TOO_EASY.has(pickId(q)));
+    FLAWED_FOR_DRILLS.has(pickId(q)) || (level === "extreme" && TOO_EASY.has(pickId(q)));
 
   // The same skills, from other tests' hard Module 2: for variety, or to take the hardest. More
   // tests are read only when a swap needs them.
   const others: ExamQuestion[] = [];
   let loaded = 0;
   const loadMore = () => {
-    if (loaded >= MOST_PAPERS) return false;
+    if (loaded >= MOST_PAPERS[level][section]) return false;
     const n = ((number + 7 * ++loaded) % limit) + 1;
     if (n !== number) others.push(...hardModuleTwo(section, n, now).questions);
     return true;
@@ -173,10 +182,24 @@ export function createModuleTwoDrill(
     !used.has(pickId(q)) &&
     !tasks.has(sameTask(section, q)) &&
     (!usesConstantParameter(q) || constantCount < constants);
-  const hardest = (skill: string) =>
+  // Approved questions come first, in an order that depends on the test number so that different
+  // drills do not all open with the same ones; the rest are ranked by the rough score.
+  const shuffle = (q: ExamQuestion) =>
+    [...pickId(q)].reduce((hash, ch) => (hash * 31 + ch.charCodeAt(0)) >>> 0, number);
+  const best = (skill: string) =>
     pool()
       .filter((q) => fits(q, skill, "advanced"))
-      .sort((a, b) => demandScore(b) - demandScore(a))[0];
+      .sort(
+        (a, b) =>
+          Number(approved(b)) - Number(approved(a)) ||
+          (approved(a) ? shuffle(a) - shuffle(b) : demandScore(b) - demandScore(a)),
+      )[0];
+  // Read more tests until an approved question turns up, as far as is cheap.
+  const hardest = (skill: string) => {
+    let pick = best(skill);
+    while ((!pick || !approved(pick)) && loadMore()) pick = best(skill);
+    return pick;
+  };
 
   if (level === "extreme") {
     // Reading and Writing: one question from each easy skill, the freed places go to reasoning.
