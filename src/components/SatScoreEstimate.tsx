@@ -44,7 +44,8 @@ export function SatScoreEstimate({
       <p className="mt-3 text-xs text-muted-foreground">
         Preplira estimates readiness from your accuracy and question difficulty. Consistent success
         on harder questions provides stronger evidence, and completed timed tests carry the most
-        weight.
+        weight. It is a practice estimate, not an official score, and it moves as you answer more,
+        so read it as a trend.
       </p>
     </section>
   );

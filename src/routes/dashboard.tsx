@@ -8,6 +8,8 @@ import { WeeklyBrief } from "@/components/WeeklyBrief";
 import { ProgressBackup } from "@/components/ProgressBackup";
 import { LearningInsights } from "@/components/LearningInsights";
 import { StudyOverview } from "@/components/StudyOverview";
+import { SatScoreEstimate } from "@/components/SatScoreEstimate";
+import { useStudyHistory } from "@/hooks/use-study-history";
 import { SmartRedo } from "@/components/SmartRedo";
 import { ScoreBoost } from "@/components/ScoreBoost";
 import { InviteFriends } from "@/components/InviteFriends";
@@ -130,6 +132,7 @@ function ClassroomSummary() {
 }
 function Dashboard() {
   const { user, loading } = useAuth();
+  const studyHistory = useStudyHistory();
   const { role } = useAccountRole(user);
   const { view = "overview", ai = false, exam, focus } = Route.useSearch();
   const heading =
@@ -166,6 +169,7 @@ function Dashboard() {
             <>
               <StudyFocusShortcut />
               <StudyOverview />
+              <SatScoreEstimate history={studyHistory} />
               {!loading && <SmartRedo key={user?.id ?? "guest"} userId={user?.id} />}
               <details className="group mt-7 rounded-2xl border border-line bg-card/40 p-5">
                 <summary className="cursor-pointer list-none font-display text-xl marker:hidden">

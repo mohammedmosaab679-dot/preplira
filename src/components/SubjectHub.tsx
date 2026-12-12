@@ -13,14 +13,6 @@ export function SubjectHub({
   openAssistant?: boolean;
 }) {
   const english = subject === "rw";
-  const domains = english
-    ? [
-        "Craft & Structure",
-        "Information & Ideas",
-        "Standard English Conventions",
-        "Expression of Ideas",
-      ]
-    : ["Algebra", "Advanced Math", "Problem-Solving & Data Analysis", "Geometry & Trigonometry"];
   return (
     <PageShell
       kicker={english ? "The English Hub" : "The Math Hub"}
@@ -47,112 +39,116 @@ export function SubjectHub({
           )}
         </div>
         <div className="mt-6 flex flex-wrap gap-3">
+          <a href="#subject-bank" className="lab-button">
+            Practice {english ? "English" : "Math"}
+            <ArrowUpRight size={15} />
+          </a>
+          <Link to={english ? "/learn" : "/math-lab"} className="lab-button-secondary">
+            {english ? "Lessons" : "Lessons and Desmos"}
+          </Link>
           <Link
             to="/mock-exam"
             search={{ mode: subject, style: "standard" }}
-            className="lab-button"
+            className="lab-button-secondary"
           >
             {english ? "Reading & Writing exam" : "Math exam"}
-            <span className="text-[9px]">FREE</span>
-            <ArrowUpRight size={15} />
           </Link>
-          <a href="#subject-bank" className="lab-button-secondary">
-            Practice this subject
-          </a>
-          <Link to={english ? "/learn" : "/math-lab"} className="lab-button-secondary">
-            {english ? "Explore lessons" : "Open Math & Desmos"}
-          </Link>
-          {!english && (
-            <Link to="/desmos-practice" className="lab-button-secondary">
-              Desmos guides and practice <ArrowUpRight size={15} />
-            </Link>
-          )}
-          {english && (
-            <Link to="/vocab" className="lab-button-secondary">
-              Study vocab
-            </Link>
-          )}
         </div>
       </section>
       <QuestionAssistant subject={subject} initiallyOpen={openAssistant} />
-      <section className="mt-8">
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {domains.map((domain, index) => (
-            <a key={domain} href="#subject-bank" className="lab-card p-5 hover:border-moss">
-              <span className="font-mono text-[10px] text-moss">0{index + 1}</span>
-              <h3 className="mt-3 text-sm font-semibold">{domain}</h3>
-              <p className="mt-3 text-xs text-muted-foreground">Find focused practice below ↘</p>
-            </a>
-          ))}
-        </div>
-      </section>
-      {
-        <section className="mt-10">
-          <h2 className="font-display text-3xl">
-            {english ? "The complete English lesson shelf." : "Math lessons."}
-          </h2>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {LESSONS.filter((lesson) => (lesson.category === "Math") !== english).map((lesson) => (
-              <Link
-                key={lesson.slug}
-                to="/lesson/$slug"
-                params={{ slug: lesson.slug }}
-                className="lab-card p-5 hover:border-tomato"
-              >
-                <span className="text-[10px] text-tomato">
-                  {lesson.category} · {lesson.minutes} min
-                </span>
-                <h3 className="mt-2 font-display text-xl">{lesson.title}</h3>
-                <p className="mt-2 text-xs leading-6 text-muted-foreground">{lesson.summary}</p>
-              </Link>
-            ))}
-          </div>
-        </section>
-      }
-      <section className="mt-9 grid gap-3 sm:grid-cols-2">
-        <Link className="lab-card p-6" to="/real-exams">
-          <FileText className="text-tomato" size={22} />
-          <h2 className="mt-3 font-display text-2xl">Your practice exam shelf</h2>
-          <p className="mt-2 text-xs leading-6 text-muted-foreground">
-            Free non-adaptive exams and Pro adaptive simulations, all inside Preplira.
-          </p>
-        </Link>
-        <Link
-          className="lab-card p-6"
-          to="/mock-exam"
-          search={{ mode: subject, style: "adaptive" }}
-        >
-          <Calculator className="text-moss" size={22} />
-          <h2 className="mt-3 font-display text-2xl">Adaptive practice · Pro</h2>
-          <p className="mt-2 text-xs leading-6 text-muted-foreground">
-            A second module that responds to your first-module performance, with detailed review.
-          </p>
-        </Link>
-      </section>
-      {english && (
-        <section className="lab-card mt-9 p-6" aria-labelledby="public-domain-reading">
-          <BookOpen className="text-tomato" size={22} />
-          <h2 id="public-domain-reading" className="mt-3 font-display text-2xl">
-            Public-domain reading practice
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            Practice with {PUBLIC_DOMAIN_READING.length} published excerpts, including fiction and
-            nonfiction by Jane Austen, Frederick Douglass, and Henry David Thoreau. Each comes with
-            an original SAT-style question and an explanation.
-          </p>
-          <Link
-            to="/practice"
-            search={{ view: "bank", ids: PUBLIC_DOMAIN_READING.map((q) => q.id).join(",") }}
-            className="lab-button-secondary mt-4"
-          >
-            Open the reading set <ArrowUpRight size={15} />
-          </Link>
-        </section>
-      )}
       <section id="subject-bank" className="mt-10 scroll-mt-28">
         <h2 className="mb-5 font-display text-3xl">{english ? "English" : "Math"} question bank</h2>
         <QuestionBank key={subject} embedded initialSection={subject} />
       </section>
+      <details className="mt-10 rounded-2xl border border-line bg-card/40 p-5">
+        <summary className="cursor-pointer font-display text-xl">
+          More ways to study{" "}
+          <span className="text-sm font-normal text-muted-foreground">
+            · lesson shelf, exam shelf, adaptive practice{english ? ", public-domain reading" : ""}
+            {english ? "" : ", Desmos guides"}
+          </span>
+        </summary>
+        <div className="mt-6">
+          {!english && (
+            <Link to="/desmos-practice" className="lab-button-secondary mb-6">
+              Desmos guides and practice <ArrowUpRight size={15} />
+            </Link>
+          )}
+          {english && (
+            <Link to="/vocab" className="lab-button-secondary mb-6">
+              Study vocab
+            </Link>
+          )}
+          {
+            <section className="mt-10">
+              <h2 className="font-display text-3xl">
+                {english ? "The complete English lesson shelf." : "Math lessons."}
+              </h2>
+              <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {LESSONS.filter((lesson) => (lesson.category === "Math") !== english).map(
+                  (lesson) => (
+                    <Link
+                      key={lesson.slug}
+                      to="/lesson/$slug"
+                      params={{ slug: lesson.slug }}
+                      className="lab-card p-5 hover:border-tomato"
+                    >
+                      <span className="text-[10px] text-tomato">
+                        {lesson.category} · {lesson.minutes} min
+                      </span>
+                      <h3 className="mt-2 font-display text-xl">{lesson.title}</h3>
+                      <p className="mt-2 text-xs leading-6 text-muted-foreground">
+                        {lesson.summary}
+                      </p>
+                    </Link>
+                  ),
+                )}
+              </div>
+            </section>
+          }
+          <section className="mt-9 grid gap-3 sm:grid-cols-2">
+            <Link className="lab-card p-6" to="/real-exams">
+              <FileText className="text-tomato" size={22} />
+              <h2 className="mt-3 font-display text-2xl">Your practice exam shelf</h2>
+              <p className="mt-2 text-xs leading-6 text-muted-foreground">
+                Free non-adaptive exams and Pro adaptive simulations, all inside Preplira.
+              </p>
+            </Link>
+            <Link
+              className="lab-card p-6"
+              to="/mock-exam"
+              search={{ mode: subject, style: "adaptive" }}
+            >
+              <Calculator className="text-moss" size={22} />
+              <h2 className="mt-3 font-display text-2xl">Adaptive practice · Pro</h2>
+              <p className="mt-2 text-xs leading-6 text-muted-foreground">
+                A second module that responds to your first-module performance, with detailed
+                review.
+              </p>
+            </Link>
+          </section>
+          {english && (
+            <section className="lab-card mt-9 p-6" aria-labelledby="public-domain-reading">
+              <BookOpen className="text-tomato" size={22} />
+              <h2 id="public-domain-reading" className="mt-3 font-display text-2xl">
+                Public-domain reading practice
+              </h2>
+              <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+                Practice with {PUBLIC_DOMAIN_READING.length} published excerpts, including fiction
+                and nonfiction by Jane Austen, Frederick Douglass, and Henry David Thoreau. Each
+                comes with an original SAT-style question and an explanation.
+              </p>
+              <Link
+                to="/practice"
+                search={{ view: "bank", ids: PUBLIC_DOMAIN_READING.map((q) => q.id).join(",") }}
+                className="lab-button-secondary mt-4"
+              >
+                Open the reading set <ArrowUpRight size={15} />
+              </Link>
+            </section>
+          )}
+        </div>
+      </details>
     </PageShell>
   );
 }
