@@ -37,3 +37,18 @@ describe("agreement explanations", () => {
     expect(fixed.explanation).not.toMatch(/between a subject and its verb/);
   });
 });
+
+describe("literary inference explanations", { timeout: 300000 }, () => {
+  it("name the evidence instead of saying the details support the reading", () => {
+    const generic = "The details of the text support this reading.";
+    const pool = subjectPracticeBank("rw").questions;
+    const before = pool.filter((q) => q.explanation === generic);
+    const left = pool.map(practiceWording).filter((q) => q.explanation === generic);
+    expect(left.map((q) => q.choices[Number(q.answer)])).toEqual([]);
+    const lighthouse = pool
+      .map(practiceWording)
+      .find((q) => /lighthouse stairs/.test(q.passage) && /inferred/.test(q.prompt));
+    expect(lighthouse?.explanation).toMatch(/promise to the sea/);
+    expect(before).toEqual([]);
+  });
+});

@@ -46,7 +46,8 @@ export function StudyOverview() {
           <div className="relative mt-6 flex flex-wrap items-center gap-4">
             {weak ? (
               <Link
-                to="/training"
+                to="/practice"
+                search={{ focus: weak.skill }}
                 className="inline-flex items-center gap-2 rounded-full bg-butter px-5 py-3 text-sm font-semibold text-ink"
               >
                 Continue your next session
@@ -146,7 +147,11 @@ export function StudyOverview() {
               {summary.skills.slice(0, 7).map((s, i) => (
                 <div key={s.skill}>
                   <div className="mb-2 flex items-center justify-between text-sm">
-                    <Link to="/training" className="font-semibold hover:text-tomato">
+                    <Link
+                      to="/practice"
+                      search={{ focus: s.skill }}
+                      className="font-semibold hover:text-tomato"
+                    >
                       {s.skill} <ArrowUpRight size={12} className="inline" />
                     </Link>
                     <span className="font-mono text-xs">

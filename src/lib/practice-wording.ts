@@ -65,6 +65,96 @@ function agreementExplanation(question: ExamQuestion, index: number, ending: str
   );
 }
 
+/**
+ * Short literary inference questions came with one generic explanation ("The details of the text
+ * support this reading."). Each scene now names its evidence. Keyed by the end of the correct
+ * answer; "{n}" is the character's name.
+ */
+const GENERIC_INFERENCE = "The details of the text support this reading.";
+const SCENE_EVIDENCE: [string, string][] = [
+  [
+    "is struggling to accept what the letter says.",
+    "{n} unfolds the letter “for the third time, as though its words might have rearranged themselves overnight.” Rereading it in hope that it changed shows {n} cannot yet accept it. Nothing suggests happy news, and the letter has plainly been read already.",
+  ],
+  [
+    "regards the duty as lasting regardless of conditions.",
+    "The storm is over and the lantern is “no longer needed,” yet {n} polishes the lens anyway, “for a promise to the sea did not end with fair weather.” The duty continues whatever the weather. The text never says the storm will return or that {n} resents the work.",
+  ],
+  [
+    "is careful about small costs yet generous to others.",
+    "{n} “would haggle over a single pear” (careful about small costs), “then leave a coin on the counter for the child” (generous). Both halves of the answer come from that one sentence; “refuses to spend money on anything” ignores the coin.",
+  ],
+  [
+    "became absorbed in the garden rather than finishing the work.",
+    "{n} planned to clear the garden “in a single afternoon,” but “the hours went to a patch of wild mint” and the shovel lay “forgotten in the grass.” The plan gave way to absorption, so the work was not finished, let alone early.",
+  ],
+  [
+    "hesitates to show feeling openly.",
+    "{n} “lifted one hand, then lowered it before anyone on the departing train could notice.” Starting a wave and stopping it so no one sees shows hesitation about showing feeling. {n} stays on the platform, so {n} is not boarding the train.",
+  ],
+  [
+    "holds the work to an exacting personal standard.",
+    "{n} frowns at “a flaw no customer would ever find” and keeps working by lamplight. The standard is {n}’s own, not a customer’s, and {n} is improving the chair, not discarding it.",
+  ],
+  [
+    "feels unsure about remaining in the classroom.",
+    "{n} chooses a desk “close enough to the door to leave unnoticed.” Planning a quiet exit shows doubt about staying. The teacher is “new,” so {n} has not attended this class for years.",
+  ],
+  [
+    "feels lasting affection for this stretch of river.",
+    "{n} has rowed this bend “for forty years” and still slows at the willows “the way one slows when passing an old friend’s house.” The comparison to an old friend shows affection, not fear, and forty years rules out a first trip.",
+  ],
+  [
+    "meets the disappointing result with good humor.",
+    "The bread is “as dense as a doorstop,” a disappointing result, “yet {n} cut the first slice with great ceremony.” Treating a failed loaf with mock ceremony is good humor, not anger, and {n} lacked patience, so the recipe was not followed with care.",
+  ],
+  [
+    "knows the route from long familiarity.",
+    "The snow has erased the path, yet {n} walks it “each step placed from memory rather than sight.” Walking a hidden path from memory means {n} knows it well; {n} is not lost and is not seeing the barn for the first time.",
+  ],
+  [
+    "is reluctant to let the performance end.",
+    "“Long after the audience had gone,” {n} speaks the last line “once more, softly, to the rows of folded seats.” Repeating the ending to an empty theater shows reluctance to let it end. The audience has left, not arrived, and {n} clearly remembers the line.",
+  ],
+  [
+    "imagines journeys beyond the attic.",
+    "{n} names “harbors never visited,” and the attic “seemed to tilt like the deck of a ship.” The journeys happen in imagination: {n} has not sailed to those harbors, and the tilting is a feeling, not a collapse.",
+  ],
+  [
+    "remains attached to the home despite an earlier vow.",
+    "The speaker “swore I’d leave this house by June” but is “counting cups again, and setting two.” Still setting the table in the same house shows the speaker has stayed attached in spite of the vow.",
+  ],
+  [
+    "treats what the tide leaves behind as a kind of record.",
+    "The speaker calls the debris a “ledger” and says “I read the debts the ocean could not pay.” A ledger is a written record, so the speaker reads the shells, rope and bottle as a record.",
+  ],
+  [
+    "sees the first bud as ending a long stillness.",
+    "“All winter the orchard kept its counsel” (stayed silent and still), and “Now one bud breaks the long agreement.” The bud breaks that long quiet, so it marks the end of the stillness.",
+  ],
+  [
+    "feels unsure about stepping into a father's place.",
+    "The speaker wears the father’s coat “to the gate and no farther, / as if the road might ask me who I am.” Stopping at the gate and fearing the question “who I am” shows doubt about taking the father’s place.",
+  ],
+  [
+    "withheld the news out of a wish to spare Hale.",
+    "Asked why she did not mention the dry well, Orsa answers, “And spoil the one hopeful morning you’ve had all year?” She kept quiet to protect Hale’s hopeful morning, so she knew the news and does not blame him.",
+  ],
+  [
+    "values a last moment before being seen by the public.",
+    "With the curtain five minutes away, Corin says, “Then I have five minutes in which I am still nobody.” Corin treats those minutes before being seen as worth having, not as a wait to cut short.",
+  ],
+];
+
+function sceneExplanation(question: ExamQuestion): ExamQuestion {
+  if (question.explanation !== GENERIC_INFERENCE) return question;
+  const correct = question.choices[Number(question.answer)] ?? "";
+  const match = SCENE_EVIDENCE.find(([end]) => correct.endsWith(end));
+  if (!match) return question;
+  const name = correct.slice(0, correct.length - match[0].length).trim() || "The speaker";
+  return { ...question, explanation: match[1].split("{n}").join(name) };
+}
+
 const fixed = new WeakMap<ExamQuestion, ExamQuestion>();
 
 /** The same input always gives the same object, so ids resolve to the question the bank holds. */
@@ -282,6 +372,8 @@ function dropRepeatedWord(question: ExamQuestion): ExamQuestion {
 }
 
 function reword(original: ExamQuestion): ExamQuestion {
+  const scene = sceneExplanation(original);
+  if (scene !== original) return scene;
   const question = dropRepeatedWord(original);
   if (question !== original) return question;
   const fix = DISTRACTOR_FIXES[question.id.replace(/^bank-v1-rw-/, "")];
