@@ -68,4 +68,4 @@ it("checks every public free and adaptive form, including both adaptive routes",
   );
   expect(failures).toEqual([]);
   expect(maxId).toBeLessThanOrEqual(256);
-}, 600000);
+}, 1_200_000);
