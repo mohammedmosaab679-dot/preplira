@@ -9,7 +9,16 @@ export const Route = createFileRoute("/practice")({
   component: PracticePage,
   validateSearch: (
     search: Record<string, unknown>,
-  ): { view?: string; ids?: string; subject?: ExamSection; source?: "adapted" } => ({
+  ): {
+    view?: string;
+    ids?: string;
+    subject?: ExamSection;
+    source?: "adapted";
+    focus?: string;
+  } => ({
+    ...(typeof search["focus"] === "string" && search["focus"].length <= 60
+      ? { focus: search["focus"] }
+      : {}),
     ...(search["source"] === "adapted" ? { source: "adapted" } : {}),
     ...(search["view"] === "bank" ? { view: "bank" } : {}),
     ...(search["subject"] === "rw" || search["subject"] === "math"
@@ -26,7 +35,7 @@ export const Route = createFileRoute("/practice")({
 });
 function PracticePage() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { view = "daily", ids, subject, source } = Route.useSearch();
+  const { view = "daily", ids, subject, source, focus } = Route.useSearch();
   const navigate = useNavigate({ from: "/practice" });
   if (pathname.replace(/\/$/, "") !== "/practice") return <Outlet />;
   return (
@@ -47,7 +56,7 @@ function PracticePage() {
           }
         />
       ) : (
-        <TrainingRoom key="daily" embedded />
+        <TrainingRoom key={`daily-${focus ?? ""}`} embedded initialFocus={focus} />
       )}
     </PageShell>
   );

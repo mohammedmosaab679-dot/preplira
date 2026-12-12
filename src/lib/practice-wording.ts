@@ -53,7 +53,7 @@ const AGREEMENT_NOTES: [string, string, string][] = [
   ["result", "tests", "One result is the subject, so the verb is singular."],
 ];
 
-function agreementExplanation(question: ExamQuestion, index: number) {
+function agreementExplanation(question: ExamQuestion, index: number, ending: string) {
   const note = AGREEMENT_NOTES[index];
   if (!note) return question.explanation;
   const [head, nearby, rule] = note;
@@ -61,7 +61,7 @@ function agreementExplanation(question: ExamQuestion, index: number) {
   return (
     `The word that controls the verb is “${head}”, not “${nearby}”, which only belongs to the phrase that describes it. ${rule} ` +
     `So “${correct}” is correct and “${wrong}” would need a plural subject. ` +
-    `The versions with a comma are wrong because a comma does not belong between a subject and its verb.`
+    `The versions with a comma are wrong because the comma comes right after the verb and cuts it off from “${ending}”, the words that complete it.`
   );
 }
 
@@ -294,5 +294,9 @@ function reword(original: ExamQuestion): ExamQuestion {
   if (!ending) return question;
   const passage = question.passage.replace(/___ [^_]*\.$/, `___ ${ending}.`);
   if (passage === question.passage) return question;
-  return { ...question, passage, explanation: agreementExplanation(question, Number(index)) };
+  return {
+    ...question,
+    passage,
+    explanation: agreementExplanation(question, Number(index), ending),
+  };
 }

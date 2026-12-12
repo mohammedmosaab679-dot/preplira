@@ -6,10 +6,11 @@ import { PageShell } from "@/components/PageShell";
 import { DrillPlayer, DrillReport } from "@/components/DrillPlayer";
 import { ChallengeDrill } from "@/components/ChallengeDrill";
 import { useStudyHistory } from "@/hooks/use-study-history";
-import { ALL_EXAM_QUESTIONS } from "@/lib/exam-bank";
+import { ALL_EXAM_QUESTIONS, type ExamQuestion } from "@/lib/exam-bank";
 import {
   buildDailyDrill,
   isMathSkillName,
+  OFFICIAL_RW_SKILLS,
   lessonSlugForSkill,
   localDay,
   readLabValue,
@@ -19,11 +20,15 @@ import {
 } from "@/lib/training";
 import { getLesson } from "@/lib/lessons";
 
-export function TrainingRoom({ embedded = false }: { embedded?: boolean } = {}) {
+export function TrainingRoom({
+  embedded = false,
+  initialFocus,
+}: { embedded?: boolean; initialFocus?: string | undefined } = {}) {
   const { user } = useAuth();
   const history = useStudyHistory(),
     [day, setDay] = useState(""),
-    [focus, setFocus] = useState("Auto"),
+    [focus, setFocus] = useState(initialFocus || "Auto"),
+    [practicePool, setPracticePool] = useState<readonly ExamQuestion[]>([]),
     [count, setCount] = useState(8),
     [timed, setTimed] = useState(false),
     [challenge, setChallenge] = useState<"time-bank" | "confidence" | "">(""),
@@ -36,13 +41,31 @@ export function TrainingRoom({ embedded = false }: { embedded?: boolean } = {}) 
     setCount(goal.minutes && goal.minutes <= 10 ? 5 : goal.minutes && goal.minutes >= 20 ? 12 : 8);
   }, []);
   const mission = useMemo(
-      () => buildDailyDrill(history, day, focus, count),
-      [history, day, focus, count],
+      () => buildDailyDrill(history, day, focus, count, practicePool),
+      [history, day, focus, count, practicePool],
     ),
     lesson = getLesson(lessonSlugForSkill(mission.skill) ?? ""),
     mathFocus = isMathSkillName(mission.skill),
     done = history.some((a) => a.source === "Daily training" && localDay(new Date(a.at)) === day),
-    skills = [...new Set(ALL_EXAM_QUESTIONS.map((q) => q.skill))];
+    skills = [
+      ...new Set([
+        ...OFFICIAL_RW_SKILLS,
+        ...ALL_EXAM_QUESTIONS.map((q) => q.skill),
+        ...(initialFocus ? [initialFocus] : []),
+      ]),
+    ];
+  // Official English skill names ("Inferences") live in the practice bank; load it only then.
+  useEffect(() => {
+    if (focus === "Auto" || ALL_EXAM_QUESTIONS.some((q) => q.skill === focus)) return;
+    let live = true;
+    void import("@/lib/practice-bank").then(({ subjectPracticeBank }) => {
+      if (live)
+        setPracticePool(subjectPracticeBank(isMathSkillName(focus) ? "math" : "rw").questions);
+    });
+    return () => {
+      live = false;
+    };
+  }, [focus]);
   const start = () => {
     setQuestions(mission.questions);
     setRun(true);
@@ -125,7 +148,9 @@ export function TrainingRoom({ embedded = false }: { embedded?: boolean } = {}) 
               <p className="relative mt-5 max-w-lg text-sm leading-8 text-paper/65">
                 {mission.observed
                   ? `Across your recent sessions, ${mission.observed.correct} of ${mission.observed.total} answers in this skill were correct. This drill gives the skill more attention while keeping other patterns fresh.`
-                  : "Begin with a clear grammar foundation. After your first sessions, the focus will adapt to the skills your answers show need more work."}
+                  : focus !== "Auto"
+                    ? `This set practises ${mission.skill}. After a few answers, Preplira will also show how this skill is going.`
+                    : "Begin with a clear grammar foundation. After your first sessions, the focus will adapt to the skills your answers show need more work."}
               </p>
               <div className="relative mt-8 flex flex-wrap items-center gap-4">
                 <button className="lab-button bg-butter text-ink" onClick={start}>

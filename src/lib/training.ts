@@ -198,7 +198,50 @@ function hash(text: string) {
   for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   return h >>> 0;
 }
-export function buildDailyDrill(history: StudyAttempt[], day: string, focus = "Auto", count = 8) {
+/**
+ * The question bank files English questions under broad areas ("Information & Ideas"), while
+ * exams and Progress use the official skill names ("Inferences"). Each official name maps to the
+ * bank questions that practise it.
+ */
+const ask = (q: ExamQuestion) => q.prompt.toLowerCase();
+const FINE_RW_SKILLS: Record<string, (q: ExamQuestion) => boolean> = {
+  Inferences: (q) => q.skill !== "Transitions" && /logically completes the text/.test(ask(q)),
+  "Command of Evidence": (q) =>
+    /support|illustrate|weaken|undermine|quotation|data from|from the (table|graph)/.test(ask(q)),
+  "Central Ideas and Details": (q) =>
+    /main idea|central idea|according to the text|based on the text|best describes/.test(ask(q)),
+  "Text Structure and Purpose": (q) =>
+    /function|overall structure|main purpose|primarily/.test(ask(q)),
+  "Cross-Text Connections": (q) => /text 1/i.test(q.passage) && /text 2/i.test(q.passage),
+  "Words in Context": (q) => q.skill === "Words in Context",
+  Transitions: (q) => q.skill === "Transitions",
+  "Rhetorical Synthesis": (q) => q.skill === "Rhetorical Synthesis",
+  Boundaries: (q) =>
+    /^Standard English/.test(q.skill) &&
+    new Set(q.choices.map((c) => c.replace(/[^A-Za-z ]/g, "").trim())).size === 1,
+  "Form, Structure, and Sense": (q) =>
+    /^Standard English/.test(q.skill) &&
+    new Set(q.choices.map((c) => c.replace(/[^A-Za-z ]/g, "").trim())).size > 1,
+};
+
+/** Official Reading and Writing skill names, as Progress and exams show them. */
+export const OFFICIAL_RW_SKILLS = Object.keys(FINE_RW_SKILLS);
+
+export function questionsForSkill(skill: string, questions: readonly ExamQuestion[]) {
+  const exact = questions.filter((q) => q.skill === skill);
+  if (exact.length) return exact;
+  const fine = FINE_RW_SKILLS[skill];
+  return fine ? questions.filter((q) => q.section === "rw" && fine(q)) : [];
+}
+
+export function buildDailyDrill(
+  history: StudyAttempt[],
+  day: string,
+  focus = "Auto",
+  count = 8,
+  /** The practice bank, for official skill names the exam bank does not use ("Inferences"). */
+  practicePool: readonly ExamQuestion[] = [],
+) {
   const priorities = getSkillPriorities(history),
     skill = focus === "Auto" ? (priorities[0]?.skill ?? "Standard English") : focus;
   const observed = priorities.find((s) => s.skill === skill),
@@ -211,9 +254,15 @@ export function buildDailyDrill(history: StudyAttempt[], day: string, focus = "A
             : "standard"
         : "standard";
   const seen = questionObservations(history),
-    ranked = [...ALL_EXAM_QUESTIONS].sort((a, b) => {
+    fromPractice = ALL_EXAM_QUESTIONS.some((q) => q.skill === skill)
+      ? []
+      : questionsForSkill(skill, practicePool),
+    matches = new Set(
+      fromPractice.length ? fromPractice : questionsForSkill(skill, ALL_EXAM_QUESTIONS),
+    ),
+    ranked = [...fromPractice, ...ALL_EXAM_QUESTIONS].sort((a, b) => {
       const score = (q: ExamQuestion) =>
-        Number(q.skill === skill) * 100 +
+        Number(matches.has(q)) * 100 +
         Number(!seen.has(q.id)) * 30 +
         Number(q.difficulty === preferred) * 10;
       return score(b) - score(a) || hash(`${day}:${a.id}`) - hash(`${day}:${b.id}`);
@@ -222,15 +271,14 @@ export function buildDailyDrill(history: StudyAttempt[], day: string, focus = "A
     focusedCount = Math.ceil(target * 0.75);
   // Names such as "Inferences" come from practice sets and match no exam skill; keep the drill in
   // the subject the student was practising instead of falling back to whatever ranks first.
-  let pool = ranked.filter((q) => q.skill === skill);
+  let pool = ranked.filter((q) => matches.has(q));
   let section: ExamQuestion["section"] | undefined = pool[0]?.section;
   if (!section)
     section = history
       .flatMap((attempt) => attempt.items)
       .find((item) => item.skill === skill && item.examDetail)?.examDetail?.section;
   // A name that is not a Math skill is a Reading and Writing topic ("Inferences", "Boundaries").
-  if (!pool.length && !section)
-    section = isMathSkillName(skill) ? "math" : "rw";
+  if (!pool.length && !section) section = isMathSkillName(skill) ? "math" : "rw";
   if (!pool.length && section) pool = ranked.filter((q) => q.section === section);
   // Rows built from one template share an id prefix (rw-agreement-3, rw-agreement-9).
   const idFamily = (q: ExamQuestion) => q.id.replace(/-\d+$/, "");
@@ -249,7 +297,7 @@ export function buildDailyDrill(history: StudyAttempt[], day: string, focus = "A
   // Different question types first, so one session never shows the same structure twice.
   take(pool, focusedCount, true);
   take(
-    ranked.filter((q) => q.section === (section ?? selected[0]?.section) && q.skill !== skill),
+    ranked.filter((q) => q.section === (section ?? selected[0]?.section) && !matches.has(q)),
     target,
     true,
   );

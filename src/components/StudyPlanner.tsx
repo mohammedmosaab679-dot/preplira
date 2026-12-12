@@ -3,7 +3,7 @@ import { ArrowUpRight, Clock3 } from "lucide-react";
 import { useStudyHistory } from "@/hooks/use-study-history";
 import {
   getSkillPriorities,
-  LESSON_FOR_SKILL,
+  lessonSlugForSkill,
   localDay,
   readLabValue,
   writeLabValue,
@@ -38,7 +38,7 @@ export function StudyPlanner() {
   const focus =
       getSkillPriorities(history).find((s) => s.total >= 3 && (s.correct < s.total || s.unsure > 0))
         ?.skill ?? "Standard English",
-    lesson = LESSON_FOR_SKILL[focus],
+    lesson = lessonSlugForSkill(focus),
     days = Array.from({ length: 7 }, (_, i) => {
       const d = new Date(`${start || "2026-01-01"}T12:00:00`);
       d.setDate(d.getDate() + i);
@@ -90,7 +90,7 @@ export function StudyPlanner() {
             },
             {
               label: `Train ${focus} with a focused set`,
-              to: "/training",
+              to: `/practice?focus=${encodeURIComponent(focus)}`,
               minutes: Math.max(5, Math.ceil(minutes * 0.65)),
               kind: "training",
             },
