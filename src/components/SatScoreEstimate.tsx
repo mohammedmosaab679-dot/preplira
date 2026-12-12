@@ -15,7 +15,7 @@ export function SatScoreEstimate({
       <h2 className="font-display text-xl font-semibold">SAT score estimate</h2>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
         {(["rw", "math"] as const).map((section) => {
-          const { score, questions, topics, tests } = estimate[section];
+          const { score, low, high, questions, topics, tests } = estimate[section];
           return (
             <div key={section} className="rounded-xl border border-line p-3">
               <h3 className="text-sm font-semibold">
@@ -24,6 +24,11 @@ export function SatScoreEstimate({
               <p className="mt-1 text-lg font-semibold text-moss">
                 {score === null ? "More practice needed" : `${score} / 800`}
               </p>
+              {score !== null && (
+                <p className="text-xs font-semibold">
+                  Likely {low}–{high}
+                </p>
+              )}
               <p className="mt-1 text-xs text-muted-foreground">
                 {tests
                   ? `${tests} timed ${tests === 1 ? "section" : "sections"} · ${questions} drill questions`
@@ -38,6 +43,10 @@ export function SatScoreEstimate({
           <div className="rounded-xl border border-line p-3">
             <h3 className="text-sm font-semibold">Estimated total</h3>
             <p className="mt-1 text-lg font-semibold text-moss">{estimate.total} / 1600</p>
+            <p className="text-xs font-semibold">
+              Likely {Math.max(400, estimate.total - estimate.totalMargin)}–
+              {Math.min(1600, estimate.total + estimate.totalMargin)}
+            </p>
           </div>
         )}
       </div>
@@ -45,8 +54,10 @@ export function SatScoreEstimate({
         Preplira estimates readiness from your accuracy and question difficulty. A section needs at
         least {MIN_ESTIMATE_QUESTIONS} different questions, or one timed section, before it shows a
         score. Consistent success on harder questions provides stronger evidence, and completed
-        timed tests carry the most weight. It is a practice estimate, not an official score, and it
-        moves as you answer more, so read it as a trend.
+        timed tests carry the most weight. The range is wide after a few questions and narrows as
+        you practise and finish timed sections; it has not yet been checked against official scores.
+        It is a practice estimate, not an official score, and it moves as you answer more, so read
+        it as a trend.
       </p>
     </section>
   );

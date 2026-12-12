@@ -24,6 +24,19 @@ const drillSources = new Set([
   "Daily training",
 ]);
 
+/**
+ * How far the true section score may sit from the estimate. A timed section counts like the ~50
+ * questions it holds. With 10 drill questions the range is about ±120; after a few timed sections
+ * it settles near ±40. This is a rough guide, not a measured error: it has not yet been checked
+ * against students' official scores.
+ */
+export function estimateMargin(questions: number, tests: number) {
+  const evidence = Math.max(1, questions + tests * 50);
+  return Math.round(Math.min(150, Math.max(40, 380 / Math.sqrt(evidence))) / 10) * 10;
+}
+
+const clampScore = (n: number) => Math.min(800, Math.max(200, n));
+
 export type ScoredQuestion = { question: ExamQuestion; ok: boolean };
 
 function sectionEstimate(
@@ -81,8 +94,13 @@ function sectionEstimate(
     examScore !== null && practiceScore !== null
       ? examScore * 0.85 + practiceScore * 0.15
       : (examScore ?? practiceScore);
+  const rounded = score === null ? null : roundSectionEstimate(score);
+  const margin = estimateMargin(distinct.size, tests);
   return {
-    score: score === null ? null : roundSectionEstimate(score),
+    score: rounded,
+    low: rounded === null ? null : clampScore(rounded - margin),
+    high: rounded === null ? null : clampScore(rounded + margin),
+    margin,
     questions: distinct.size,
     topics: topics.size,
     tests,
@@ -96,5 +114,6 @@ export function estimateSat(history: StudyAttempt[], liveAnswers: readonly Score
     rw,
     math,
     total: rw.score !== null && math.score !== null ? rw.score + math.score : null,
+    totalMargin: Math.round(Math.sqrt(rw.margin ** 2 + math.margin ** 2) / 10) * 10,
   };
 }

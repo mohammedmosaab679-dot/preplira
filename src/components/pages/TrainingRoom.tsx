@@ -9,7 +9,8 @@ import { useStudyHistory } from "@/hooks/use-study-history";
 import { ALL_EXAM_QUESTIONS } from "@/lib/exam-bank";
 import {
   buildDailyDrill,
-  LESSON_FOR_SKILL,
+  isMathSkillName,
+  lessonSlugForSkill,
   localDay,
   readLabValue,
   saveDrill,
@@ -38,7 +39,8 @@ export function TrainingRoom({ embedded = false }: { embedded?: boolean } = {}) 
       () => buildDailyDrill(history, day, focus, count),
       [history, day, focus, count],
     ),
-    lesson = getLesson(LESSON_FOR_SKILL[mission.skill] ?? ""),
+    lesson = getLesson(lessonSlugForSkill(mission.skill) ?? ""),
+    mathFocus = isMathSkillName(mission.skill),
     done = history.some((a) => a.source === "Daily training" && localDay(new Date(a.at)) === day),
     skills = [...new Set(ALL_EXAM_QUESTIONS.map((q) => q.skill))];
   const start = () => {
@@ -200,7 +202,9 @@ export function TrainingRoom({ embedded = false }: { embedded?: boolean } = {}) 
               <h3 className="mt-2 font-display text-xl">See one useful method.</h3>
               <p className="mt-2 text-xs leading-6 text-muted-foreground">
                 {lesson?.summary ??
-                  "Use a graph to find a candidate, then verify it in the original equation."}
+                  (mathFocus
+                    ? "Use a graph to find a candidate, then verify it in the original equation."
+                    : "Find the words in the text that support your choice before you look at the answers.")}
               </p>
               {lesson ? (
                 <Link
@@ -215,10 +219,10 @@ export function TrainingRoom({ embedded = false }: { embedded?: boolean } = {}) 
               ) : (
                 <Link
                   to="/learn"
-                  search={{ view: "math" }}
+                  search={mathFocus ? { view: "math" } : {}}
                   className="mt-3 inline-block text-xs font-semibold text-tomato"
                 >
-                  Try a Desmos strategy →
+                  {mathFocus ? "Try a Desmos strategy →" : "Browse English lessons →"}
                 </Link>
               )}
             </div>

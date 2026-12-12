@@ -230,7 +230,7 @@ export function buildDailyDrill(history: StudyAttempt[], day: string, focus = "A
       .find((item) => item.skill === skill && item.examDetail)?.examDetail?.section;
   // A name that is not a Math skill is a Reading and Writing topic ("Inferences", "Boundaries").
   if (!pool.length && !section)
-    section = /algebra|math|geometry|data|trigonometry/i.test(skill) ? "math" : "rw";
+    section = isMathSkillName(skill) ? "math" : "rw";
   if (!pool.length && section) pool = ranked.filter((q) => q.section === section);
   // Rows built from one template share an id prefix (rw-agreement-3, rw-agreement-9).
   const idFamily = (q: ExamQuestion) => q.id.replace(/-\d+$/, "");
@@ -309,6 +309,41 @@ export const LESSON_FOR_SKILL: Record<string, string> = {
   "Information & Ideas": "main-idea-inference",
   "Rhetorical Synthesis": "rhetorical-synthesis",
 };
+
+/** True for a Math skill name; anything else is a Reading and Writing topic. */
+export const isMathSkillName = (skill: string) =>
+  /algebra|math|geometry|data|trigonometry/i.test(skill);
+
+const LESSON_BY_WORD: [RegExp, string][] = [
+  [/inferen|main idea|central idea|information/i, "main-idea-inference"],
+  [/evidence|quantitative|data|graph|table/i, "command-of-evidence"],
+  [/purpose|structure|craft/i, "text-purpose"],
+  [/cross|paired|two texts/i, "cross-text"],
+  [/word|vocab|context/i, "words-in-context"],
+  [/transition/i, "transitions"],
+  [/synthesis|notes/i, "rhetorical-synthesis"],
+  [/boundar|sentence|semicolon|colon/i, "boundaries"],
+  [/comma|punctuat/i, "commas"],
+  [/agreement|standard english|convention/i, "agreement"],
+  [/verb|tense/i, "verb-forms"],
+  [/modifier/i, "modifiers"],
+  [/pronoun|possessive/i, "pronouns"],
+];
+const MATH_LESSON_BY_WORD: [RegExp, string][] = [
+  [/geometry|trigonometry|circle|triangle|angle/i, "circles"],
+  [/data|percent|statistic|probabilit|ratio|problem.solving/i, "percent-statistics"],
+  [/advanced|nonlinear|quadratic|exponential|function|polynomial/i, "nonlinear-functions"],
+  [/algebra|linear|equation|system/i, "linear-systems"],
+];
+
+/** The lesson for a skill: English skills get an English lesson, Math skills a Math one. */
+export function lessonSlugForSkill(skill: string): string | undefined {
+  if (LESSON_FOR_SKILL[skill]) return LESSON_FOR_SKILL[skill];
+  const rules = isMathSkillName(skill)
+    ? MATH_LESSON_BY_WORD
+    : [...LESSON_BY_WORD, ...MATH_LESSON_BY_WORD];
+  return rules.find(([pattern]) => pattern.test(skill))?.[1];
+}
 
 export function studyStreak(history: StudyAttempt[], now = new Date()) {
   const days = new Set(history.map((a) => localDay(new Date(a.at))));

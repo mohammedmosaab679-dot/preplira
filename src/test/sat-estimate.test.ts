@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { ExamQuestion } from "@/lib/exam-bank";
 import { difficultyAdjustedScore, roundSectionEstimate } from "@/lib/practice-score";
-import { estimateSat, TOPIC_DRILL_SOURCE, type ScoredQuestion } from "@/lib/sat-estimate";
+import {
+  estimateSat,
+  TOPIC_DRILL_SOURCE,
+  type ScoredQuestion,
+  estimateMargin,
+} from "@/lib/sat-estimate";
 import type { StudyAttempt } from "@/lib/study-history";
 
 function sample(
@@ -44,6 +49,20 @@ function history(source: string, evidence: ScoredQuestion[]): StudyAttempt {
 }
 
 describe("SAT readiness estimate", () => {
+  it("shows a likely range that holds the score and narrows with more evidence", () => {
+    const few = estimateSat([history("Daily training", sample("rw", 12, 9, "standard"))]).rw;
+    const many = estimateSat([history("Daily training", sample("rw", 70, 52, "standard"))]).rw;
+    for (const e of [few, many]) {
+      expect(e.low!).toBeLessThanOrEqual(e.score!);
+      expect(e.high!).toBeGreaterThanOrEqual(e.score!);
+      expect(e.low!).toBeGreaterThanOrEqual(200);
+      expect(e.high!).toBeLessThanOrEqual(800);
+    }
+    expect(many.margin).toBeLessThan(few.margin);
+    expect(estimateMargin(10, 0)).toBe(120);
+    expect(estimateMargin(0, 3)).toBe(40);
+  });
+
   it("counts daily training answers, the main practice route", () => {
     const daily = history("Daily training", sample("rw", 12, 9, "standard"));
     expect(estimateSat([daily]).rw.questions).toBe(12);

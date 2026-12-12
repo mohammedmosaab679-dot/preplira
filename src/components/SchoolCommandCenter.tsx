@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Download, Upload, Users } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { ALL_EXAM_QUESTIONS } from "@/lib/exam-bank";
-import { LESSON_FOR_SKILL } from "@/lib/training";
+import { lessonSlugForSkill } from "@/lib/training";
 import {
   parseCohortCSV,
   practiceOutlook,
@@ -145,8 +145,8 @@ export function SchoolCommandCenter() {
                   <div>
                     <strong className="text-sm">{s.name}</strong>
                     <div className="mt-2 flex flex-wrap gap-4 text-xs font-semibold text-tomato">
-                      {LESSON_FOR_SKILL[s.name] && (
-                        <Link to="/lesson/$slug" params={{ slug: LESSON_FOR_SKILL[s.name]! }}>
+                      {lessonSlugForSkill(s.name) && (
+                        <Link to="/lesson/$slug" params={{ slug: lessonSlugForSkill(s.name)! }}>
                           Teach the method →
                         </Link>
                       )}
