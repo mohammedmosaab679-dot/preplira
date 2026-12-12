@@ -7,6 +7,7 @@ import {
   type ExamState,
 } from "./exam-engine";
 import type { ExamQuestion } from "./exam-bank";
+import { EXTREME_DATA_FAMILIES, extremeDataQuestion } from "./extreme-data";
 import { mathShapeKey } from "./math-shapes";
 import {
   APPROVED_MATH_FAMILIES,
@@ -23,10 +24,10 @@ export type DrillLevel = "hard" | "extreme";
  * rather than a 200–800 score.
  *
  * "hard" is a real hard Module 2 (650+). "extreme" (750+) takes the most demanding question of each
- * skill from several tests. In Math it keeps the real skill mix and places; in Reading and Writing
- * it keeps one question from each of the three easiest skills (punctuation, sentence form,
- * transitions) and gives the rest of those places to reasoning questions. Both are built here, so
- * exams and their locks are untouched.
+ * skill from several tests, with College Board's mix: in Math the real shares of each domain, with
+ * data questions built from Codex-approved families that have tables and graphs; in Reading and
+ * Writing the real shares of Craft and Structure, Information and Ideas, Standard English
+ * Conventions and Expression of Ideas. Both are built here, so exams and their locks are untouched.
  */
 
 /** Most other tests a swap may read. Reading tests are cheap to build, Math ones are not. */
@@ -88,7 +89,27 @@ const RW_ORDER = [
   "Transitions",
   "Rhetorical Synthesis",
 ];
+/** Reading and Writing places in the extreme module, like a real hard Module 2 (27 questions). */
+const RW_PLAN: Record<string, number> = {
+  "Words in Context": 4,
+  "Text Structure and Purpose": 2,
+  "Cross-Text Connections": 2,
+  "Central Ideas and Details": 2,
+  "Command of Evidence": 4,
+  Inferences: 2,
+  Boundaries: 3,
+  "Form, Structure, and Sense": 3,
+  Transitions: 2,
+  "Rhetorical Synthesis": 3,
+};
 const RW_EASY = ["Boundaries", "Form, Structure, and Sense", "Transitions"];
+
+/** Question types College Board almost never uses; left out of the extreme Math module. */
+const EXTREME_AVOID = new Set([
+  "satfam~v18-five-integers-greatest",
+  "satfam~v11-factorable-count",
+  "satfam~multi-rebound-distance",
+]);
 const RW_REASONING = [
   "Inferences",
   "Command of Evidence",
@@ -103,7 +124,7 @@ const words = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
 /** "where k is a constant" style questions; "a constant rate" does not count. */
 export function usesConstantParameter(q: Pick<ExamQuestion, "prompt" | "passage">) {
-  return /\bwhere\b[^.?!\n]*\bconstants?\b|\b(?:is|are)\s+(?:an?\s+)?(?:[a-z]+\s+){0,2}constants?\b/i.test(
+  return /\bwhere\b[^.?!\n]*\bconstants?\b|\b(?:is|are)\s+(?:an?\s+)?(?:[a-z]+\s+){0,2}constants?\b|\bconstants?\s+[a-z]\b/i.test(
     `${q.prompt} ${q.passage}`,
   );
 }
@@ -150,7 +171,9 @@ export function createModuleTwoDrill(
   const { constants } = LEVELS[level];
   const papers = LEVELS[level].papers[section];
   const skip = (q: ExamQuestion) =>
-    FLAWED_FOR_DRILLS.has(pickId(q)) || (level === "extreme" && TOO_EASY.has(pickId(q)));
+    FLAWED_FOR_DRILLS.has(pickId(q)) ||
+    (level === "extreme" &&
+      ((TOO_EASY.has(pickId(q)) && !approved(q)) || EXTREME_AVOID.has(questionFamily(pickId(q)))));
 
   // The same skills, from other tests' hard Module 2: for variety, or to take the hardest. More
   // tests are read only when a swap needs them.
@@ -169,7 +192,10 @@ export function createModuleTwoDrill(
   const used = new Set<string>();
   const tasks = new Set<string>();
   let constantCount = 0;
+  let replaceCount = 0;
+  const replaces = (q: ExamQuestion) => /\breplace[ds]?\b/i.test(q.prompt);
   const take = (q: ExamQuestion) => {
+    if (replaces(q)) replaceCount++;
     chosen.push(q);
     used.add(pickId(q));
     tasks.add(sameTask(section, q));
@@ -177,7 +203,8 @@ export function createModuleTwoDrill(
   };
   const fits = (q: ExamQuestion, skill: string, difficulty: string) =>
     q.skill === skill &&
-    q.difficulty === difficulty &&
+    (q.difficulty === difficulty || (level === "extreme" && approved(q))) &&
+    (level !== "extreme" || !replaces(q) || replaceCount < 1) &&
     !skip(q) &&
     !used.has(pickId(q)) &&
     !tasks.has(sameTask(section, q)) &&
@@ -202,26 +229,28 @@ export function createModuleTwoDrill(
   };
 
   if (level === "extreme") {
-    // Reading and Writing: one question from each easy skill, the freed places go to reasoning.
     let skills = questions.map((q) => q.skill);
-    if (section === "rw") {
-      const keep = RW_EASY.filter((skill) => skills.includes(skill));
-      const freed = skills.filter((skill) => RW_EASY.includes(skill)).length - keep.length;
-      skills = [
-        ...skills.filter((skill) => !RW_EASY.includes(skill)),
-        ...keep,
-        ...Array.from({ length: freed }, (_, i) => RW_REASONING[i % RW_REASONING.length]!),
-      ];
-    }
+    if (section === "rw")
+      skills = Object.entries(RW_PLAN).flatMap(([skill, count]) => Array(count).fill(skill));
+    const dataFamilies = [...EXTREME_DATA_FAMILIES].sort(
+      (x, y) => shuffle({ id: x } as ExamQuestion) - shuffle({ id: y } as ExamQuestion),
+    );
+    let nextData = 0;
     skills.forEach((skill, index) => {
-      const best =
-        hardest(skill) ??
-        (section === "rw" ? RW_REASONING.map(hardest).find(Boolean) : undefined) ??
-        questions[index]!;
-      take(best);
+      let pick: ExamQuestion | undefined;
+      if (section === "math" && skill === "Problem-Solving and Data Analysis") {
+        while (!pick && nextData < dataFamilies.length) {
+          const family = dataFamilies[nextData++]!;
+          const candidate = extremeDataQuestion(family, number * 131 + index * 17 + nextData);
+          if (candidate && !tasks.has(sameTask(section, candidate))) pick = candidate;
+        }
+      }
+      pick ??= hardest(skill);
+      pick ??= section === "rw" ? RW_REASONING.map(hardest).find(Boolean) : undefined;
+      take(pick ?? questions[index]!);
     });
     if (section === "rw")
-      chosen.sort((a, b) => RW_ORDER.indexOf(a.skill) - RW_ORDER.indexOf(b.skill));
+      chosen.sort((x, y) => RW_ORDER.indexOf(x.skill) - RW_ORDER.indexOf(y.skill));
   } else {
     for (const original of questions) {
       // Keep the real question, unless it is flawed or one of too many "constant" questions: then
