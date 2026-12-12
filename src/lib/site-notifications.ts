@@ -33,7 +33,7 @@ const updates: SiteNotification[] = [
   {
     id: "news-review-fixes",
     title: "Clearer practice and progress",
-    body: "Fixed broken practice sentences, fuller grammar explanations, one main button on each page, your score estimate on Progress, and easier reading on phones and in both themes.",
+    body: "Fixed broken practice sentences, stronger answer choices in practice and exams, fuller grammar explanations, one main button on each page, your score estimate on Progress, and easier reading on phones and in both themes.",
     kind: "New",
     to: "/dashboard",
   },
