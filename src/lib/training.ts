@@ -234,6 +234,29 @@ export function questionsForSkill(skill: string, questions: readonly ExamQuestio
   return fine ? questions.filter((q) => q.section === "rw" && fine(q)) : [];
 }
 
+const words = (text: string) => text.toLowerCase().match(/[a-z]+/g) ?? [];
+
+/**
+ * The reasoning a Reading and Writing question asks for, without its topic: the prompt plus the
+ * words of the correct answer that do not come from the passage. Generated questions that swap
+ * flocks for storm drains still ask for "the difference was not limited to a single week".
+ */
+export function reasoningKey(q: ExamQuestion): string | undefined {
+  if (q.section !== "rw") return undefined;
+  const passage = new Set(words(q.passage));
+  const own = words(q.choices[Number(q.answer)] ?? "").filter(
+    (w) => w.length > 3 && !passage.has(w),
+  );
+  if (own.length < 3) return undefined;
+  return `${words(q.prompt).join(" ")}|${[...new Set(own)].sort().join(" ")}`;
+}
+
+/** A long correct answer written word for word into many generated questions. */
+const sameAnswerText = (q: ExamQuestion) => {
+  const answer = words(q.choices[Number(q.answer)] ?? "");
+  return q.section === "rw" && answer.length >= 5 ? answer.join(" ") : undefined;
+};
+
 export function buildDailyDrill(
   history: StudyAttempt[],
   day: string,
@@ -285,6 +308,8 @@ export function buildDailyDrill(
   const similar = (a: ExamQuestion, b: ExamQuestion) =>
     practiceQuestionsAreSimilar(a, b) ||
     idFamily(a) === idFamily(b) ||
+    (reasoningKey(a) !== undefined && reasoningKey(a) === reasoningKey(b)) ||
+    (sameAnswerText(a) !== undefined && sameAnswerText(a) === sameAnswerText(b)) ||
     (a.section === "math" && b.section === "math" && mathShapeKey(a) === mathShapeKey(b));
   const selected: ExamQuestion[] = [];
   const fresh = (q: ExamQuestion) => !selected.some((item) => item.id === q.id || similar(item, q));

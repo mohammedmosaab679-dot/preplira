@@ -52,3 +52,22 @@ describe("literary inference explanations", { timeout: 300000 }, () => {
     expect(before).toEqual([]);
   });
 });
+
+describe("one reasoning template per session", { timeout: 900000 }, () => {
+  it("never repeats a generated template, even with a new topic and numbers", () => {
+    const pool = subjectPracticeBank("rw").questions;
+    for (const focus of ["Auto", ...OFFICIAL_RW_SKILLS])
+      for (let d = 1; d <= 10; d++)
+        for (const count of [5, 8, 12]) {
+          const day = `2026-12-${String(d).padStart(2, "0")}`;
+          const qs = buildDailyDrill([], day, focus, count, focus === "Auto" ? [] : pool).questions;
+          expect(qs, `${focus} ${day}`).toHaveLength(count);
+          const answers = qs
+            .map((q) => (q.choices[Number(q.answer)] ?? "").toLowerCase().replace(/\d+/g, "#"))
+            .filter((a) => a.split(" ").length >= 4);
+          expect(new Set(answers).size, `${focus} ${day} ${count}`).toBe(answers.length);
+          const weekly = qs.filter((q) => /not limited to a single week/.test(q.choices.join(" ")));
+          expect(weekly.length, `${focus} ${day}`).toBeLessThanOrEqual(1);
+        }
+  });
+});
