@@ -63,3 +63,16 @@ describe("practice explanations", () => {
     }
   });
 });
+
+describe("practice distractors and evidence", () => {
+  it("replaces the defensible tasting-menu distractor in practice only", async () => {
+    const { practiceWording } = await import("@/lib/practice-wording");
+    const { ALL_EXAM_QUESTIONS } = await import("@/lib/exam-bank");
+    const row = ALL_EXAM_QUESTIONS.find((q) => q.id === "rw-q-f195dfce")!;
+    const fixed = practiceWording(row);
+    expect(row.choices[0]).toContain("with its slow-roasted moles");
+    expect(fixed.choices[0]).not.toContain("with its");
+    expect(fixed.choices[1]).toBe(row.choices[1]);
+    expect(fixed.answer).toBe(row.answer);
+  });
+});

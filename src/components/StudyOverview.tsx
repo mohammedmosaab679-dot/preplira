@@ -16,7 +16,9 @@ export function StudyOverview() {
       setMinutes(goal.minutes ?? 15);
     } catch {}
   }, []);
-  const weak = summary.skills.find((skill) => skill.correct < skill.total),
+  // A skill is only called weak after at least three answers, so one miss is not a verdict.
+  const weak = summary.skills.find((skill) => skill.total >= 3 && skill.correct < skill.total),
+    started = history.length > 0,
     dayCount = new Set(history.map((a) => a.at.slice(0, 10))).size;
   const days = date
     ? Math.max(0, Math.ceil((new Date(`${date}T00:00:00`).getTime() - Date.now()) / 86400000))
@@ -30,12 +32,16 @@ export function StudyOverview() {
           <h2 className="relative mt-3 max-w-lg font-display text-3xl leading-tight">
             {weak
               ? `Make ${weak.skill.toLowerCase()} your next breakthrough.`
-              : "Start small. Build something lasting."}
+              : started
+                ? "Keep going. A few more answers will show where to focus."
+                : "Start small. Build something lasting."}
           </h2>
           <p className="relative mt-3 max-w-lg text-sm leading-7 text-paper/60">
             {weak
               ? `You answered ${weak.correct} of ${weak.total} ${weak.skill.toLowerCase()} questions correctly. Start with a focused drill, then review the answers you missed.`
-              : "Start a short guided session. Mark when you are guessing, then use your results to choose the next useful skill."}
+              : started
+                ? "We need at least three answers in a skill before calling it a weak spot. Another short session will make the picture clearer."
+                : "Start a short guided session. Mark when you are guessing, then use your results to choose the next useful skill."}
           </p>
           <div className="relative mt-6 flex flex-wrap items-center gap-4">
             {weak ? (
@@ -51,7 +57,7 @@ export function StudyOverview() {
                 to="/training"
                 className="inline-flex items-center gap-2 rounded-full bg-butter px-5 py-3 text-sm font-semibold text-ink"
               >
-                Start my first training
+                {started ? "Start my daily training" : "Start my first training"}
                 <ArrowUpRight size={16} />
               </Link>
             )}

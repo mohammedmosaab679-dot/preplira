@@ -36,8 +36,8 @@ export function StudyPlanner() {
     );
   }, []);
   const focus =
-      getSkillPriorities(history).find((s) => s.correct < s.total || s.unsure > 0)?.skill ??
-      "Standard English",
+      getSkillPriorities(history).find((s) => s.total >= 3 && (s.correct < s.total || s.unsure > 0))
+        ?.skill ?? "Standard English",
     lesson = LESSON_FOR_SKILL[focus],
     days = Array.from({ length: 7 }, (_, i) => {
       const d = new Date(`${start || "2026-01-01"}T12:00:00`);

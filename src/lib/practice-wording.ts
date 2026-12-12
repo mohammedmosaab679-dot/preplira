@@ -77,7 +77,18 @@ export function practiceWording(question: ExamQuestion): ExamQuestion {
   return result;
 }
 
+/** Distractors that a careful student could defend are replaced by ones with a clear error (practice only). */
+const DISTRACTOR_FIXES: Record<string, { choice: number; text: string }> = {
+  // "and Oaxaca, Mexico, with its slow-roasted moles." was a defensible second answer.
+  "rw-q-f195dfce": { choice: 0, text: "and Oaxaca, Mexico, are the slow-roasted moles." },
+};
+
 function reword(question: ExamQuestion): ExamQuestion {
+  const fix = DISTRACTOR_FIXES[question.id];
+  if (fix) {
+    const choices = question.choices.map((choice, i) => (i === fix.choice ? fix.text : choice));
+    return { ...question, choices };
+  }
   const index = /^rw-agreement-(\d+)$/.exec(question.id)?.[1];
   const ending = index === undefined ? undefined : AGREEMENT_ENDINGS[Number(index)];
   if (!ending) return question;
