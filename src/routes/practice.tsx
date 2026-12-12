@@ -1,7 +1,6 @@
 import { pageMeta } from "@/lib/seo";
 import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { PageShell } from "@/components/PageShell";
-import { HubTabs } from "@/components/HubTabs";
 import { TrainingRoom } from "@/components/pages/TrainingRoom";
 import { QuestionBank } from "@/components/pages/QuestionBank";
 import type { ExamSection } from "@/lib/exam-bank";
@@ -36,15 +35,6 @@ function PracticePage() {
       title="Your practice, in one place."
       intro="Let your recent answers guide today’s session, or choose the questions yourself. Every attempt feeds your progress and revision."
     >
-      <HubTabs
-        to="/practice"
-        active={view}
-        label="Practice options"
-        items={[
-          { value: "daily", label: "Daily training" },
-          { value: "bank", label: "Question bank" },
-        ]}
-      />
       {view === "bank" ? (
         <QuestionBank
           key="bank"

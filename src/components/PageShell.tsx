@@ -1,8 +1,14 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { SiteHeader } from "@/components/LabNavigation";
-import { PRIMARY_NAV_ITEMS, competitiveDestination, navigationSection } from "@/lib/navigation";
+import {
+  PRIMARY_NAV_ITEMS,
+  competitiveDestination,
+  navigationSection,
+  topNavItem,
+} from "@/lib/navigation";
 import { PolicyLinks } from "./PolicyLinks";
+import { PracticeTabs } from "./PracticeTabs";
 export function PageShell({
   title,
   intro,
@@ -20,6 +26,9 @@ export function PageShell({
   const parent = competitive
     ? { to: "/competitive" as const, label: "Competitive" }
     : PRIMARY_NAV_ITEMS.find((item) => item.to === navigationSection(pathname));
+  const practiceTabs =
+    ["/practice", "/english", "/math", "/vocab"].includes(pathname.replace(/\/$/, "")) &&
+    topNavItem(pathname) === "practice";
   if (embedded) return <div className="lab-embedded-tool">{children}</div>;
   return (
     <div className="min-h-screen bg-paper font-body text-ink">
@@ -45,6 +54,7 @@ export function PageShell({
               </p>
             )}
           </div>
+          {practiceTabs && <PracticeTabs />}
           <div className="animate-rise [animation-delay:80ms]">{children}</div>
         </div>
       </main>
