@@ -44,6 +44,12 @@ function history(source: string, evidence: ScoredQuestion[]): StudyAttempt {
 }
 
 describe("SAT readiness estimate", () => {
+  it("counts daily training answers, the main practice route", () => {
+    const daily = history("Daily training", sample("rw", 12, 9, "standard"));
+    expect(estimateSat([daily]).rw.questions).toBe(12);
+    expect(estimateSat([daily]).rw.score).not.toBeNull();
+  });
+
   it("stays between 200 and 800 and never drops when more answers are right", () => {
     for (const section of ["rw", "math"] as const) {
       for (const level of ["foundation", "standard", "advanced"] as const) {

@@ -2,32 +2,36 @@
 
 Goal from the owner: every rating at 4 or above. Source: the AI reviewer's scores and notes.
 
-## Done and published
+## Done (published up to f8e94c9)
 - Daily practice stays in the right subject, no repeated structure in one session, one question per template.
 - Agreement questions: complete sentences and full explanations (practice only; exams keep old wording).
 - Study plan sends English topics to Learn, Math topics to Math lessons.
-- Phone header no longer scrolls sideways below 360px (signed-out checked).
+- Weak skill needs 3 answers; no "first session" wording after practice; light muted text darker.
+- Home and Progress lead with "Continue your next session"; dashboard extras under "More tools".
 
-## Batch 1: content (question quality, difficulty)
-- Tasting-menu distractor replaced in practice (done, unpublished).
-- Review every active English template for complete sentences and one defensible answer.
-- Check Math answers, units, diagrams, domain restrictions on a fresh sample.
-- Harder English distractors and multistep hard Math: Codex owns labels, so hand over by brief.
+## Done, not yet published
+- Content: all 3,577 English fill-in sentences read; 175 generated punctuation questions repeated the word
+  after the blank ("Measuring measuring") and are fixed in practice. Review, Mistakes and Smart Redo now
+  show the fixed wording too.
+- Difficulty: Codex strengthened wrong answers on 27 hard English practice questions (practice only).
+- Hubs: English and Math lead with Practice; extras under "More ways to study". Learn cards trimmed.
+- Readability: every page checked for text contrast in both themes; fixed tomato text in light theme,
+  yellow text and buttons on cream cards in dark theme, tomato buttons, faint numbers. Tiny 9–10px text
+  raised to 11px.
+- Mobile: theme and search move into the menu below 420px; checked signed-in header (credits + streak)
+  and 12 pages at 320, 360, 390 and 430px with no sideways scroll.
+- Score estimate on Progress: says it needs 10 different questions or one timed section, and that it is
+  a practice estimate. Daily training now counts toward it. Tests: stays 200–800, never drops when more
+  answers are right, harder correct answers score higher.
+- Journeys checked in the preview (signed out): daily practice saves and shows on Progress with a
+  recommendation; exam starts, answer survives reload, Resume keeps the question and time.
 
-## Batch 2: experience
-- Complexity (owner asked to add this; first part done, unpublished: dashboard "More tools" fold, "Continue your next session" button on home and Progress, one-line description under Practice tabs). English and Math hubs now lead with Practice, with lessons, exam shelf and extras folded under "More ways to study" (done, unpublished). Learn page not yet trimmed.
-  - Home and Progress: one dominant action, "Continue your next session", with one sentence why.
-  - Dashboard: move classrooms, competitions, rewards under "More"; keep plan, revision, progress.
-  - Hubs: one primary action each; lessons, AI tools, exams and question bank not competing on one page.
-  - Make Daily practice vs Question bank vs subject hubs distinct in one line each.
-- Mobile: check signed-in header at 320, 360, 390, 430 and long passages; test on a real phone.
-- Readability: light-theme muted text raised to 70% (done, unpublished, contrast 5.97:1); check tiny text (95 uses of 9-11px).
-- Progress: a skill is weak only after 3 answers (done, unpublished); drop "first session" wording after sessions exist (done, unpublished).
-
-## Batch 3: measurement
-- Score estimate: now on the Progress page with a "practice estimate, read as a trend" note (done, unpublished); still to do: say what evidence it needs, show uncertainty, label as practice estimate.
-- Validate difficulty labels and estimate against completed timed tests.
-- Retest full journeys: login, practice, feedback, saved progress; exam, resume, results; recommendation to right page.
+## Left for the owner / later
+- Real phone check and signed-in journeys with the tester account (reviewer's job).
+- Exam versions of the fixed questions need a new realism version (v24); Codex listed the candidates in
+  reports/codex-practice-difficulty-report.md. Three hard Math items there are too short for "Hard".
+- Calibrating the score estimate against real timed tests needs real student results.
+- Light-theme tomato buttons are 4.4:1 (just under 4.5); brand colour kept.
 
 ## Rules
 Keep colours, fonts and decoration. No new features; simplify. Publish only when the owner says so.

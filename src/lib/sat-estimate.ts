@@ -21,6 +21,7 @@ const drillSources = new Set([
   TOPIC_DRILL_SOURCE,
   "Custom question-bank drill",
   "Question Bank practice",
+  "Daily training",
 ]);
 
 export type ScoredQuestion = { question: ExamQuestion; ok: boolean };
