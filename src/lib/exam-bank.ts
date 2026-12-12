@@ -195,7 +195,7 @@ const subjects: [string, string, string, string][] = [
   ["The sound of distant train whistles", "echoes", "echo", "Sound is singular."],
   ["An analysis of three historical maps", "reveals", "reveal", "Analysis is singular."],
   ["The collection of ceramic bowls", "dates", "date", "Collection is singular."],
-  ["The impact of new recycling programs", "depends", "depend", "Impact is singular."],
+  ["The result of the recent soil tests", "appears", "appear", "Result is singular."],
 ];
 subjects.forEach(([subject, correct, wrong, why], i) => {
   const uses = [

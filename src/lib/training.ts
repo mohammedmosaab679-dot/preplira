@@ -1,5 +1,7 @@
 import { ALL_EXAM_QUESTIONS, cleanNumericAnswer, isCorrect, type ExamQuestion } from "./exam-bank";
 import { getPracticeQuestion } from "./practice-bank";
+import { mathShapeKey } from "./math-shapes";
+import { practiceQuestionsAreSimilar } from "./practice-variety";
 import { recordAttempt, type StudyAttempt, type StudyItem } from "./study-history";
 import { questionKey } from "./question-bank";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
@@ -212,24 +214,39 @@ export function buildDailyDrill(history: StudyAttempt[], day: string, focus = "A
     });
   const target = Math.min(count, ranked.length),
     focusedCount = Math.ceil(target * 0.75);
-  const pool = ranked.filter((q) => q.skill === skill),
-    families = new Set<string>(),
-    focused: ExamQuestion[] = [];
-  for (const q of pool) {
-    const family = q.id.replace(/-\d+$/, "");
-    if (!families.has(family) && focused.length < focusedCount) {
-      focused.push(q);
-      families.add(family);
+  // Names such as "Inferences" come from practice sets and match no exam skill; keep the drill in
+  // the subject the student was practising instead of falling back to whatever ranks first.
+  let pool = ranked.filter((q) => q.skill === skill);
+  let section: ExamQuestion["section"] | undefined = pool[0]?.section;
+  if (!section)
+    section = history
+      .flatMap((attempt) => attempt.items)
+      .find((item) => item.skill === skill && item.examDetail)?.examDetail?.section;
+  // A name that is not a Math skill is a Reading and Writing topic ("Inferences", "Boundaries").
+  if (!pool.length && !section)
+    section = /algebra|math|geometry|data|trigonometry/i.test(skill) ? "math" : "rw";
+  if (!pool.length && section) pool = ranked.filter((q) => q.section === section);
+  const similar = (a: ExamQuestion, b: ExamQuestion) =>
+    practiceQuestionsAreSimilar(a, b) ||
+    (a.section === "math" && b.section === "math" && mathShapeKey(a) === mathShapeKey(b));
+  const selected: ExamQuestion[] = [];
+  const fresh = (q: ExamQuestion) => !selected.some((item) => item.id === q.id || similar(item, q));
+  const take = (list: readonly ExamQuestion[], limit: number, distinct: boolean) => {
+    for (const q of list) {
+      if (selected.length >= limit) break;
+      if (distinct ? fresh(q) : !selected.some((item) => item.id === q.id)) selected.push(q);
     }
-  }
-  for (const q of pool)
-    if (focused.length < focusedCount && !focused.some((item) => item.id === q.id)) focused.push(q);
-  const mixed = ranked
-    .filter((q) => q.section === focused[0]?.section && q.skill !== skill)
-    .slice(0, target - focused.length);
-  const selected = [...focused, ...mixed];
-  for (const q of ranked)
-    if (selected.length < target && !selected.some((item) => item.id === q.id)) selected.push(q);
+  };
+  // Different question types first, so one session never shows the same structure twice.
+  take(pool, focusedCount, true);
+  take(
+    ranked.filter((q) => q.section === (section ?? selected[0]?.section) && q.skill !== skill),
+    target,
+    true,
+  );
+  take(ranked, target, true);
+  take(pool, target, false);
+  take(ranked, target, false);
   return { skill, preferred, questions: selected, observed };
 }
 export function saveDrill(

@@ -16,7 +16,7 @@ export function StudyOverview() {
       setMinutes(goal.minutes ?? 15);
     } catch {}
   }, []);
-  const weak = summary.skills[0],
+  const weak = summary.skills.find((skill) => skill.correct < skill.total),
     dayCount = new Set(history.map((a) => a.at.slice(0, 10))).size;
   const days = date
     ? Math.max(0, Math.ceil((new Date(`${date}T00:00:00`).getTime() - Date.now()) / 86400000))

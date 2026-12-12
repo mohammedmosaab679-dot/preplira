@@ -109,7 +109,7 @@ export function LessonView({ slug }: { slug: string }) {
               ))}
             </ol>
             <div className="mt-8 overflow-x-auto rounded-xl border border-line">
-              <table className="w-full min-w-96 text-left text-sm">
+              <table className="w-full text-left text-sm">
                 <caption className="border-b border-line bg-butter/15 p-4 text-left font-semibold">
                   Quick reference
                 </caption>

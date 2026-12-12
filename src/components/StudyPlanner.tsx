@@ -9,6 +9,15 @@ import {
   writeLabValue,
 } from "@/lib/training";
 
+const MATH_SKILLS = new Set([
+  "Algebra",
+  "Advanced Math",
+  "Problem-Solving and Data Analysis",
+  "Problem Solving & Data Analysis",
+  "Geometry and Trigonometry",
+  "Geometry & Trigonometry",
+]);
+
 export function StudyPlanner() {
   const history = useStudyHistory(),
     [start, setStart] = useState(""),
@@ -26,7 +35,9 @@ export function StudyPlanner() {
       Array.isArray(completed) ? completed.filter((v): v is string => typeof v === "string") : [],
     );
   }, []);
-  const focus = getSkillPriorities(history)[0]?.skill ?? "Standard English",
+  const focus =
+      getSkillPriorities(history).find((s) => s.correct < s.total || s.unsure > 0)?.skill ??
+      "Standard English",
     lesson = LESSON_FOR_SKILL[focus],
     days = Array.from({ length: 7 }, (_, i) => {
       const d = new Date(`${start || "2026-01-01"}T12:00:00`);
@@ -70,7 +81,9 @@ export function StudyPlanner() {
                 offset % 3 === 0 && lesson
                   ? `/lesson/${lesson}`
                   : offset % 3 === 0
-                    ? "/math-lab"
+                    ? MATH_SKILLS.has(focus)
+                      ? "/math-lab"
+                      : "/learn"
                     : "/revision",
               minutes: Math.max(3, Math.floor(minutes * 0.35)),
               kind: offset % 3 === 0 ? "lesson" : "revision",
