@@ -30,7 +30,7 @@ export type DrillLevel = "hard" | "extreme";
  */
 
 /** Most other tests a swap may read. Reading tests are cheap to build, Math ones are not. */
-const MOST_PAPERS = { hard: { rw: 14, math: 14 }, extreme: { rw: 40, math: 7 } } as const;
+const MOST_PAPERS = { hard: { rw: 14, math: 14 }, extreme: { rw: 40, math: 16 } } as const;
 
 /** Codex judged this question truly 750+ (see extreme-approved.ts). */
 const approved = (q: ExamQuestion) => {
