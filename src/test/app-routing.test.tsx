@@ -164,7 +164,7 @@ describe("App routing", () => {
     ).not.toBeInTheDocument();
     expect(
       within(screen.getByRole("navigation", { name: "Primary" })).getAllByRole("button"),
-    ).toHaveLength(4);
+    ).toHaveLength(2);
   });
   it("explains all four graphing strategies and resets independent practice between them", async () => {
     await renderAt("/learn?view=math");
@@ -226,53 +226,32 @@ describe("App routing", () => {
       cleanup();
     }
   });
-  it("groups study destinations under Prep and routes directly to competitive modes", async () => {
-    const { router } = await renderAt("/home");
+  it("keeps the top bar to Practice, Exams, Learn, Progress and More", async () => {
+    await renderAt("/home");
     const primary = within(screen.getByRole("navigation", { name: "Primary" }));
-    const prep = primary.getByRole("button", { name: "Prep" });
-    const competitiveButton = primary.getByRole("button", { name: "Competitive" });
-    const pro = primary.getByRole("link", { name: "Pro" });
-    expect(competitiveButton.nextElementSibling).toBe(pro);
-    expect(pro).toHaveAttribute("href", "/pro");
-    fireEvent.keyDown(prep, { key: "Enter" });
-    const prepMenu = within(await screen.findByRole("menu"));
-    expect(prepMenu.queryByRole("menuitem", { name: "AI Question Assistant" })).toBeNull();
-    for (const label of ["English", "Math", "Vocab", "Question Bank"]) {
-      expect(prepMenu.getByRole("menuitem", { name: new RegExp(`^${label}`) })).toBeVisible();
+    for (const [name, href] of [
+      ["Exams", "/mock-exam"],
+      ["Learn", "/learn"],
+      ["Progress", "/dashboard"],
+    ]) {
+      expect(primary.getByRole("link", { name: name! })).toHaveAttribute("href", href!);
+    }
+    fireEvent.keyDown(primary.getByRole("button", { name: "Practice" }), { key: "Enter" });
+    const practice = within(await screen.findByRole("menu"));
+    for (const label of ["Daily practice", "English", "Math", "Vocab", "Question bank"]) {
+      expect(practice.getByRole("menuitem", { name: label })).toBeVisible();
     }
     fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
-    fireEvent.keyDown(primary.getByRole("button", { name: "Exam Center" }), { key: "Enter" });
-    const exams = within(await screen.findByRole("menu"));
-    for (const label of ["Exam Center", "Hard Module 2", "PDF to exam", "Practice exams"]) {
-      expect(exams.getByRole("menuitem", { name: new RegExp(`^${label}`) })).toBeVisible();
-    }
-    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
-    fireEvent.keyDown(primary.getByRole("button", { name: "AI Tools" }), { key: "Enter" });
-    const ai = within(await screen.findByRole("menu"));
-    for (const label of ["AI Chatbot", "Score Boost"]) {
-      expect(ai.getByRole("menuitem", { name: new RegExp(`^${label}`) })).toBeVisible();
-    }
-    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
-    fireEvent.keyDown(primary.getByRole("button", { name: "Competitive" }), { key: "Enter" });
-    const competitive = within(await screen.findByRole("menu"));
-    expect(competitive.getByRole("menuitem", { name: /^Tournaments/ })).toHaveAttribute(
+    fireEvent.keyDown(primary.getByRole("button", { name: "More" }), { key: "Enter" });
+    const more = within(await screen.findByRole("menu"));
+    expect(more.getByRole("menuitem", { name: "Competitive" })).toHaveAttribute(
       "href",
-      "/tournaments",
+      "/competitive",
     );
-    expect(competitive.getByRole("menuitem", { name: /^Credit Store/ })).toHaveAttribute(
-      "href",
-      "/credit-store",
-    );
-    fireEvent.click(competitive.getByRole("menuitem", { name: /^Full-length Face-off/ }));
-    expect(
-      await screen.findByRole("heading", { level: 1, name: "Full-length Face-off" }),
-    ).toBeVisible();
-    expect(router.state.location.search).toMatchObject({ mode: "full" });
-    const sidebar = within(screen.getByRole("navigation", { name: "Site sections" }));
-    expect(sidebar.getByRole("link", { name: /^Full-length Face-off/ })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    for (const label of ["AI Chatbot", "Score Boost", "Pro membership"]) {
+      expect(more.getByRole("menuitem", { name: new RegExp(`^${label}`) })).toBeVisible();
+    }
+    expect(screen.queryByRole("navigation", { name: "Site sections" })).toBeNull();
   });
   it("opens the student-only Question Assistant from AI Tools", async () => {
     vi.spyOn(auth, "useAuth").mockReturnValue({
@@ -288,10 +267,10 @@ describe("App routing", () => {
       roleLoading: false,
     });
     const { router } = await renderAt("/home");
-    const prep = within(screen.getByRole("navigation", { name: "Primary" })).getByRole("button", {
-      name: "AI Tools",
+    const more = within(screen.getByRole("navigation", { name: "Primary" })).getByRole("button", {
+      name: "More",
     });
-    fireEvent.keyDown(prep, { key: "Enter" });
+    fireEvent.keyDown(more, { key: "Enter" });
     const assistant = within(await screen.findByRole("menu")).getByRole("menuitem", {
       name: "AI Question Assistant",
     });
@@ -333,12 +312,10 @@ describe("App routing", () => {
     expect(router.state.location.pathname).toBe("/dashboard");
     expect(router.state.location.search).toMatchObject({ view: "revision" });
     expect(screen.getByText("Bring another question to the AI coach +")).toBeInTheDocument();
-    const prep = within(screen.getByRole("navigation", { name: "Primary" })).getByRole("button", {
-      name: "Prep",
-    });
-    fireEvent.keyDown(prep, { key: "Enter" });
     expect(
-      within(await screen.findByRole("menu")).getByRole("menuitem", { name: /^Dashboard/ }),
+      within(screen.getByRole("navigation", { name: "Primary" })).getByRole("link", {
+        name: "Progress",
+      }),
     ).toHaveAttribute("aria-current", "page");
   });
   it("keeps Desmos strategies inside Learn and opens a separate guarded Teachers Hub", async () => {

@@ -288,6 +288,50 @@ export function navigationSection(path: string) {
   return "";
 }
 
+/** The simple top bar: a Practice menu, three direct links and a More menu. */
+export const PRACTICE_MENU_ITEMS: readonly MenuItem[] = [
+  { label: "Daily practice", to: "/practice", description: "" },
+  { label: "English", to: "/english", description: "" },
+  { label: "Math", to: "/math", description: "" },
+  { label: "Vocab", to: "/vocab", description: "" },
+  { label: "Question bank", to: "/question-bank", description: "" },
+];
+
+export const TOP_LINKS: readonly MenuItem[] = [
+  { label: "Exams", to: "/mock-exam", description: "" },
+  { label: "Learn", to: "/learn", description: "" },
+  { label: "Progress", to: "/dashboard", description: "" },
+];
+
+export function moreMenuItems(teacher: boolean): readonly MenuItem[] {
+  return [
+    { label: "Competitive", to: "/competitive", description: "" },
+    { label: "AI Chatbot", to: "/ai-chat", description: "" },
+    { label: "AI Study Plan", to: "/review-plan", description: "" },
+    { label: "AI Mistake Lab", to: "/mistake-lab", description: "" },
+    { label: "Score Boost · Pro", to: "/dashboard", hash: "score-boost", description: "" },
+    teacher
+      ? { label: "Teachers Hub", to: "/teacher", description: "" }
+      : { label: "Student Hub", to: "/student", description: "" },
+    { label: "Pro membership", to: "/pro", description: "" },
+  ];
+}
+
+/** Which top-bar item a page belongs to. */
+export function topNavItem(
+  path: string,
+  search: { assistant?: unknown; mode?: unknown; classGame?: unknown } = {},
+): "practice" | "exams" | "learn" | "progress" | "more" | "" {
+  if (competitiveDestination(path, search)) return "more";
+  if (AI_PATHS.includes(path) || search.assistant === true) return "more";
+  if (["/student", "/teacher", "/classroom", "/pro"].includes(path)) return "more";
+  if (["/dashboard", "/revision"].includes(path)) return "progress";
+  const section = navigationSection(path);
+  if (section === "/mock-exam") return "exams";
+  if (section === "/practice" || ["/english", "/math", "/vocab"].includes(path)) return "practice";
+  return section ? "learn" : "";
+}
+
 const AI_PATHS = ["/ai-chat", "/review-plan", "/mistake-lab"];
 
 /** Which top-bar menu a page belongs to. */

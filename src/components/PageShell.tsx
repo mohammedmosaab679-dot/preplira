@@ -2,10 +2,8 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { SiteHeader } from "@/components/LabNavigation";
 import { PRIMARY_NAV_ITEMS, competitiveDestination, navigationSection } from "@/lib/navigation";
-import { SiteSidebar } from "./SiteSidebar";
 import { PolicyLinks } from "./PolicyLinks";
 export function PageShell({
-  kicker,
   title,
   intro,
   children,
@@ -26,11 +24,7 @@ export function PageShell({
   return (
     <div className="min-h-screen bg-paper font-body text-ink">
       <SiteHeader />
-      <main
-        id="main-content"
-        className={`mx-auto max-w-[1440px] px-5 py-10 md:px-6 md:py-14 ${pathname !== "/dashboard" ? "lab-with-sidebar" : ""}`}
-      >
-        {pathname !== "/dashboard" && <SiteSidebar />}
+      <main id="main-content" className="mx-auto max-w-[1440px] px-5 py-8 md:px-6 md:py-10">
         <div className="min-w-0">
           {parent && (pathname !== parent.to || (competitive && competitive !== "arena")) && (
             <Link
@@ -41,8 +35,7 @@ export function PageShell({
               ← {parent.label}
             </Link>
           )}
-          <div className="animate-rise mb-9 max-w-3xl">
-            <div className="lab-eyebrow mb-3 text-tomato">{kicker}</div>
+          <div className="animate-rise mb-7 max-w-3xl">
             <h1 className="font-display text-4xl font-semibold leading-[1.08] tracking-tight text-balance md:text-5xl">
               {title}
             </h1>

@@ -31,6 +31,13 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
+    id: "news-simpler-menu",
+    title: "A simpler site",
+    body: "One short menu: Practice, Exams, Learn, Progress and More. The side menu is gone, so there is less to scroll past.",
+    kind: "New",
+    to: "/practice",
+  },
+  {
     id: "news-extreme-module-two",
     title: "Extreme Module 2 for 750+",
     body: "Pro now has a harder Module 2 for students aiming above 750, next to the 650+ one. The 650+ one also repeats fewer \"k is a constant\" questions.",
