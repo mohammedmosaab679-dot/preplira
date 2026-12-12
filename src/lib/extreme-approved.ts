@@ -136,6 +136,8 @@ export const APPROVED_READING = new Set([
 ]);
 
 export const APPROVED_MATH_FAMILIES = new Set([
+  "satfam~x1-no-solution-sum",
+  "satfam~x1-three-solution-absolute",
   "satfam~v22-frequency-tables-mean-sd",
   "satfam~v11-combined-class-mean",
   "satfam~v11-regional-change",

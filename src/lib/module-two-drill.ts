@@ -7,7 +7,11 @@ import {
   type ExamState,
 } from "./exam-engine";
 import type { ExamQuestion } from "./exam-bank";
-import { EXTREME_DATA_FAMILIES, extremeDataQuestion } from "./extreme-data";
+import {
+  EXTREME_ALGEBRA_FAMILIES,
+  EXTREME_DATA_FAMILIES,
+  extremeDataQuestion,
+} from "./extreme-data";
 import { mathShapeKey } from "./math-shapes";
 import {
   APPROVED_MATH_FAMILIES,
@@ -246,12 +250,25 @@ export function createModuleTwoDrill(
         shuffle({ id: x } as ExamQuestion) - shuffle({ id: y } as ExamQuestion),
     );
     let nextData = 0;
+    const algebraFamilies = [...EXTREME_ALGEBRA_FAMILIES].sort(
+      (x, y) =>
+        Number(recent.has(`satfam~${x}`)) - Number(recent.has(`satfam~${y}`)) ||
+        shuffle({ id: x } as ExamQuestion) - shuffle({ id: y } as ExamQuestion),
+    );
+    let nextAlgebra = 0;
     skills.forEach((skill, index) => {
       let pick: ExamQuestion | undefined;
       if (section === "math" && skill === "Problem-Solving and Data Analysis") {
         while (!pick && nextData < dataFamilies.length) {
           const family = dataFamilies[nextData++]!;
           const candidate = extremeDataQuestion(family, number * 131 + index * 17 + nextData);
+          if (candidate && !tasks.has(sameTask(section, candidate))) pick = candidate;
+        }
+      }
+      if (section === "math" && skill === "Algebra" && nextAlgebra < algebraFamilies.length) {
+        const family = algebraFamilies[nextAlgebra++]!;
+        for (let tries = 0; !pick && tries < 40; tries++) {
+          const candidate = extremeDataQuestion(family, number * 977 + index * 31 + tries);
           if (candidate && !tasks.has(sameTask(section, candidate))) pick = candidate;
         }
       }

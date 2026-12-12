@@ -1,6 +1,7 @@
 import type { ExamQuestion } from "./exam-bank";
 import { familyShape } from "./math-shapes";
 import type { ShapeFamily } from "./sat-style-math-families";
+import { EXTREME_NEW_MATH } from "./extreme-new-math";
 import { V10_MATH } from "./v10-math";
 import { V11_MATH } from "./v11-math";
 import { V11_MATH_DATA } from "./v11-math-data";
@@ -37,6 +38,12 @@ export const EXTREME_DATA_FAMILIES = [
   "v18-missing-group-conditional",
 ] as const;
 
+/** New Algebra structures Codex approved as 750+ (second review of 2026-12-12). */
+export const EXTREME_ALGEBRA_FAMILIES = [
+  "x1-no-solution-sum",
+  "x1-three-solution-absolute",
+] as const;
+
 let registry: Map<string, ShapeFamily> | undefined;
 const families = () => {
   if (!registry) {
@@ -58,6 +65,7 @@ const families = () => {
       V22_MATH_HARD,
       V22_MATH_HARD_R5,
       V22_MATH_R7,
+      EXTREME_NEW_MATH,
     ])
       for (const family of list) registry.set(family.id, family);
   }
