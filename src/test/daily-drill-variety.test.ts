@@ -21,3 +21,32 @@ describe("daily training", () => {
     }
   });
 }, 120000);
+
+describe("daily training templates", () => {
+  it("does not serve several questions from one template in a session", () => {
+    for (const [focus, day] of [
+      ["Standard English", "2026-12-16"],
+      ["Auto", "2026-12-17"],
+      ["Words in Context", "2026-12-18"],
+    ] as const) {
+      const families = buildDailyDrill([], day, focus, 5).questions.map((q) =>
+        q.id.replace(/-\d+$/, ""),
+      );
+      expect(new Set(families).size, `${focus}: ${families.join(" ")}`).toBe(families.length);
+    }
+  });
+});
+
+describe("practice wording", () => {
+  it("completes every subject–verb agreement sentence in practice", async () => {
+    const { practiceWording } = await import("@/lib/practice-wording");
+    const { ALL_EXAM_QUESTIONS } = await import("@/lib/exam-bank");
+    const rows = ALL_EXAM_QUESTIONS.filter((q) => /^rw-agreement-\d+$/.test(q.id));
+    expect(rows.length).toBeGreaterThanOrEqual(16);
+    for (const row of rows) {
+      const fixed = practiceWording(row);
+      expect(fixed.passage, row.id).toMatch(/___ [^_]{12,}\.$/);
+      expect(fixed.passage, row.id).toContain(row.passage.split(" ___ ")[0]!);
+    }
+  });
+});

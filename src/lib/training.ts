@@ -1,6 +1,7 @@
 import { ALL_EXAM_QUESTIONS, cleanNumericAnswer, isCorrect, type ExamQuestion } from "./exam-bank";
 import { getPracticeQuestion } from "./practice-bank";
 import { mathShapeKey } from "./math-shapes";
+import { practiceWording } from "./practice-wording";
 import { practiceQuestionsAreSimilar } from "./practice-variety";
 import { recordAttempt, type StudyAttempt, type StudyItem } from "./study-history";
 import { questionKey } from "./question-bank";
@@ -226,8 +227,11 @@ export function buildDailyDrill(history: StudyAttempt[], day: string, focus = "A
   if (!pool.length && !section)
     section = /algebra|math|geometry|data|trigonometry/i.test(skill) ? "math" : "rw";
   if (!pool.length && section) pool = ranked.filter((q) => q.section === section);
+  // Rows built from one template share an id prefix (rw-agreement-3, rw-agreement-9).
+  const idFamily = (q: ExamQuestion) => q.id.replace(/-\d+$/, "");
   const similar = (a: ExamQuestion, b: ExamQuestion) =>
     practiceQuestionsAreSimilar(a, b) ||
+    idFamily(a) === idFamily(b) ||
     (a.section === "math" && b.section === "math" && mathShapeKey(a) === mathShapeKey(b));
   const selected: ExamQuestion[] = [];
   const fresh = (q: ExamQuestion) => !selected.some((item) => item.id === q.id || similar(item, q));
@@ -247,7 +251,7 @@ export function buildDailyDrill(history: StudyAttempt[], day: string, focus = "A
   take(ranked, target, true);
   take(pool, target, false);
   take(ranked, target, false);
-  return { skill, preferred, questions: selected, observed };
+  return { skill, preferred, questions: selected.map(practiceWording), observed };
 }
 export function saveDrill(
   source: string,

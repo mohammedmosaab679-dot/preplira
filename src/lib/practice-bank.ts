@@ -12,6 +12,7 @@ import {
   type ExamSection,
 } from "./exam-bank";
 import { blendDynamicEnglish } from "./dynamic-exam";
+import { practiceWording } from "./practice-wording";
 import { replacePunctuationOnlyChoice } from "./conventions-word-choices";
 import { ORIGINAL_HARD_MATH } from "./original-hard-math";
 import {
@@ -104,7 +105,12 @@ function buildPracticeBank(section: ExamSection) {
     return false;
   }
 
-  for (const question of section === "rw" ? READING_BANK : MATH_BANK) add(question);
+  for (const question of section === "rw" ? READING_BANK : MATH_BANK) {
+    // A question with a reworded ending joins the bank as its own item, so old links keep the original.
+    const reworded = practiceWording(question);
+    if (reworded === question) add(question);
+    else add(reworded, true);
+  }
   if (section === "math") {
     for (const question of ORIGINAL_HARD_MATH) add(question, true);
   }
