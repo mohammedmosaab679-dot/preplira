@@ -74,7 +74,6 @@ function SkillPracticePage() {
     <PageShell kicker="Targeted practice" title={group.title} intro={group.description}>
       {!started ? (
         <div className="rounded-2xl bg-card p-6 outline-1 -outline-offset-1 outline-ink/10">
-          <div className="lab-eyebrow text-tomato">Build your session</div>
           <h2 className="mt-3 mb-4 font-display text-2xl">
             A little focused work goes a long way.
           </h2>

@@ -558,7 +558,6 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
               )}
               <div id="exam-simulator" className="scroll-mt-28 grid gap-5 xl:grid-cols-[1.6fr_1fr]">
                 <section className="lab-card p-6 md:p-8">
-                  <div className="lab-eyebrow text-tomato">Choose your sitting</div>
                   <div className="mt-5 grid gap-3 sm:grid-cols-3">
                     {(
                       [
@@ -643,7 +642,6 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
                   </div>
                 </section>
                 <aside className="rounded-2xl bg-ink p-7 text-paper">
-                  <div className="lab-eyebrow text-butter">The sitting at a glance</div>
                   <h2 className="mt-3 font-display text-2xl">One module at a time.</h2>
                   {STAGES.filter((_, i) => mode === "full" || (mode === "rw" ? i < 2 : i >= 3)).map(
                     (stage, i) => (

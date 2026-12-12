@@ -267,7 +267,6 @@ export function StudentClassroom() {
         className="teacher-panel mb-6 flex flex-wrap items-end gap-4 scroll-mt-24"
       >
         <div className="mr-auto">
-          <span className="lab-eyebrow text-moss">A seat in your next class</span>
           <h2 className="mt-2 font-display text-2xl">Join your teacher's course.</h2>
         </div>
         <label className="text-xs font-semibold">
@@ -295,7 +294,6 @@ export function StudentClassroom() {
       {dataLoading && <p className="mb-4 text-sm">Loading courses…</p>}
       {view === "browse" ? (
         <section className="teacher-panel">
-          <span className="lab-eyebrow text-moss">Find your next teacher</span>
           <h2 className="mt-3 font-display text-3xl">Courses open for discovery.</h2>
           <p className="mt-3 text-xs leading-6 text-muted-foreground">
             Teachers choose which courses appear here. Ask the teacher for a course code to enroll;

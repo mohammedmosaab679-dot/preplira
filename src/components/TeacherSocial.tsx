@@ -278,7 +278,6 @@ export function TeacherSocial({ user }: { user: User }) {
         </div>
         <aside className="space-y-5">
           <div className="teacher-panel">
-            <span className="lab-eyebrow text-moss">The teachers' lounge</span>
             <h2 className="mt-3 font-display text-2xl">Better, together.</h2>
             <p className="mt-3 text-sm leading-7 text-muted-foreground">
               A private space for teacher accounts. Share your own materials and keep student names,

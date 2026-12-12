@@ -61,7 +61,6 @@ export function Leaderboard() {
     <section id="ranks">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <span className="lab-eyebrow text-moss">The global credit board</span>
           <h2 className="mt-3 font-display text-3xl">Show up. Move up.</h2>
         </div>
         <Trophy size={28} className="shrink-0 text-moss" />

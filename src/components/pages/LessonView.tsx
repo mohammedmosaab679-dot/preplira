@@ -63,7 +63,6 @@ export function LessonView({ slug }: { slug: string }) {
       <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_290px]">
         <div className="min-w-0 space-y-7">
           <section className="rounded-2xl bg-ink p-6 text-paper sm:p-8">
-            <div className="lab-eyebrow text-butter">What you’ll be able to do</div>
             <h2 className="mt-3 font-display text-2xl leading-snug">{content.target}</h2>
             <p className="mt-4 border-t border-paper/15 pt-4 text-sm leading-7 text-paper/70">
               <strong className="font-semibold text-paper">Spot this question: </strong>
@@ -78,7 +77,6 @@ export function LessonView({ slug }: { slug: string }) {
             </div>
           </section>
           <section id="foundation" className="scroll-mt-28 lab-card p-5 sm:p-8">
-            <div className="lab-eyebrow text-tomato">01 / Understand</div>
             <h2 className="mt-3 font-display text-3xl">Build the foundation.</h2>
             <div className="mt-7 space-y-7">
               {content.sections.map((section) => (
@@ -96,7 +94,6 @@ export function LessonView({ slug }: { slug: string }) {
             </div>
           </section>
           <section id="method" className="scroll-mt-28 lab-card p-5 sm:p-8">
-            <div className="lab-eyebrow text-tomato">02 / Solve</div>
             <h2 className="mt-3 font-display text-3xl">A method you can repeat.</h2>
             <ol className="mt-7 space-y-6">
               {content.method.map(([heading, body], index) => (
@@ -160,7 +157,6 @@ export function LessonView({ slug }: { slug: string }) {
           </section>
           <section id="examples" className="scroll-mt-28 space-y-4">
             <div className="px-1">
-              <div className="lab-eyebrow text-tomato">03 / Watch the reasoning</div>
               <h2 className="mt-3 font-display text-3xl">Worked examples.</h2>
               <p className="mt-3 text-sm leading-7 text-muted-foreground">
                 Try forming an answer before opening the solution. Then follow the steps and compare
@@ -213,7 +209,6 @@ export function LessonView({ slug }: { slug: string }) {
           </section>
           <section id="practice" className="scroll-mt-28 space-y-4">
             <div className="px-1">
-              <div className="lab-eyebrow text-tomato">04 / Your turn</div>
               <h2 className="mt-3 font-display text-3xl">Check your understanding</h2>
               <p className="mt-3 text-sm leading-7 text-muted-foreground">
                 Solve both questions using the method. Check your answer to see the deciding clue
@@ -233,7 +228,6 @@ export function LessonView({ slug }: { slug: string }) {
             ))}
           </section>
           <div className="lab-card p-6 sm:p-8">
-            <div className="lab-eyebrow text-moss">Keep going</div>
             <h2 className="mt-3 font-display text-2xl">
               {ready ? "You’ve solved both checks." : "Turn the method into a habit."}
             </h2>
@@ -311,7 +305,6 @@ export function LessonView({ slug }: { slug: string }) {
             </div>
           </nav>
           <div className="rounded-2xl bg-butter/20 p-6">
-            <div className="lab-eyebrow text-muted-foreground">Keep this checklist</div>
             <h2 className="mt-3 font-display text-xl">Before you answer</h2>
             <ul className="mt-4 space-y-4">
               {content.checklist.map((item) => (

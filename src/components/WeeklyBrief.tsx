@@ -15,7 +15,6 @@ export function WeeklyBrief() {
     <section className="lab-card mb-6 p-6 md:p-7" aria-labelledby="weekly-brief-title">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <span className="lab-eyebrow text-tomato">Your weekly debrief</span>
           <h2 id="weekly-brief-title" className="mt-2 font-display text-2xl">
             Know it, or guess it?
           </h2>

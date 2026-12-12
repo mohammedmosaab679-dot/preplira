@@ -140,7 +140,6 @@ export function TestDayRehearsal() {
       className="mt-10 scroll-mt-28 border-t border-line pt-9"
       aria-labelledby="rehearsal-title"
     >
-      <span className="lab-eyebrow text-tomato">Practice the routine, too</span>
       <h2 id="rehearsal-title" className="mt-2 font-display text-3xl">
         Make test day feel familiar.
       </h2>
@@ -174,7 +173,6 @@ export function TestDayRehearsal() {
           </div>
           {running ? (
             <div className="my-6 rounded-xl bg-ink p-5 text-paper">
-              <span className="lab-eyebrow text-butter">Sit quietly. Breathe. Settle.</span>
               <strong
                 role="timer"
                 aria-label="Rehearsal time remaining"

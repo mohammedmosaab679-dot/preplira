@@ -138,7 +138,6 @@ function ExamLibraryForAccount({ userId, ready }: { userId: string | undefined; 
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <span className="lab-eyebrow text-tomato">The practice exam shelf</span>
           <h2 id="exam-library-title" className="mt-2 font-display text-3xl">
             {FREE_TEST_TOTAL.toLocaleString("en-US")} free tests. {ADAPTIVE_TEST_TOTAL} adaptive
             options.

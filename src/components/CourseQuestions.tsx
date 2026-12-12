@@ -136,7 +136,6 @@ export function CourseQuestions({
     <section id="course-questions" className="teacher-panel scroll-mt-24">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <span className="lab-eyebrow text-moss">A question is a good next step</span>
           <h2 className="mt-3 font-display text-2xl">
             {teacherView ? "Questions from your course" : "Ask. Explain. Learn together."}
           </h2>

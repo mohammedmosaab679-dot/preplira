@@ -29,7 +29,6 @@ export function ProgressBackup() {
   }
   return (
     <section className="lab-card p-6 md:p-7" aria-labelledby="backup-title">
-      <span className="lab-eyebrow text-tomato">Take your progress with you</span>
       <h2 id="backup-title" className="mt-2 font-display text-2xl">
         New device. Same momentum.
       </h2>

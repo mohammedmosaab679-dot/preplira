@@ -34,7 +34,6 @@ export function SubjectHub({
       <section className={`rounded-3xl p-7 md:p-9 ${english ? "bg-tomato/8" : "bg-moss/10"}`}>
         <div className="flex items-start justify-between gap-5">
           <div>
-            <span className="lab-eyebrow text-moss">One subject. A clear route forward.</span>
             <h2 className="mt-4 font-display text-3xl">
               {english
                 ? "Build the skill. Then test it."
@@ -77,7 +76,6 @@ export function SubjectHub({
       </section>
       <QuestionAssistant subject={subject} initiallyOpen={openAssistant} />
       <section className="mt-8">
-        <span className="lab-eyebrow text-tomato">Your skill map</span>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {domains.map((domain, index) => (
             <a key={domain} href="#subject-bank" className="lab-card p-5 hover:border-moss">

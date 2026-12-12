@@ -190,7 +190,6 @@ export function SocialPlanner({ user }: { user: User }) {
       <div className="rounded-3xl bg-moss/10 p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <span className="lab-eyebrow text-moss">Your creative corner · Free teacher AI</span>
             <h2 id="social-planner-title" className="mt-3 font-display text-3xl">
               Teach well. Share something worth saving.
             </h2>
@@ -404,7 +403,6 @@ export function SocialPlanner({ user }: { user: User }) {
           {activePlan ? (
             <section className="space-y-4">
               <div className="teacher-panel">
-                <span className="lab-eyebrow text-moss">Your content direction</span>
                 <h3 className="mt-3 font-display text-2xl">{activePlan.title}</h3>
                 <p className="mt-3 text-sm leading-7">{activePlan.content.strategy}</p>
                 <ul className="mt-4 list-disc space-y-2 pl-4 text-xs leading-6 text-muted-foreground">

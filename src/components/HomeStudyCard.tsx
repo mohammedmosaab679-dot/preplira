@@ -11,7 +11,6 @@ export function HomeStudyCard() {
       </div>
       <div className="overflow-hidden rounded-[26px] border border-line bg-paper shadow-[0_16px_60px_-24px_rgba(52,30,18,.25)]">
         <div className="flex items-center justify-between border-b border-line bg-ink px-5 py-4 text-paper">
-          <span className="lab-eyebrow opacity-70">Inside the lab</span>
           <span className="flex items-center gap-2 text-xs">
             <span className="size-1.5 rounded-full bg-butter animate-breathe" />
             Try a question

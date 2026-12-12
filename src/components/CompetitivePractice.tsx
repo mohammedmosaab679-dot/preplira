@@ -114,7 +114,6 @@ export function CompetitivePractice({
         <>
           <section className="arena-hero">
             <div>
-              <span className="lab-eyebrow text-butter">Your next personal best starts here</span>
               <h2 className="mt-4 font-display text-4xl leading-tight">
                 Make practice
                 <br />
@@ -330,7 +329,6 @@ export function CompetitivePractice({
 export function RankLadder() {
   return (
     <section id="rank-badges" className="teacher-panel scroll-mt-24">
-      <span className="lab-eyebrow text-moss">Earn your place</span>
       <h2 className="mt-3 font-display text-3xl">From first steps to Master.</h2>
       <p className="mt-3 text-sm text-muted-foreground">
         Rank names celebrate practice; they do not represent an official SAT score. A new account

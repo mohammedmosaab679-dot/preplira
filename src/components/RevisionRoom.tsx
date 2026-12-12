@@ -53,7 +53,6 @@ export function RevisionRoom() {
     <section>
       <div className="mb-6 grid gap-5 lg:grid-cols-[1.4fr_1fr]">
         <div className="rounded-2xl bg-ink p-7 text-paper">
-          <span className="lab-eyebrow text-butter">Smart revision</span>
           <h2 className="mt-3 font-display text-3xl">Remember it when it counts.</h2>
           <p className="mt-3 max-w-lg text-sm leading-7 text-paper/65">
             Recall the answer before opening the explanation. Misses return in 10 minutes; confident

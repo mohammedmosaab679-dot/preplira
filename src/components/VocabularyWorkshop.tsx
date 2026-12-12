@@ -126,7 +126,6 @@ export function VocabularyWorkshop() {
         <>
           <div className="lab-word-mission">
             <div>
-              <span className="lab-eyebrow text-paper/60">Five words. One useful habit.</span>
               <h3 className="mt-3 font-display text-2xl">Make vocabulary make sense.</h3>
               <p className="mt-3 max-w-md text-sm leading-7 text-paper/65">
                 Predict the meaning from the sentence, then test it. Your recall schedules the next
@@ -252,7 +251,6 @@ export function VocabularyWorkshop() {
         </>
       ) : done ? (
         <div className="lab-card bg-moss/8! p-7">
-          <span className="lab-eyebrow text-moss">A little more familiar</span>
           <h3 className="mt-3 font-display text-3xl">
             {score} of {session.length} meanings found.
           </h3>

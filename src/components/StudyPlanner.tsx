@@ -97,7 +97,6 @@ export function StudyPlanner() {
     <section className="mb-9">
       <div className="grid gap-5 lg:grid-cols-[1.55fr_1fr]">
         <div className="rounded-2xl bg-ink p-7 text-paper">
-          <span className="lab-eyebrow text-butter">A plan you can start today</span>
           <h2 className="mt-3 font-display text-3xl">Seven days. A useful rhythm.</h2>
           <p className="mt-3 max-w-lg text-sm leading-7 text-paper/65">
             Your recent answers put <strong className="font-semibold text-paper">{focus}</strong>{" "}

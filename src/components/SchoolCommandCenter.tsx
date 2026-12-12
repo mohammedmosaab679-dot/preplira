@@ -189,7 +189,6 @@ export function SchoolCommandCenter() {
               </a>
             </div>
             <div className="mt-5 rounded-xl bg-moss/8 p-5">
-              <span className="lab-eyebrow text-moss">Exploratory practice outlook</span>
               {outlook ? (
                 <>
                   <h3 className="mt-2 font-display text-2xl">

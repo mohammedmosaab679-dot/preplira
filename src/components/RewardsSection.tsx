@@ -63,9 +63,9 @@ export function RewardsSection() {
         rewards.data
           .filter((row) => row.key !== "christmas-frame" || ownedKeys.includes(row.key))
           .map((row) => ({
-          ...row,
-          icon: REWARDS.find((reward) => reward.key === row.key)?.icon ?? "🎁",
-        })) as Reward[],
+            ...row,
+            icon: REWARDS.find((reward) => reward.key === row.key)?.icon ?? "🎁",
+          })) as Reward[],
       );
     } catch {
       setNotice("Your rewards could not load. Please check the database connection or refresh.");
@@ -130,7 +130,6 @@ export function RewardsSection() {
       </Link>
       <div className="flex items-start justify-between gap-4">
         <div>
-          <span className="lab-eyebrow text-moss">Good practice deserves something useful</span>
           <h2 className="mt-3 font-display text-3xl">The reward shelf.</h2>
         </div>
         <Gift size={28} className="shrink-0 text-moss" />

@@ -47,7 +47,6 @@ function LessonsLibrary() {
     >
       <div className="mb-8 grid gap-5 rounded-2xl bg-ink p-7 text-paper md:grid-cols-[1.4fr_1fr]">
         <div>
-          <div className="lab-eyebrow text-butter">Your SAT foundation</div>
           <h2 className="mt-3 font-display text-2xl">Understand why. Know what to do.</h2>
           <p className="mt-3 max-w-lg text-sm leading-7 text-paper/60">
             From sentence structure to circles: {LESSONS.length} substantial lessons,{" "}

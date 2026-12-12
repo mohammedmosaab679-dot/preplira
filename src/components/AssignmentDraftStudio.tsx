@@ -118,7 +118,6 @@ export function AssignmentDraftStudio({ onUse }: { onUse?: ((draft: Draft) => vo
     <section className="mb-8">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="lab-eyebrow text-tomato">Assignment builder</div>
           <h2 className="mt-2 font-display text-3xl">Good homework starts with a clear goal.</h2>
         </div>
         <span className="rounded-full border border-line px-3 py-1.5 text-[10px] font-semibold text-muted-foreground">

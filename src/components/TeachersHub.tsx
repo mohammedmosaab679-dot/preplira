@@ -608,7 +608,6 @@ export function TeacherWorkspace({ user }: { user: User }) {
                 <section id="teacher-library" className="teacher-panel scroll-mt-24">
                   <div className="teacher-section-heading">
                     <div>
-                      <span className="lab-eyebrow text-moss">01 / Collect</span>
                       <h2>Everything in its place.</h2>
                     </div>
                     <FolderOpen size={24} className="text-moss" />
@@ -712,7 +711,6 @@ export function TeacherWorkspace({ user }: { user: User }) {
                 <section id="teacher-homework" className="teacher-panel scroll-mt-24">
                   <div className="teacher-section-heading">
                     <div>
-                      <span className="lab-eyebrow text-tomato">02 / Put it into practice</span>
                       <h2>Work with a clear purpose.</h2>
                     </div>
                     <FileText size={24} className="text-tomato" />
@@ -848,7 +846,6 @@ export function TeacherWorkspace({ user }: { user: User }) {
                 <section id="teacher-announcements" className="teacher-panel scroll-mt-24">
                   <div className="teacher-section-heading">
                     <div>
-                      <span className="lab-eyebrow text-moss">03 / Keep everyone connected</span>
                       <h2>A note to your students.</h2>
                     </div>
                     <Megaphone size={24} className="text-moss" />
@@ -917,7 +914,6 @@ export function TeacherWorkspace({ user }: { user: User }) {
                 <section id="teacher-roster" className="teacher-panel scroll-mt-24">
                   <div className="teacher-section-heading">
                     <div>
-                      <span className="lab-eyebrow text-tomato">04 / Close the feedback loop</span>
                       <h2>Every student. A next step.</h2>
                     </div>
                     <Users size={24} className="text-tomato" />
@@ -989,7 +985,6 @@ export function TeacherWorkspace({ user }: { user: User }) {
                 <section id="teacher-drafts" className="teacher-panel scroll-mt-24">
                   <div className="teacher-section-heading">
                     <div>
-                      <span className="lab-eyebrow text-moss">05 / Your draft studio</span>
                       <h2>A head start, with your judgment.</h2>
                     </div>
                     <Sparkles size={24} className="text-moss" />

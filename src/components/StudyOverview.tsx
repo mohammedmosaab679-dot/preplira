@@ -27,7 +27,6 @@ export function StudyOverview() {
         <section className="relative overflow-hidden rounded-2xl bg-ink p-7 text-paper md:p-8">
           <div className="absolute -right-12 -top-12 size-52 rounded-full border border-paper/10" />
           <div className="absolute -right-3 -top-3 size-34 rounded-full border border-paper/10" />
-          <div className="lab-eyebrow text-butter">Your daily mission</div>
           <h2 className="relative mt-3 max-w-lg font-display text-3xl leading-tight">
             {weak
               ? `Make ${weak.skill.toLowerCase()} your next breakthrough.`

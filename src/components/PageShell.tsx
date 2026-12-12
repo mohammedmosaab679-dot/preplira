@@ -79,7 +79,6 @@ export function PageShell({
 export function LoginGate({ what, returnTo = "/" }: { what: string; returnTo?: string }) {
   return (
     <div className="lab-card p-7">
-      <div className="lab-eyebrow text-tomato">Your free Standard account</div>
       <h2 className="mt-3 font-display text-2xl">Keep your learning connected.</h2>
       <p className="mt-2 mb-5 text-sm leading-6 text-muted-foreground">Log in to {what}.</p>
       <Link to="/auth" search={{ returnTo }} className="lab-button">

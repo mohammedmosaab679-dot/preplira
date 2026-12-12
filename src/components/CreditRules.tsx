@@ -1,7 +1,6 @@
 export function CreditRules() {
   return (
     <section className="teacher-panel my-7" aria-labelledby="credit-rules">
-      <span className="lab-eyebrow text-moss">Know what you earn</span>
       <h2 id="credit-rules" className="mt-3 font-display text-2xl">
         Your exam credit guide.
       </h2>

@@ -61,7 +61,6 @@ export function StudentSidebar({ active }: { active: string }) {
         ))}
       </nav>
       <div className="lab-sidebar-shortcuts">
-        <span className="lab-eyebrow text-muted-foreground">Keep going</span>
         <Link to="/learn">
           <BookOpen size={15} /> Learning library <ArrowUpRight size={12} />
         </Link>
