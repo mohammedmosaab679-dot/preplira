@@ -126,7 +126,7 @@ export function RevisionRoom() {
               {active.question.skill} ·{" "}
               {active.reason === "uncertain" ? "Uncertain answer" : "Missed question"}
             </span>
-            <span className="font-mono text-[10px] text-muted-foreground">
+            <span className="font-mono text-[11px] text-muted-foreground">
               {active.misses} observation{active.misses === 1 ? "" : "s"} · {pending.length}{" "}
               remaining
             </span>

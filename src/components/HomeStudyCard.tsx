@@ -39,7 +39,7 @@ export function HomeStudyCard() {
                 onClick={() => setPicked(i)}
                 className={`flex items-center gap-3 rounded-xl border p-3 text-left text-sm transition-all ${picked === null ? "border-line hover:border-tomato hover:bg-tomato/5" : i === 1 ? "border-moss bg-moss/10" : picked === i ? "border-tomato bg-tomato/5" : "border-line opacity-50"}`}
               >
-                <span className="font-mono text-[10px] text-muted-foreground">
+                <span className="font-mono text-[11px] text-muted-foreground">
                   {String.fromCharCode(65 + i)}
                 </span>
                 {text}
@@ -80,7 +80,7 @@ export function HomeStudyCard() {
           <ArrowUpRight size={16} />
         </Link>
       </div>
-      <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[10px] font-semibold text-muted-foreground">
+      <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[11px] font-semibold text-muted-foreground">
         <span>Learn the pattern</span>
         <span>Practice with purpose</span>
         <span>Review what matters</span>

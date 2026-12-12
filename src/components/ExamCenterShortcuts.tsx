@@ -23,7 +23,7 @@ function Tile({
       <span className="min-w-0">
         <strong className="block text-sm">
           {title}
-          {pro && <span className="ml-1.5 text-[10px] font-bold text-tomato">PRO</span>}
+          {pro && <span className="ml-1.5 text-[11px] font-bold text-tomato">PRO</span>}
         </strong>
         <span className="block text-xs leading-5 text-muted-foreground">{note}</span>
       </span>

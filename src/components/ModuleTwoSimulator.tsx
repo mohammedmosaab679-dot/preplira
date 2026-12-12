@@ -104,7 +104,7 @@ export function ModuleTwoSimulator({ onStart }: { onStart: (exam: ExamState) => 
                       disabled={building !== null}
                       onClick={() => begin(option.section, level.level)}
                     >
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
                         {level.aim} {option.section === "rw" ? "English" : "Math"}
                       </span>
                       <strong className="mt-1 block text-lg">

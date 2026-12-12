@@ -55,7 +55,7 @@ export function SiteNotifications() {
           {unread > 0 && (
             <span
               aria-hidden="true"
-              className="absolute -right-1 -top-1 grid min-w-4 place-items-center rounded-full bg-tomato px-1 text-[10px] font-bold leading-4 text-paper"
+              className="absolute -right-1 -top-1 grid min-w-4 place-items-center rounded-full bg-tomato px-1 text-[11px] font-bold leading-4 text-paper"
             >
               {unread}
             </span>

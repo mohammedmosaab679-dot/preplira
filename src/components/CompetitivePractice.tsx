@@ -171,7 +171,7 @@ export function CompetitivePractice({
               >
                 <div className="flex items-center justify-between">
                   <item.icon size={28} className="text-moss" />
-                  <span className="rounded-full bg-ink/5 px-3 py-2 font-mono text-[10px]">
+                  <span className="rounded-full bg-ink/5 px-3 py-2 font-mono text-[11px]">
                     {item.time}
                   </span>
                 </div>
@@ -561,7 +561,7 @@ export function ArenaRoom({
                 : "READY?"
               : `${String(Math.floor(remaining / 60)).padStart(2, "0")}:${String(remaining % 60).padStart(2, "0")}`}
           </span>
-          <small className="text-[10px] text-muted-foreground">
+          <small className="text-[11px] text-muted-foreground">
             {state.phase.key === "countdown"
               ? "until start"
               : state.phase.key === "lobby" && state.rainDuration

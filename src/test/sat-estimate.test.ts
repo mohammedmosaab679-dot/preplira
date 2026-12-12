@@ -44,6 +44,21 @@ function history(source: string, evidence: ScoredQuestion[]): StudyAttempt {
 }
 
 describe("SAT readiness estimate", () => {
+  it("stays between 200 and 800 and never drops when more answers are right", () => {
+    for (const section of ["rw", "math"] as const) {
+      for (const level of ["foundation", "standard", "advanced"] as const) {
+        let last = 0;
+        for (let right = 0; right <= 20; right++) {
+          const score = estimateSat([], sample(section, 20, right, level))[section].score!;
+          expect(score).toBeGreaterThanOrEqual(200);
+          expect(score).toBeLessThanOrEqual(800);
+          expect(score, `${section} ${level} ${right}/20`).toBeGreaterThanOrEqual(last);
+          last = score;
+        }
+      }
+    }
+  });
+
   it("uses live answers and counts each distinct question only once", () => {
     const answers = sample("math", 9, 9);
     expect(estimateSat([], [...answers, ...answers]).math).toMatchObject({

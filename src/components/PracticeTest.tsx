@@ -119,8 +119,8 @@ export function PracticeTest() {
                       <div key={index}>
                         <button onClick={() => choose(index)} disabled={picked !== null} className={`w-full rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors ${style}`}>
                           <span className="mr-2 font-mono text-xs">{String.fromCharCode(65 + index)}.</span>{option.text}
-                          {picked !== null && isAnswer && <span className="float-right font-mono text-[10px] uppercase tracking-[0.15em]">✓ correct</span>}
-                          {picked !== null && isPicked && !isAnswer && <span className="float-right font-mono text-[10px] uppercase tracking-[0.15em]">✗ your pick</span>}
+                          {picked !== null && isAnswer && <span className="float-right font-mono text-[11px] uppercase tracking-[0.15em]">✓ correct</span>}
+                          {picked !== null && isPicked && !isAnswer && <span className="float-right font-mono text-[11px] uppercase tracking-[0.15em]">✗ your pick</span>}
                         </button>
                         {picked !== null && (isAnswer || isPicked) && <p className={`mt-1.5 mb-1 rounded-lg px-3 py-2 text-xs leading-relaxed ${isAnswer ? "bg-moss/10 text-moss" : "bg-tomato/10 text-tomato"}`}>{option.why}</p>}
                       </div>

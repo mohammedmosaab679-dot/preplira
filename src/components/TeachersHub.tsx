@@ -278,7 +278,7 @@ export function TeacherWorkspace({ user }: { user: User }) {
       <WeeklyBenchmarkLink />
       <section className="teacher-welcome">
         <div className="relative z-10">
-          <span className="font-mono text-[10px] uppercase tracking-[.2em] text-paper/60">
+          <span className="font-mono text-[11px] uppercase tracking-[.2em] text-paper/60">
             Less admin. More breakthroughs.
           </span>
           <h2 className="mt-4 max-w-lg font-display text-3xl leading-tight md:text-4xl">
@@ -1000,7 +1000,7 @@ export function TeacherWorkspace({ user }: { user: User }) {
                         onClick={() => setReview(draft)}
                         className="rounded-xl border border-line p-4 text-left hover:border-moss"
                       >
-                        <span className="text-[10px] uppercase tracking-wider text-moss">
+                        <span className="text-[11px] uppercase tracking-wider text-moss">
                           {draft.kind} · {draft.published_at ? "Published" : "Needs review"}
                         </span>
                         <strong className="mt-2 block font-display text-lg">{draft.title}</strong>

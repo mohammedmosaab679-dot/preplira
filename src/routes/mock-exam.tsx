@@ -577,7 +577,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
                           {mode === value && <Check size={12} />}
                         </span>
                         <strong className="block text-sm">{title}</strong>
-                        <span className="mt-3 block font-mono text-[10px] text-muted-foreground">
+                        <span className="mt-3 block font-mono text-[11px] text-muted-foreground">
                           {count}
                         </span>
                         <span className="mt-1 block text-xs text-muted-foreground">{duration}</span>
@@ -653,7 +653,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
                           {stage.name}
                           <span className="mt-1 block text-paper/50">{stage.module}</span>
                         </span>
-                        <span className="font-mono text-[10px] text-butter">
+                        <span className="font-mono text-[11px] text-butter">
                           {stage.seconds / 60} min {stage.count ? `· ${stage.count}Q` : ""}
                         </span>
                       </div>
@@ -967,7 +967,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
                       <p className="mt-1 text-sm leading-7 text-muted-foreground">
                         {q.section === "math" ? formatMathNotation(q.explanation) : q.explanation}
                       </p>
-                      <p className="mt-2 font-mono text-[10px] text-muted-foreground">
+                      <p className="mt-2 font-mono text-[11px] text-muted-foreground">
                         Time spent: {time(exam.times?.[q.id] ?? 0)}
                       </p>
                       {display && !exam.privatePaper && (

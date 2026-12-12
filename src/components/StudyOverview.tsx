@@ -117,7 +117,7 @@ export function StudyOverview() {
               {saved ? "✓ Goal saved" : "Save my goal →"}
             </button>
             {days !== null && (
-              <span className="font-mono text-[10px] text-muted-foreground">{days} days to go</span>
+              <span className="font-mono text-[11px] text-muted-foreground">{days} days to go</span>
             )}
           </div>
         </section>

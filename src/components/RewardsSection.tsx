@@ -188,7 +188,7 @@ export function RewardsSection() {
             >
               <div className="flex items-center justify-between">
                 <span className="text-3xl">{reward.icon}</span>
-                <span className="rounded-full bg-butter/20 px-3 py-2 font-mono text-[10px]">
+                <span className="rounded-full bg-butter/20 px-3 py-2 font-mono text-[11px]">
                   {redeemed ? "REDEEMED" : `${reward.cost.toLocaleString()} CR`}
                 </span>
               </div>

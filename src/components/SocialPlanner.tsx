@@ -368,7 +368,7 @@ export function SocialPlanner({ user }: { user: User }) {
               onChange={(event) => setBrief(event.target.value)}
             />
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-[11px] text-muted-foreground">
                 3 free teacher AI requests/day across the Hub.
               </span>
               <button disabled={busy || !selected} className="lab-button disabled:opacity-40">
@@ -376,7 +376,7 @@ export function SocialPlanner({ user }: { user: User }) {
                 <Sparkles size={15} />
               </button>
             </div>
-            <p className="mt-3 text-[10px] leading-5 text-muted-foreground">
+            <p className="mt-3 text-[11px] leading-5 text-muted-foreground">
               Saved account details and your brief are sent to OpenAI when you create a plan. Posts
               stay as drafts for you to review and copy; nothing is sent to a social app.
             </p>
@@ -457,7 +457,7 @@ export function SocialPlanner({ user }: { user: User }) {
                 .map((post) => (
                   <article key={post.day} className="teacher-panel">
                     <div className="flex items-center justify-between gap-3">
-                      <span className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wide text-moss">
+                      <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-moss">
                         <CalendarDays size={13} />
                         Day {post.day} · {post.format}
                       </span>

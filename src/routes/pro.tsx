@@ -239,7 +239,7 @@ function ProPage() {
             {library.map((item) => (
               <details key={item.id} className="rounded-2xl border border-line bg-card p-6">
                 <summary className="cursor-pointer">
-                  <span className="font-mono text-[10px] uppercase text-tomato">
+                  <span className="font-mono text-[11px] uppercase text-tomato">
                     {item.kind === "exam-focus" ? "Study-focus outlook" : "Past-paper strategy"}
                   </span>
                   <span className="mt-1 block font-display text-xl font-bold">{item.title}</span>

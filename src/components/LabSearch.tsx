@@ -112,7 +112,7 @@ export function LabSearch() {
                           {lesson.summary}
                         </span>
                       </span>
-                      <span className="font-mono text-[10px] text-muted-foreground">
+                      <span className="font-mono text-[11px] text-muted-foreground">
                         {lesson.minutes} min
                       </span>
                     </CommandItem>

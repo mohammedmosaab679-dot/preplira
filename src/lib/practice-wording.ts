@@ -83,7 +83,22 @@ const DISTRACTOR_FIXES: Record<string, { choice: number; text: string }> = {
   "rw-q-f195dfce": { choice: 0, text: "and Oaxaca, Mexico, are the slow-roasted moles." },
 };
 
-function reword(question: ExamQuestion): ExamQuestion {
+/**
+ * Some generated punctuation questions put the next word inside every choice ("weather. Measuring")
+ * but also leave it after the blank, so the finished sentence reads "Measuring measuring". When every
+ * choice ends with the word that follows the blank, that word is dropped from the passage.
+ */
+function dropRepeatedWord(question: ExamQuestion): ExamQuestion {
+  const after = /___\s+([A-Za-z’'-]+)/.exec(question.passage)?.[1];
+  if (!after || question.choices.length !== 4) return question;
+  const last = (choice: string) => /([A-Za-z’'-]+)\W*$/.exec(choice)?.[1]?.toLowerCase();
+  if (!question.choices.every((choice) => last(choice) === after.toLowerCase())) return question;
+  return { ...question, passage: question.passage.replace(/___\s+[A-Za-z’'-]+/, "___") };
+}
+
+function reword(original: ExamQuestion): ExamQuestion {
+  const question = dropRepeatedWord(original);
+  if (question !== original) return question;
   const fix = DISTRACTOR_FIXES[question.id];
   if (fix) {
     const choices = question.choices.map((choice, i) => (i === fix.choice ? fix.text : choice));

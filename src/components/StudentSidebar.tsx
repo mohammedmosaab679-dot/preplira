@@ -38,7 +38,7 @@ export function StudentSidebar({ active }: { active: string }) {
         <img src="/preplira-logo.png" alt="" className="size-10 rounded-full" />
         <div>
           <strong className="font-display text-lg">Your study space</strong>
-          <span className="mt-1 block text-[10px] text-muted-foreground">
+          <span className="mt-1 block text-[11px] text-muted-foreground">
             One plan. Steady progress.
           </span>
         </div>

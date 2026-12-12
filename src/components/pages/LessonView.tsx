@@ -55,7 +55,7 @@ export function LessonView({ slug }: { slug: string }) {
             href={`#${id}`}
             className="flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 py-2 text-xs font-semibold"
           >
-            <span className="font-mono text-[10px] text-tomato">0{i + 1}</span>
+            <span className="font-mono text-[11px] text-tomato">0{i + 1}</span>
             {label}
           </a>
         ))}
@@ -298,7 +298,7 @@ export function LessonView({ slug }: { slug: string }) {
                   href={`#${id}`}
                   className="flex items-center gap-3 rounded-lg px-2 py-2 text-xs font-semibold transition-colors hover:bg-butter/20"
                 >
-                  <span className="font-mono text-[10px] text-tomato">0{i + 1}</span>
+                  <span className="font-mono text-[11px] text-tomato">0{i + 1}</span>
                   {label}
                 </a>
               ))}

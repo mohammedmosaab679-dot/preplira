@@ -31,6 +31,13 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
+    id: "news-review-fixes",
+    title: "Clearer practice and progress",
+    body: "Fixed broken practice sentences, fuller grammar explanations, one main button on each page, your score estimate on Progress, and easier reading on phones and in both themes.",
+    kind: "New",
+    to: "/dashboard",
+  },
+  {
     id: "news-simpler-menu",
     title: "A simpler site",
     body: "One short menu: Practice, Exams, Learn, Progress and More. The side menu is gone, so there is less to scroll past.",

@@ -93,7 +93,7 @@ export function SubjectHub({
                       params={{ slug: lesson.slug }}
                       className="lab-card p-5 hover:border-tomato"
                     >
-                      <span className="text-[10px] text-tomato">
+                      <span className="text-[11px] text-tomato">
                         {lesson.category} · {lesson.minutes} min
                       </span>
                       <h3 className="mt-2 font-display text-xl">{lesson.title}</h3>

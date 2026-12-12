@@ -313,7 +313,7 @@ export function TeacherAssistant({
                 <Send size={14} />
               </button>
             </div>
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-[11px] text-muted-foreground">
               Free for teacher accounts · {AI_DAILY_LIMIT} AI requests per day.
             </p>
           </form>
@@ -328,7 +328,7 @@ export function TeacherAssistant({
       >
         <Sparkles size={21} />
         <span>Ask the assistant</span>
-        <span className="rounded-full bg-white/20 px-2 py-1 text-[9px] uppercase">Free</span>
+        <span className="rounded-full bg-white/20 px-2 py-1 text-[11px] uppercase">Free</span>
       </button>
     </div>
   );

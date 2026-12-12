@@ -374,7 +374,7 @@ function Stat({
     <div
       className={`rounded-2xl p-5 ${big ? "bg-moss text-paper" : "bg-card outline-1 -outline-offset-1 outline-ink/10"}`}
     >
-      <div className="font-mono text-[10px] uppercase tracking-[0.15em] opacity-80">{label}</div>
+      <div className="font-mono text-[11px] uppercase tracking-[0.15em] opacity-80">{label}</div>
       <div className="mt-1 font-display text-4xl font-bold">{value}</div>
       {sub && <div className="mt-1 text-xs opacity-70">{sub}</div>}
     </div>

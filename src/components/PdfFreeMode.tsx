@@ -417,11 +417,11 @@ function BankQuestion({
   return (
     <article className="relative rounded-2xl border border-line p-5">
       <span
-        className={`absolute right-4 top-4 rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wide ${LEVEL_STYLE[q.difficulty]}`}
+        className={`absolute right-4 top-4 rounded-full border px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wide ${LEVEL_STYLE[q.difficulty]}`}
       >
         {LEVEL_LABEL[q.difficulty]}
       </span>
-      <p className="pr-20 font-mono text-[10px] text-muted-foreground">
+      <p className="pr-20 font-mono text-[11px] text-muted-foreground">
         Question {number} of {total} · {q.section === "rw" ? "Reading and Writing" : "Math"} ·{" "}
         {q.skill}
       </p>

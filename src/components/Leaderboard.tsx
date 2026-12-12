@@ -151,17 +151,17 @@ export function Leaderboard() {
                     {rank.name}
                   </span>
                   {row.country && (
-                    <small className="ml-3 text-[10px] text-muted-foreground">{row.country}</small>
+                    <small className="ml-3 text-[11px] text-muted-foreground">{row.country}</small>
                   )}
                 </div>
                 <div className="text-right">
                   <strong className="font-display text-2xl">
                     {row.lifetime_credits.toLocaleString()}
                   </strong>
-                  <small className="ml-1 font-mono text-[9px] uppercase text-muted-foreground">
+                  <small className="ml-1 font-mono text-[11px] uppercase text-muted-foreground">
                     earned cr
                   </small>
-                  <p className="mt-1 text-[10px] text-muted-foreground">
+                  <p className="mt-1 text-[11px] text-muted-foreground">
                     {row.creator_mode
                       ? "Unlimited test credits"
                       : `${row.credits.toLocaleString()} available to spend`}

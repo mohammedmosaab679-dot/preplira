@@ -1,3 +1,4 @@
+import { practiceWording } from "@/lib/practice-wording";
 import { useAuth } from "@/hooks/use-auth";
 import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
@@ -294,7 +295,7 @@ export function QuestionBank({
     return [...referenced].flatMap((id) => {
       if (visibleIds.has(id)) return [];
       const question = getPracticeQuestion(id);
-      return question?.section === section ? [question] : [];
+      return question?.section === section ? [practiceWording(question)] : [];
     });
   }, [allQuestions, observations, savedIds, section, status]);
   const filtered = useMemo(
@@ -343,7 +344,10 @@ export function QuestionBank({
     return keys.flatMap((key) => rotatePracticeQuestions(buckets.get(key) ?? []));
   }, [filtered, order]);
   const questions = selected
-    .map((id) => localById.get(id) ?? getPracticeQuestion(id))
+    .map((id) => {
+      const q = localById.get(id) ?? getPracticeQuestion(id);
+      return q && practiceWording(q);
+    })
     .filter((q): q is ExamQuestion => Boolean(q?.answer));
   const pageSize = 18;
   const pageCount = Math.max(1, Math.ceil(shown.length / pageSize));
@@ -772,7 +776,7 @@ export function QuestionBank({
                   </div>
                   <h2 className="question-bank-skill mt-3 text-sm font-semibold">
                     {practiceSkill(q.skill)}
-                    <small className="mt-1 block text-[9px] font-normal text-muted-foreground">
+                    <small className="mt-1 block text-[11px] font-normal text-muted-foreground">
                       {q.id.startsWith("import:")
                         ? imported.find((question) => question.id === q.id)?.sourceName
                         : bankQuestionSource(q)}

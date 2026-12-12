@@ -76,7 +76,12 @@ export function readReviewProgress(): ReviewProgress {
     ),
   );
 }
+/** Review and revision show the practice wording, so fixed questions stay fixed when they come back. */
 export function questionFromItem(item: StudyItem): ExamQuestion | undefined {
+  const q = findQuestionFromItem(item);
+  return q && practiceWording(q);
+}
+function findQuestionFromItem(item: StudyItem): ExamQuestion | undefined {
   if (item.examDetail) {
     const q = getPracticeQuestion(item.examDetail.id);
     if (q) return q;

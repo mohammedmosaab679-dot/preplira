@@ -42,10 +42,11 @@ export function SatScoreEstimate({
         )}
       </div>
       <p className="mt-3 text-xs text-muted-foreground">
-        Preplira estimates readiness from your accuracy and question difficulty. Consistent success
-        on harder questions provides stronger evidence, and completed timed tests carry the most
-        weight. It is a practice estimate, not an official score, and it moves as you answer more,
-        so read it as a trend.
+        Preplira estimates readiness from your accuracy and question difficulty. A section needs at
+        least {MIN_ESTIMATE_QUESTIONS} different questions, or one timed section, before it shows a
+        score. Consistent success on harder questions provides stronger evidence, and completed
+        timed tests carry the most weight. It is a practice estimate, not an official score, and it
+        moves as you answer more, so read it as a trend.
       </p>
     </section>
   );

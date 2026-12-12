@@ -84,18 +84,6 @@ function LessonsLibrary() {
           </div>
         </div>
       </div>
-      <details className="lab-resource-section mb-7">
-        <summary>
-          <span>
-            <strong>Word workshop</strong>
-            <span>Practice words in context and review them on a schedule.</span>
-          </span>
-          <span aria-hidden="true">+</span>
-        </summary>
-        <div className="lab-resource-content">
-          <VocabularyWorkshop />
-        </div>
-      </details>
       <div aria-label="Filter lessons by topic" className="mb-5 flex flex-wrap gap-2">
         {categories.map((c) => (
           <button
@@ -119,12 +107,12 @@ function LessonsLibrary() {
             <div className="flex justify-between">
               <span className="lab-eyebrow text-tomato">{l.category}</span>
               {complete.includes(l.slug) ? (
-                <span className="flex items-center gap-1 text-[10px] font-semibold text-moss">
+                <span className="flex items-center gap-1 text-[11px] font-semibold text-moss">
                   <Check size={13} />
                   Complete
                 </span>
               ) : (
-                <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
                   <Clock3 size={11} />
                   {l.minutes} min
                 </span>
@@ -132,11 +120,6 @@ function LessonsLibrary() {
             </div>
             <h2 className="mt-5 font-display text-2xl leading-tight">{l.title}</h2>
             <p className="mt-3 min-h-20 text-sm leading-7 text-muted-foreground">{l.summary}</p>
-            <p className="mt-3 text-[11px] leading-6 text-muted-foreground">{l.focus}</p>
-            <div className="mt-4 flex gap-3 text-[10px] font-semibold text-moss">
-              <span>2 worked examples</span>
-              <span>2 practice questions</span>
-            </div>
             <span className="mt-5 flex items-center justify-between border-t border-line pt-4 text-xs font-semibold">
               {complete.includes(l.slug) ? "Revisit the lesson" : "Open the lesson"}
               <ArrowUpRight
@@ -147,6 +130,18 @@ function LessonsLibrary() {
           </Link>
         ))}
       </div>
+      <details className="lab-resource-section mt-8">
+        <summary>
+          <span>
+            <strong>Word workshop</strong>
+            <span>Practice words in context and review them on a schedule.</span>
+          </span>
+          <span aria-hidden="true">+</span>
+        </summary>
+        <div className="lab-resource-content">
+          <VocabularyWorkshop />
+        </div>
+      </details>
     </PageShell>
   );
 }

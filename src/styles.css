@@ -5422,3 +5422,45 @@ html.winter:not(.dark) :is(.winter-bar__snowcap, .winter-bar__track, .winter-bar
     animation: none !important;
   }
 }
+
+/* Readability fixes from the outside review (2026-12-12). Same colours, darker only where text sat on a
+   too-similar background. */
+:root:not(.dark) .text-tomato {
+  color: oklch(0.5 0.2 32);
+}
+/* In dark mode the ink cards turn cream, so yellow text and yellow buttons need dark lettering. */
+.dark :is(.bg-ink, .lab-training-mission, .lab-word-mission) .text-butter {
+  color: oklch(0.5 0.12 75);
+}
+.dark
+  :is(.bg-ink, .lab-training-mission, .lab-word-mission)
+  :is(.text-paper\/60, .text-paper\/55, .text-paper\/50, .text-paper\/40) {
+  color: color-mix(in oklab, var(--paper) 80%, transparent);
+}
+:root:not(.dark) :is(.bg-ink, .lab-training-mission, .lab-word-mission) .text-paper\/40 {
+  color: color-mix(in oklab, var(--paper) 70%, transparent);
+}
+/* Cream lettering on the light-theme tomato button was 3.7:1; dark lettering reads at about 5:1. */
+:root:not(.dark) :is(a, button).bg-tomato {
+  color: var(--ink);
+}
+/* Tailwind's important utilities live in a layer, so this override must too (earlier layers win for !important). */
+@layer base {
+  .dark :is(.bg-butter, .bg-butter\!):is(.text-ink, .text-ink\!) {
+    color: var(--paper) !important;
+  }
+}
+.lab-header-secondary {
+  display: contents;
+}
+.lab-menu-extras {
+  display: none;
+}
+@media (max-width: 419px) {
+  .lab-header-secondary {
+    display: none;
+  }
+  .lab-menu-extras {
+    display: flex;
+  }
+}

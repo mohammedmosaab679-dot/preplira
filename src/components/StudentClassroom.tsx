@@ -315,7 +315,7 @@ export function StudentClassroom() {
               )
               .map((item) => (
                 <article key={item.id} className="rounded-xl border border-line p-5">
-                  <span className="text-[10px] uppercase tracking-wide text-moss">
+                  <span className="text-[11px] uppercase tracking-wide text-moss">
                     {item.teacher_name} · Enrollment open
                   </span>
                   <h3 className="mt-3 font-display text-2xl">{item.title}</h3>

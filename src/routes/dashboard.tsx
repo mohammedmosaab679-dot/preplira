@@ -172,7 +172,7 @@ function Dashboard() {
               <SatScoreEstimate history={studyHistory} />
               {!loading && <SmartRedo key={user?.id ?? "guest"} userId={user?.id} />}
               <details className="group mt-7 rounded-2xl border border-line bg-card/40 p-5">
-                <summary className="cursor-pointer list-none font-display text-xl marker:hidden">
+                <summary className="cursor-pointer font-display text-xl">
                   More tools{" "}
                   <span className="text-sm font-normal text-muted-foreground">
                     · reminders, weekly summary, score boost, classroom, challenges

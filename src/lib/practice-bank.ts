@@ -74,7 +74,9 @@ function buildPracticeBank(section: ExamSection) {
             .replace(/\bA app\b/g, "An app")
             .replace(/([a-z])² \+ kx \+ m/g, "$1² + k$1 + m")
         : question.prompt;
-    const q = prompt === question.prompt ? question : { ...question, prompt };
+    const plain = prompt === question.prompt ? question : { ...question, prompt };
+    // Bank copies carry their own ids, so they can take the practice wording fixes directly.
+    const q = supplemental ? practiceWording(plain) : plain;
     if (supplemental && levels[q.difficulty] >= quota[q.difficulty]) return;
     if (q.artwork || q.id.startsWith("local-pdf-") || !q.answer) return;
     if (q.input === "choice") {

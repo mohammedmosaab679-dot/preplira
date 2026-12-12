@@ -76,3 +76,17 @@ describe("practice distractors and evidence", () => {
     expect(fixed.answer).toBe(row.answer);
   });
 });
+
+describe("practice sentences", () => {
+  it("never repeat the word that follows the blank", async () => {
+    const { subjectPracticeBank } = await import("@/lib/practice-bank");
+    const word = /([A-Za-z’'-]+)\W*$/;
+    for (const q of subjectPracticeBank("rw").questions) {
+      const i = q.passage.indexOf("___");
+      if (i < 0) continue;
+      const lastKey = word.exec(q.choices[Number(q.answer)]!)?.[1]?.toLowerCase();
+      const next = /^\s*([A-Za-z’'-]+)/.exec(q.passage.slice(i + 3))?.[1]?.toLowerCase();
+      expect(lastKey && lastKey === next, q.id).toBeFalsy();
+    }
+  }, 120000);
+});

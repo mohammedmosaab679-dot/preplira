@@ -262,8 +262,11 @@ export function SiteHeader() {
           </DropdownMenu>
         </nav>
         <div className="lab-header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <ThemeToggle />
-          <LabSearch />
+          {/* On narrow phones these two move into the menu, so the bar keeps account and menu visible. */}
+          <span className="lab-header-secondary">
+            <ThemeToggle />
+            <LabSearch />
+          </span>
           <AccountMenu returnTo={pathname === "/home" ? "/dashboard" : pathname} />
           <button
             ref={toggleRef}
@@ -283,6 +286,10 @@ export function SiteHeader() {
           id="lab-mobile-menu"
           className="max-h-[75dvh] overflow-y-auto border-t border-line bg-paper px-5 py-5 lg:hidden"
         >
+          <div className="lab-menu-extras mb-4 items-center gap-2">
+            <ThemeToggle />
+            <LabSearch />
+          </div>
           <LabNavigation
             onNavigate={close}
             showQuestionAssistant={showQuestionAssistant}

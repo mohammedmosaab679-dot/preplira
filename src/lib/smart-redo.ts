@@ -1,3 +1,4 @@
+import { practiceWording } from "./practice-wording";
 import { isCorrect, type ExamQuestion, type ExamSection } from "./exam-bank";
 import { uncertainAnswer } from "./confidence";
 import { examConfidence, examQuestions, type ExamState } from "./exam-engine";
@@ -111,7 +112,7 @@ export function makeRedoPlan(exam: ExamState, userId?: string): RedoPlan | undef
 export function redoQuestions(plan: RedoPlan, followUp: boolean): ExamQuestion[] {
   return plan.drills[Number(followUp)]!.flatMap((id) => {
     const question = getPracticeQuestion(id);
-    return question ? [question] : [];
+    return question ? [practiceWording(question)] : [];
   });
 }
 

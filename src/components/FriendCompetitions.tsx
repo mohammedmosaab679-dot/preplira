@@ -41,7 +41,7 @@ export function FriendCompetitions({featured=false}:{featured?:boolean}) {
             params={{ testId: String(t.id) }}
             className="group rounded-2xl bg-card p-5 outline-1 -outline-offset-1 outline-ink/10 transition-transform hover:-translate-y-1"
           >
-            <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
+            <div className="mb-3 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.15em] text-muted-foreground">
               <span>Test {String(t.id).padStart(2, "0")}</span>
               <span className="rounded-full bg-butter/30 px-2 py-0.5 text-ink">{t.level}</span>
             </div>

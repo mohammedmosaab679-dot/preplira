@@ -207,7 +207,7 @@ export function StudyPlanner() {
                         {task.label}
                       </span>
                     </label>
-                    <span className="flex items-center gap-1 font-mono text-[10px] text-muted-foreground">
+                    <span className="flex items-center gap-1 font-mono text-[11px] text-muted-foreground">
                       <Clock3 size={11} />
                       {task.minutes} min
                     </span>
