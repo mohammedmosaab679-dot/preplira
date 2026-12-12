@@ -114,6 +114,23 @@ const RW_PLAN: Record<string, number> = {
   Transitions: 2,
   "Rhetorical Synthesis": 3,
 };
+/** Left out of both drills: Codex judged them clearly easy even for Hard (one step, stated answer). */
+const HARD_TOO_EASY = new Set([
+  "satfam~one-point-distance",
+  "satfam~one-savings-goal",
+  "satfam~intercept-meaning",
+  "satfam~v19-intercept-interpretation",
+  "satfam~v19-percent-base-recovery",
+  "satfam~v11-difference-of-outputs",
+  "satfam~v10-tripling",
+  "v10-language-synthesis-81",
+  "v10-language-synthesis-89",
+  "v10-language-synthesis-98",
+  "reviewed-rw-atlas-vantage",
+  "reviewed-rw-telescope-time",
+  "v10-language-boundaries-15",
+  "v8-language-form-36",
+]);
 const RW_EASY = ["Boundaries", "Form, Structure, and Sense", "Transitions"];
 
 /** Question types College Board almost never uses; left out of the extreme Math module. */
@@ -190,6 +207,8 @@ export function createModuleTwoDrill(
   const papers = LEVELS[level].papers[section];
   const skip = (q: ExamQuestion) =>
     FLAWED_FOR_DRILLS.has(pickId(q)) ||
+    HARD_TOO_EASY.has(pickId(q)) ||
+    HARD_TOO_EASY.has(questionFamily(pickId(q))) ||
     (level === "extreme" &&
       ((TOO_EASY.has(pickId(q)) && !approved(q)) || EXTREME_AVOID.has(questionFamily(pickId(q)))));
 

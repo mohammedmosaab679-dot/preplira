@@ -121,6 +121,23 @@ it("papers 1-50 retain full, distinct modules and the skill mix after difficulty
     "v8-language-form-53",
     "v10-language-form-30",
   ]);
+  // Clearly easy even for Hard; left out of both levels.
+  const easyForHard = new Set([
+    "satfam~one-point-distance",
+    "satfam~one-savings-goal",
+    "satfam~intercept-meaning",
+    "satfam~v19-intercept-interpretation",
+    "satfam~v19-percent-base-recovery",
+    "satfam~v11-difference-of-outputs",
+    "satfam~v10-tripling",
+    "v10-language-synthesis-81",
+    "v10-language-synthesis-89",
+    "v10-language-synthesis-98",
+    "reviewed-rw-atlas-vantage",
+    "reviewed-rw-telescope-time",
+    "v10-language-boundaries-15",
+    "v8-language-form-36",
+  ]);
   for (const section of ["rw", "math"] as const) {
     for (let paper = 1; paper <= 50; paper++) {
       const stage = section === "rw" ? 1 : 4;
@@ -130,6 +147,8 @@ it("papers 1-50 retain full, distinct modules and the skill mix after difficulty
         expect(qs, section + paper).toHaveLength(section === "rw" ? 27 : 22);
         expect(new Set(qs.map(familyOf)).size, section + paper).toBe(qs.length);
         for (const q of qs) {
+          expect(easyForHard.has(familyOf(q)), familyOf(q)).toBe(false);
+          expect(easyForHard.has(q.id.split("-pick-")[1] ?? q.id), q.id).toBe(false);
           // The reported equal-size two-class shortcut must not return. Three-class
           // unknown-increase questions still require a weighted-total setup.
           const sizes = /In one class, (\d+) students.*In another class, (\d+) students/s.exec(
