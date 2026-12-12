@@ -46,93 +46,104 @@ export const EXTREME_NEW_MATH: ShapeFamily[] = [
       none(r1) && none(r2),
     );
   }),
-  G("nested-absolute-product", (r) => {
-    const a = r.int(8, 14),
-      b = r.int(6, 9),
-      c = r.int(2, 4),
-      hi = b + c,
-      lo = b - c;
-    const sols = [a + hi, a - hi, a + lo, a - lo];
-    const ans = sols.reduce((p, s) => p * s, 1);
-    const holds = sols.every((s) => Math.abs(Math.abs(s - a) - b) === c);
+  G("three-solution-absolute", (r) => {
+    // ||x − a| − b| = c has exactly three solutions only when c = b, namely a and a ± 2b.
+    const a = r.int(2, 12),
+      b = r.int(3, 9),
+      greatest = a + 2 * b;
+    const solutions = (c: number) => {
+      const found = new Set<number>();
+      for (let x = a - 40; x <= a + 40; x++) if (Math.abs(Math.abs(x - a) - b) === c) found.add(x);
+      return found.size;
+    };
     return Q(
-      `What is the product of all real solutions of the equation ||x − ${a}| − ${b}| = ${c}?`,
+      `The equation ||x − a| − ${b}| = c, where a is a number and c is a positive number, has exactly three distinct real solutions. The greatest of the three solutions is ${greatest}. What is the value of a + c?`,
+      a + b,
+      [a + 2 * b, greatest + b, a - b],
+      `Writing |x − a| = ${b} + c or |x − a| = ${b} − c, there are three solutions only when ${b} − c = 0, so c = ${b}. The solutions are a − ${2 * b}, a, and a + ${2 * b}, so a + ${2 * b} = ${greatest} and a = ${a}. Then a + c = ${a + b}.`,
+      solutions(b) === 3 && greatest - 2 * b === a,
+    );
+  }),
+  G("boundary-values-sum", (r) => {
+    // px − q < c has exactly N positive integer solutions for some integer values of c; add them up.
+    const p = r.int(3, 6),
+      q0 = r.int(1, 8),
+      N = r.int(3, 8);
+    const solutions = (c: number) => {
+      let k = 0;
+      for (let x = 1; x <= 60; x++) if (p * x - q0 < c) k++;
+      return k;
+    };
+    const values: number[] = [];
+    for (let c = -20; c <= 80; c++) if (solutions(c) === N) values.push(c);
+    if (values.length !== p) throw new Error("unexpected count");
+    const ans = values.reduce((sum, c) => sum + c, 0);
+    const low = values[0]!,
+      high = values[values.length - 1]!;
+    return Q(
+      `The inequality ${p}x − ${q0} < c, where c is an integer, has exactly ${N} positive integer solutions. What is the sum of all possible values of c?`,
       ans,
-      [(a + hi) * (a - hi), (a + lo) * (a - lo), sols[0]! * sols[2]!],
-      `Either |x − ${a}| − ${b} = ${c} or |x − ${a}| − ${b} = −${c}, so |x − ${a}| = ${hi} or |x − ${a}| = ${lo}. Both are positive, giving four solutions: ${sols.map(num).join(", ")}. Their product is ${ans}.`,
-      holds && new Set(sols).size === 4 && lo > 0,
+      [ans - p, high, (low + high) * p],
+      `Exactly ${N} positive integers satisfy the inequality when x = ${N} works and x = ${N + 1} does not: ${p}(${N}) − ${q0} < c ≤ ${p}(${N + 1}) − ${q0}, so c is an integer from ${low} to ${high}. These ${p} values sum to ${ans}.`,
+      values.every((c) => solutions(c) === N) && values.length === p,
     );
   }),
-  G("integers-both-conditions", (r) => {
-    const p = r.int(2, 5),
-      q0 = r.int(1, 9),
-      lowCut = r.int(2, 12),
-      m = r.int(1, 6),
-      n = r.int(8, 14);
-    const left = Math.floor((lowCut + q0) / p) + 1;
-    let count = 0;
-    for (let x = m - n; x <= m + n; x++) if (p * x - q0 > lowCut) count++;
-    if (count < 4 || m - n >= left) throw new Error("range");
-    return Q(
-      `How many integers x satisfy both ${p}x − ${q0} > ${lowCut} and |x − ${m}| ≤ ${n}?`,
-      count,
-      [count - 1, 2 * n + 1, count + 1],
-      `The first inequality gives x > ${frac(lowCut + q0, p)}, so x ≥ ${left}. The second gives ${m - n} ≤ x ≤ ${m + n}. The integers from ${left} to ${m + n} number ${m + n - left + 1}.`,
-      count === m + n - left + 1,
-    );
-  }),
-  G("transformed-line-root", (r) => {
+  G("transformed-line-from-points", (r) => {
     const mm = r.pick([2, 3, 4, -2, -3]),
       bb = r.int(-6, 9),
       h = r.int(2, 6),
       k = r.int(3, 12),
-      s = r.pick([1, 2, 3]);
-    // g(x) = s·f(x − h) − k with f(x) = mm·x + bb; g(x) = 0 at x = h + (k − s·bb) / (s·mm).
+      s = r.pick([2, 3]);
+    const f = (t: number) => mm * t + bb;
+    // f(1) and f(4) are given; g(x) = s·f(x − h) − k; find the x with g(x) = 0.
     const top = k - s * bb,
       bot = s * mm;
     const x = h + top / bot;
     const ans = frac(h * bot + top, bot);
-    const f = (t: number) => mm * t + bb;
     return Q(
-      `The function f is defined by f(x) = ${mm}x ${signed(bb)}. The function g is defined by g(x) = ${s === 1 ? "" : s}f(x − ${h}) − ${k}. For what value of x does g(x) = 0?`,
+      `The linear function f satisfies f(1) = ${f(1)} and f(4) = ${f(4)}. The function g is defined by g(x) = ${s}f(x − ${h}) − ${k}. For what value of x does g(x) = 0?`,
       ans,
-      [frac(h * bot - top, bot), frac(top, bot), frac(-h * bot + top, bot)],
-      `g(x) = 0 means ${s === 1 ? "" : `${s}·`}f(x − ${h}) = ${k}, so ${mm}(x − ${h}) ${signed(bb)} = ${frac(k, s)}. Then x − ${h} = ${frac(top, bot)} and x = ${ans}.`,
+      [frac(h * bot - top, bot), frac(top, bot), frac(h * bot + top - bot, bot)],
+      `The slope of f is (${f(4)} − ${f(1)})/3 = ${mm}, so f(x) = ${mm}x ${signed(bb)}. Then g(x) = 0 means ${s}f(x − ${h}) = ${k}, so f(x − ${h}) = ${frac(k, s)}, ${mm}(x − ${h}) ${signed(bb)} = ${frac(k, s)}, and x = ${ans}.`,
       near(s * f(x - h) - k, 0),
     );
   }),
-  G("minimum-adult-tickets", (r) => {
+  G("ticket-range-count", (r) => {
     const S = r.int(6, 10),
       A = S + r.int(5, 9),
       T = r.int(120, 220),
-      need = r.int(15, 40);
-    // Revenue with x adult tickets is A·x + S·(T − x); it must reach R.
+      need = r.int(15, 40),
+      room = r.int(8, 30);
+    // Revenue with x adult tickets is A·x + S·(T − x) ≥ R, and the hall has only x ≤ cap adult seats.
     const R = S * T + (A - S) * need - r.int(1, A - S - 1);
     const minX = Math.ceil((R - S * T) / (A - S));
+    const cap = minX + room;
+    const count = cap - minX + 1;
     const holds = A * minX + S * (T - minX) >= R && A * (minX - 1) + S * (T - minX + 1) < R;
     return Q(
-      `A theater sells adult tickets for $${A} and student tickets for $${S}. For one show it sells exactly ${T} tickets and needs at least $${R.toLocaleString("en-US")} in ticket revenue. What is the least number of adult tickets the theater must sell?`,
-      minX,
-      [minX - 1, minX + 1, Math.round(R / A)],
-      `If x adult tickets are sold, revenue is ${A}x + ${S}(${T} − x) = ${A - S}x + ${S * T}. Requiring ${A - S}x + ${S * T} ≥ ${R} gives x ≥ ${frac(R - S * T, A - S)}, so the least whole number is ${minX}.`,
-      holds,
+      `A theater sells adult tickets for $${A} and student tickets for $${S}. For one show it sells exactly ${T} tickets, brings in at least $${R.toLocaleString("en-US")} from tickets, and sells no more than ${cap} adult tickets. How many different numbers of adult tickets could the theater have sold?`,
+      count,
+      [count - 1, count + 1, cap - Math.round(R / A) + 1],
+      `With x adult tickets, revenue is ${A}x + ${S}(${T} − x) = ${A - S}x + ${S * T}, which must be at least ${R}, so x ≥ ${frac(R - S * T, A - S)} and x ≥ ${minX}. With x ≤ ${cap}, the possible values run from ${minX} to ${cap}: ${count} values.`,
+      holds && cap >= minX,
     );
   }),
-  G("intersection-through-origin-slope", (r) => {
-    const px = r.pick([2, 3, 4, 5, 6, 7]),
-      qy = r.pick([3, 5, 7, 9, 11]),
-      s1 = r.pick([2, 3, -1, -2]),
-      s2 = r.pick([1, 4, 5, -3]);
-    if (s1 === s2 || px === qy) throw new Error("degenerate");
-    const b1 = qy - s1 * px,
-      b2 = qy - s2 * px;
-    const ans = frac(qy, px);
+  G("three-lines-meet", (r) => {
+    // y = s1·x + b1, y = s2·x + k, and y = σx meet at one point; find k.
+    const px = r.pick([2, 3, 4, 5, 6]),
+      sigma = r.pick([3, 4, 5, 6, 7]),
+      s1 = r.pick([-2, -1, 1, 2]),
+      s2 = r.pick([-3, -1, 2, 8]);
+    if (s1 === s2 || sigma === s1 || sigma === s2) throw new Error("degenerate");
+    const b1 = (sigma - s1) * px,
+      k = (sigma - s2) * px,
+      qy = sigma * px;
     return Q(
-      `In the xy-plane, line m passes through the origin and through the point where the graphs of y = ${s1}x ${signed(b1)} and y = ${s2}x ${signed(b2)} intersect. What is the slope of line m?`,
-      ans,
-      [frac(px, qy), String(qy), frac(s1 + s2, 2)],
-      `Setting ${s1}x ${signed(b1)} = ${s2}x ${signed(b2)} gives x = ${px}, and then y = ${qy}. The slope from the origin to (${px}, ${qy}) is ${ans}.`,
-      s1 * px + b1 === qy && s2 * px + b2 === qy,
+      `In the xy-plane, the graphs of y = ${s1}x + ${b1}, y = ${s2}x + k, and y = ${sigma}x all pass through the same point. What is the value of k?`,
+      k,
+      [px, b1, qy],
+      `The first and third lines meet where ${s1}x + ${b1} = ${sigma}x, so x = ${px} and y = ${qy}. The second line passes through (${px}, ${qy}): ${qy} = ${s2}(${px}) + k, so k = ${k}.`,
+      s1 * px + b1 === qy && s2 * px + k === qy,
     );
   }),
 ];
