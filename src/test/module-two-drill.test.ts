@@ -109,3 +109,58 @@ describe("Hard (650+) and Extreme (750+) Module 2", () => {
     );
   });
 });
+
+it("papers 1-50 retain full, distinct modules and the skill mix after difficulty exclusions", () => {
+  const excluded = new Set([
+    "v22-hard2-transition-22",
+    "v22-mid-transition-0",
+    "v8-grammar-transition-61",
+    "v12-structure-transition-16",
+    "v8-language-boundaries-17",
+    "v8-grammar-boundaries-6",
+    "v8-language-form-53",
+    "v10-language-form-30",
+  ]);
+  for (const section of ["rw", "math"] as const) {
+    for (let paper = 1; paper <= 50; paper++) {
+      const stage = section === "rw" ? 1 : 4;
+      const hard = createModuleTwoDrill(section, paper, 0, "hard").modules[stage]!;
+      const extreme = createModuleTwoDrill(section, paper, 0, "extreme").modules[stage]!;
+      for (const qs of [hard, extreme]) {
+        expect(qs, section + paper).toHaveLength(section === "rw" ? 27 : 22);
+        expect(new Set(qs.map(familyOf)).size, section + paper).toBe(qs.length);
+        for (const q of qs) {
+          // The reported equal-size two-class shortcut must not return. Three-class
+          // unknown-increase questions still require a weighted-total setup.
+          const sizes = /In one class, (\d+) students.*In another class, (\d+) students/s.exec(
+            q.prompt,
+          );
+          if (sizes) expect(sizes[1]).not.toBe(sizes[2]);
+        }
+      }
+      for (const q of extreme) expect(excluded.has(q.id.split("-pick-")[1] ?? q.id)).toBe(false);
+      if (section === "math") {
+        expect(extreme.map((q) => q.skill).sort()).toEqual(hard.map((q) => q.skill).sort());
+      } else {
+        const counts = Object.fromEntries(
+          [...new Set(extreme.map((q) => q.skill))].map((skill) => [
+            skill,
+            extreme.filter((q) => q.skill === skill).length,
+          ]),
+        );
+        expect(counts).toEqual({
+          "Words in Context": 4,
+          "Text Structure and Purpose": 2,
+          "Cross-Text Connections": 2,
+          "Central Ideas and Details": 2,
+          "Command of Evidence": 4,
+          Inferences: 2,
+          Boundaries: 3,
+          "Form, Structure, and Sense": 3,
+          Transitions: 2,
+          "Rhetorical Synthesis": 3,
+        });
+      }
+    }
+  }
+}, 900000);

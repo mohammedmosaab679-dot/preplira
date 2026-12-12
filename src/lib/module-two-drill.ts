@@ -50,6 +50,14 @@ const LEVELS = {
 
 /** Left out of the extreme drill: Codex judged them too easy for 750+. */
 const TOO_EASY = new Set([
+  // Direct grammar rules or explicit transitions without close distractors.
+  "v22-mid-transition-0",
+  "v8-grammar-transition-61",
+  "v12-structure-transition-16",
+  "v8-language-boundaries-17",
+  "v8-grammar-boundaries-6",
+  "v8-language-form-53",
+  "v10-language-form-30",
   "v22-mid-words-5",
   "reviewed-rw-focus-microfilm-captions",
   "v8-language-boundaries-22",
