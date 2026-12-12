@@ -44,10 +44,10 @@ function Index() {
               </p>
               <div className="animate-rise mt-8 flex flex-wrap gap-3 [animation-delay:180ms]">
                 <Link
-                  to="/practice"
+                  to={user ? "/training" : "/practice"}
                   className="rounded-full bg-tomato px-6 py-3 text-base font-semibold text-tomato-ink transition-colors hover:bg-ink"
                 >
-                  {user ? "Continue practice →" : "Start practicing →"}
+                  {user ? "Continue your next session →" : "Start practicing →"}
                 </Link>
                 <Link
                   to="/mock-exam"
@@ -56,6 +56,11 @@ function Index() {
                   Take a mock exam
                 </Link>
               </div>
+              {user && (
+                <p className="mt-3 max-w-[42ch] text-sm text-muted-foreground">
+                  Today’s set is picked from the questions you recently missed or guessed.
+                </p>
+              )}
               <GuestSignUp />
             </div>
             <HomeStudyCard />

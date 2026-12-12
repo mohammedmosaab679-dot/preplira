@@ -49,7 +49,7 @@ export function StudyOverview() {
                 to="/training"
                 className="inline-flex items-center gap-2 rounded-full bg-butter px-5 py-3 text-sm font-semibold text-ink"
               >
-                Start my daily training
+                Continue your next session
                 <ArrowUpRight size={16} />
               </Link>
             ) : (
@@ -57,7 +57,7 @@ export function StudyOverview() {
                 to="/training"
                 className="inline-flex items-center gap-2 rounded-full bg-butter px-5 py-3 text-sm font-semibold text-ink"
               >
-                {started ? "Start my daily training" : "Start my first training"}
+                {started ? "Continue your next session" : "Start my first training"}
                 <ArrowUpRight size={16} />
               </Link>
             )}

@@ -166,35 +166,43 @@ function Dashboard() {
             <>
               <StudyFocusShortcut />
               <StudyOverview />
-              {role === "student" && (
-                <div className="mt-5">
-                  <StudyReminders />
-                </div>
-              )}
-              {!loading && <ScoreBoost key={`boost-${user?.id ?? "guest"}`} userId={user?.id} />}
               {!loading && <SmartRedo key={user?.id ?? "guest"} userId={user?.id} />}
-              <WeeklyBrief />
-              <InviteFriends className="mt-7" />
-              <div className="mt-7 grid gap-5 md:grid-cols-2">
-                <ClassroomSummary />
-                <section className="lab-card p-6">
-                  <div className="flex items-center gap-3">
-                    <Users size={18} className="text-tomato" />
-                    <h2 className="font-display text-2xl">Study together</h2>
+              <details className="group mt-7 rounded-2xl border border-line bg-card/40 p-5">
+                <summary className="cursor-pointer list-none font-display text-xl marker:hidden">
+                  More tools{" "}
+                  <span className="text-sm font-normal text-muted-foreground">
+                    · reminders, weekly summary, score boost, classroom, challenges
+                  </span>
+                </summary>
+                {role === "student" && (
+                  <div className="mt-5">
+                    <StudyReminders />
                   </div>
-                  <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                    A little friendly competition when you want it. Matched challenges and verified
-                    standings stay together here.
-                  </p>
-                  <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3 text-xs font-semibold">
-                    <Link to="/challenges" className="text-tomato">
-                      Challenges →
-                    </Link>
-                    <Link to="/ranks">Standings →</Link>
-                    <Link to="/rewards">Rewards →</Link>
-                  </div>
-                </section>
-              </div>
+                )}
+                {!loading && <ScoreBoost key={`boost-${user?.id ?? "guest"}`} userId={user?.id} />}
+                <WeeklyBrief />
+                <InviteFriends className="mt-7" />
+                <div className="mt-7 grid gap-5 md:grid-cols-2">
+                  <ClassroomSummary />
+                  <section className="lab-card p-6">
+                    <div className="flex items-center gap-3">
+                      <Users size={18} className="text-tomato" />
+                      <h2 className="font-display text-2xl">Study together</h2>
+                    </div>
+                    <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                      A little friendly competition when you want it. Matched challenges and
+                      verified standings stay together here.
+                    </p>
+                    <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3 text-xs font-semibold">
+                      <Link to="/challenges" className="text-tomato">
+                        Challenges →
+                      </Link>
+                      <Link to="/ranks">Standings →</Link>
+                      <Link to="/rewards">Rewards →</Link>
+                    </div>
+                  </section>
+                </div>
+              </details>
             </>
           )}
         </div>
