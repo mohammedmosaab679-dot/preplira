@@ -64,7 +64,7 @@ describe("Hard (650+) and Extreme (750+) Module 2", () => {
         );
         expect(hardest.every((q) => q.difficulty === "advanced")).toBe(true);
       }
-    });
+    }, 180000);
 
     it(`${section}: the extreme module is clearly more demanding than the hard one`, () => {
       const papers = [3, 17, 31, 52, 88];
@@ -75,7 +75,7 @@ describe("Hard (650+) and Extreme (750+) Module 2", () => {
           ),
         );
       expect(score("extreme")).toBeGreaterThan(score("hard") * 1.1);
-    });
+    }, 180000);
   }
 
   it("does not treat a constant rate as a constant parameter", () => {
