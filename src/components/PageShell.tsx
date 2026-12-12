@@ -25,7 +25,9 @@ export function PageShell({
   const competitive = competitiveDestination(pathname, search);
   const parent = competitive
     ? { to: "/competitive" as const, label: "Competitive" }
-    : PRIMARY_NAV_ITEMS.find((item) => item.to === navigationSection(pathname));
+    : topNavItem(pathname) === "learn"
+      ? { to: "/learn" as const, label: "Learn" }
+      : PRIMARY_NAV_ITEMS.find((item) => item.to === navigationSection(pathname));
   const practiceTabs =
     ["/practice", "/english", "/math", "/vocab"].includes(pathname.replace(/\/$/, "")) &&
     topNavItem(pathname) === "practice";
