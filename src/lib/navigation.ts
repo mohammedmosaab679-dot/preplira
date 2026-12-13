@@ -297,6 +297,9 @@ export const PRACTICE_MENU_ITEMS: readonly MenuItem[] = [
   { label: "Question bank", to: "/question-bank", description: "" },
 ];
 
+/** Shown first in the menu, so visitors always know where the home page is. */
+export const HOME_LINK: MenuItem = { label: "Home", to: "/home", description: "" };
+
 export const TOP_LINKS: readonly MenuItem[] = [
   { label: "Exams", to: "/mock-exam", description: "" },
   { label: "Learn", to: "/learn", description: "" },

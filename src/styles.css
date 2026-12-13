@@ -2270,6 +2270,22 @@ summary {
   font-weight: 600;
   white-space: nowrap;
 }
+.lab-login-link {
+  padding: 11px 8px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.lab-login-link:hover {
+  text-decoration: underline;
+}
+@media (max-width: 360px) {
+  .lab-login-link {
+    padding-inline: 4px;
+  }
+}
 .lab-credit-balance {
   display: inline-flex;
   align-items: center;

@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Menu, X } from "lucide-react";
 import {
+  HOME_LINK,
   PRACTICE_MENU_ITEMS,
   TOP_LINKS,
   moreMenuItems,
@@ -10,6 +11,7 @@ import {
   type MenuItem,
 } from "@/lib/navigation";
 import { useAuth } from "@/hooks/use-auth";
+import { FirstVisitNote } from "@/components/FindYourWay";
 import { useAccountRole } from "@/hooks/use-account-role";
 import { LabSearch } from "@/components/LabSearch";
 import { AccountMenu } from "@/components/AccountMenu";
@@ -85,6 +87,7 @@ export function LabNavigation({
   const current = topNavItem(pathname, search);
   return (
     <nav aria-label="Mobile navigation" className="grid gap-1">
+      <MobileLink item={HOME_LINK} pathname={pathname} search={search} onNavigate={onNavigate} />
       <details className="prep-nav-section" open={current === "practice"}>
         <summary>
           <span>Practice</span>
@@ -202,6 +205,13 @@ export function SiteHeader() {
           </Link>
         </div>
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+          <Link
+            to="/home"
+            aria-current={pathname === "/home" || pathname === "/" ? "page" : undefined}
+            className={`lab-primary-link${pathname === "/home" || pathname === "/" ? " is-active" : ""}`}
+          >
+            Home
+          </Link>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
@@ -281,6 +291,7 @@ export function SiteHeader() {
         </div>
         <WinterBarDecor />
       </div>
+      <FirstVisitNote />
       {mobile && (
         <div
           id="lab-mobile-menu"

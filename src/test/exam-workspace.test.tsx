@@ -105,14 +105,14 @@ describe("Dedicated exam workspace", () => {
   });
   it("keeps notes with their question", () => {
     render(<Harness />);
-    click("Add a note");
+    click("Annotate");
     fireEvent.change(screen.getByLabelText("Your working and reminders"), {
       target: { value: "Check the subject, not the nearest noun." },
     });
     click("Done");
     click("Next");
     click("Back");
-    click("View your note");
+    click("Annotate");
     expect(screen.getByLabelText("Your working and reminders")).toHaveValue(
       "Check the subject, not the nearest noun.",
     );
@@ -126,15 +126,16 @@ describe("Dedicated exam workspace", () => {
     range.setEnd(passage.firstChild!, 5);
     selection.removeAllRanges();
     selection.addRange(range);
-    click("Highlight");
+    click("Annotate");
     expect(passage.querySelector("mark")).toHaveTextContent(passage.textContent!.slice(0, 5));
+    expect(screen.getByLabelText("Note for highlight 1")).toBeVisible();
+    click("Done");
     const prompt = container.querySelector(".exam-prompt")!;
     range.setStart(prompt.firstChild!, 0);
     range.setEnd(prompt.firstChild!, 5);
     selection.addRange(range);
-    click("Highlight question text");
-    expect(prompt.querySelector("mark")).toHaveTextContent(prompt.textContent!.slice(0, 5));
     click("Annotate");
+    expect(prompt.querySelector("mark")).toHaveTextContent(prompt.textContent!.slice(0, 5));
     fireEvent.change(screen.getByLabelText("Note for highlight 2"), {
       target: { value: "Track the author’s claim." },
     });
@@ -147,12 +148,12 @@ describe("Dedicated exam workspace", () => {
     click("Done");
     expect(prompt.querySelector("mark")).toBeNull();
     expect(passage.querySelector("mark")).not.toBeNull();
-    click("Clear passage highlights");
+    click("Clear highlights");
     expect(passage.querySelector("mark")).toBeNull();
-    click("Highlight");
-    expect(
-      screen.getByText("Select passage or question text, then choose Highlight."),
-    ).toBeVisible();
+    // With nothing selected, Annotate just opens the notes.
+    click("Annotate");
+    expect(screen.getByLabelText("Your working and reminders")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Highlight" })).toBeNull();
   });
   it("requires module review and confirmation before submitting", () => {
     const submit = vi.fn();

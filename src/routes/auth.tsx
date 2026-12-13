@@ -4,8 +4,11 @@ import { pageMeta } from "@/lib/seo";
 import { safeReturnTo } from "@/lib/safe-return-to";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search: Record<string, unknown>) => ({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { returnTo: string | undefined; mode?: "signup" } => ({
     returnTo: safeReturnTo(search["returnTo"]),
+    ...(search["mode"] === "signup" ? { mode: "signup" as const } : {}),
   }),
   head: () => ({
     meta: [

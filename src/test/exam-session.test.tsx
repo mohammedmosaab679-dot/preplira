@@ -75,7 +75,6 @@ describe("Exam sitting lifecycle", () => {
     range.setEnd(text, 5);
     window.getSelection()!.removeAllRanges();
     window.getSelection()!.addRange(range);
-    click("Highlight");
     click("Annotate");
     fireEvent.change(screen.getByLabelText("Note for highlight 1"), {
       target: { value: "Evidence for the main claim" },

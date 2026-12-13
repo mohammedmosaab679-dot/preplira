@@ -28,14 +28,24 @@ export function AccountMenu({ returnTo }: { returnTo: string }) {
     [error, setError] = useState("");
   if (!user)
     return (
-      <Link
-        to="/auth"
-        search={{ returnTo }}
-        className="lab-account-link"
-        aria-disabled={loading || undefined}
-      >
-        Account
-      </Link>
+      <span className="flex items-center gap-1.5">
+        <Link
+          to="/auth"
+          search={{ returnTo }}
+          className="lab-login-link"
+          aria-disabled={loading || undefined}
+        >
+          Log in
+        </Link>
+        <Link
+          to="/auth"
+          search={{ returnTo, mode: "signup" }}
+          className="lab-account-link"
+          aria-disabled={loading || undefined}
+        >
+          Sign up
+        </Link>
+      </span>
     );
   const name =
     typeof user.user_metadata?.["username"] === "string"

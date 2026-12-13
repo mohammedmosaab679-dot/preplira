@@ -80,7 +80,9 @@ export function AuthPage() {
   const [arrival, setArrival] = useState<{ destination: string; teacher: boolean } | null>(null);
   const [username, setUsername] = useState("");
   const [newPassword, setNewPassword] = useState("");
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [mode, setMode] = useState<"login" | "signup">(
+    search.mode === "signup" ? "signup" : "login",
+  );
   const [email, setEmail] = useState("");
   const [loginName, setLoginName] = useState("");
   const [password, setPassword] = useState("");

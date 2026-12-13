@@ -22,7 +22,8 @@ type SiteNotification = {
     | "/december-outlook"
     | "/learn"
     | "/pro"
-    | "/dashboard";
+    | "/dashboard"
+    | "/home";
 };
 
 /**
@@ -30,6 +31,13 @@ type SiteNotification = {
  * to a handful of items in plain words; technical change notes belong in commit messages.
  */
 const updates: SiteNotification[] = [
+  {
+    id: "news-easier-to-find",
+    title: "Easier to find your way",
+    body: "Home, Log in and Sign up are now at the top of every page, and Home shows where everything is. In exams, select text and press Annotate to highlight it and add a note.",
+    kind: "New",
+    to: "/home",
+  },
   {
     id: "news-review-fixes",
     title: "Clearer practice and progress",

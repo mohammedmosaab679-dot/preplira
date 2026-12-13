@@ -311,7 +311,8 @@ export function ExamWorkspace<T extends WorkspaceState>({
       setPanel(null);
       setReview(true);
     });
-  const highlight = () => {
+  /** Highlights the selected passage or question text. Returns false when nothing usable is selected. */
+  const highlight = (quiet = false) => {
     const selection = window.getSelection();
     const range = selection?.rangeCount ? selection.getRangeAt(0) : undefined;
     const area =
@@ -324,8 +325,8 @@ export function ExamWorkspace<T extends WorkspaceState>({
       !range.toString().trim() ||
       !target?.contains(range.commonAncestorContainer)
     ) {
-      setHint("Select passage or question text, then choose Highlight.");
-      return;
+      if (!quiet) setHint("Select passage or question text, then choose Annotate.");
+      return false;
     }
     const prefix = document.createRange();
     prefix.selectNodeContents(target);
@@ -334,11 +335,17 @@ export function ExamWorkspace<T extends WorkspaceState>({
     const end = start + range.toString().length;
     if (highlights.some((mark) => mark.area === area && start < mark.end && end > mark.start)) {
       setHint("That selection overlaps a saved highlight.");
-      return;
+      return false;
     }
     saveHighlights((items) => [...items, { area, start, end }]);
     selection.removeAllRanges();
     setHint("Highlight saved.");
+    return true;
+  };
+  // Like the real test app: select text, then Annotate highlights it and opens the note box.
+  const annotate = () => {
+    highlight(true);
+    setPanel("notes");
   };
   const toggleExcluded = (option: number) =>
     onChange((old) => {
@@ -428,7 +435,11 @@ export function ExamWorkspace<T extends WorkspaceState>({
               </button>
             </>
           ) : null}
-          <button className="exam-tool-button" onClick={() => setPanel("notes")}>
+          <button
+            className="exam-tool-button"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={annotate}
+          >
             <NotebookPen size={18} />
             <span>Annotate</span>
           </button>
@@ -522,20 +533,13 @@ export function ExamWorkspace<T extends WorkspaceState>({
                 <div className="exam-passage-tools">
                   <button
                     className="exam-text-button"
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={highlight}
-                  >
-                    <Highlighter size={15} />
-                    Highlight
-                  </button>
-                  <button
-                    className="exam-text-button"
                     disabled={!highlights.some((mark) => mark.area === "passage")}
                     onClick={() =>
                       saveHighlights((items) => items.filter((mark) => mark.area !== "passage"))
                     }
                   >
-                    Clear passage highlights
+                    <Highlighter size={15} />
+                    Clear highlights
                   </button>
                   <button
                     className="exam-text-button"
@@ -658,16 +662,7 @@ export function ExamWorkspace<T extends WorkspaceState>({
                     src={q.artwork}
                     alt={q.prompt}
                   />
-                ) : (
-                  <button
-                    className="exam-text-button mb-4"
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={highlight}
-                  >
-                    <Highlighter size={15} />
-                    Highlight question text
-                  </button>
-                )}
+                ) : null}
                 <GeometryDiagram question={q} />
                 {q.input === "number" ? (
                   <div className="exam-numeric">
@@ -766,13 +761,6 @@ export function ExamWorkspace<T extends WorkspaceState>({
                     {saving ? "Saving…" : "Save answer"}
                   </button>
                 )}
-                <button
-                  className="exam-question-notes exam-text-button"
-                  onClick={() => setPanel("notes")}
-                >
-                  <NotebookPen size={15} />
-                  {exam.notes[q.id]?.trim() ? "View your note" : "Add a note"}
-                </button>
               </div>
             </div>
           </section>
@@ -910,7 +898,7 @@ export function ExamWorkspace<T extends WorkspaceState>({
           panel={panel}
           setPanel={setPanel}
           title={`Annotations · Question ${index + 1}`}
-          description="Select passage or question text and choose Highlight. You can add a note to each highlight or to the whole question."
+          description="To highlight, select passage or question text, then press Annotate. Add a note to a highlight or to the whole question."
         >
           <label className="exam-note-label" htmlFor="exam-note">
             Your working and reminders

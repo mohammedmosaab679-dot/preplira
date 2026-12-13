@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/LabNavigation";
 import { PolicyLinks } from "@/components/PolicyLinks";
 import { HomeStudyCard } from "@/components/HomeStudyCard";
+import { FindYourWay } from "@/components/FindYourWay";
 import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/home")({
@@ -66,24 +67,7 @@ function Index() {
             <HomeStudyCard />
           </div>
         </section>
-        <section className="mx-auto max-w-6xl px-6 pb-20">
-          <dl className="grid gap-8 border-t border-line pt-10 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              ["Practice", "English and Math questions with an explanation for every answer."],
-              [
-                "Mock exams",
-                "Full-length adaptive tests that follow the real test's format and timing.",
-              ],
-              ["Lessons", "Short lessons on every skill, with worked examples."],
-              ["Progress", "Your score estimate and the skills to work on next."],
-            ].map(([title, text]) => (
-              <div key={title}>
-                <dt className="font-display text-xl font-semibold">{title}</dt>
-                <dd className="mt-2 text-sm leading-6 text-muted-foreground">{text}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+        <FindYourWay />
       </main>
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-6 py-10 lg:flex-row">
