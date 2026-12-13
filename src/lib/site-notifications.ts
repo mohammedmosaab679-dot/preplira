@@ -34,7 +34,7 @@ const updates: SiteNotification[] = [
   {
     id: "news-easier-to-find",
     title: "Easier to find your way",
-    body: "Home, Log in and Sign up are now at the top of every page, and Home shows where everything is. In exams, select text and press Annotate to highlight it and add a note.",
+    body: "Home, Log in and Sign up are now at the top of every page, and Home shows where everything is. Progress has a short four-tab menu. In exams, select text and press Annotate to highlight it and add a note.",
     kind: "New",
     to: "/home",
   },

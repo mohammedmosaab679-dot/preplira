@@ -79,7 +79,7 @@ describe("App routing", () => {
     await waitFor(() =>
       expect(screen.getByRole("heading", { name: "New device. Same momentum." })).toBeVisible(),
     );
-    expect(screen.getByRole("link", { name: /Progress & backup/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "History" })).toHaveAttribute(
       "aria-current",
       "page",
     );
