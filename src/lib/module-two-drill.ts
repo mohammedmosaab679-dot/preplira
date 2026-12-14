@@ -131,6 +131,46 @@ const HARD_TOO_EASY = new Set([
   "v10-language-boundaries-15",
   "v8-language-form-36",
 ]);
+/**
+ * Drill-only wrong answers for two synthesis questions Codex found too easy for 750+: in the exam
+ * versions only one choice makes the requested move. Here every choice does (each recommends, or
+ * each introduces rubbings), so the student must check the justification against the goal.
+ * Exams keep their own wording; this applies only when the drill's key is the expected text.
+ */
+export const DRILL_HARDER: Record<
+  string,
+  { key: string; wrong: [string, string, string]; why: string }
+> = {
+  "v8-language-synthesis-83": {
+    key: "The city should favor trees with broad, dense crowns, since their shade would keep cooling streets even when a lack of water limits cooling from vapor.",
+    wrong: [
+      "The city should favor trees that release the most water vapor, since vapor adds a kind of cooling that shade alone cannot provide on city streets.",
+      "The city should favor trees with broad, dense crowns, since trees growing in a dry region release more water vapor than trees growing elsewhere.",
+      "The city should plan to water its street trees often, since cooling from water vapor declines whenever the trees do not have enough water.",
+    ],
+    why: "The city must choose trees, and in a dry region water will often be short. Shade does not depend on water, so broad, dense crowns keep cooling streets. Favoring vapor ignores the dry setting, the second choice gives an unsupported reason, and watering does not answer the choice of trees.",
+  },
+  "rw-varied-notes-11": {
+    key: "Rubbings record raised areas of carvings on paper, and the library’s copies preserve details of boundary stones whose carvings later became difficult to read.",
+    wrong: [
+      "Rubbings record raised areas of carvings on paper, and the library labels its copies in the order the stones are passed walking north along the old boundary.",
+      "Rubbings record raised areas of carvings on paper, and Maya Rami brought the library’s set of boundary-stone rubbings to its collection in 2017.",
+      "The library’s boundary-stone rubbings matter because paint later filled the grooves of some carvings, making those original stones difficult to read.",
+    ],
+    why: "The goal has two parts: say what rubbings are and why this collection matters. Only the key does both. The labels and the donation introduce rubbings but give no reason the collection matters; the last choice gives the reason but never says what a rubbing is.",
+  },
+};
+
+/** Applies DRILL_HARDER, keeping the key in its place so grading is unchanged. */
+export function harderInDrill(q: ExamQuestion): ExamQuestion {
+  const rewrite = DRILL_HARDER[pickId(q)];
+  const at = Number(q.answer);
+  if (!rewrite || q.choices[at] !== rewrite.key) return q;
+  const wrong = [...rewrite.wrong];
+  const choices = q.choices.map((choice, i) => (i === at ? choice : wrong.shift()!));
+  return { ...q, choices, explanation: rewrite.why };
+}
+
 const RW_EASY = ["Boundaries", "Form, Structure, and Sense", "Transitions"];
 
 /** Question types College Board almost never uses; left out of the extreme Math module. */
@@ -318,7 +358,11 @@ export function createModuleTwoDrill(
     }
   }
 
-  const modules = { ...second.modules, [firstStage]: [], [stage]: chosen };
+  const modules = {
+    ...second.modules,
+    [firstStage]: [],
+    [stage]: level === "extreme" ? chosen.map(harderInDrill) : chosen,
+  };
   return {
     ...second,
     stage,
