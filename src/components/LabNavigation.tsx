@@ -196,7 +196,7 @@ export function SiteHeader() {
           <Link to="/home" className="flex min-w-0 items-center gap-2.5" aria-label="Preplira home">
             <img src="/preplira-logo.png" alt="" className="size-9 sm:size-10" />
             <span className="font-display text-sm font-semibold leading-tight sm:text-base">
-              Preplira
+              Prep<span className="lab-wordmark-accent">lira</span>
             </span>
           </Link>
         </div>

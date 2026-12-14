@@ -109,7 +109,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Full-length mock SAT exams, teacher classrooms, assignments, and targeted practice at Preplira.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "/preplira-icon-512.png" },
+      { property: "og:image", content: "/preplira-share.png" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
