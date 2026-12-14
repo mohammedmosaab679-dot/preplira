@@ -1,6 +1,6 @@
 import { examTime } from "./ExamWorkspace";
 import { STAGES } from "@/lib/exam-engine";
-import type { pacingReplay } from "@/lib/exam-pacing";
+import { pacingNotes, type pacingReplay } from "@/lib/exam-pacing";
 
 export function ReviewQuestionLink({ id, children }: { id: string; children: React.ReactNode }) {
   return (
@@ -24,9 +24,20 @@ export function ExamPacingReplay({ replay }: { replay: ReturnType<typeof pacingR
         There’s no timing recorded for this sitting.
       </p>
     );
+  const notes = pacingNotes(replay);
   return (
     <>
-      <p className="mt-2 text-sm text-muted-foreground">
+      <ul className="mt-3 grid gap-2" aria-label="Time summary">
+        {notes.map((note) => (
+          <li
+            key={note}
+            className="rounded-lg border border-line bg-paper px-3 py-2 text-sm leading-6"
+          >
+            {note}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-sm text-muted-foreground">
         {replay.slow} above pace · {replay.rushed} rushed misses · {replay.skipCandidates} worth
         skipping and returning to
       </p>

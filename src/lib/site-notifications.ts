@@ -32,6 +32,13 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
+    id: "news-time-summary",
+    title: "How you used your time",
+    body: "After each exam you now get a short note on your pace: your slowest question, any rush or blanks at the end of a module, and one tip for next time.",
+    kind: "New",
+    to: "/mock-exam",
+  },
+  {
     id: "news-easier-to-find",
     title: "Easier to find your way",
     body: "Home, Log in and Sign up are now at the top of every page, and Home shows where everything is. The Progress side menu is grouped so it is quicker to scan. In exams, select text and press Annotate to highlight it and add a note.",

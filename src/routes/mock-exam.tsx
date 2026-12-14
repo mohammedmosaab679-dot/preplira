@@ -859,7 +859,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
           )}
           {!exam.privatePaper && <SmartRedo key={exam.startedAt} exam={exam} userId={userId} />}
           <section className="mt-6 rounded-2xl bg-card p-6">
-            <h2 className="font-display text-2xl font-semibold">Pacing replay</h2>
+            <h2 className="font-display text-2xl font-semibold">How you used your time</h2>
             <ExamPacingReplay replay={replay} />
             {replay.focus.length > 0 && !exam.privatePaper && (
               <Link
