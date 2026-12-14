@@ -24,6 +24,7 @@ import {
 
 import { REVIEWED_PRACTICE } from "./reviewed-practice";
 import { PRACTICE_CROSS_TEXT, isRepeatStudyTemplate } from "./practice-cross-text";
+import { PRACTICE_EVIDENCE, isVisitsTemplate } from "./practice-evidence";
 import { PRACTICE_INFERENCES, isWeeklyChecksTemplate } from "./practice-inferences";
 import { PRACTICE_TRANSITIONS, isWeekStudyTemplate } from "./practice-transitions";
 
@@ -194,6 +195,7 @@ function buildPracticeBank(section: ExamSection) {
       [PRACTICE_INFERENCES, isWeeklyChecksTemplate],
       [PRACTICE_CROSS_TEXT, isRepeatStudyTemplate],
       [PRACTICE_TRANSITIONS, isWeekStudyTemplate],
+      [PRACTICE_EVIDENCE, isVisitsTemplate],
     ] as const;
     for (const [set, isTemplate] of sets)
       for (const question of set) {
