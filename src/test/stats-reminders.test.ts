@@ -67,10 +67,13 @@ describe("visitor stats and streak reminders database", () => {
     await as(student);
     await expect(db.query("SELECT owner_stats()")).rejects.toThrow(/Owner only/);
     await as(owner);
-    const [row] = await rows<{ owner_stats: { students: number } }>(
-      "SELECT owner_stats()",
-    );
-    expect(row?.owner_stats.students).toBe(2);
+    const [row] = await rows<{ owner_stats: { students: number } }>("SELECT owner_stats()");
+    // The creator account is left out: only the real student counts.
+    expect(row?.owner_stats.students).toBe(1);
+    await as(owner);
+    await db.exec("SELECT record_page_view('/learn')");
+    await db.exec("RESET ROLE");
+    expect(await rows("SELECT page FROM page_views_daily WHERE page = '/learn'")).toEqual([]);
   });
 
   it("reminds only a student whose streak ends tonight, once a day", async () => {
