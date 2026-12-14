@@ -1242,7 +1242,7 @@ const ROWS: readonly Row[] = [
     "Some drivers believe that leaving a car engine running uses less fuel than turning it off and restarting it, even for long stops.",
     "Engineer Tomás Silva measured modern engines and found that idling for more than about ten seconds uses more fuel than restarting the engine.",
     "Based on the texts, how would Silva (Text 2) most likely respond to the drivers' belief in Text 1?",
-    "He would say that it is wrong for stops longer than a few seconds.",
+    "He would say that it is wrong for stops longer than about ten seconds.",
     [
       "He would agree that idling always uses less fuel than restarting an engine.",
       "He would say that restarting an engine uses no fuel at all.",
@@ -1284,13 +1284,13 @@ const ROWS: readonly Row[] = [
     "A wellness blog states that eating carrots greatly improves night vision.",
     "Eye researcher Lucy Ng explains that vitamin A from carrots helps only people who lack the vitamin; for people who already get enough, extra carrots do not improve vision.",
     "Which choice best describes how Text 2 relates to Text 1?",
-    "It limits the blog's claim to a small group of people.",
+    "It limits the blog's claim to people who lack vitamin A.",
     [
       "It confirms that carrots improve night vision for everyone who eats them.",
       "It argues that vitamin A harms the eyes.",
       "It shows that carrots contain no vitamin A.",
     ],
-    "Carrots help only people lacking vitamin A, so the claim holds for a small group.",
+    "Carrots help only people lacking vitamin A, so the claim does not hold for everyone.",
   ],
   [
     "c92",
