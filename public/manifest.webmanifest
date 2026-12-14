@@ -3,8 +3,8 @@
   "short_name": "Preplira",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f7eedb",
-  "theme_color": "#7a4b2c",
+  "background_color": "#141915",
+  "theme_color": "#141915",
   "icons": [
     { "src": "/preplira-icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/preplira-icon-512.png", "sizes": "512x512", "type": "image/png" }
