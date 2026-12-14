@@ -154,43 +154,42 @@ export const DRILL_REPLACEMENTS: Record<
     passage:
       "While researching a topic, a student has taken the following notes:\n" +
       "• Mosaic workshops in the towns of Ostra and Velin both made their tiles from recycled bottle glass.\n" +
+      "• Both workshops paid the same price for their glass.\n" +
       "• Ostra artists cut the glass into uniform squares about 1 centimeter wide.\n" +
       "• Velin artists kept the irregular shapes the glass took when the bottles shattered.\n" +
-      "• Both workshops paid the same price for their glass.\n" +
-      "• Art historian Noor Halabi argues that Velin's irregular pieces were a deliberate style rather than a way to save money.",
+      "• Art historian Noor Halabi argues that Velin's irregular pieces were a stylistic choice rather than a cost-saving measure.",
     prompt:
-      "The student wants to emphasize a difference in how the two workshops used the same material. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+      "The student wants to emphasize a similarity between the two workshops. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
     choices: [
-      "Ostra artists cut their glass into uniform squares, whereas Velin artists kept irregular shapes, a choice Noor Halabi argues was a deliberate style rather than a saving.",
-      "Although both Ostra and Velin made their tiles from recycled bottle glass, Ostra artists cut it into uniform squares, whereas Velin artists kept its shattered shapes.",
-      "Ostra and Velin both bought recycled bottle glass at the same price, yet Noor Halabi argues that Velin's irregular pieces reflect a deliberate style of its own.",
-      "Because Ostra and Velin paid the same price for their recycled bottle glass, Noor Halabi concludes that Velin's irregular tiles were not a way to save money.",
+      "Although the Ostra and Velin workshops both made tiles from recycled bottle glass, their artists shaped it differently: Ostra cut uniform squares, and Velin kept shattered shapes.",
+      "The Ostra and Velin workshops both made tiles from recycled bottle glass and paid the same price for it, though their artists shaped the glass differently.",
+      "Whereas Ostra artists cut recycled bottle glass into uniform squares, Velin artists kept its shattered shapes, which Noor Halabi calls a stylistic choice.",
+      "Noor Halabi argues that Velin's irregular glass pieces were a stylistic choice, not a cost-saving measure, even though both workshops paid the same price for glass.",
     ],
     answer: "1",
     explanation:
-      "The goal has two parts: the material is the same, and the workshops used it differently. Only this choice states both. The first gives the difference but never says the glass was the same; the third mentions the shared glass but does not say how Ostra used it; the fourth turns the price into a cause of Halabi's view, which the notes never claim.",
+      'The goal is to emphasize a similarity, so the similarity must be the main point. This choice puts the shared glass and the shared price in its main clause and leaves the difference to the closing "though" clause. The first choice names the shared glass only in an "although" clause, which makes the difference its main point; the third has no similarity, and the fourth is about Halabi\'s argument.',
   },
   "rw-varied-notes-11": {
     originalKey:
       "Rubbings record raised areas of carvings on paper, and the library’s copies preserve details of boundary stones whose carvings later became difficult to read.",
     passage:
       "While researching a topic, a student has taken the following notes:\n" +
-      "• A pollen core is a column of lake mud; each layer keeps pollen from the plants that grew nearby when it formed.\n" +
-      "• Historians had dated the start of farming around Lake Teral to about 900 CE, when village records first mention fields.\n" +
-      "• In 2022, Ilse Moreau analyzed a pollen core from Lake Teral.\n" +
+      "• In 2022, Ilse Moreau analyzed a pollen core, a column of layered mud, from Lake Teral.\n" +
       "• Grain pollen first appears in layers dated to about 650 CE.\n" +
-      "• Tree pollen falls sharply in the same layers.",
+      "• Historians had dated the start of farming around the lake to about 900 CE, when village records first mention fields.\n" +
+      "• Grain pollen can drift several kilometers from the fields where it is produced.",
     prompt:
-      "The student wants to present Moreau's finding to an audience unfamiliar with pollen cores, emphasizing how the finding challenges an earlier view. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+      "The student wants to present Moreau's finding as evidence against the historians' date while acknowledging a limitation of that evidence. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
     choices: [
-      "Ilse Moreau found grain pollen in Lake Teral layers dated to about 650 CE, which suggests that farming began there about 250 years before the date historians took from village records.",
-      "A pollen core is a column of lake mud whose layers keep pollen from nearby plants, and Ilse Moreau's core from Lake Teral shows grain pollen rising and tree pollen falling around 650 CE.",
-      "Village records first mention fields around Lake Teral in 900 CE, but in pollen cores, columns of lake mud that keep pollen, tree pollen there falls sharply around 650 CE.",
-      "Ilse Moreau's pollen core, a column of lake mud whose layers keep pollen from nearby plants, shows grain at Lake Teral by about 650 CE, centuries before the 900 CE date historians had used.",
+      "Grain pollen in Lake Teral layers dated to about 650 CE indicates that farming began there some 250 years before 900 CE, the date historians had taken from village records.",
+      "Because grain pollen can drift several kilometers, the Lake Teral layers dated to about 650 CE cannot show when farming began, so the historians' 900 CE date still stands.",
+      "Grain pollen in Lake Teral layers dated to about 650 CE suggests farming in the region well before the historians' 900 CE date, although such pollen can drift several kilometers.",
+      "Ilse Moreau found grain pollen in Lake Teral layers dated to about 650 CE, although grain pollen can drift several kilometers before it settles in a lake's mud.",
     ],
-    answer: "3",
+    answer: "2",
     explanation:
-      "The goal needs three things: explain what a pollen core is, give Moreau's finding, and show that it challenges the earlier 900 CE date. Only this choice does all three. The first skips the explanation of pollen cores; the second explains and reports but never mentions the earlier view; the third contrasts with the records but reports only falling tree pollen, which does not by itself show farming.",
+      'The goal has two parts: use the pollen as evidence against the 900 CE date, and admit a limitation. This choice does both, and its claim is sized to the evidence: farming "in the region," since the pollen could have drifted. The first ignores the limitation; the second lets the limitation erase the finding instead of qualifying it; the fourth names the limitation but never sets the finding against the historians\' date.',
   },
 };
 
