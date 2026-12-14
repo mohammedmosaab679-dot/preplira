@@ -112,7 +112,7 @@ const ROWS: readonly Row[] = [
     [
       "Plants under blue light averaged 15.2 cm, while plants under green light averaged 9.7 cm.",
       "Plants under red light averaged 18.4 cm, while plants under blue light averaged 15.2 cm.",
-      "Plants under green light averaged 9.7 cm, the shortest of the three groups of plants.",
+      "Plants under blue light averaged 15.2 cm, taller than plants under green light.",
     ],
     "Only this choice compares red light with green light, the two colors the claim names.",
   ],
@@ -252,7 +252,7 @@ const ROWS: readonly Row[] = [
     SUPPORT,
     "18% slept fewer than 6 hours and 47% slept 6 to 7.9 hours, 65% in all.",
     [
-      "35% of ninth graders slept 8 hours or more on school nights.",
+      "Students who slept 6 to 7.9 hours were the largest group in the survey.",
       "47% of ninth graders slept between 6 and 7.9 hours on school nights.",
       "18% of ninth graders slept fewer than 6 hours on school nights.",
     ],
@@ -293,7 +293,7 @@ const ROWS: readonly Row[] = [
     [
       "The fountain measured 66 decibels, compared with 48 at the rose garden.",
       "The playground measured 72 decibels, compared with 66 at the fountain.",
-      "The rose garden measured 48 decibels, the quietest of the three locations.",
+      "The fountain measured 66 decibels, which was quieter than the playground.",
     ],
     "Only this choice compares the playground with the rose garden.",
   ],
@@ -530,11 +530,11 @@ const ROWS: readonly Row[] = [
     WEAKEN,
     "Downtown sales rose from $48 million in 2021 to $50 million and then $53 million.",
     [
-      "Suburban mall sales fell from $61 million in 2021 to $59 million in 2022.",
+      "Downtown sales were already below suburban mall sales in 2021, before the fee.",
       "Suburban malls had higher sales than downtown stores in every year shown.",
       "Downtown sales of $53 million in 2023 were still below suburban sales of $60 million.",
     ],
-    "If downtown sales kept rising after the fee, shoppers were not driven away. The first choice also cuts against a move to malls but says nothing about downtown.",
+    "If downtown sales kept rising after the fee, shoppers were not driven away. The other choices describe mall sales or compare the two areas without showing a downtown decline.",
   ],
   [
     "e26",
@@ -632,7 +632,7 @@ const ROWS: readonly Row[] = [
       "Housing was the largest single category of spending in both 2000 and 2020.",
       "Food fell from 19% to 13% of spending, and other spending fell from 38% to 35%.",
     ],
-    "The claim pairs housing's rise with food's fall. \"Other\" was larger than housing in both years, so the second choice is false.",
+    "The claim pairs housing's rise with food's fall. \"Other\" was larger than housing in 2000 (38% to 28%), so the second choice is false.",
   ],
   // Advanced
   [
@@ -789,7 +789,7 @@ const ROWS: readonly Row[] = [
     [
       "The largest number of fish bones, 210 per cubic meter, dates from 700–750 CE.",
       "Fish bones fell from 210 per cubic meter in 700–750 CE to 190 in 750–800 CE.",
-      "Fish bones rose from 190 per cubic meter in 750–800 CE to 205 in 800–850 CE.",
+      "Fish bones fell from 205 per cubic meter in 800–850 CE to 198 in 850–900 CE.",
     ],
     "If silting made fishing gradually harder, fish remains should fall toward 900 CE; they stayed steady through the last period.",
   ],
