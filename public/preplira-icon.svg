@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Preplira">
   <rect width="512" height="512" rx="112" fill="#141915"/>
   <g transform="translate(256 256) scale(1.22) translate(-256 -256)"><g transform="translate(-46 12)">
-    <path fill="#D6A574" fill-rule="evenodd" d="M234 64Q236 56 244 56H338A124 124 0 0 1 338 304H252L222 424Q219 432 210 432H148Q140 432 142 424ZM282 120H334A60 60 0 0 1 334 240H252Z"/>
-    <g transform="translate(288 225) skewX(-7) translate(-288 -225)"><path fill="#FBF1E1" stroke="#5A3520" stroke-width="16" stroke-linejoin="round" d="M288 176Q238 142 176 154L168 256Q230 240 288 276Z"/><path fill="#FBF1E1" stroke="#5A3520" stroke-width="16" stroke-linejoin="round" d="M288 176Q338 142 400 154L408 256Q346 240 288 276Z"/></g>
+    <path fill="#E3AA4E" fill-rule="evenodd" d="M234 64Q236 56 244 56H338A124 124 0 0 1 338 304H252L222 424Q219 432 210 432H148Q140 432 142 424ZM282 120H334A60 60 0 0 1 334 240H252Z"/>
+    <g transform="translate(288 225) skewX(-7) translate(-288 -225)"><path fill="#FBF1E1" stroke="#5A3520" stroke-width="16" stroke-linejoin="round" d="M300 180Q262 150 218 160L212 252Q256 238 300 272Z"/><path fill="#FBF1E1" stroke="#5A3520" stroke-width="16" stroke-linejoin="round" d="M300 180Q338 150 382 160L388 252Q344 238 300 272Z"/></g>
   </g>
 </g></svg>
