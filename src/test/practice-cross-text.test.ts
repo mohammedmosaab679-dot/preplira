@@ -6,8 +6,8 @@ import { questionsForSkill } from "@/lib/training";
 
 describe("original practice Cross-Text questions", () => {
   it("are well formed: two texts, one key, four different choices", () => {
-    expect(PRACTICE_CROSS_TEXT).toHaveLength(24);
-    expect(new Set(PRACTICE_CROSS_TEXT.map((q) => q.id)).size).toBe(24);
+    expect(PRACTICE_CROSS_TEXT).toHaveLength(64);
+    expect(new Set(PRACTICE_CROSS_TEXT.map((q) => q.id)).size).toBe(64);
     for (const q of PRACTICE_CROSS_TEXT) {
       expect(q.passage?.startsWith("Text 1\n"), q.id).toBe(true);
       expect(q.passage?.includes("\n\nText 2\n"), q.id).toBe(true);
@@ -21,7 +21,7 @@ describe("original practice Cross-Text questions", () => {
       const key = lengths[Number(q.answer)]!;
       return lengths.every((l, i) => i === Number(q.answer) || l < key);
     });
-    expect(longest.length).toBeLessThanOrEqual(8);
+    expect(longest.length).toBeLessThanOrEqual(21);
   });
 
   it("do not repeat each other", () => {
@@ -35,7 +35,7 @@ describe("original practice Cross-Text questions", () => {
     const ids = new Set(bank.questions.map((q) => q.id));
     for (const q of PRACTICE_CROSS_TEXT) expect(ids.has(q.id), q.id).toBe(true);
     const crossText = questionsForSkill("Cross-Text Connections", bank.questions);
-    expect(crossText.filter(isRepeatStudyTemplate)).toHaveLength(149);
+    expect(crossText.filter(isRepeatStudyTemplate)).toHaveLength(109);
     const replaced = [...bank.byId.values()].find(
       (q) => isRepeatStudyTemplate(q) && !ids.has(q.id),
     );
