@@ -180,7 +180,7 @@ const ROWS: readonly Row[] = [
   // Standard
   [
     "t21",
-    "standard",
+    "foundation",
     "Researchers expected the new fertilizer to raise corn yields. ___, yields in the treated fields were no higher than in untreated ones.",
     "Instead",
     ["Moreover", "For instance", "Accordingly"],
@@ -188,7 +188,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t22",
-    "standard",
+    "foundation",
     "The architect Lena Varga wanted the Riverside Library to feel open to the street. ___, she raised its reading room on columns, leaving a public plaza beneath it.",
     "To achieve this",
     ["In contrast", "Nevertheless", "Similarly"],
@@ -196,7 +196,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t23",
-    "standard",
+    "foundation",
     "Most liquids shrink as they freeze. Water, ___, expands, which is why pipes can burst in winter.",
     "however",
     ["therefore", "for example", "likewise"],
@@ -204,7 +204,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t24",
-    "standard",
+    "foundation",
     "The study included only adults over 65. ___, its findings may not apply to younger people.",
     "Thus",
     ["Nevertheless", "For example", "Similarly"],
@@ -212,7 +212,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t25",
-    "standard",
+    "foundation",
     "Composer Ines Ferro wrote her early works for full orchestra. ___, her later pieces call for just a few instruments, often only a violin and piano.",
     "By contrast",
     ["Similarly", "For example", "As a result"],
@@ -228,7 +228,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t27",
-    "standard",
+    "foundation",
     "Ice cores preserve records of past climates. Bubbles trapped in each layer, ___, hold samples of the air from the year the snow fell.",
     "for instance",
     ["however", "by contrast", "nevertheless"],
@@ -236,7 +236,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t28",
-    "standard",
+    "foundation",
     "Translator Omar Saleh rarely renders poems word for word. ___, he tries to recreate each poem's rhythm and mood in English.",
     "Rather",
     ["Similarly", "For example", "As a result"],
@@ -244,7 +244,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t29",
-    "standard",
+    "foundation",
     "The first trial of the vaccine involved only 40 volunteers. ___, researchers expanded the trial to 3,000 people in six countries.",
     "Subsequently",
     ["Conversely", "For instance", "Likewise"],
@@ -260,7 +260,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t31",
-    "standard",
+    "foundation",
     "Spider silk is far thinner than steel wire. ___, by weight, some spider silk is stronger.",
     "Yet",
     ["Therefore", "Similarly", "For instance"],
@@ -276,7 +276,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t33",
-    "standard",
+    "foundation",
     "The orchestra began offering free concerts in parks in 2019. ___, ticket sales for its regular season had risen by a third.",
     "Within two years",
     ["In contrast", "For example", "Nonetheless"],
@@ -284,7 +284,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t34",
-    "standard",
+    "foundation",
     "Most coral reefs grow in warm, shallow water. Some corals, ___, thrive in cold water more than 1,000 meters deep.",
     "though",
     ["therefore", "for example", "likewise"],
@@ -292,7 +292,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t35",
-    "standard",
+    "foundation",
     "The author's first draft ran to 900 pages. ___, after months of revision, she cut it nearly in half.",
     "Eventually",
     ["Similarly", "For instance", "In contrast"],
@@ -308,7 +308,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t37",
-    "standard",
+    "foundation",
     "Farmers in the region once grew mostly wheat. ___, many have switched to sunflowers, which need less water.",
     "Recently",
     ["Similarly", "For instance", "In other words"],
@@ -316,7 +316,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t38",
-    "standard",
+    "foundation",
     "The painting was long credited to a student of the painter Hendrik Moll. ___, a 2019 study of its brushwork led experts to credit it to an unknown artist.",
     "However",
     ["Similarly", "Therefore", "For example"],
@@ -324,7 +324,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t39",
-    "standard",
+    "foundation",
     "Lichens are not single organisms. ___, each is a partnership between a fungus and an alga or a bacterium.",
     "Rather",
     ["Similarly", "For example", "As a result"],
@@ -332,7 +332,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t40",
-    "standard",
+    "foundation",
     "The new phone battery lasts twice as long as the old one. ___, it charges in half the time.",
     "Moreover",
     ["However", "For example", "Instead"],
@@ -340,7 +340,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t41",
-    "standard",
+    "foundation",
     "The survey asked people how often they exercise. People tend to overstate such habits; ___, the true figures are probably lower than the survey suggests.",
     "therefore",
     ["for example", "nevertheless", "similarly"],
@@ -364,7 +364,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t44",
-    "standard",
+    "foundation",
     "Libraries once measured success mainly by how many books were borrowed. ___, many also count attendance at classes, workshops, and other events.",
     "Increasingly",
     ["For example", "As a result", "Similarly"],
@@ -372,7 +372,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t45",
-    "standard",
+    "foundation",
     "Scientist Ama Owusu expected the bacteria to die in the salty water. ___, they multiplied faster there than in fresh water.",
     "Surprisingly",
     ["Accordingly", "For instance", "Likewise"],
@@ -389,7 +389,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t47",
-    "advanced",
+    "standard",
     "Some critics read the poet Hana Weiss's short, plain lines as a sign of limited skill. Her drafts tell a different story: early versions of many poems are long and ornate. ___, the plainness was something Weiss worked toward, not something she settled for.",
     "Evidently",
     ["Similarly", "Nevertheless", "For instance"],
@@ -397,7 +397,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t48",
-    "advanced",
+    "standard",
     "The researchers had expected larger schools to report lower attendance. The data showed no such pattern. ___, the three schools with the best attendance were among the largest in the district.",
     "In fact",
     ["For this reason", "Therefore", "Similarly"],
@@ -405,7 +405,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t49",
-    "advanced",
+    "standard",
     "Marine biologist Dara Quinn found that young cod raised in warmer water grew faster. ___, they also reached adulthood at a smaller size, because their growth stopped earlier.",
     "Even so",
     ["Therefore", "For instance", "Similarly"],
@@ -413,7 +413,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t50",
-    "advanced",
+    "standard",
     "A ban on fishing helped the reef's fish recover within five years. ___, the recovery was uneven: large predators returned quickly, while smaller grazing fish took far longer.",
     "That said",
     ["In other words", "As a result", "For example"],
@@ -421,7 +421,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t51",
-    "advanced",
+    "foundation",
     "Before the 1700s, ships' navigators could find their latitude from the sun but had no reliable way to find their longitude at sea. ___, many ships ran aground far from where their crews believed them to be.",
     "Consequently",
     ["Nonetheless", "Similarly", "In comparison"],
@@ -429,7 +429,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t52",
-    "advanced",
+    "foundation",
     "Linguists once assumed that languages with no written form changed faster than written ones. Recent comparisons of spoken languages in the Pacific, ___, have found rates of change no faster than those of written languages.",
     "however",
     ["moreover", "for example", "in turn"],
@@ -437,7 +437,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t53",
-    "advanced",
+    "standard",
     "The council voted to close the bridge to cars. Traffic on nearby streets, which many residents had feared would surge, ___ fell slightly within a year, as some drivers switched to buses and bicycles.",
     "instead",
     ["similarly", "for example", "moreover"],
@@ -445,7 +445,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t54",
-    "advanced",
+    "foundation",
     "The play's first audiences found its ending baffling. ___, the playwright refused to change it, and the ending is now considered the play's finest scene.",
     "Nevertheless",
     ["Accordingly", "In other words", "For example"],
@@ -453,7 +453,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t55",
-    "advanced",
+    "foundation",
     "The sensor can detect very small changes in temperature. ___, it is too slow to track the rapid swings that occur inside a running engine.",
     "Still",
     ["Hence", "For instance", "Likewise"],
@@ -461,7 +461,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t56",
-    "advanced",
+    "standard",
     "Early maps of the region show a lake where today there is only marshland. ___, the lake was drained in the 1800s to create farmland, though the farms later failed.",
     "As it turns out",
     ["In contrast", "Similarly", "For instance"],
@@ -469,7 +469,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t57",
-    "advanced",
+    "foundation",
     "Tidal power is more predictable than wind or solar power, since tides follow a fixed schedule. ___, few tidal power plants exist, largely because suitable coastlines are rare and building costs are high.",
     "Despite this advantage",
     ["Because of this", "For example", "Likewise"],
@@ -477,7 +477,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t58",
-    "advanced",
+    "standard",
     "The museum asked visitors to rate each exhibit. Ratings were highest for the dinosaur hall. ___, visitors spent the longest time in the much smaller gem room, which received middling ratings.",
     "Curiously",
     ["Therefore", "For example", "Similarly"],
@@ -485,7 +485,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t59",
-    "advanced",
+    "standard",
     "The author spent ten years researching the expedition. ___, the book reads less like a history than like an adventure novel, full of suspense and vivid scenes.",
     "All the same",
     ["As a result", "In other words", "For instance"],
@@ -493,7 +493,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t60",
-    "advanced",
+    "foundation",
     "Cats were long thought to be indifferent to their owners. In a 2019 study, ___, many cats showed the same signs of attachment that researchers see in dogs and human infants.",
     "however",
     ["for instance", "likewise", "therefore"],
