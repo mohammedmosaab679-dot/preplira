@@ -418,7 +418,7 @@ export function AuthPage() {
     <div className="flex min-h-screen items-center justify-center bg-paper px-6 py-10 font-body text-ink">
       <div className="w-full max-w-md">
         <Link to="/" className="mb-8 flex items-center justify-center gap-3">
-          <img src="/preplira-logo.png" alt="" className="size-12 rounded-full object-cover" />
+          <img src="/preplira-logo.png" alt="" className="size-12" />
           <span className="font-display text-xl font-semibold tracking-tight">Preplira</span>
         </Link>
 

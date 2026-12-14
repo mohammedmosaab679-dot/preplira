@@ -72,7 +72,7 @@ function Index() {
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-6 py-10 lg:flex-row">
           <div className="flex items-center gap-3">
-            <img src="/preplira-logo.png" alt="" className="size-12 rounded-full" />
+            <img src="/preplira-logo.png" alt="" className="size-12" />
             <div>
               <div className="font-display text-xl font-semibold tracking-tight">Preplira</div>
               <p className="mt-1 text-sm text-muted-foreground">

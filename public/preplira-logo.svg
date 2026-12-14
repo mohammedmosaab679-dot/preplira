@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Preplira">
+  <g transform="translate(-23 12)">
+    <!-- Slanted P -->
+    <path fill="#7A4B2C" fill-rule="evenodd"
+      d="M236 56H338A124 124 0 0 1 338 304H252L222 424Q219 432 210 432H148Q140 432 142 424ZM282 120H334A60 60 0 0 1 334 240H252Z"/>
+    <!-- Soft highlight along the bowl -->
+    <path fill="none" stroke="#9A6440" stroke-width="8" stroke-linecap="round" d="M300 76H336A104 104 0 0 1 436 160"/>
+    <!-- Book cover and layered page edges sweeping left -->
+    <path fill="#7A4B2C" d="M88 324Q190 264 282 306Q332 266 410 268L398 246Q332 242 282 278Q200 236 112 292Z"/>
+    <path fill="none" stroke="#FBF1E1" stroke-width="4" stroke-linecap="round" d="M110 306Q194 262 282 292Q330 258 400 258"/>
+    <!-- Pages -->
+    <path fill="#FBF1E1" stroke="#7A4B2C" stroke-width="7" stroke-linejoin="round"
+      d="M282 280Q226 238 132 270L176 166Q240 152 288 196Z"/>
+    <path fill="#FBF1E1" stroke="#7A4B2C" stroke-width="7" stroke-linejoin="round"
+      d="M282 280Q326 240 392 246L374 156Q320 150 288 196Z"/>
+    <path fill="none" stroke="#7A4B2C" stroke-width="6" stroke-linecap="round" d="M288 196L282 280"/>
+    <!-- Lines of text on the pages -->
+    <g fill="none" stroke="#C9A889" stroke-width="5" stroke-linecap="round">
+      <path d="M186 186Q232 178 270 206"/>
+      <path d="M176 210Q224 200 266 228"/>
+      <path d="M166 234Q214 224 262 252"/>
+      <path d="M304 204Q330 182 366 180"/>
+      <path d="M302 228Q328 206 370 204"/>
+    </g>
+    <!-- Bookmark ribbon -->
+    <path fill="#DD7A32" d="M308 262H342V372L325 354L308 372Z"/>
+    <path fill="none" stroke="#F3A66B" stroke-width="4" stroke-linecap="round" d="M317 270V352"/>
+    <!-- Small spark of insight -->
+    <path fill="#DD7A32" d="M476 40L483 58L501 65L483 72L476 90L469 72L451 65L469 58Z"/>
+  </g>
+</svg>

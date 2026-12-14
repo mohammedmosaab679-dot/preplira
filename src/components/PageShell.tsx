@@ -63,7 +63,7 @@ export function PageShell({
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-7 text-xs text-muted-foreground">
           <Link to="/" className="flex items-center gap-2">
-            <img src="/preplira-logo.png" alt="" className="size-8 rounded-full" />
+            <img src="/preplira-logo.png" alt="" className="size-8" />
             <span className="font-display text-sm text-ink">Preplira</span>
           </Link>
           <span>Independent practice platform · Standard is free</span>

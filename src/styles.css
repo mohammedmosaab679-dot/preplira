@@ -5503,3 +5503,10 @@ html.winter:not(.dark) :is(.winter-bar__snowcap, .winter-bar__track, .winter-bar
     display: flex;
   }
 }
+
+/* The brown logo mark sits on a small cream tile in dark mode so it stays readable. */
+.dark img[src="/preplira-logo.png"] {
+  background: #f7eedb;
+  border-radius: var(--radius);
+  padding: 2px;
+}

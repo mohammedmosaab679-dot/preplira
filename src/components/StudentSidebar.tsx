@@ -68,7 +68,7 @@ export function StudentSidebar({ active }: { active: string }) {
   return (
     <aside className="lab-student-sidebar">
       <div className="lab-sidebar-heading">
-        <img src="/preplira-logo.png" alt="" className="size-8 rounded-full" />
+        <img src="/preplira-logo.png" alt="" className="size-8" />
         <strong className="font-display text-base">Your study space</strong>
       </div>
       <nav aria-label="Student dashboard sections" className="lab-sidebar-sections">
