@@ -184,12 +184,12 @@ export const DRILL_REPLACEMENTS: Record<
     choices: [
       "Grain pollen in Lake Teral layers dated to about 650 CE indicates that farming began there some 250 years before 900 CE, the date historians had taken from village records.",
       "Because grain pollen can drift several kilometers, the Lake Teral layers dated to about 650 CE cannot show when farming began, so the historians' 900 CE date still stands.",
-      "Grain pollen in Lake Teral layers dated to about 650 CE suggests farming in the region well before the historians' 900 CE date, although such pollen can drift several kilometers.",
+      "Grain pollen in Lake Teral layers dated to about 650 CE suggests farming near the lake well before the historians' 900 CE date, although such pollen can drift several kilometers.",
       "Ilse Moreau found grain pollen in Lake Teral layers dated to about 650 CE, although grain pollen can drift several kilometers before it settles in a lake's mud.",
     ],
     answer: "2",
     explanation:
-      'The goal has two parts: use the pollen as evidence against the 900 CE date, and admit a limitation. This choice does both, and its claim is sized to the evidence: farming "in the region," since the pollen could have drifted. The first ignores the limitation; the second lets the limitation erase the finding instead of qualifying it; the fourth names the limitation but never sets the finding against the historians\' date.',
+      'The goal has two parts: use the pollen as evidence against the 900 CE date, and admit a limitation. This choice does both, and its "although" clause admits the pollen could have drifted from farther away. The first ignores the limitation; the second lets the limitation erase the finding instead of qualifying it; the fourth names the limitation but never sets the finding against the historians\' date.',
   },
 };
 
