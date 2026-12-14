@@ -20,10 +20,30 @@ export function countedPage(pathname: string): string | undefined {
   return COUNTED_PAGES.has(page) ? page : undefined;
 }
 
+const OWNER_DEVICE_KEY = "sel:owner-device";
+
+/** Set when the owner's stats page loads, so the owner's own browsing is left out of the counts. */
+export function markOwnerDevice() {
+  try {
+    localStorage.setItem(OWNER_DEVICE_KEY, "1");
+  } catch {
+    // Storage blocked: this device keeps being counted.
+  }
+}
+
+export function isOwnerDevice() {
+  try {
+    return localStorage.getItem(OWNER_DEVICE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 /** Adds one anonymous view on the live site. Failures are ignored: stats never affect a page. */
 export function recordPageView(pathname: string) {
   const page = countedPage(pathname);
   if (!page || window.location.hostname !== "preplira.fyi" || !isSupabaseConfigured()) return;
+  if (isOwnerDevice()) return;
   void (supabase as unknown as SupabaseClient).rpc("record_page_view", { _page: page }).then(
     () => undefined,
     () => undefined,

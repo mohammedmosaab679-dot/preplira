@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { PageShell } from "@/components/PageShell";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { markOwnerDevice } from "@/lib/page-views";
 import { NO_INDEX, pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/stats")({
@@ -33,6 +34,8 @@ function StatsPage() {
       // The database refuses everyone except the creator account.
       const { data, error } = await (supabase as unknown as SupabaseClient).rpc("owner_stats");
       if (error) throw error;
+      // Only the owner gets here, so this browser stops adding to the visit counts.
+      markOwnerDevice();
       return data as Stats;
     },
   });
@@ -81,6 +84,10 @@ function StatsPage() {
           </section>
           <section>
             <h2 className="font-display text-2xl">Visits per day</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Visits from this browser are not counted, even when you are signed out. Open this page
+              once on each device you use so your own browsing is left out there too.
+            </p>
             <ul className="mt-3 max-w-xl text-sm">
               {data.days.map((row) => (
                 <li key={row.day} className="flex justify-between border-t border-line py-1">
