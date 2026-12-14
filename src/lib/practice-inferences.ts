@@ -187,7 +187,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "s01",
-    "standard",
+    "foundation",
     "Ecologist Priya Raman studied two meadows where a rare butterfly lives. In the first meadow, volunteers removed an invasive grass; in the second, they left the grass alone. Over three years, the butterfly population rose in the first meadow and stayed level in the second. Raman notes, however, that the first meadow also received considerably more rain than the second during those years. Raman's note suggests that ___",
     "the rise in the butterfly population cannot be credited to the grass removal alone.",
     [
@@ -211,7 +211,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "s03",
-    "standard",
+    "foundation",
     "To estimate how many people use the Ridge Loop hiking trail, park staff count the cars in the trailhead parking lot each afternoon. This year the count fell slightly. Staff member Ines Kowalczyk points out that a new bus route also began stopping at the trailhead this year. Kowalczyk's point suggests that the drop in parked cars ___",
     "may not mean that fewer people are using the trail.",
     [
@@ -223,7 +223,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "s04",
-    "standard",
+    "foundation",
     "Art historians long assumed that the painter Ilse Varga worked unusually slowly, because only fourteen of her paintings survive today. But a recently discovered ledger from her studio records the sale of more than ninety of her paintings during her career. The ledger suggests that the small number of surviving paintings most likely reflects ___",
     "the loss of many of her works over time rather than a slow pace of work.",
     [
@@ -235,7 +235,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "s05",
-    "standard",
+    "foundation",
     "In laboratory tests, a new coating kept steel samples from rusting for two years when the samples were stored in dry air. Engineer Hal Okafor wants to use the coating on a bridge beside the ocean, where the steel would face salt spray and frequent rain. Before doing so, Okafor would most reasonably want to know ___",
     "whether the coating also prevents rust in wet, salty conditions.",
     [
@@ -271,7 +271,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "s08",
-    "standard",
+    "foundation",
     "For decades, historians relied on a single diary to date the founding of the port town of Calder to 1712. Researchers recently examined tax records from the region and found payments made by Calder residents in 1704. If the tax records are accurate, then ___",
     "people lived in Calder years before the diary's founding date.",
     [
@@ -283,7 +283,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "s09",
-    "standard",
+    "foundation",
     "Some biologists propose that zebra stripes discourage biting flies from landing. To test this, researcher Kenji Morita fitted horses with coats of three kinds: plain white, plain black, and black-and-white striped. Far fewer flies landed on the horses in striped coats than on the horses in either plain coat. This result supports the proposal because ___",
     "the striped coats drew fewer landings than plain coats of either color.",
     [
@@ -295,7 +295,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "s10",
-    "standard",
+    "foundation",
     "City staff counted pedestrians on Main Street every Tuesday morning for a year and recorded an average of 400 people per hour. A planner wants to use this figure to estimate weekend foot traffic for a street festival. A colleague objects that the figure ___",
     "may not reflect how many people walk on Main Street on weekends.",
     [
@@ -307,7 +307,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "s11",
-    "standard",
+    "foundation",
     "The seeds of a certain desert shrub often fail to sprout after light rains but sprout readily after heavy ones. Botanist Rosa Benítez found that the seed coats contain a chemical that blocks sprouting and that washes away only after the seeds have been soaked for many hours. Benítez's finding suggests that the shrub's seeds ___",
     "sprout only once enough rain has fallen to wash the blocking chemical away.",
     [
@@ -319,7 +319,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "s12",
-    "standard",
+    "foundation",
     "Both the Hartwell and Linden reading programs raised students' test scores by about the same amount. Students in the Hartwell program, however, spent twice as many hours in lessons as students in the Linden program. If a school wants the most improvement for each hour of lessons, these results suggest that ___",
     "the Linden program would be the better choice.",
     [
@@ -343,7 +343,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "s14",
-    "standard",
+    "foundation",
     "To attract more shoppers, the town of Elmsford stopped charging for parking downtown. Six months later, store owners reported that customers often could not find a space, because many spaces were now filled all day by commuters who had previously parked in paid garages. This outcome suggests that the free parking ___",
     "may have made it harder, not easier, for shoppers to park downtown.",
     [
@@ -355,7 +355,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "s15",
-    "standard",
+    "foundation",
     "A running app reported that its users in the city of Carrow ran their usual routes 10 percent more slowly this year than last year. The company then learned that a software update this year began counting time spent waiting at traffic lights, which the app had previously ignored. This information suggests that the reported slowdown ___",
     "might be partly due to the change in how the app measures time.",
     [
@@ -367,7 +367,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "s16",
-    "standard",
+    "foundation",
     "Linguist Oren Malik studied two neighboring villages whose residents speak the same language. Older residents of both villages use the same word for a footbridge, but younger residents of one village use a word borrowed from the language of a nearby market town, where many of them now work. Malik's observation suggests that the new word ___",
     "most likely spread through contact with speakers in the market town.",
     [
