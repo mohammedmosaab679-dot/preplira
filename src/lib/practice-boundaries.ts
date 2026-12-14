@@ -28,10 +28,10 @@ const ROWS: readonly Row[] = [
   [
     "b02",
     "standard",
-    "To build a working copy of a 1920s radio, engineer Priya Raman needed three hard-to-find ___ a vacuum tube, a variable capacitor, and a hand-wound coil.",
-    "parts:",
-    ["parts;", "parts", "parts,"],
-    "A complete clause introduces a list, so a colon is needed. A semicolon must join two complete clauses, and a comma or no punctuation makes the parts seem to be a fourth item or runs the words together.",
+    "To build a working copy of a 1920s radio, engineer Priya Raman needed the ___ a vacuum tube, a variable capacitor, and a hand-wound coil.",
+    "following:",
+    ["following;", "following", "following,"],
+    '"The following" announces a list, so a colon introduces it. A semicolon must join two complete clauses, and a comma or no punctuation does not introduce the list.',
   ],
   [
     "b03",
@@ -62,7 +62,7 @@ const ROWS: readonly Row[] = [
     "standard",
     "The bridge's steel cables were replaced in ___ the original stone towers, built in 1931, remain in use.",
     "2019, but",
-    ["2019 but", "2019; but", "2019, but,"],
+    ["2019 but", "2019 but,", "2019, but,"],
     'Two complete clauses joined by "but" need a comma before "but" and nothing after it.',
   ],
   [
@@ -196,10 +196,10 @@ const ROWS: readonly Row[] = [
   [
     "b23",
     "standard",
-    "The museum stayed open late on ___ so visitors who worked during the day could still see the exhibit.",
-    "Thursdays,",
-    ["Thursdays", "Thursdays;", "Thursdays:"],
-    '"So" joins two complete clauses here, so a comma comes before it.',
+    "The museum stayed open late on ___ its café served dinner until 9 p.m.",
+    "Thursdays, and",
+    ["Thursdays and", "Thursdays, and,", "Thursdays and,"],
+    '"And" joins two complete clauses here, so a comma comes before it and none after it.',
   ],
   [
     "b24",
@@ -317,10 +317,10 @@ const ROWS: readonly Row[] = [
   [
     "b38",
     "standard",
-    "The archive's oldest recordings capture sounds that have since vanished from the ___ the calls of extinct birds, the bells of demolished churches, and the voices of the last speakers of several languages.",
-    "world:",
-    ["world;", "world", "world,"],
-    "A complete clause introduces a list of the sounds, so a colon is needed. What follows is not a complete clause, so a semicolon cannot be used.",
+    "The archive's oldest recordings capture the ___ the calls of extinct birds, the bells of demolished churches, and the voices of the last speakers of several languages.",
+    "following vanished sounds:",
+    ["following vanished sounds;", "following vanished sounds", "following vanished sounds,"],
+    '"The following vanished sounds" announces a list, so a colon introduces it. What follows is not a complete clause, so a semicolon cannot be used.',
   ],
   [
     "b39",
@@ -333,9 +333,9 @@ const ROWS: readonly Row[] = [
   [
     "b40",
     "standard",
-    "The inventor's notebooks record more than 4,000 failed experiments with different filament ___ yet the material that finally worked was ordinary carbonized bamboo.",
-    "materials,",
-    ["materials", "materials;", "materials:"],
+    "The inventor's notebooks record more than 4,000 failed experiments with different filament ___ the material that finally worked was ordinary carbonized bamboo.",
+    "materials, yet",
+    ["materials yet", "materials, yet,", "materials yet,"],
     '"Yet" joins two complete clauses, so a comma comes before it.',
   ],
 ];

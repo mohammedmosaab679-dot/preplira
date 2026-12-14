@@ -206,8 +206,14 @@ function buildPracticeBank(section: ExamSection) {
           const candidate = questions[i]!;
           if (isTemplate(candidate) && candidate.difficulty === question.difficulty) slot = i;
         }
-        if (slot >= 0) questions[slot] = question;
-        else {
+        // No copy at this difficulty left: take any copy of the template instead.
+        for (let i = questions.length - 1; i >= 0 && slot < 0; i--)
+          if (isTemplate(questions[i]!)) slot = i;
+        if (slot >= 0) {
+          levels[questions[slot]!.difficulty]--;
+          levels[question.difficulty]++;
+          questions[slot] = question;
+        } else {
           questions.push(question);
           levels[question.difficulty]++;
         }
