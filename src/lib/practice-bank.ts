@@ -23,6 +23,7 @@ import {
 } from "./practice-variety";
 
 import { REVIEWED_PRACTICE } from "./reviewed-practice";
+import { PRACTICE_CROSS_TEXT, isRepeatStudyTemplate } from "./practice-cross-text";
 import { PRACTICE_INFERENCES, isWeeklyChecksTemplate } from "./practice-inferences";
 
 export { practicePromptKey } from "./practice-variety";
@@ -186,22 +187,26 @@ function buildPracticeBank(section: ExamSection) {
   // Leave the first question in place for existing users and surface the new set near the start.
   questions.splice(1, 0, ...additions);
   if (section === "rw") {
-    // Original Inferences questions take the place of copies of one repeated template, at the same
+    // Original questions take the place of copies of a repeated template, at the same
     // difficulty. The replaced copies stay in byId, so saved links to them still open.
-    for (const question of PRACTICE_INFERENCES) {
-      let slot = -1;
-      for (let i = questions.length - 1; i >= 0 && slot < 0; i--) {
-        const candidate = questions[i]!;
-        if (isWeeklyChecksTemplate(candidate) && candidate.difficulty === question.difficulty)
-          slot = i;
+    const sets = [
+      [PRACTICE_INFERENCES, isWeeklyChecksTemplate],
+      [PRACTICE_CROSS_TEXT, isRepeatStudyTemplate],
+    ] as const;
+    for (const [set, isTemplate] of sets)
+      for (const question of set) {
+        let slot = -1;
+        for (let i = questions.length - 1; i >= 0 && slot < 0; i--) {
+          const candidate = questions[i]!;
+          if (isTemplate(candidate) && candidate.difficulty === question.difficulty) slot = i;
+        }
+        if (slot >= 0) questions[slot] = question;
+        else {
+          questions.push(question);
+          levels[question.difficulty]++;
+        }
+        byId.set(question.id, question);
       }
-      if (slot >= 0) questions[slot] = question;
-      else {
-        questions.push(question);
-        levels[question.difficulty]++;
-      }
-      byId.set(question.id, question);
-    }
   }
   return { questions, levels, byId };
 }
