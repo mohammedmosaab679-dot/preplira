@@ -86,7 +86,7 @@ const ROWS: readonly Row[] = [
     "foundation",
     "Jupiter is the largest planet in the solar system. ___, more than 1,300 Earths could fit inside it.",
     "In fact",
-    ["However", "Similarly", "As a result"],
+    ["However", "Similarly", "Instead"],
     'The second sentence strengthens the first with a striking detail, which "In fact" signals.',
   ],
   [
@@ -94,7 +94,7 @@ const ROWS: readonly Row[] = [
     "foundation",
     "The team first tested the robot on flat floors. ___, they moved it to rough outdoor ground.",
     "Next",
-    ["In contrast", "For example", "Nevertheless"],
+    ["In other words", "For example", "Nevertheless"],
     "The sentences give steps in order, so a sequence transition fits.",
   ],
   [
@@ -279,7 +279,7 @@ const ROWS: readonly Row[] = [
     "foundation",
     "The orchestra began offering free concerts in parks in 2019. ___, ticket sales for its regular season had risen by a third.",
     "Within two years",
-    ["In contrast", "For example", "Nonetheless"],
+    ["In contrast", "For example", "In other words"],
     "The second sentence reports what happened after the first, so a time transition fits.",
   ],
   [
@@ -295,7 +295,7 @@ const ROWS: readonly Row[] = [
     "foundation",
     "The author's first draft ran to 900 pages. ___, after months of revision, she cut it nearly in half.",
     "Eventually",
-    ["Similarly", "For instance", "In contrast"],
+    ["Similarly", "For instance", "In other words"],
     'The cut came at the end of a long process, which "Eventually" signals.',
   ],
   [
@@ -488,7 +488,7 @@ const ROWS: readonly Row[] = [
     "standard",
     "The author spent ten years researching the expedition. ___, the book reads less like a history than like an adventure novel, full of suspense and vivid scenes.",
     "All the same",
-    ["As a result", "In other words", "For instance"],
+    ["Similarly", "In other words", "For instance"],
     "Years of research might suggest a dry history, but the book reads like a novel.",
   ],
   [
