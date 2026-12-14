@@ -118,7 +118,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c08",
-    "standard",
+    "foundation",
     "Archaeologist Yusuf Demir argues that the stone towers at Kerath were built as lookouts, since each one has a clear view of the valley road.",
     "Excavations led by Ingrid Solberg found grain residue and storage jars on the ground floors of the Kerath towers. Solberg concludes that the towers were built at least partly to store food.",
     "Which choice best describes how the finding in Text 2 relates to Demir's argument in Text 1?",
@@ -216,7 +216,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c15",
-    "standard",
+    "foundation",
     "Biographer Ruth Calloway presents the inventor Edwin Marsh as a lone genius who designed his famous loom without help from anyone.",
     "Workshop notebooks studied by Kofi Mensah record dozens of suggestions from Marsh's assistants, several of which appear in the final loom design. Mensah does not dispute that Marsh led the project.",
     "Which choice best describes how Text 2 relates to Text 1?",
@@ -328,7 +328,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c23",
-    "standard",
+    "foundation",
     "Neuroscientist Lisa Moreno reports that people who practiced juggling for three months showed growth in brain regions linked to tracking motion.",
     "In a follow-up study by Kenji Ito, the growth Moreno described faded within a few months after people stopped juggling, but it returned faster when they started again.",
     "Which choice best describes how Text 2 relates to Text 1?",
