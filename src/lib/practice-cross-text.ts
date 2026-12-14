@@ -892,7 +892,7 @@ const ROWS: readonly Row[] = [
     "Historian Edwin Hale argues that the 1850s gold rush in Calder Valley made most of its miners wealthy, citing the large amounts of gold shipped out of the valley.",
     "Historian Rosa Jain studied miners' letters and account books and found that most spent more on food, tools, and claims than they earned. The gold shipped from the valley, she concludes, went largely to a few mine owners and merchants.",
     "Based on the texts, how would Jain (Text 2) most likely respond to Hale's argument (Text 1)?",
-    "By arguing that the gold shipped from the valley did not reach most miners",
+    "By arguing that most of the gold's wealth went to a few owners and merchants",
     [
       "By denying that much gold was shipped from the valley",
       "By agreeing that most miners became wealthy",
