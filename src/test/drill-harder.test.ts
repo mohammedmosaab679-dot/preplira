@@ -1,28 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { DRILL_HARDER, createModuleTwoDrill } from "@/lib/module-two-drill";
+import { DRILL_REPLACEMENTS, createModuleTwoDrill } from "@/lib/module-two-drill";
 
-const delivered = (paper: number, level: "hard" | "extreme") => {
-  const exam = createModuleTwoDrill("rw", paper, 0, level);
-  return exam.modules[exam.stage]!;
-};
-
-describe("harder wrong answers for two 750+ synthesis questions", () => {
-  it("every rewrite keeps the key and gives four different choices", () => {
-    for (const [id, rewrite] of Object.entries(DRILL_HARDER)) {
-      expect(new Set([rewrite.key, ...rewrite.wrong]).size, id).toBe(4);
+describe("original replacements for two 750+ synthesis questions", () => {
+  it("each replacement has one key and four different choices", () => {
+    for (const [id, next] of Object.entries(DRILL_REPLACEMENTS)) {
+      expect(new Set(next.choices).size, id).toBe(4);
+      expect(next.choices[Number(next.answer)], id).toBeTruthy();
+      expect(next.passage.startsWith("While researching a topic"), id).toBe(true);
+      // The key is not given away by being the only longest choice.
+      const words = next.choices.map((c) => c.split(" ").length);
+      const key = words[Number(next.answer)]!;
+      expect(
+        words.filter((w, i) => i !== Number(next.answer) && w >= key).length,
+        id,
+      ).toBeGreaterThan(0);
     }
   });
 
-  it("the Extreme drill delivers the harder version with the same key", () => {
+  it("the Extreme drill delivers the replacement in place of the original", () => {
     let seen = 0;
     for (let paper = 1; paper <= 6; paper++) {
-      for (const q of delivered(paper, "extreme")) {
-        const id = q.id.split("-pick-")[1] ?? "";
-        const rewrite = DRILL_HARDER[id];
-        if (!rewrite) continue;
+      const exam = createModuleTwoDrill("rw", paper, 0, "extreme");
+      for (const q of exam.modules[exam.stage]!) {
+        const next = DRILL_REPLACEMENTS[q.id.split("-pick-")[1] ?? ""];
+        if (!next) continue;
         seen++;
-        expect(q.choices[Number(q.answer)]).toBe(rewrite.key);
-        expect(q.choices.filter((c) => rewrite.wrong.includes(c))).toHaveLength(3);
+        expect(q.passage).toBe(next.passage);
+        expect(q.choices).toEqual(next.choices);
+        expect(q.answer).toBe(next.answer);
       }
     }
     expect(seen).toBeGreaterThan(0);

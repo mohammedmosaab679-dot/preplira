@@ -132,43 +132,74 @@ const HARD_TOO_EASY = new Set([
   "v8-language-form-36",
 ]);
 /**
- * Drill-only wrong answers for two synthesis questions Codex found too easy for 750+: in the exam
- * versions only one choice makes the requested move. Here every choice does (each recommends, or
- * each introduces rubbings), so the student must check the justification against the goal.
- * Exams keep their own wording; this applies only when the drill's key is the expected text.
+ * Drill-only replacements for two synthesis questions Codex found too easy for 750+. Each new
+ * question is original: every choice uses the notes accurately and meets part of the goal, and
+ * only one meets all of it. Exams keep their own questions; the swap happens only in the Extreme
+ * drill, and only while the original's key is the expected text.
  */
-export const DRILL_HARDER: Record<
+export const DRILL_REPLACEMENTS: Record<
   string,
-  { key: string; wrong: [string, string, string]; why: string }
+  {
+    originalKey: string;
+    passage: string;
+    prompt: string;
+    choices: [string, string, string, string];
+    answer: "0" | "1" | "2" | "3";
+    explanation: string;
+  }
 > = {
   "v8-language-synthesis-83": {
-    key: "The city should favor trees with broad, dense crowns, since their shade would keep cooling streets even when a lack of water limits cooling from vapor.",
-    wrong: [
-      "The city should favor trees that release the most water vapor, since vapor adds a kind of cooling that shade alone cannot provide on city streets.",
-      "The city should favor trees with broad, dense crowns, since trees growing in a dry region release more water vapor than trees growing elsewhere.",
-      "The city should plan to water its street trees often, since cooling from water vapor declines whenever the trees do not have enough water.",
+    originalKey:
+      "The city should favor trees with broad, dense crowns, since their shade would keep cooling streets even when a lack of water limits cooling from vapor.",
+    passage:
+      "While researching a topic, a student has taken the following notes:\n" +
+      "• Mosaic workshops in the towns of Ostra and Velin both made their tiles from recycled bottle glass.\n" +
+      "• Ostra artists cut the glass into uniform squares about 1 centimeter wide.\n" +
+      "• Velin artists kept the irregular shapes the glass took when the bottles shattered.\n" +
+      "• Both workshops paid the same price for their glass.\n" +
+      "• Art historian Noor Halabi argues that Velin's irregular pieces were a deliberate style rather than a way to save money.",
+    prompt:
+      "The student wants to emphasize a difference in how the two workshops used the same material. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+    choices: [
+      "Ostra artists cut their glass into uniform squares, whereas Velin artists kept irregular shapes, a choice Noor Halabi argues was a deliberate style rather than a saving.",
+      "Although both Ostra and Velin made their tiles from recycled bottle glass, Ostra artists cut it into uniform squares, whereas Velin artists kept its shattered shapes.",
+      "Ostra and Velin both bought recycled bottle glass at the same price, yet Noor Halabi argues that Velin's irregular pieces reflect a deliberate style of its own.",
+      "Because Ostra and Velin paid the same price for their recycled bottle glass, Noor Halabi concludes that Velin's irregular tiles were not a way to save money.",
     ],
-    why: "The city must choose trees, and in a dry region water will often be short. Shade does not depend on water, so broad, dense crowns keep cooling streets. Favoring vapor ignores the dry setting, the second choice gives an unsupported reason, and watering does not answer the choice of trees.",
+    answer: "1",
+    explanation:
+      "The goal has two parts: the material is the same, and the workshops used it differently. Only this choice states both. The first gives the difference but never says the glass was the same; the third mentions the shared glass but does not say how Ostra used it; the fourth turns the price into a cause of Halabi's view, which the notes never claim.",
   },
   "rw-varied-notes-11": {
-    key: "Rubbings record raised areas of carvings on paper, and the library’s copies preserve details of boundary stones whose carvings later became difficult to read.",
-    wrong: [
-      "Rubbings record raised areas of carvings on paper, and the library labels its copies in the order the stones are passed walking north along the old boundary.",
-      "Rubbings record raised areas of carvings on paper, and Maya Rami brought the library’s set of boundary-stone rubbings to its collection in 2017.",
-      "The library’s boundary-stone rubbings matter because paint later filled the grooves of some carvings, making those original stones difficult to read.",
+    originalKey:
+      "Rubbings record raised areas of carvings on paper, and the library’s copies preserve details of boundary stones whose carvings later became difficult to read.",
+    passage:
+      "While researching a topic, a student has taken the following notes:\n" +
+      "• A pollen core is a column of lake mud; each layer keeps pollen from the plants that grew nearby when it formed.\n" +
+      "• Historians had dated the start of farming around Lake Teral to about 900 CE, when village records first mention fields.\n" +
+      "• In 2022, Ilse Moreau analyzed a pollen core from Lake Teral.\n" +
+      "• Grain pollen first appears in layers dated to about 650 CE.\n" +
+      "• Tree pollen falls sharply in the same layers.",
+    prompt:
+      "The student wants to present Moreau's finding to an audience unfamiliar with pollen cores, emphasizing how the finding challenges an earlier view. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+    choices: [
+      "Ilse Moreau found grain pollen in Lake Teral layers dated to about 650 CE, which suggests that farming began there about 250 years before the date historians took from village records.",
+      "A pollen core is a column of lake mud whose layers keep pollen from nearby plants, and Ilse Moreau's core from Lake Teral shows grain pollen rising and tree pollen falling around 650 CE.",
+      "Village records first mention fields around Lake Teral in 900 CE, but in pollen cores, columns of lake mud that keep pollen, tree pollen there falls sharply around 650 CE.",
+      "Ilse Moreau's pollen core, a column of lake mud whose layers keep pollen from nearby plants, shows grain at Lake Teral by about 650 CE, centuries before the 900 CE date historians had used.",
     ],
-    why: "The goal has two parts: say what rubbings are and why this collection matters. Only the key does both. The labels and the donation introduce rubbings but give no reason the collection matters; the last choice gives the reason but never says what a rubbing is.",
+    answer: "3",
+    explanation:
+      "The goal needs three things: explain what a pollen core is, give Moreau's finding, and show that it challenges the earlier 900 CE date. Only this choice does all three. The first skips the explanation of pollen cores; the second explains and reports but never mentions the earlier view; the third contrasts with the records but reports only falling tree pollen, which does not by itself show farming.",
   },
 };
 
-/** Applies DRILL_HARDER, keeping the key in its place so grading is unchanged. */
+/** Swaps in DRILL_REPLACEMENTS, keeping the question's id, skill and difficulty. */
 export function harderInDrill(q: ExamQuestion): ExamQuestion {
-  const rewrite = DRILL_HARDER[pickId(q)];
-  const at = Number(q.answer);
-  if (!rewrite || q.choices[at] !== rewrite.key) return q;
-  const wrong = [...rewrite.wrong];
-  const choices = q.choices.map((choice, i) => (i === at ? choice : wrong.shift()!));
-  return { ...q, choices, explanation: rewrite.why };
+  const next = DRILL_REPLACEMENTS[pickId(q)];
+  if (!next || q.choices[Number(q.answer)] !== next.originalKey) return q;
+  const { passage, prompt, choices, answer, explanation } = next;
+  return { ...q, passage, prompt, choices: [...choices], answer, explanation };
 }
 
 const RW_EASY = ["Boundaries", "Form, Structure, and Sense", "Transitions"];
