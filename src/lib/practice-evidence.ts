@@ -339,7 +339,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "e16",
-    "foundation",
+    "standard",
     "Volunteers counted litter on a beach before and after trash bins were installed. They claim that plastic bottles decreased more than any other type of litter.",
     T(
       "Pieces of litter per 100 meters",
@@ -360,7 +360,7 @@ const ROWS: readonly Row[] = [
   // Standard
   [
     "e17",
-    "standard",
+    "foundation",
     "Sociologist Leah Brenner studied volunteering in three towns. She claims that people in Marlow volunteered more often than people in Dunmore, even though Dunmore had more volunteer organizations.",
     T(
       "Volunteering in three towns",
@@ -380,7 +380,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "e18",
-    "standard",
+    "foundation",
     "A student studying exoplanets compared each planet's distance from its star with the starlight it receives. The student claims that Kepra-b receives more starlight than Lumis-c even though Kepra-b orbits farther from its star.",
     T(
       "Three exoplanets",
@@ -458,7 +458,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "e22",
-    "standard",
+    "foundation",
     "Nutrition researcher Hye-jin Park compared three breakfast cereals. Park claims that Oat Crunch has the most fiber per serving of the three but also the most sugar.",
     T(
       "Per serving",
@@ -478,7 +478,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "e23",
-    "standard",
+    "foundation",
     "A city's transit agency claims that its new express bus attracted many riders who used to travel by car, not just riders who switched from other bus routes.",
     T(
       "Express bus riders: how they traveled before",
@@ -557,7 +557,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "e27",
-    "standard",
+    "foundation",
     "Agricultural scientist Joon Lee compared two rice varieties in the wet and dry seasons. Lee claims that the Hana variety outperformed the Sora variety only in the dry season.",
     T(
       "Average yield (tons per hectare)",
@@ -576,7 +576,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "e28",
-    "standard",
+    "foundation",
     "A report on a city's tree-planting program claims that the neighborhood with the least tree cover in 2015 received the most new trees.",
     T(
       "Tree planting, 2015–2023",
@@ -596,7 +596,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "e29",
-    "standard",
+    "foundation",
     "Engineers testing a new road surface measured how far cars traveled while braking from 60 kilometers per hour. On wet pavement, cars stopped in a shorter distance on the new surface than on standard asphalt: ___",
     T(
       "Braking distance (meters)",
@@ -615,7 +615,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "e30",
-    "standard",
+    "foundation",
     "Economist Sara Lind studied household spending in one region in 2000 and 2020. Lind claims that the share of spending on housing grew while the share spent on food shrank.",
     T(
       "Share of household spending (%)",
@@ -637,7 +637,7 @@ const ROWS: readonly Row[] = [
   // Advanced
   [
     "e31",
-    "advanced",
+    "standard",
     "Ecologist Mira Solis tested whether strips of wildflowers along farm fields increase the number of ground beetles, which eat crop pests. She compared fields with and without strips in a dry year and a wet year. Solis claims that the strips increased beetle numbers in both years, though the effect was much larger in the wet year.",
     T(
       "Ground beetles per trap",
@@ -656,7 +656,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "e32",
-    "advanced",
+    "standard",
     "A public health team compared bicycle injuries in two cities. Officials in Brennan noted that their city reported more injuries than Calloway did, but the team claims that cycling was actually safer in Brennan once the amount of cycling is taken into account.",
     T(
       "Cycling in 2023",
@@ -696,7 +696,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "e34",
-    "advanced",
+    "standard",
     "Historian Eli Marsh argues that a canal opened in 1905 shifted his region's trade from wagons to boats. He claims that the shift was dramatic for heavy goods such as coal and timber, while light goods kept moving mostly by wagon.",
     T(
       "Share of goods shipped by boat (%)",
@@ -717,7 +717,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "e35",
-    "advanced",
+    "standard",
     "Wildlife biologist Dara Kim compared nesting success for shorebirds on fenced and unfenced beaches. Because fenced beaches had far fewer nests, Kim compared the proportion of nests that produced chicks, finding that fencing ___",
     T(
       "Shorebird nests",
@@ -736,7 +736,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "e36",
-    "advanced",
+    "standard",
     "Critics predicted that a 2021 minimum wage increase in one state would lead restaurants there to cut jobs. Economist Tomas Reyes claims instead that restaurant employment in the state grew at the same rate as in a neighboring state that did not raise its wage.",
     T(
       "Restaurant jobs (thousands)",
@@ -755,7 +755,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "e37",
-    "advanced",
+    "standard",
     "A study of online courses compared students who chose weekly deadlines with students who chose a single final deadline. The authors claim that weekly deadlines helped students with full-time jobs more than they helped other students.",
     T(
       "Course completion (%)",
@@ -774,7 +774,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "e38",
-    "advanced",
+    "standard",
     "Archaeologist Hugo Brandt claims that the fishing village at Varna Point was abandoned around 900 CE because its harbor had gradually silted up over the previous century, making fishing impossible.",
     T(
       "Fish bones per cubic meter of soil",
@@ -795,7 +795,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "e39",
-    "advanced",
+    "standard",
     "Plant biologist Aiyana Wells grew sunflowers in soil with different amounts of added nitrogen. Wells claims that adding nitrogen increased flower size only up to a point, after which more nitrogen brought no further benefit.",
     T(
       "Average flower diameter",
@@ -817,7 +817,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "e40",
-    "advanced",
+    "foundation",
     "Researchers studied commuters who switched from driving to a new train line. The researchers claim that the switch saved commuters money but cost them time.",
     T(
       "Average daily round trip",
