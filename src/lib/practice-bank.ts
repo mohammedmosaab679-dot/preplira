@@ -23,6 +23,7 @@ import {
 } from "./practice-variety";
 
 import { REVIEWED_PRACTICE } from "./reviewed-practice";
+import { PRACTICE_BOUNDARIES, isReportTemplate } from "./practice-boundaries";
 import { PRACTICE_CROSS_TEXT, isRepeatStudyTemplate } from "./practice-cross-text";
 import { PRACTICE_EVIDENCE, isVisitsTemplate } from "./practice-evidence";
 import { PRACTICE_INFERENCES, isWeeklyChecksTemplate } from "./practice-inferences";
@@ -196,6 +197,7 @@ function buildPracticeBank(section: ExamSection) {
       [PRACTICE_CROSS_TEXT, isRepeatStudyTemplate],
       [PRACTICE_TRANSITIONS, isWeekStudyTemplate],
       [PRACTICE_EVIDENCE, isVisitsTemplate],
+      [PRACTICE_BOUNDARIES, isReportTemplate],
     ] as const;
     for (const [set, isTemplate] of sets)
       for (const question of set) {
