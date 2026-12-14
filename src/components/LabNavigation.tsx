@@ -27,6 +27,7 @@ import {
 import { ThemeToggle } from "./ThemeToggle";
 import { SiteNotifications } from "./SiteNotifications";
 import { WinterBarDecor } from "./WinterBarDecor";
+import { BrandMark } from "./BrandMark";
 
 const assistantDestinations = [
   { to: "/math", label: "Math" },
@@ -194,7 +195,7 @@ export function SiteHeader() {
         <div className="flex min-w-0 flex-none items-center gap-2 sm:gap-3">
           <SiteNotifications />
           <Link to="/home" className="flex min-w-0 items-center gap-2.5" aria-label="Preplira home">
-            <img src="/preplira-logo.png" alt="" className="size-9 sm:size-10" />
+            <BrandMark className="size-9 sm:size-10" />
             <span className="font-display text-sm font-semibold leading-tight sm:text-base">
               Prep<span className="lab-wordmark-accent">lira</span>
             </span>

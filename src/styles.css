@@ -5504,10 +5504,6 @@ html.winter:not(.dark) :is(.winter-bar__snowcap, .winter-bar__track, .winter-bar
   }
 }
 
-/* In dark mode the brown logo mark is lifted a little so it reads on the dark background. */
-.dark img[src="/preplira-logo.png"] {
-  filter: brightness(1.7) saturate(0.95);
-}
 
 /* Wordmark: "lira" in the logo's orange, as in the logo lockup. */
 .lab-wordmark-accent {
