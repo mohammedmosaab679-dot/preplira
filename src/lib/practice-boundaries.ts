@@ -35,7 +35,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b03",
-    "standard",
+    "foundation",
     "Mae Jemison, the first African American woman to travel to ___ later founded a technology company and taught at Dartmouth College.",
     "space,",
     ["space;", "space", "space:"],
@@ -51,7 +51,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b05",
-    "standard",
+    "foundation",
     "Only ___ submitted their projects by Friday will receive written feedback before the break.",
     "students who",
     ["students, who", "students; who", "students: who"],
@@ -83,7 +83,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b09",
-    "standard",
+    "foundation",
     "The rover—equipped with two cameras and a small rock ___ spent more than ten years exploring the surface of Mars.",
     "drill—",
     ["drill,", "drill;", "drill"],
@@ -91,7 +91,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b10",
-    "standard",
+    "foundation",
     "In a 2021 survey, most residents of Oakvale said ___ the town's longer library hours made it easier to visit after work.",
     "that",
     ["that,", ", that", ": that"],
@@ -107,7 +107,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b12",
-    "standard",
+    "foundation",
     "The poet's best-known collection, Salt ___ was written over a single summer on the coast of Maine.",
     "Roads,",
     ["Roads", "Roads;", "Roads:"],
@@ -123,7 +123,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b14",
-    "standard",
+    "foundation",
     "The volunteers cleared the trail of fallen ___ and rebuilt two wooden footbridges before the park reopened.",
     "branches",
     ["branches,", "branches;", "branches:"],
@@ -131,7 +131,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b15",
-    "standard",
+    "foundation",
     "The ___ Toni Morrison won the Nobel Prize in Literature in 1993.",
     "novelist",
     ["novelist,", "novelist;", "novelist:"],
@@ -139,7 +139,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b16",
-    "standard",
+    "foundation",
     "Because the river flooded every ___ farmers in the valley built their houses on raised wooden platforms.",
     "spring,",
     ["spring;", "spring:", "spring"],
@@ -147,7 +147,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b17",
-    "standard",
+    "foundation",
     "The city's oldest building—a stone mill constructed in ___ now houses a small museum of local history.",
     "1794—",
     ["1794,", "1794;", "1794"],
@@ -163,7 +163,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b19",
-    "standard",
+    "foundation",
     "The committee's report recommended ___ the city replace its oldest water pipes within ten years.",
     "that",
     ["that,", ", that", ": that"],
@@ -179,7 +179,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b21",
-    "standard",
+    "foundation",
     "Dr. Kofi Mensah, a geologist at the University of ___ has spent two decades studying how glaciers carve valleys.",
     "Ghana,",
     ["Ghana", "Ghana;", "Ghana:"],
@@ -203,7 +203,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b24",
-    "standard",
+    "foundation",
     "The ___ leaves at 6:15 is the only one that reaches the factory before the morning shift begins.",
     "bus that",
     ["bus, that", "bus; that", "bus: that"],
@@ -219,7 +219,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b26",
-    "standard",
+    "foundation",
     "Built to withstand winds of 200 kilometers per ___ the lighthouse has survived every major storm since 1889.",
     "hour,",
     ["hour;", "hour:", "hour"],
@@ -228,7 +228,7 @@ const ROWS: readonly Row[] = [
   // Advanced
   [
     "b27",
-    "advanced",
+    "standard",
     "The Antikythera mechanism—a bronze device recovered from a shipwreck in 1901 and now thought to have predicted eclipses and tracked the positions of the ___ is often called the world's first analog computer.",
     "planets—",
     ["planets,", "planets;", "planets"],
@@ -236,7 +236,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b28",
-    "advanced",
+    "standard",
     "Wangari Maathai, who founded the Green Belt Movement in 1977 and whose tree-planting campaigns eventually spread across more than a dozen African ___ became in 2004 the first African woman to receive the Nobel Peace Prize.",
     "countries,",
     ["countries", "countries;", "countries—"],
@@ -252,7 +252,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b30",
-    "advanced",
+    "standard",
     "The study compared three sites: Lake Morin, which is fed by glacial ___ Pell Pond, which receives runoff from nearby farms; and Shaw Marsh, which has no streams flowing into it.",
     "meltwater;",
     ["meltwater,", "meltwater:", "meltwater"],
@@ -260,7 +260,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b31",
-    "advanced",
+    "foundation",
     "Of the four bridges in the city, only the ___ crosses the river at its narrowest point was built of stone.",
     "one that",
     ["one, that", "one: that", "one; that"],
@@ -268,7 +268,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b32",
-    "advanced",
+    "standard",
     "Engineers designing the bridge in the 1930s added extra steel to its towers to allow for future traffic ___ the bridge could not have carried the much heavier trucks that began crossing it decades later.",
     "growth; otherwise,",
     ["growth, otherwise,", "growth; otherwise", "growth otherwise,"],
@@ -276,7 +276,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b33",
-    "advanced",
+    "standard",
     "The Svalbard Global Seed Vault, which stores backup copies of more than a million seed samples from around the ___ is built deep inside a mountain on a remote Norwegian island.",
     "world,",
     ["world", "world;", "world—"],
@@ -284,7 +284,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b34",
-    "advanced",
+    "standard",
     "Both the shape of a bird's beak and the length of its ___ can reveal what the bird eats and where it feeds.",
     "legs",
     ["legs,", "legs;", "legs:"],
@@ -292,7 +292,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b35",
-    "advanced",
+    "standard",
     "Although the first printed maps of the region showed the island as a single landmass, a survey conducted by boat in ___ revealed that it was actually two islands separated by a narrow channel.",
     "1832",
     ["1832,", "1832;", "1832:"],
@@ -300,7 +300,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b36",
-    "advanced",
+    "standard",
     "The octopus, an animal with three hearts, blue blood, and a brain that extends into each of its eight ___ can change the color and texture of its skin in less than a second.",
     "arms,",
     ["arms", "arms—", "arms;"],
@@ -308,7 +308,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b37",
-    "advanced",
+    "foundation",
     "In her 1962 book, biologist Rachel Carson argued ___ widespread use of chemical pesticides was harming birds, fish, and other wildlife.",
     "that",
     ["that,", ", that", ": that"],
@@ -316,7 +316,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b38",
-    "advanced",
+    "standard",
     "The archive's oldest recordings capture sounds that have since vanished from the ___ the calls of extinct birds, the bells of demolished churches, and the voices of the last speakers of several languages.",
     "world:",
     ["world;", "world", "world,"],
@@ -324,7 +324,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b39",
-    "advanced",
+    "standard",
     "Most of the city's early streetcar lines were torn up in the 1950s as buses became cheaper to ___ a few lines survived, however, and one of them still carries passengers along the waterfront.",
     "operate;",
     ["operate,", "operate", "operate:"],
@@ -332,7 +332,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "b40",
-    "advanced",
+    "standard",
     "The inventor's notebooks record more than 4,000 failed experiments with different filament ___ yet the material that finally worked was ordinary carbonized bamboo.",
     "materials,",
     ["materials", "materials;", "materials:"],
