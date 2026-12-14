@@ -440,7 +440,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c31",
-    "standard",
+    "foundation",
     "Nutrition scientist Omar Reyes argues that school breakfast programs raise test scores because well-fed students concentrate better in class.",
     "Education economist Grace Lin agrees that the programs raise scores, but she finds that most of the gain comes from attendance: students arrive on time to get the free meal and so miss fewer morning lessons.",
     "Based on the texts, Reyes and Lin would most likely agree with which statement?",
@@ -510,7 +510,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c36",
-    "standard",
+    "foundation",
     "Literary scholar Hannah Cole reads the novelist Dov Arad's early stories as angry attacks on village life.",
     "Scholar Ravi Das sees the same stories as affectionate portraits of the village, though he notes that Arad left it at 19 and never returned.",
     "Based on the texts, Cole and Das would most likely agree with which statement?",
@@ -538,7 +538,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c38",
-    "standard",
+    "foundation",
     "Economist Felix Moreau argues that when a city builds or widens highways, traffic soon returns to its earlier levels because the new roads attract more drivers.",
     "Planner Joanne Kim describes the city of Velm, which widened its main highway in 2010. By 2016, rush-hour travel times on the highway were back to what they had been before the project.",
     "Based on the texts, how would Moreau (Text 1) most likely view the situation in Velm described in Text 2?",
@@ -580,7 +580,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c41",
-    "standard",
+    "foundation",
     "Archaeologist Nora Fisk argues that the people of ancient Tellar traded with distant coastal towns, pointing to seashells found in Tellar's graves.",
     "Archaeologist Yuto Sasaki doubts that this trade was regular, since the shells appear in only a few graves from one short period. He agrees, however, that the shells came from the coast, more than 400 kilometers away.",
     "Based on the texts, Fisk and Sasaki would most likely agree with which statement?",
@@ -622,7 +622,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c44",
-    "standard",
+    "foundation",
     "Historian Pablo Serrano credits the printing press with the rapid spread of new scientific ideas in 16th-century Europe.",
     "Historian Mei Lin agrees that printing mattered, but she argues that the new postal networks of the period were just as important, since scientists used letters to share results months before anything was printed.",
     "Based on the texts, how would Lin (Text 2) most likely respond to Serrano's view (Text 1)?",
@@ -664,7 +664,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c47",
-    "standard",
+    "foundation",
     "Linguist Anya Kowal argues that toddlers learn new words faster when adults name objects the children are already paying attention to than when adults name objects elsewhere.",
     "In a study by Marcus Hill, toddlers learned 8 of 10 new words when a parent named toys the children were holding, but only 3 of 10 when the parent named toys across the room.",
     "Based on the texts, how would Kowal (Text 1) most likely regard Hill's results (Text 2)?",
@@ -734,7 +734,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c52",
-    "standard",
+    "foundation",
     "Climate scientist Ada Kruger argues that cities should paint roofs white, which reflects sunlight and cools neighborhoods in summer.",
     "Engineer Tariq Saleh warns that white roofs can raise heating costs during cold winters. His measurements confirm, however, that white roofs lower roof temperatures in summer by as much as 30°C.",
     "Based on the texts, Kruger and Saleh would most likely agree with which statement?",
@@ -804,7 +804,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c57",
-    "standard",
+    "foundation",
     "Geologist Hanna Strom argues that the huge boulders scattered across the plains of Tavik were carried there by glaciers during the last ice age.",
     "Geologist Diego Ruiz agrees that ice moved the boulders, but he notes that their rock matches cliffs 300 kilometers to the north, upstream along an ancient river. He proposes that icebergs floating on a great flood, not a glacier, carried them.",
     "Based on the texts, how would Ruiz (Text 2) most likely respond to Strom's argument (Text 1)?",
@@ -860,7 +860,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c61",
-    "standard",
+    "foundation",
     "Anthropologist Iris Moon argues that the long stone lines in the desert at Karru were paths for religious processions.",
     "Astronomer Liam Shaw believes that several of the lines point to where the sun rose on important festival days, though he accepts that people may also have walked along them.",
     "Based on the texts, Moon and Shaw would most likely agree with which statement?",
@@ -902,7 +902,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c64",
-    "standard",
+    "foundation",
     "Educator Mark Ellis argues that homework in elementary school improves students' learning.",
     "Researcher Sofia Laine reviewed dozens of studies and found that homework strongly predicted test gains for high school students but had almost no measurable effect for elementary school students.",
     "Based on the texts, how would Laine (Text 2) most likely respond to Ellis's argument (Text 1)?",
