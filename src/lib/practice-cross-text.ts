@@ -930,7 +930,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c66",
-    "standard",
+    "foundation",
     "Economist Ruth Kahan argues that the 1990s boom in Port Elsby's fishing industry came from new freezer ships, which let boats stay at sea for weeks.",
     "Records analyzed by Bilal Chaudhry show that Port Elsby's catch rose sharply in 1991, two years before the first freezer ship arrived, after a cold current shifted and brought large schools of cod close to shore.",
     "Based on the texts, how would Chaudhry (Text 2) most likely respond to Kahan's argument (Text 1)?",
@@ -986,7 +986,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c70",
-    "standard",
+    "foundation",
     "Historian Gareth Lyle describes the 1932 collapse of the Ridgeway bridge as the result of poor-quality steel.",
     "Engineer Fatima Zahra reexamined samples of the bridge's steel and found that it met the standards of its time. However, the bridge had been designed for wagons, and by 1932 it was carrying trucks three times heavier.",
     "Which choice best describes how Text 2 relates to Text 1?",
@@ -1028,7 +1028,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c73",
-    "standard",
+    "foundation",
     "Astronomer Nadia Siddiqui argues that a dip in the brightness of the star Kelt-9 was caused by a planet passing in front of it.",
     "Astronomer Reuben Hall points out that the dip lasted eleven days, far longer than a planet's passage would take, and that its shape was uneven. He suggests a cloud of dust or a broken-up comet instead.",
     "Based on the texts, how would Hall (Text 2) most likely respond to Siddiqui's argument (Text 1)?",
@@ -1056,7 +1056,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c75",
-    "standard",
+    "foundation",
     "Urban historian Kofi Asare argues that the decline of the city's downtown began in the 1950s, when new highways let middle-class families move to the suburbs.",
     "Historian Lena Morrow traces the decline instead to factory closings in the 1960s, though she agrees that the new highways made it easy for families to leave.",
     "Based on the texts, Asare and Morrow would most likely agree with which statement?",
@@ -1070,7 +1070,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c76",
-    "standard",
+    "foundation",
     "Ecologist Inga Larsen argues that small, scattered patches of forest can still support many bird species if they are connected by strips of trees.",
     "A survey in the Morro Valley found 34 bird species in forest patches linked by tree-lined hedgerows, but only 19 species in similar patches surrounded by open fields.",
     "Based on the texts, how would Larsen (Text 1) most likely interpret the survey results in Text 2?",
@@ -1154,7 +1154,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c82",
-    "standard",
+    "foundation",
     "Zoologist Petra Novak argues that dolphins use their signature whistles as names to call specific individuals.",
     "Biologist Carlos Mendes doubts that the whistles work like names, but his recordings confirm that each dolphin produces a whistle unlike any other dolphin's.",
     "Based on the texts, Novak and Mendes would most likely agree with which statement?",
@@ -1182,7 +1182,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c84",
-    "standard",
+    "foundation",
     "Ethnobotanist Rosa Quispe reports that farmers in the Andean village of Huaro plant more than 40 varieties of potato, which she says protects them against crop failure.",
     "Agronomist Lars Holm studied Huaro's harvests over 15 years and found that in years when frost or disease destroyed some varieties, others survived, keeping total yields fairly steady.",
     "Which choice best describes how Text 2 relates to Text 1?",
@@ -1224,7 +1224,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c87",
-    "standard",
+    "foundation",
     "Archaeologist Lionel Hart argues that people first reached the island of Teru by boat about 3,000 years ago.",
     "Excavations led by Sina Faleolo found stone tools on Teru dated to about 4,500 years ago, beneath a layer of volcanic ash.",
     "If Faleolo's dates (Text 2) are accurate, how would Hart (Text 1) most likely need to revise his view?",
@@ -1266,7 +1266,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c90",
-    "standard",
+    "foundation",
     "Health researcher Mina Shah argues that cities should add bike lanes because cycling improves residents' health.",
     "Planner Roy Atkins worries that bike lanes slow car traffic on narrow streets, but he accepts studies showing that people who cycle to work are healthier on average.",
     "Based on the texts, Shah and Atkins would most likely agree with which statement?",
@@ -1294,7 +1294,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c92",
-    "standard",
+    "foundation",
     "Geographer Selin Aksoy argues that the village of Ostra was abandoned in the 1600s because a plague killed most of its people.",
     "Church records examined by Mateus Rocha show only a few burials in Ostra during the plague years, but they show that most families moved to a new market town nearby that opened in 1612.",
     "Based on the texts, how would Rocha (Text 2) most likely respond to Aksoy's argument (Text 1)?",
@@ -1350,7 +1350,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c96",
-    "standard",
+    "foundation",
     "Economist Julia Brandt argues that when a city raises downtown parking prices, more people take public transit instead of driving.",
     "After the city of Ferris doubled downtown parking prices in 2021, bus ridership into downtown rose by about a quarter, while the number of cars entering downtown fell.",
     "Based on the texts, how would Brandt (Text 1) most likely view what happened in Ferris (Text 2)?",
@@ -1378,7 +1378,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c98",
-    "standard",
+    "foundation",
     "Historian Kwame Boateng argues that the revolts of 1848 across Europe failed mainly because the rebels disagreed about their goals.",
     "Historian Elise Fournier believes the revolts failed mainly because armies stayed loyal to the old rulers, though she grants that the rebels were deeply divided.",
     "Based on the texts, Boateng and Fournier would most likely agree with which statement?",
@@ -1420,7 +1420,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c101",
-    "standard",
+    "foundation",
     "Art critic Yvonne Laurent argues that the photographer Ida Strand's pictures of empty city streets express loneliness.",
     'Curator Tobias Engel notes that Strand photographed the streets at dawn to avoid crowds that blocked her view of the buildings, which were her real subject. In her notes, she calls the empty streets "peaceful."',
     "Based on the texts, how would Engel (Text 2) most likely respond to Laurent's reading (Text 1)?",
@@ -1434,7 +1434,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "c102",
-    "standard",
+    "foundation",
     "Ecologist Ben Osei argues that removing a dam on the Larch River will help salmon return to their old spawning grounds.",
     "Engineer Kara Lind opposes removing the dam because it supplies electricity to 20,000 homes, but she does not dispute that the dam blocks salmon from reaching their spawning grounds.",
     "Based on the texts, Osei and Lind would most likely agree with which statement?",
