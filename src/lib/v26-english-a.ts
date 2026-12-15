@@ -25,7 +25,7 @@ const rows: V8Row[] = [
   ],
   [
     "evidence-text",
-    "a",
+    "s",
     `Linguist Petra Voss has found that speakers of the Maren dialect in the harbor town of Kell drop the final consonant from many words, saying "ca" for "cat," while speakers in the surrounding villages keep it in most words. She hypothesizes that the pattern began in Kell and spread outward as traders and sailors carried it along the roads, rather than arising separately in each village. Voss recorded fifty speakers in each of twelve villages and measured how often each speaker dropped final consonants in a standard list of two hundred words. She predicts that if her hypothesis is correct, the rate of dropped consonants in a village should reflect how much contact that village has had with Kell, not how large the village is or how old its speakers are.`,
     "Which finding, if true, would most directly support Voss's hypothesis?",
     "The rate of dropped final consonants fell steadily from village to village as the distance by road from Kell grew, among villages of every size.",
@@ -36,7 +36,7 @@ const rows: V8Row[] = [
   ],
   [
     "evidence-text",
-    "a",
+    "s",
     `In Odalys Renn's novel The Weaver of Carrow Street, the narrator, Marta, tells readers early on that she took in her cousin's children out of duty and that she harbors no affection for the household she keeps. A critic argues that Marta is an unreliable guide to her own motives: the novel lets readers see, in what she does when she believes no one is watching, that she cares for the children more than she will say. The critic notes that Renn rarely lets Marta describe her own feelings directly, so that readers must judge them from her actions, and that the novel's drama depends on the distance between what Marta claims and what she does.`,
     "Which quotation from The Weaver of Carrow Street most effectively illustrates the critic's claim?",
     `"It was duty, nothing more," Marta said, and then she sat up past midnight beside the youngest child's bed, rewarming the broth each time it cooled.`,
@@ -59,7 +59,7 @@ const rows: V8Row[] = [
   // ---------- Cross-Text Connections ----------
   [
     "cross-text",
-    "a",
+    "s",
     `Text 1\nSleep researcher Dr. Amara Osei argues that high schools should start the day later, at 8:45 a.m. instead of 7:30. Teenagers' body clocks run late, she notes, so a 7:30 start asks many students to be alert when their bodies are still set for sleep. In a pilot at four schools, students who began class at 8:45 reported sleeping about forty minutes more per night, and Osei concludes that a later start will improve students' learning.\n\nText 2\nEducation researcher Dr. Luis Prado has examined the same four schools. He confirms that students slept more and that attendance rose by 3 percent after the later start, but he found that students' test scores and course grades did not differ from those of the previous year. Prado does not oppose the later start, but he argues that the pilot's evidence shows benefits to students' rest and attendance more clearly than benefits to learning.`,
     "Based on the texts, how would Prado (Text 2) most likely respond to Osei's conclusion that a later start will improve students' learning?",
     "He would say that the pilot shows students sleeping and attending more but does not show learning gains, since scores and grades stayed the same.",
@@ -70,7 +70,7 @@ const rows: V8Row[] = [
   ],
   [
     "cross-text",
-    "a",
+    "s",
     `Text 1\nArt historian Dr. Helena Voigt argues that the painting known as "The Lantern Seller" was made by the seventeenth-century master Jan Doorne. Chemical analysis shows that its blue robe is painted with natural ultramarine, an expensive pigment made from ground lapis lazuli that Doorne is known to have used in his documented works. Voigt reasons that the same costly pigment in the same place on the canvas, a robe, is strong evidence that the painting is by Doorne and not by an imitator.\n\nText 2\nConservator Rahul Mehta agrees that the robe contains natural ultramarine but notes that many painters of the period bought the pigment from the same Venetian suppliers whenever a patron paid for it. Mehta adds that a forger working a century later would also have had to use natural ultramarine to match the colors of the period. He does not claim that the painting is not by Doorne.`,
     "Based on the texts, how would Mehta (Text 2) most likely respond to Voigt's reasoning about the pigment?",
     "He would say that the pigment is consistent with Doorne's authorship but does not distinguish him from other painters, so the evidence is weaker than Voigt suggests.",
@@ -81,7 +81,7 @@ const rows: V8Row[] = [
   ],
   [
     "cross-text",
-    "a",
+    "s",
     `Text 1\nEcologist Dr. Sana Whitlock argues that reintroducing wolves to the Calder Valley in 1996 restored its stream banks. Before the wolves, she reports, elk grazed freely along the water and kept young willows from growing; after the wolves arrived, elk avoided the open banks where they could be ambushed, willows returned, and the roots steadied the banks. Whitlock concludes that the wolves were the main cause of the recovery of the banks.\n\nText 2\nHydrologist Dr. Tomas Ferreira does not dispute that elk spend less time on the open banks since the wolves arrived. But he points out that the valley also went through its wettest decade on record between 1998 and 2008, and that willows grow back quickly in wet years even where elk graze. Ferreira argues that the wolves may have helped, but that the data cannot show how much of the recovery they caused.`,
     "Based on the texts, how would Ferreira (Text 2) most likely respond to Whitlock's conclusion that the wolves were the main cause of the recovery of the banks?",
     "He would say that the elk's change in behavior is real but that heavy rainfall offers a second explanation, so the wolves' share of the recovery is uncertain.",
@@ -93,7 +93,7 @@ const rows: V8Row[] = [
   // ---------- Inferences (second step needed) ----------
   [
     "inference",
-    "a",
+    "s",
     `On rocky shores, acorn barnacles live in a band high on the rocks, while mussels cover the rocks below. Barnacles survive hours of exposure to air that mussels cannot, which might suggest that barnacles simply cannot live lower down. But ecologist Dr. Imani Cole tested this by clearing mussels from patches of the lower zone. Within a year, barnacles had settled on the cleared patches and grown there as well as they grew higher up, even though the patches were underwater most of the day. On patches where the mussels were left in place, no barnacles settled. Cole concluded that mussels crowd barnacles out of the lower zone, not that the barnacles are unable to live there. If a severe storm permanently stripped the mussels from a long stretch of shore, the range of the barnacles on that stretch would most likely ___`,
     INFER,
     "extend downward into the lower zone, because competition from the mussels, not their own limits, had kept them out of it.",
@@ -104,7 +104,7 @@ const rows: V8Row[] = [
   ],
   [
     "inference",
-    "a",
+    "s",
     `The orchid Angraecum vesper holds its nectar at the bottom of a spur nearly thirty centimeters long, and on the island of Veyra it is pollinated only by a hawk moth whose tongue is about as long as the spur. On the neighboring island of Sarn, the same hawk moth disappeared about twenty years ago, yet botanist Dr. Kenji Moreau found that the orchid population there had not shrunk: it produced seeds at nearly the same rate as on Veyra. He also found that the Sarn orchids' spurs were on average eight centimeters shorter and that the flowers were being visited by a short-tongued bee that cannot reach the bottom of a long spur. Because only flowers whose spurs the bee could reach were likely to be pollinated there, Moreau concluded that the loss of the moth had most likely ___`,
     INFER,
     "led over generations to the survival of orchids with shorter spurs, since those were the flowers the remaining pollinator could use.",

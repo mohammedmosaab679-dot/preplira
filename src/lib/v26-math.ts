@@ -11,12 +11,20 @@ import type { FamilyRandom, ShapeFamily } from "./sat-style-math-families";
  * Codex reviews labels. Every distractor is one named mistake. Figures show only prompt data. Used only
  * by v26 (exam-realism-v2.ts), so older versions never see them.
  */
+// Routine weighted means, graph/percent procedures, system addition, and sector formulas.
+const STANDARD_V26 = new Set([
+  "histogram-estimated-mean",
+  "box-plot-median-after-two-changes",
+  "line-graph-greatest-rise-percent",
+  "symmetric-system-sum",
+  "sector-area-from-arc-length",
+]);
 const G = (
   id: string,
   domain: 0 | 1 | 2 | 3,
   make: (r: FamilyRandom) => CheckedDraft,
 ): ShapeFamily => ({
-  ...F(id, domain, "a", (r) => {
+  ...F(id, domain, STANDARD_V26.has(id) ? "s" : "a", (r) => {
     const q = make(r);
     if (!q.ok) throw new Error(`v26-${id}: answer check failed`);
     if (new Set([q.answer, ...q.wrong].map(String)).size !== 4)

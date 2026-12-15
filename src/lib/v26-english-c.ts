@@ -11,7 +11,7 @@ const rows: V8Row[] = [
   // ---------- Command of Evidence ----------
   [
     "evidence-text",
-    "a",
+    "s",
     `Biologist Dr. Pia Santos hypothesizes that the fruit bats of the Orlo caves find ripe figs by smell rather than by sight or by echolocation. Ripe figs give off a sweet odor that unripe figs lack, and Santos notes that a bat hunting at night in thick forest could not easily judge a fig's ripeness by its appearance, since ripe and unripe figs look nearly the same in the dark. She therefore designed a test in which the cues could be separated: in a flight cage kept in total darkness, she hung figs inside cloth bags that hid their shape and color, together with wax models of figs, which look and feel like real figs but have no odor, and she recorded which objects the bats approached and bit.`,
     "Which finding, if true, would most directly support Santos's hypothesis?",
     "The bats repeatedly approached and bit the cloth bags that held ripe figs, but they almost never approached the wax models of figs.",
@@ -33,7 +33,7 @@ const rows: V8Row[] = [
   ],
   [
     "evidence-text",
-    "a",
+    "s",
     `Historian Dr. Anselm Roche argues that the drop in the population of the town of Aldric after 1315 was caused by famine and not, as earlier historians have said, by plague. Famine, Roche reasons, would have killed most heavily among the poor, who could not afford grain when its price rose, and would have eased once the next harvest arrived and prices fell. A plague, by contrast, spreads by contact and fleas and would have struck rich and poor streets alike, and it would not have ended with a harvest. Roche is working from the town's burial records, which note the parish and the month of each burial, and from the town's grain-price records, which give the price of wheat in each month. He does not claim that his evidence rules out every other cause.`,
     "Which finding, if true, would most directly support Roche's argument?",
     "Burials were concentrated in the two poorest parishes, where grain prices were felt most, and the number of burials per month fell sharply after the harvest of 1316.",
@@ -56,7 +56,7 @@ const rows: V8Row[] = [
   // ---------- Cross-Text Connections ----------
   [
     "cross-text",
-    "a",
+    "s",
     `Text 1\nEducation researcher Dr. Nadia Karim argues that more homework leads to higher achievement. Surveying 3,000 students at forty middle schools in one state, she finds that students who report spending more hours on homework each week earn higher grades, and she concludes that assigning more homework would raise those students' grades.\n\nText 2\nEconomist Dr. Peter Hallman agrees that Karim's survey shows a pattern, but he points out that the pattern could run in either direction, as correlations often do: strong students, who find schoolwork easier and care about their grades, may choose to spend more time on homework, so that high grades might produce long hours rather than the reverse. In an experiment in which a school district assigned some classes extra homework at random, Hallman found only a small difference in grades between those classes and the others.`,
     "Based on the texts, how would Hallman (Text 2) most likely respond to Karim's conclusion that assigning more homework would raise students' grades?",
     "He would say that her survey shows only that homework time and grades go together, and that experimental evidence suggests the effect of assigned homework is small.",
@@ -67,7 +67,7 @@ const rows: V8Row[] = [
   ],
   [
     "cross-text",
-    "a",
+    "s",
     `Text 1\nHistorian Dr. Lucia Fontana argues that the great library of the city of Karem was destroyed on purpose by an invading army in 612. She notes that excavators found a thick layer of ash and charred scrolls across the whole site, and she reasons that a fire that burned every room at once must have been set deliberately, since an accidental fire would have spread from a single point.\n\nText 2\nArchaeologist Dr. Ravi Menon agrees that the library burned and that the burning was extensive. But he notes that the library stood beside a row of potters' kilns and that its roof was made of dry cedar beams, which would let a fire from a kiln race across the whole building in minutes. Menon argues that the ash layer alone cannot show whether the fire was set or accidental, and he points out that no weapons or other signs of a battle were found at the site.`,
     "Based on the texts, how would Menon (Text 2) most likely respond to Fontana's reasoning that the fire must have been set deliberately?",
     "He would say that a fire spreading through every room is also consistent with an accident, so the extent of the burning does not show who set it.",
@@ -78,7 +78,7 @@ const rows: V8Row[] = [
   ],
   [
     "cross-text",
-    "a",
+    "s",
     `Text 1\nTechnology analyst Dr. Gwen Alder argues that software that automatically summarizes long reports saves professionals many hours. In her study, ten analysts each read twenty reports and then used the software, and she found that producing a summary with the software took on average four minutes, compared with thirty-five minutes to write one by hand. Alder concludes that the software cuts the time spent on summaries by about ninety percent.\n\nText 2\nProductivity researcher Dr. Samir Joshi has reviewed Alder's timings and finds them accurate. But he notes that the summaries produced by the software contained errors in about a third of cases, and that analysts who sent summaries to clients without checking them had to apologize for mistakes. When Joshi timed the analysts checking and correcting the software's summaries against the original reports, the checking took about twenty minutes on average.`,
     "Based on the texts, how would Joshi (Text 2) most likely respond to Alder's conclusion that the software cuts the time spent on summaries by about ninety percent?",
     "He would say that her timings are accurate but leave out the time needed to check the software's summaries, so the real saving is much smaller.",
@@ -90,7 +90,7 @@ const rows: V8Row[] = [
   // ---------- Inferences (second step needed) ----------
   [
     "inference",
-    "a",
+    "s",
     `Water boils at a lower temperature at high altitude because the air pressure is lower. At sea level it boils at 100 degrees Celsius, while at a camp 3,000 meters up in the mountains it boils at about 90. Food cooks in boiling water at a rate that depends on the water's temperature, and food scientist Dr. Rina Obi has found that for dried beans, each drop of 10 degrees in the temperature of the boiling water doubles the time the beans take to soften. A recipe written at sea level says that dried beans soften after thirty minutes of boiling. Obi's camp cook, who checks the temperature of the boiling water with a thermometer and is working in an open pot with no lid that seals, would therefore most likely find that, at the 3,000-meter camp, the same beans take about ___`,
     INFER,
     "sixty minutes to soften, since the water there is ten degrees cooler and each ten-degree drop doubles the time.",
@@ -101,7 +101,7 @@ const rows: V8Row[] = [
   ],
   [
     "inference",
-    "a",
+    "s",
     `On the island of Kest, barn owls feed almost entirely on one small rodent, the island vole. Ecologist Dr. Tomas Varga has counted both animals every autumn for twenty years and found a regular pattern, counting on the same nights each year with the same team so that the figures can be compared directly: when voles are numerous, the owls raise many chicks the following spring, and when voles are scarce, few owl chicks survive. Varga also found that owl numbers change about a year after vole numbers do, because owls take time to breed. In the autumn of 2022 a disease reduced the island's vole population by more than half, and Varga counted the owls that autumn and found their number unchanged from the previous year. If the pattern of the past twenty years holds, then in autumn 2023 the number of owls will most likely have ___`,
     INFER,
     "fallen, since few owl chicks would have survived the spring after the voles became scarce.",

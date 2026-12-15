@@ -7,11 +7,6 @@ import { V25_MATH_HOMES } from "./v25-math-homes";
 export const V26_MATH_HOMES: ReadonlyMap<string, { place: number; hard: boolean }> = new Map([
   ...V25_MATH_HOMES,
   ["v26-parabola-roots-point-vertex-height", { place: 1, hard: true }],
-  ["v26-symmetric-system-sum", { place: 1, hard: true }],
   ["v26-exponential-two-readings-initial", { place: 2, hard: true }],
-  ["v26-sector-area-from-arc-length", { place: 2, hard: true }],
-  ["v26-histogram-estimated-mean", { place: 3, hard: true }],
-  ["v26-box-plot-median-after-two-changes", { place: 4, hard: true }],
-  ["v26-line-graph-greatest-rise-percent", { place: 5, hard: true }],
   ["v26-mean-after-removal-count", { place: 9, hard: true }],
 ]);

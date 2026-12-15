@@ -11,7 +11,7 @@ const rows: V8Row[] = [
   // ---------- Command of Evidence ----------
   [
     "evidence-text",
-    "a",
+    "s",
     `Archaeologist Dr. Rosa Imai argues that the large granary excavated at Dunmore, a village occupied about 3,000 years ago, was a communal store shared by the whole settlement rather than the private property of its richest household. The granary, a long building with forty-two lined storage pits, stands at the center of the village, but Imai notes that location alone does not show who used it, since a wealthy family might also have built at the center. She therefore examined the charred grain left in the pits. If the store was communal, she reasons, the grain in its pits should include crops from many households' fields; if it was private, the grain should come from a single set of fields. Imai also examined the pits' linings and found that they were all built in the same way.`,
     "Which finding, if true, would most directly support Imai's argument?",
     "The grain in the pits came from at least nine different fields, whose soils differed in ways that matched the land farmed by nine different households.",
@@ -33,7 +33,7 @@ const rows: V8Row[] = [
   ],
   [
     "evidence-text",
-    "a",
+    "s",
     `Many trees turn red in autumn, and botanist Dr. Yuki Tanaka hypothesizes that the red pigment acts as a sunscreen: as leaves break down their green chlorophyll and pull nutrients back into the branch, the red pigment shields the leaves' cells from strong light that could otherwise damage them before the nutrients are recovered. If this is right, Tanaka reasons, red coloring should be strongest in the leaves that receive the most light. She planned a test on individual sugar maples in an open field, where each tree has branches on its sunny south side and branches on its shaded north side, so that the sunny and shaded leaves share the same genes, soil, and weather. Tanaka plans to photograph each branch weekly and measure how much red each leaf shows.`,
     "Which finding, if true, would most directly support Tanaka's hypothesis?",
     "Leaves on the sunny south-side branches of the maples turned redder than leaves on the shaded north-side branches of the same trees.",
@@ -44,7 +44,7 @@ const rows: V8Row[] = [
   ],
   [
     "evidence-text",
-    "a",
+    "s",
     `In Teodor Valk's novel The Glassblower's Winter, Corin, the master of a failing glassworks, insists to his apprentices that pride has never mattered to him, that he would sell the furnace tomorrow for a fair price and be glad. A critic argues that Corin's talk of indifference is a mask: the novel shows his pride in what he does when a buyer actually appears, and in the care he continues to give to work that no one will pay for. The critic observes that Valk seldom lets Corin say what he feels, so that the reader must weigh Corin's claims against his conduct, and that the force of the novel comes from the gap between the two.`,
     "Which quotation from The Glassblower's Winter most effectively illustrates the critic's claim?",
     `When the buyer named his price, Corin said it was fair and shook his hand, then spent the night alone at the furnace, reshaping a single bowl until the rim was perfect.`,
@@ -56,7 +56,7 @@ const rows: V8Row[] = [
   // ---------- Cross-Text Connections ----------
   [
     "cross-text",
-    "a",
+    "s",
     `Text 1\nEconomist Dr. Vera Lindgren argues that firms should adopt a four-day work week. In a study of thirty-one firms that tried it for a year, average output per employee held steady or rose at twenty-six of them, and employees reported lower stress and fewer sick days. Lindgren concludes that a four-day week can be introduced at most firms without loss of output.\n\nText 2\nLabor economist Dr. Marcus Bell has read Lindgren's study and agrees that its measurements are careful. He points out, however, that the thirty-one firms all volunteered for the trial, and that firms that volunteer to shorten the work week are likely to be ones whose managers already believed it would work and whose work is easy to organize into fewer days. Bell argues that the results may not hold for firms that would not have volunteered.`,
     "Based on the texts, how would Bell (Text 2) most likely respond to Lindgren's conclusion that a four-day week can be introduced at most firms without loss of output?",
     "He would say that the firms in her study may differ from most firms in ways that favor success, so the results may not apply to firms in general.",
@@ -67,7 +67,7 @@ const rows: V8Row[] = [
   ],
   [
     "cross-text",
-    "a",
+    "s",
     `Text 1\nOrnithologist Dr. Carla Reyes argues that warming temperatures have led migratory songbirds to reach the Hollis Marsh earlier each spring. Using volunteers' records from 1960 on, she shows that each species is now first seen at the marsh about nine days earlier, and she concludes that the birds are arriving nine days sooner than they once did.\n\nText 2\nStatistician Dr. Paul Nakamura reviewed the same records and noted that the number of volunteers watching the marsh has grown from a handful to over two hundred. The more observers there are, he explains, the more likely it is that someone will spot the very first bird of a species, which makes first-sighting dates earlier even if the birds' arrival has not changed. When Nakamura used the dates on which half of each species' total sightings had occurred, a measure that does not depend on the number of observers, he found a shift of about three days.`,
     "Based on the texts, how would Nakamura (Text 2) most likely respond to Reyes's conclusion that the birds are arriving nine days sooner than they once did?",
     "He would say that the nine-day figure probably overstates the change, since the growth in the number of observers makes first sightings earlier by itself.",
@@ -78,7 +78,7 @@ const rows: V8Row[] = [
   ],
   [
     "cross-text",
-    "a",
+    "s",
     `Text 1\nLiterary scholar Dr. Ingrid Saar reads the poem "Low Tide at Veldt Bay" as an elegy for the poet Anselm Ruhl's brother, Karl, who died at sea. She points to the poem's closing image of an empty boat drifting out with the tide, and she argues that the boat stands for the brother and that the whole poem grieves his loss.\n\nText 2\nLiterary historian Dr. Owen Harlow has examined Ruhl's manuscripts and found that "Low Tide at Veldt Bay" is dated 1912 in the poet's own hand, two years before Karl's death in 1914. Harlow does not deny that the empty boat is a powerful image of loss, and he notes that Ruhl's letters of 1912 are full of anxiety about his brother's dangerous work as a sailor. He suggests that the poem expresses dread of a loss, not grief for one that had happened.`,
     "Based on the texts, how would Harlow (Text 2) most likely respond to Saar's reading of the poem as an elegy for Karl?",
     "He would say that the poem's date makes an elegy for Karl impossible, though it may express fear of losing him that was already present.",
@@ -90,7 +90,7 @@ const rows: V8Row[] = [
   // ---------- Inferences (second step needed) ----------
   [
     "inference",
-    "a",
+    "s",
     `Builders can mix fly ash, a powdery waste from coal plants, into concrete in place of some of the cement. Engineer Dr. Aiyana Cruz tested two mixes: a standard mix and one in which fly ash replaced a third of the cement. After seven days, the standard mix had reached a strength of 30 megapascals and the fly ash mix only 22. After ninety days, however, the fly ash mix had overtaken the standard mix, reaching 52 megapascals to the standard mix's 45, and its materials cost about 12 percent less. Cruz notes that a slab that must carry heavy equipment within a week has no choice but to use the standard mix. For a builder pouring a slab that will carry no load for four months, Cruz's results suggest that the fly ash mix would most likely ___`,
     INFER,
     "be the better choice, since it will be stronger by the time the slab is loaded and it costs less to make.",
@@ -101,7 +101,7 @@ const rows: V8Row[] = [
   ],
   [
     "inference",
-    "a",
+    "s",
     `Cognitive scientist Dr. Hana Lund compared two ways of studying the same vocabulary list. One group of students studied the whole list in a single long session, while the other group studied the same words in four shorter sessions spread across two weeks. When tested one hour after the last session, the students who studied in a single long session did better, recalling 82 percent of the words to the other group's 74 percent. When tested six weeks later, however, the students who spread out their studying recalled 61 percent of the words, while the students who studied in a single session recalled only 35 percent. Lund concluded that the effect of the way a student studies depends on how long the student must remember the material. A student who must remember the vocabulary for an examination six weeks away would therefore most likely ___`,
     INFER,
     "benefit more from spreading study across several sessions than from a single long session.",
