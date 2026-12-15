@@ -5,8 +5,8 @@ import { questionsForSkill } from "@/lib/training";
 
 describe("original practice Transitions questions", () => {
   it("are well formed: one blank, one key, four different choices", () => {
-    expect(PRACTICE_TRANSITIONS).toHaveLength(60);
-    expect(new Set(PRACTICE_TRANSITIONS.map((q) => q.id)).size).toBe(60);
+    expect(PRACTICE_TRANSITIONS).toHaveLength(120);
+    expect(new Set(PRACTICE_TRANSITIONS.map((q) => q.id)).size).toBe(120);
     for (const q of PRACTICE_TRANSITIONS) {
       expect(q.passage?.split("___").length, q.id).toBe(2);
       expect(new Set(q.choices.map((c) => c.toLowerCase())).size, q.id).toBe(4);
@@ -21,7 +21,7 @@ describe("original practice Transitions questions", () => {
     const keys = new Set(
       PRACTICE_TRANSITIONS.map((q) => q.choices[Number(q.answer)]!.toLowerCase()),
     );
-    expect(keys.size).toBeGreaterThanOrEqual(40);
+    expect(keys.size).toBeGreaterThanOrEqual(65);
   });
 
   it("replace copies of the week-study template, and old links still open", () => {
@@ -29,7 +29,7 @@ describe("original practice Transitions questions", () => {
     const ids = new Set(bank.questions.map((q) => q.id));
     for (const q of PRACTICE_TRANSITIONS) expect(ids.has(q.id), q.id).toBe(true);
     const transitions = questionsForSkill("Transitions", bank.questions);
-    expect(transitions.filter(isWeekStudyTemplate)).toHaveLength(551);
+    expect(transitions.filter(isWeekStudyTemplate)).toHaveLength(491);
     const replaced = [...bank.byId.values()].find((q) => isWeekStudyTemplate(q) && !ids.has(q.id));
     expect(getPracticeQuestion(replaced!.id)).toBe(replaced);
   });

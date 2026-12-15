@@ -27,6 +27,7 @@ import { PRACTICE_BOUNDARIES, isReportTemplate } from "./practice-boundaries";
 import { PRACTICE_CROSS_TEXT, isRepeatStudyTemplate } from "./practice-cross-text";
 import { PRACTICE_EVIDENCE, isVisitsTemplate } from "./practice-evidence";
 import { PRACTICE_INFERENCES, isWeeklyChecksTemplate } from "./practice-inferences";
+import { PRACTICE_MATH, isMathVariant, mathVariantFamily } from "./practice-math";
 import { PRACTICE_TRANSITIONS, isWeekStudyTemplate } from "./practice-transitions";
 
 export { practicePromptKey } from "./practice-variety";
@@ -219,6 +220,31 @@ function buildPracticeBank(section: ExamSection) {
         }
         byId.set(question.id, question);
       }
+  }
+  if (section === "math") {
+    // Original questions take the place of numeric copies of a "variant" template with the same
+    // skill and difficulty, always from the template that has the most copies left, so no single
+    // template loses all its copies. Replaced copies stay in byId, so saved links still open.
+    for (const question of PRACTICE_MATH) {
+      const copies = new Map<string, number[]>();
+      questions.forEach((candidate, i) => {
+        if (
+          isMathVariant(candidate) &&
+          candidate.skill === question.skill &&
+          candidate.difficulty === question.difficulty
+        ) {
+          const family = mathVariantFamily(candidate);
+          copies.set(family, [...(copies.get(family) ?? []), i]);
+        }
+      });
+      const largest = [...copies.values()].sort((x, y) => y.length - x.length)[0];
+      if (largest) questions[largest[largest.length - 1]!] = question;
+      else {
+        questions.push(question);
+        levels[question.difficulty]++;
+      }
+      byId.set(question.id, question);
+    }
   }
   return { questions, levels, byId };
 }
