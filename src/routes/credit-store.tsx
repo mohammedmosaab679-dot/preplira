@@ -62,7 +62,7 @@ const marks = {
 };
 type Crate = (typeof CRATES)[number];
 const percent = new Intl.NumberFormat("en", { maximumFractionDigits: 4 });
-const wheelColors = ["#abe9d4", "#d7bbf5", "#ffda9c", "#a9d2ff", "#f4b8c4"];
+const wheelColors = ["#f2c9a0", "#e8a598", "#ffd2c4", "#d98a8a", "#f6dfc4"];
 const christmasWheelColors = ["#f6b3bd", "#b9e3c6", "#ffe39a", "#ffffff"];
 /** Reward tiers a crate can actually give, with their odds. */
 function crateTiers(crate: Crate) {

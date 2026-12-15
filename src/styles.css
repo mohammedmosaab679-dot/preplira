@@ -10,12 +10,12 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 4% 20%, #f3b25a22, transparent 24rem),
-    radial-gradient(ellipse at 96% 74%, #689b8a22, transparent 27rem),
-    radial-gradient(4px 4px at 3% 35%, #d9865e75 85%, transparent),
-    radial-gradient(3px 3px at 7% 79%, #8d87c37a 85%, transparent),
-    radial-gradient(4px 4px at 95% 30%, #9a8bcc8a 85%, transparent),
-    radial-gradient(3px 3px at 97% 65%, #669b83a0 85%, transparent);
+    radial-gradient(ellipse at 4% 20%, #e3aa2e22, transparent 24rem),
+    radial-gradient(ellipse at 96% 74%, #6c8bff1c, transparent 27rem),
+    radial-gradient(4px 4px at 3% 35%, #e3aa2e8a 85%, transparent),
+    radial-gradient(3px 3px at 7% 79%, #6c8bff80 85%, transparent),
+    radial-gradient(4px 4px at 95% 30%, #e3aa2e8a 85%, transparent),
+    radial-gradient(3px 3px at 97% 65%, #6c8bff90 85%, transparent);
   animation: ambient-drift 15s ease-in-out infinite alternate;
 }
 @keyframes ambient-drift {
@@ -29,17 +29,17 @@
   }
 }
 :is(.arcade-world, .arcade-palette) {
-  --paper: #11152b;
-  --ink: #f2f5ff;
-  --card: #191f3b;
-  --line: #8594d044;
-  --moss: #78f7cd;
-  --butter: #fee184;
-  --tomato: #ffb0df;
-  --tomato-ink: #1a1031;
+  --paper: #14070a;
+  --ink: #fdeee9;
+  --card: #240f14;
+  --line: #e8a59844;
+  --moss: #e8a598;
+  --butter: #f2c9a0;
+  --tomato: #f0a79b;
+  --tomato-ink: #2a0c10;
   --background: var(--paper);
   --foreground: var(--ink);
-  --muted-foreground: #b9c5e9;
+  --muted-foreground: #d9b5ad;
 }
 .arcade-world {
   position: relative;
@@ -65,12 +65,12 @@
   pointer-events: none;
   inset: 0;
   background:
-    radial-gradient(2px 2px at 9% 22%, #ab93ff 95%, transparent),
-    radial-gradient(3px 3px at 20% 71%, #65ffcf 85%, transparent),
-    radial-gradient(2px 2px at 32% 49%, #adabff 95%, transparent),
-    radial-gradient(3px 3px at 78% 21%, #fa96db 85%, transparent),
-    radial-gradient(2px 2px at 95% 66%, #6de8ff 95%, transparent),
-    radial-gradient(3px 3px at 90% 85%, #ab93ff 85%, transparent);
+    radial-gradient(2px 2px at 9% 22%, #e8a598 95%, transparent),
+    radial-gradient(3px 3px at 20% 71%, #f2c9a0 85%, transparent),
+    radial-gradient(2px 2px at 32% 49%, #ffd2c4 95%, transparent),
+    radial-gradient(3px 3px at 78% 21%, #ff8a9b 85%, transparent),
+    radial-gradient(2px 2px at 95% 66%, #f2c9a0 95%, transparent),
+    radial-gradient(3px 3px at 90% 85%, #e8a598 85%, transparent);
   animation: arcade-float 8s ease-in-out infinite alternate;
 }
 .arena-tournament-question {
@@ -96,9 +96,9 @@
   }
 }
 .arcade-world .arena-hero {
-  background: linear-gradient(135deg, #23194c 5%, #202e64 56%, #11545d);
-  border: 1px solid #8676f578;
-  box-shadow: 0 18px 54px #090a1d6e;
+  background: linear-gradient(135deg, #3b0f1c 5%, #5a1626 56%, #2a0b12);
+  border: 1px solid #e8a59855;
+  box-shadow: 0 18px 54px #12040866;
 }
 .arcade-world .arena-mode-card,
 .arcade-world .teacher-panel {
@@ -107,10 +107,10 @@
 .arcade-world .arena-mode-card:hover,
 .arcade-world .arena-mode-card.is-active {
   border-color: var(--moss);
-  box-shadow: 0 0 20px #78f7cd2c;
+  box-shadow: 0 0 20px #e8a5982c;
 }
 .arcade-world .arena-hero-mark {
-  color: #a5ffea;
+  color: #ffd2c4;
   animation: arcade-float 3.8s ease-in-out infinite alternate;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2734,23 +2734,23 @@ summary {
 }
 .arcade-world :is(.arena-hero, .credit-wheel-panel) {
   background:
-    linear-gradient(90deg, #87ccff16 1px, transparent 1px) 0 0 / 24px 24px,
-    linear-gradient(#87ccff16 1px, transparent 1px) 0 0 / 24px 24px,
-    radial-gradient(ellipse at 95% 0%, #135c68, transparent 62%),
-    linear-gradient(155deg, #193d68, #0b1831 72%);
-  border-color: #71dfed55;
+    linear-gradient(90deg, #e8a59816 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(#e8a59816 1px, transparent 1px) 0 0 / 24px 24px,
+    radial-gradient(ellipse at 95% 0%, #7a1a2c, transparent 62%),
+    linear-gradient(155deg, #471321, #130508 72%);
+  border-color: #e8a59855;
   box-shadow:
-    0 18px 54px #030d1c85,
-    inset 0 3px #79e5ee22;
+    0 18px 54px #0c020585,
+    inset 0 3px #e8a59822;
 }
 .arcade-world .arena-mode-card {
   border-radius: 12px;
-  box-shadow: inset 0 2px #9fc5ff1c;
+  box-shadow: inset 0 2px #ffd2c41c;
 }
 .arcade-world .arena-mode-card.is-active {
   box-shadow:
-    0 0 20px #78f7cd2c,
-    inset 0 -3px #78f7cd42;
+    0 0 20px #e8a5982c,
+    inset 0 -3px #e8a59842;
 }
 @media (max-width: 640px) {
   .background-rain span:nth-child(even) {
@@ -4208,13 +4208,13 @@ summary {
   overflow: hidden;
   padding: clamp(24px, 5vw, 52px);
   border-radius: 24px;
-  border: 1px solid #437888;
-  color: #edf9ff;
+  border: 1px solid #8a4a45;
+  color: #fff1ec;
   background:
-    radial-gradient(ellipse at 84% 50%, #297b88aa, transparent 49%),
-    repeating-linear-gradient(122deg, transparent 0 40px, #8ae1eb13 41px 42px),
-    linear-gradient(130deg, #101c34 15%, #153447 60%, #16616b);
-  box-shadow: 0 18px 40px #0c293921;
+    radial-gradient(ellipse at 84% 50%, #8a2a3aaa, transparent 49%),
+    repeating-linear-gradient(122deg, transparent 0 40px, #e8a59813 41px 42px),
+    linear-gradient(130deg, #1a0a0d 15%, #3a1219 60%, #6b1a2c);
+  box-shadow: 0 18px 40px #29080e21;
 }
 .tournament-banner::after {
   content: "";
@@ -4222,13 +4222,13 @@ summary {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(90deg, #0a1829aa, transparent 80%);
+  background: linear-gradient(90deg, #14070aaa, transparent 80%);
 }
 .tournament-mode {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #99e7e3;
+  color: #f2c9a0;
   font-weight: 700;
   font-size: .8rem;
   letter-spacing: .055em;
@@ -4422,39 +4422,39 @@ summary {
 }
 
 html:not(.dark) :is(.arcade-world, .arcade-palette) {
-  --paper: #f6f5fc;
-  --ink: #202947;
+  --paper: #fdf5f3;
+  --ink: #3b0f19;
   --card: #ffffff;
-  --line: #cacce3;
-  --moss: #14665e;
+  --line: #efd2cc;
+  --moss: #8f3a2e;
   --butter: #80530d;
-  --tomato: #a52b54;
+  --tomato: #9f1d35;
   --tomato-ink: #ffffff;
-  --muted: #eae9f5;
-  --muted-foreground: #555d78;
-  --secondary: #eeecf8;
-  --accent: #dceeea;
+  --muted: #f6e8e5;
+  --muted-foreground: #7d5a58;
+  --secondary: #f8ece9;
+  --accent: #fbe3df;
 }
 html:not(.dark) .arcade-world {
   background:
-    radial-gradient(ellipse at 92% 15%, #dff4ed, transparent 40rem),
-    radial-gradient(ellipse at 8% 50%, #eae3fb, transparent 36rem),
+    radial-gradient(ellipse at 92% 15%, #fbe0dc, transparent 40rem),
+    radial-gradient(ellipse at 8% 50%, #f8eae0, transparent 36rem),
     var(--paper);
 }
 html:not(.dark) .arcade-world .arcade-sparks {
   background:
-    radial-gradient(3px 3px at 9% 22%, #8674c6 85%, transparent),
-    radial-gradient(3px 3px at 20% 71%, #379e89 85%, transparent),
-    radial-gradient(3px 3px at 42% 49%, #8d81c8 85%, transparent),
-    radial-gradient(3px 3px at 78% 21%, #b47372 85%, transparent),
-    radial-gradient(3px 3px at 95% 66%, #379e89 85%, transparent);
+    radial-gradient(3px 3px at 9% 22%, #c98a7e 85%, transparent),
+    radial-gradient(3px 3px at 20% 71%, #b5654f 85%, transparent),
+    radial-gradient(3px 3px at 42% 49%, #d9a79a 85%, transparent),
+    radial-gradient(3px 3px at 78% 21%, #9f1d35 85%, transparent),
+    radial-gradient(3px 3px at 95% 66%, #b5654f 85%, transparent);
 }
 html:not(.dark) .background-rain--arcade span {
   color: #75c7b6;
   opacity: .22;
 }
 html:not(.dark) .background-rain--arcade span:nth-child(3n + 2) {
-  color: #ad9bdc;
+  color: #d9a79a;
 }
 html:not(.dark) .background-rain--arcade span:nth-child(3n) {
   color: #e0b574;
@@ -4462,12 +4462,12 @@ html:not(.dark) .background-rain--arcade span:nth-child(3n) {
 html:not(.dark) .arcade-world :is(.arena-hero, .credit-wheel-panel) {
   color: var(--ink);
   background:
-    linear-gradient(90deg, #6467ad18 1px, transparent 1px) 0 0 / 24px 24px,
-    linear-gradient(#6467ad18 1px, transparent 1px) 0 0 / 24px 24px,
-    radial-gradient(ellipse at 95% 5%, #c6efe4, transparent 70%),
-    linear-gradient(120deg, #e8e2fa, #f3f2ff 70%);
-  border-color: #bdc6de;
-  box-shadow: 0 14px 34px #4a49781a, inset 0 3px #ffffff77;
+    linear-gradient(90deg, #9f1d3518 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(#9f1d3518 1px, transparent 1px) 0 0 / 24px 24px,
+    radial-gradient(ellipse at 95% 5%, #f5c4c0, transparent 70%),
+    linear-gradient(120deg, #fbe5e2, #fff5f3 70%);
+  border-color: #e5c3bd;
+  box-shadow: 0 14px 34px #7a1a2c1a, inset 0 3px #ffffff77;
 }
 html:not(.dark) .arcade-world .arena-hero [class~="text-paper/65"] {
   color: var(--muted-foreground);
@@ -4476,20 +4476,20 @@ html:not(.dark) .arcade-world .arena-hero-mark {
   color: var(--moss);
 }
 html:not(.dark) .arcade-world .arena-mode-card.is-active {
-  background: #eaf6f1;
-  box-shadow: inset 0 -3px #539c8f80;
+  background: #fbeae7;
+  box-shadow: inset 0 -3px #c4605880;
 }
 html:not(.dark) .arcade-world .tournament-banner {
   color: var(--ink);
-  border-color: #b8c7da;
+  border-color: #e0bdb7;
   background:
-    radial-gradient(ellipse at 87% 50%, #b6e7d9, transparent 51%),
-    repeating-linear-gradient(122deg, transparent 0 40px, #6473aa1e 41px 42px),
-    linear-gradient(130deg, #e7e0fa 15%, #edf4fc 60%, #cdeee3);
-  box-shadow: 0 16px 38px #384a6f19;
+    radial-gradient(ellipse at 87% 50%, #f5c4c0, transparent 51%),
+    repeating-linear-gradient(122deg, transparent 0 40px, #9f1d351e 41px 42px),
+    linear-gradient(130deg, #fbe3df 15%, #fdf0ee 60%, #f4cfc9);
+  box-shadow: 0 16px 38px #7a1a2c19;
 }
 html:not(.dark) .arcade-world .tournament-banner::after {
-  background: linear-gradient(90deg, #f5f0ff90, transparent 80%);
+  background: linear-gradient(90deg, #fff5f390, transparent 80%);
 }
 html:not(.dark) .arcade-world .tournament-banner :is([class~="text-white/75"], [class~="text-white/70"]) {
   color: var(--muted-foreground);
@@ -4498,11 +4498,11 @@ html:not(.dark) .arcade-world .tournament-mode {
   color: var(--moss);
 }
 html:not(.dark) .arcade-world .tournament-hero-trophy {
-  color: #1a746850;
+  color: #8f3a2e50;
 }
 html:not(.dark) .arcade-world .tournament-personal-rank {
   background: #ffffffe0;
-  border-color: #b0cfc8;
+  border-color: #e5c3bd;
 }
 html:not(.dark) .arcade-world .tournament-panel {
   box-shadow: 0 12px 28px #4a497810;
@@ -4542,7 +4542,7 @@ html:not(.dark) .arcade-world .tournament-phase--canceled {
   padding: clamp(22px, 4vw, 42px);
   border-radius: 22px;
   border: 1px solid var(--line);
-  background: radial-gradient(ellipse at 15% 12%, color-mix(in oklch, #b8a1eb 28%, var(--card)), transparent 70%), var(--card);
+  background: radial-gradient(ellipse at 15% 12%, color-mix(in oklch, #e8a598 28%, var(--card)), transparent 70%), var(--card);
 }
 .credit-wheel-wrap {
   position: relative;
@@ -4644,19 +4644,19 @@ html:not(.dark) .arcade-world .tournament-phase--canceled {
 
 /* The arcade is recognizable in every navigation layout. */
 :is(.competitive-nav-trigger, .competitive-nav-menu, .competitive-nav-section, .competitive-nav-cards) {
-  --competitive-accent: #5935a7;
-  --competitive-tint: #8b5cf61a;
-  --competitive-edge: #7952cc66;
+  --competitive-accent: #9f1d35;
+  --competitive-tint: #9f1d351a;
+  --competitive-edge: #9f1d3566;
 }
 :is(.dark, .arcade-world) :is(.competitive-nav-trigger, .competitive-nav-menu, .competitive-nav-section, .competitive-nav-cards) {
-  --competitive-accent: #d6beff;
-  --competitive-tint: #a47bff21;
-  --competitive-edge: #b896ff7a;
+  --competitive-accent: #ffd2c4;
+  --competitive-tint: #e8a59821;
+  --competitive-edge: #e8a5987a;
 }
 html:not(.dark) .arcade-world :is(.competitive-nav-trigger, .competitive-nav-section, .competitive-nav-cards) {
-  --competitive-accent: #5935a7;
-  --competitive-tint: #8b5cf61a;
-  --competitive-edge: #7952cc66;
+  --competitive-accent: #9f1d35;
+  --competitive-tint: #9f1d351a;
+  --competitive-edge: #9f1d3566;
 }
 .lab-primary-link.competitive-nav-trigger {
   display: inline-flex;

@@ -103,7 +103,7 @@ export function FirstVisitNote() {
     setShow(false);
   };
   return (
-    <div className="border-t border-line bg-butter/40 text-ink">
+    <div className="border-t border-line bg-butter/20 text-ink">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 text-sm md:px-6">
         <p>
           New here?{" "}
