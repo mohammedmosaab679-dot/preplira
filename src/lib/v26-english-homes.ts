@@ -24,6 +24,16 @@ export const V26_ENGLISH_HOMES: ReadonlyMap<string, number> = new Map([
   ["v26-b-inference-7", 12],
   ["v26-b-inference-8", 6],
   ["v26-b-inference-9", 3],
+  ["v26-c-evidence-text-0", 10],
+  ["v26-c-evidence-text-1", 11],
+  ["v26-c-evidence-text-2", 5],
+  ["v26-c-evidence-text-3", 2],
+  ["v26-c-cross-text-4", 12],
+  ["v26-c-cross-text-5", 5],
+  ["v26-c-cross-text-6", 10],
+  ["v26-c-inference-7", 11],
+  ["v26-c-inference-8", 3],
+  ["v26-c-inference-9", 1],
 ]);
 
 /** Homed v26 rows that look for their home in Module 1 instead. */
