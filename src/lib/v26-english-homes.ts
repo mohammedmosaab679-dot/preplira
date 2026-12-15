@@ -1,5 +1,30 @@
-/** Realism v26: cycle places (1-12) for the v26 English rows, as v25-english-homes.ts. */
-export const V26_ENGLISH_HOMES: ReadonlyMap<string, number> = new Map([]);
+/**
+ * Realism v26: cycle places (1-12) for the v26 English rows, the same device as v25-english-homes.ts. A
+ * homed row is tried first at its home on hard Module 2, and only if it has rested for the last eleven
+ * tests. Only rows Codex keeps as advanced retain a home.
+ */
+export const V26_ENGLISH_HOMES: ReadonlyMap<string, number> = new Map([
+  ["v26-a-evidence-text-0", 1],
+  ["v26-a-evidence-text-1", 4],
+  ["v26-a-evidence-text-2", 7],
+  ["v26-a-evidence-text-3", 8],
+  ["v26-a-cross-text-4", 9],
+  ["v26-a-cross-text-5", 1],
+  ["v26-a-cross-text-6", 3],
+  ["v26-a-inference-7", 6],
+  ["v26-a-inference-8", 10],
+  ["v26-a-inference-9", 2],
+  ["v26-b-evidence-text-0", 5],
+  ["v26-b-evidence-text-1", 11],
+  ["v26-b-evidence-text-2", 12],
+  ["v26-b-evidence-text-3", 4],
+  ["v26-b-cross-text-4", 7],
+  ["v26-b-cross-text-5", 8],
+  ["v26-b-cross-text-6", 9],
+  ["v26-b-inference-7", 12],
+  ["v26-b-inference-8", 6],
+  ["v26-b-inference-9", 3],
+]);
 
 /** Homed v26 rows that look for their home in Module 1 instead. */
 export const V26_ENGLISH_FIRST_MODULE: ReadonlySet<string> = new Set([]);

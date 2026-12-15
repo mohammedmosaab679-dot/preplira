@@ -290,8 +290,9 @@ export const V26_MATH: ShapeFamily[] = [
   // Geometry and Trigonometry (sector): radius from the arc length, then the sector's area
   G("sector-area-from-arc-length", 3, (r) => {
     const { theta, rad } = draw(
-      () => ({ theta: r.pick([60, 90, 120, 180, 240] as const), rad: r.pick([6, 12, 18] as const) }),
+      () => ({ theta: r.pick([60, 90, 120, 150, 180, 240, 270, 300] as const), rad: r.int(4, 24) }),
       (d) => {
+        if (d.rad % 2 !== 0 && d.theta % 180 !== 0 && d.theta % 120 !== 0) return false;
         const c = (d.theta * d.rad) / 180;
         const area = (d.theta * d.rad * d.rad) / 360;
         return (
@@ -302,6 +303,7 @@ export const V26_MATH: ShapeFamily[] = [
           Math.PI * d.rad * d.rad !== area * Math.PI
         );
       },
+      2000,
     );
     const c = (theta * rad) / 180;
     const area = (theta * rad * rad) / 360;
