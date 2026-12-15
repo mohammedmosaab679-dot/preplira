@@ -77,7 +77,7 @@ const ROWS: readonly Row[] = [
   [
     "a07",
     A,
-    "standard",
+    "foundation",
     "A delivery van can carry at most 1,200 kilograms, including its driver. The driver weighs 80 kilograms, and each box weighs 35 kilograms. What is the greatest number of boxes the van can carry on one trip with the driver?",
     Math.floor((1200 - 80) / 35),
     "The boxes may weigh at most 1,200 − 80 = 1,120 kilograms, and 1,120 ÷ 35 = 32.",
@@ -93,7 +93,7 @@ const ROWS: readonly Row[] = [
   [
     "a09",
     A,
-    "standard",
+    "foundation",
     "The cost C, in dollars, of renting a kayak for h hours is C = 14h + 10. Renting a kayak for h hours costs $66. How much, in dollars, does renting it for h + 3 hours cost?",
     66 + 14 * 3,
     "Each extra hour adds $14, so 3 more hours add $42 to the $66 cost, for $108.",
@@ -109,7 +109,7 @@ const ROWS: readonly Row[] = [
   [
     "a11",
     A,
-    "advanced",
+    "standard",
     "The linear function f satisfies f(2) = 7 and f(6) = 19. The function g is defined by g(x) = f(x + 4) − 5. What is the value of g(0)?",
     3 * 4 + 1 - 5,
     "The slope of f is (19 − 7)/(6 − 2) = 3, so f(x) = 3x + 1. Then g(0) = f(4) − 5 = 13 − 5 = 8.",
@@ -117,7 +117,7 @@ const ROWS: readonly Row[] = [
   [
     "a12",
     A,
-    "advanced",
+    "standard",
     "In the xy-plane, a line with slope 1/4 passes through the point (8, −1). The line crosses the x-axis at the point (p, 0). What is the value of p?",
     8 + 1 / (1 / 4),
     "Rising from y = −1 to y = 0 is a rise of 1, which takes a run of 1 ÷ (1/4) = 4. So p = 8 + 4 = 12.",
@@ -133,7 +133,7 @@ const ROWS: readonly Row[] = [
   [
     "a14",
     A,
-    "advanced",
+    "standard",
     "In the xy-plane, line m has equation y = −2x + 10. Line n is parallel to line m and passes through the point (3, 7). What is the distance between the x-intercepts of the two lines?",
     (7 + 2 * 3) / 2 - 10 / 2,
     "Line n is y = −2x + 13, with x-intercept 6.5. Line m has x-intercept 5. The distance is 1.5.",
@@ -141,7 +141,7 @@ const ROWS: readonly Row[] = [
   [
     "a15",
     A,
-    "advanced",
+    "standard",
     "A phone plan costs $20 per month plus $0.10 for each text after the first 200 texts in the month. Dev's bill for one month was $34.50. How many texts did he send that month?",
     200 + (34.5 - 20) / 0.1,
     "The texts beyond 200 cost $14.50, which pays for 145 texts. In all he sent 200 + 145 = 345 texts.",
@@ -230,7 +230,7 @@ const ROWS: readonly Row[] = [
   [
     "m11",
     M,
-    "advanced",
+    "standard",
     "The graph of y = 2(x − 3)² − 8 crosses the x-axis at two points. What is the distance between these points?",
     3 + 2 - (3 - 2),
     "Set 2(x − 3)² = 8, so (x − 3)² = 4 and x = 1 or x = 5. The distance between them is 4.",
@@ -238,7 +238,7 @@ const ROWS: readonly Row[] = [
   [
     "m12",
     M,
-    "advanced",
+    "standard",
     "If 9ˣ = 27ˣ⁻¹, what is the value of x?",
     3,
     "Write both sides as powers of 3: 3²ˣ = 3³⁽ˣ⁻¹⁾. Then 2x = 3x − 3, so x = 3.",
@@ -254,7 +254,7 @@ const ROWS: readonly Row[] = [
   [
     "m14",
     M,
-    "advanced",
+    "standard",
     "A rectangular garden has a perimeter of 46 meters and an area of 120 square meters. What is the length, in meters, of its longer side?",
     15,
     "The sides add to 23 and multiply to 120, so they solve x² − 23x + 120 = 0, which factors as (x − 8)(x − 15) = 0. The longer side is 15.",
@@ -311,7 +311,7 @@ const ROWS: readonly Row[] = [
   [
     "d06",
     D,
-    "standard",
+    "foundation",
     "A runner covers 12 kilometers in 50 minutes. At the same rate, how many minutes would she need to cover 21 kilometers?",
     (50 / 12) * 21,
     "The time grows in proportion to the distance: 50 × 21/12 = 87.5 minutes.",
@@ -343,7 +343,7 @@ const ROWS: readonly Row[] = [
   [
     "d10",
     D,
-    "standard",
+    "foundation",
     "The line of best fit for a set of data is y = 2.5x + 40, where y is a plant's height, in centimeters, x weeks after planting. According to the line, after how many weeks will the plant be 75 centimeters tall?",
     (75 - 40) / 2.5,
     "Solve 2.5x + 40 = 75: 2.5x = 35, so x = 14.",
@@ -359,7 +359,7 @@ const ROWS: readonly Row[] = [
   [
     "d12",
     D,
-    "advanced",
+    "standard",
     "In a group of 120 people, 70 like tea, 55 like coffee, and 20 like neither. How many people in the group like both tea and coffee?",
     70 + 55 - (120 - 20),
     "100 people like at least one drink. Counting tea and coffee lovers gives 125, so 25 were counted twice: they like both.",
@@ -367,7 +367,7 @@ const ROWS: readonly Row[] = [
   [
     "d13",
     D,
-    "advanced",
+    "standard",
     "The mean of five numbers is 18. Four of the numbers are 12, 15, 20, and 25. Each of the five numbers is then increased by 4. What is the median of the new set of numbers?",
     18 + 4,
     "The five numbers total 90, so the fifth is 90 − 72 = 18. In order they are 12, 15, 18, 20, 25, with median 18. Adding 4 to each raises the median to 22.",
@@ -383,7 +383,7 @@ const ROWS: readonly Row[] = [
   [
     "d15",
     D,
-    "advanced",
+    "standard",
     "Data set A has 10 values with a mean of 30, and data set B has 10 values with a mean of 45. The two sets are combined, and then 5 values whose sum is 150 are removed. What is the mean of the remaining values?",
     (10 * 30 + 10 * 45 - 150) / (20 - 5),
     "The combined sum is 300 + 450 = 750. Removing 150 leaves 600 across 15 values, a mean of 40.",
@@ -440,7 +440,7 @@ const ROWS: readonly Row[] = [
   [
     "g07",
     G,
-    "standard",
+    "foundation",
     "A right circular cylinder has a radius of 3 and a volume of 72π. What is the height of the cylinder?",
     72 / 3 ** 2,
     "Volume = πr²h, so 72π = 9πh and h = 8.",
@@ -448,7 +448,7 @@ const ROWS: readonly Row[] = [
   [
     "g08",
     G,
-    "standard",
+    "foundation",
     "Triangle PQR is similar to triangle XYZ, with P, Q, and R corresponding to X, Y, and Z. If PQ = 6, QR = 9, and XY = 10, what is the length of YZ?",
     (10 / 6) * 9,
     "Each side of XYZ is 10/6 times the matching side of PQR, so YZ = (10/6)(9) = 15.",
@@ -480,7 +480,7 @@ const ROWS: readonly Row[] = [
   [
     "g12",
     G,
-    "advanced",
+    "standard",
     "In triangle ABC, AB = AC. Angle B measures (2x + 10)° and angle A measures (x + 20)°. What is the value of x?",
     (180 - 20 - 20) / 5,
     "Since AB = AC, angles B and C are equal. Then 2(2x + 10) + (x + 20) = 180, so 5x + 40 = 180 and x = 28.",
@@ -488,7 +488,7 @@ const ROWS: readonly Row[] = [
   [
     "g13",
     G,
-    "advanced",
+    "standard",
     "A sphere has a surface area of 144π. The volume of the sphere is kπ. What is the value of k?",
     (4 / 3) * Math.sqrt(144 / 4) ** 3,
     "4πr² = 144π gives r = 6, so the volume is (4/3)π(216) = 288π and k = 288.",

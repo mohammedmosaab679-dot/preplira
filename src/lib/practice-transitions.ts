@@ -504,7 +504,7 @@ const ROWS: readonly Row[] = [
     "foundation",
     "The town's first streetcar line opened in 1872 with four horse-drawn cars. ___, electric streetcars ran on twelve lines and carried thousands of riders a day.",
     "By 1900",
-    ["For example", "In contrast", "Similarly"],
+    ["For example", "Even so", "Similarly"],
     "The second sentence describes the streetcars at a later time, so a time transition fits.",
   ],
   [
@@ -664,7 +664,7 @@ const ROWS: readonly Row[] = [
     "standard",
     "Hikers on the trail must carry all their water, since the route has no streams or springs. ___, a hiker who runs out of water may have to walk for a full day to reach the nearest town.",
     "Otherwise",
-    ["For example", "Similarly", "In contrast"],
+    ["However", "Similarly", "In contrast"],
     "The second sentence explains what happens if the warning is not followed.",
   ],
   [
@@ -704,7 +704,7 @@ const ROWS: readonly Row[] = [
     "standard",
     "The first radio broadcasts could be heard only a few kilometers away. ___, powerful stations were sending programs across entire continents.",
     "Within a few decades",
-    ["In contrast", "For instance", "Likewise"],
+    ["Nonetheless", "For instance", "Likewise"],
     "The second sentence moves forward in time to show how far broadcasts could later reach.",
   ],
   [
@@ -768,7 +768,7 @@ const ROWS: readonly Row[] = [
     "standard",
     "Critics praised the film's actors but called its plot confusing. Audiences, ___, made it the year's most popular film, returning to see it two or three times.",
     "for their part",
-    ["as a result", "for example", "in addition"],
+    ["as a result", "for example", "similarly"],
     "The sentence turns from the critics' view to the audiences' response.",
   ],
   [
@@ -784,7 +784,7 @@ const ROWS: readonly Row[] = [
     "standard",
     "The town banned cars from its main street in 2018. ___, shop owners feared they would lose customers, but sales rose as more people walked through the area.",
     "At first",
-    ["For example", "Similarly", "As a result"],
+    ["For example", "Similarly", "Even so"],
     "The owners' early fears are contrasted with what later happened.",
   ],
   [
@@ -816,7 +816,7 @@ const ROWS: readonly Row[] = [
     "standard",
     "The factory's new machines can work around the clock. ___, they need a team of technicians on hand at all times, since a single jam can stop the whole line.",
     "That said",
-    ["For example", "As a result", "Similarly"],
+    ["For example", "Likewise", "Similarly"],
     "The need for technicians is a drawback set against the machines' advantage.",
   ],
   [
@@ -846,7 +846,7 @@ const ROWS: readonly Row[] = [
   [
     "t104",
     "foundation",
-    "The pond freezes solid each winter. ___, the frogs that live there survive by burrowing into the mud at the bottom, where the water does not freeze.",
+    "The pond freezes over each winter. ___, the frogs that live there survive by burrowing into the mud at the bottom, where the water does not freeze.",
     "Nevertheless",
     ["Therefore", "Similarly", "For example"],
     "The frogs' survival is unexpected given that the pond freezes.",
@@ -864,7 +864,7 @@ const ROWS: readonly Row[] = [
     "foundation",
     "Squirrels bury thousands of nuts each fall but do not find all of them. ___, many of the forgotten nuts sprout into new trees.",
     "Over time",
-    ["However", "For example", "Instead"],
+    ["However", "For example", "Similarly"],
     "The nuts sprout later, as time passes after the squirrels bury them.",
   ],
   [
@@ -886,10 +886,10 @@ const ROWS: readonly Row[] = [
   [
     "t109",
     "foundation",
-    "The art class used only three colors of paint: red, yellow and blue. ___, the students mixed these colors to make every other shade they needed.",
-    "From these",
-    ["However", "For example", "Likewise"],
-    "The second sentence tells what the students made from the three colors.",
+    "The art class had paint in only three colors: red, yellow and blue. ___, every shade in the students’ paintings, from purple to brown, came from mixing those three.",
+    "Even so",
+    ["Therefore", "For example", "Likewise"],
+    "Having only three colors might seem to limit the paintings, but every shade came from mixing them, which contrasts with that expectation.",
   ],
   [
     "t110",
@@ -902,9 +902,9 @@ const ROWS: readonly Row[] = [
   [
     "t111",
     "foundation",
-    "The ancient Egyptians wrote on papyrus, a paper made from a reed that grew along the Nile. ___, the Chinese made paper from tree bark, old rope and rags.",
+    "Around the year 100, people in Egypt still wrote on papyrus, a paper-like material made from a reed that grew along the Nile. ___, in China, officials were beginning to make paper from tree bark, old rope and rags.",
     "Meanwhile",
-    ["Therefore", "For example", "Instead"],
+    ["Therefore", "For example", "As a result"],
     "The second sentence describes another people's paper from roughly the same era.",
   ],
   [
@@ -953,7 +953,7 @@ const ROWS: readonly Row[] = [
     "The ancient city of Petra was carved into red sandstone cliffs. Its builders, ___, faced a problem that sandstone could not solve: the desert offered almost no water, so they cut channels and cisterns to catch every rare rainfall.",
     "though",
     ["for instance", "therefore", "likewise"],
-    "The water problem is a difficulty set against the ease of carving the cliffs.",
+    "The water problem is a difficulty that contrasts with the builders’ success in carving the cliffs.",
   ],
   [
     "t118",
