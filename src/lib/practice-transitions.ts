@@ -525,7 +525,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t64",
-    "standard",
+    "foundation",
     "The bridge's engineers expected its steel cables to last fifty years. ___, salt spray from the harbor corroded them so quickly that they had to be replaced after only twenty.",
     "In practice",
     ["Likewise", "For example", "Moreover"],
@@ -549,7 +549,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t67",
-    "standard",
+    "foundation",
     "The novelist Ada Ferrin wrote her first three books by hand in spiral notebooks. ___, she switched to a typewriter, which she used for the rest of her career.",
     "Eventually",
     ["Similarly", "For instance", "As a result"],
@@ -565,7 +565,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t69",
-    "standard",
+    "foundation",
     "Scientists once believed that the adult brain could not produce new neurons. Studies since the 1990s, ___, have found new neurons forming in at least one brain region throughout life.",
     "though",
     ["moreover", "for instance", "therefore"],
@@ -573,7 +573,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t70",
-    "standard",
+    "foundation",
     "Glass looks solid and still, but a popular myth claims that it slowly flows, which is why old windowpanes are thicker at the bottom. ___, the uneven panes come from early glassmaking methods, which could not produce sheets of even thickness.",
     "In reality",
     ["For example", "Similarly", "In addition"],
@@ -589,7 +589,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t72",
-    "standard",
+    "foundation",
     "Monarch butterflies that hatch in early summer live only a few weeks. The generation that hatches in late summer, ___, can live for eight months, long enough to migrate to Mexico and back.",
     "in contrast",
     ["for example", "likewise", "as a result"],
@@ -597,7 +597,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t73",
-    "advanced",
+    "standard",
     "Some historians credit the printing press with spreading literacy across Europe. Literacy rates, ___, rose slowly for nearly two centuries after the press appeared and climbed steeply only when public schools became common.",
     "however",
     ["for instance", "accordingly", "similarly"],
@@ -613,7 +613,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t75",
-    "standard",
+    "foundation",
     "The orchestra could not afford to hire a full-time composer. ___, it invited local students to write short pieces, three of which it performed at its spring concert.",
     "Instead",
     ["Similarly", "Moreover", "For example"],
@@ -621,7 +621,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t76",
-    "standard",
+    "foundation",
     "Mosses have no roots, flowers, or seeds. ___, they grow on every continent, including Antarctica.",
     "Nonetheless",
     ["Therefore", "For instance", "Similarly"],
@@ -637,7 +637,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t78",
-    "standard",
+    "foundation",
     "The museum's guards noticed that visitors spent less than ten seconds at most paintings. ___, the museum added short stories beside twenty works, and visitors began stopping at those works for more than a minute.",
     "In response",
     ["Likewise", "For instance", "Nevertheless"],
@@ -645,7 +645,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t79",
-    "advanced",
+    "standard",
     "A 2015 survey found that people who own dogs walk more than people who do not. ___, the survey could not show whether owning a dog makes people walk more or whether people who already like walking are more likely to get dogs.",
     "Even so",
     ["Thus", "For instance", "Similarly"],
@@ -677,7 +677,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t83",
-    "standard",
+    "foundation",
     "The village's only bridge washed away in the spring flood. ___, students had to take a ferry to school for three months until a new bridge was built.",
     "As a result",
     ["Nevertheless", "For example", "Similarly"],
@@ -685,7 +685,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t84",
-    "advanced",
+    "standard",
     "Economist Lina Sorbo argues that rent control helps tenants in the short run. ___, she notes, it can discourage owners from building new housing, which may raise rents for future tenants.",
     "Over time",
     ["For example", "Similarly", "As a result"],
@@ -717,7 +717,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t88",
-    "standard",
+    "foundation",
     "Many people assume that deserts are always hot. ___, the Gobi Desert in Asia can reach −40°C in winter.",
     "Yet",
     ["Similarly", "For this reason", "In addition"],
@@ -725,7 +725,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t89",
-    "advanced",
+    "standard",
     "The new drug lowered blood pressure in a trial of 2,000 adults. The trial, ___, lasted only six months, so researchers do not yet know whether the drug's benefits last or whether rare side effects appear later.",
     "admittedly",
     ["consequently", "for instance", "similarly"],
@@ -765,7 +765,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t94",
-    "advanced",
+    "standard",
     "Critics praised the film's actors but called its plot confusing. Audiences, ___, made it the year's most popular film, returning to see it two or three times.",
     "for their part",
     ["as a result", "for example", "in addition"],
@@ -829,7 +829,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t102",
-    "standard",
+    "foundation",
     "Medieval castles were built mainly for defense. ___, as cannons made stone walls easier to break, wealthy families began building grand homes designed for comfort rather than protection.",
     "Later",
     ["For example", "Similarly", "Therefore"],
@@ -837,7 +837,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t103",
-    "advanced",
+    "standard",
     "The study found that students who studied with music scored lower on reading tests. The effect, ___, appeared only with songs that had lyrics; instrumental music made no difference.",
     "notably",
     ["consequently", "likewise", "for instance"],
@@ -877,7 +877,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t108",
-    "advanced",
+    "standard",
     "The plan would widen the highway to reduce traffic. Studies of similar projects, ___, show that wider roads often attract more drivers, so traffic returns to its old level within a few years.",
     "however",
     ["for example", "therefore", "likewise"],
@@ -893,7 +893,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t110",
-    "standard",
+    "foundation",
     "The new laptop weighs less than a kilogram. Its keyboard, ___, is cramped, and many users say it is hard to type on for long.",
     "on the other hand",
     ["as a result", "for example", "similarly"],
@@ -909,7 +909,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t112",
-    "advanced",
+    "standard",
     "Many readers assume that Mary Shelley's novel Frankenstein is mainly a horror story. Shelley's own introduction, ___, presents the book as a reflection on the limits of science and the duties of a creator toward what it creates.",
     "by contrast",
     ["for example", "accordingly", "in addition"],
@@ -941,7 +941,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t116",
-    "standard",
+    "foundation",
     "The council expected few people to use the new bike-sharing program. ___, riders took more than 10,000 trips in its first month, three times the council's estimate.",
     "In fact",
     ["For example", "Likewise", "Therefore"],
@@ -949,7 +949,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t117",
-    "advanced",
+    "standard",
     "The ancient city of Petra was carved into red sandstone cliffs. Its builders, ___, faced a problem that sandstone could not solve: the desert offered almost no water, so they cut channels and cisterns to catch every rare rainfall.",
     "though",
     ["for instance", "therefore", "likewise"],
@@ -965,7 +965,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t119",
-    "standard",
+    "foundation",
     "The engineer built the first model of the bridge out of spaghetti. ___, she tested it by hanging weights from the middle until it broke.",
     "Then",
     ["However", "For example", "Likewise"],
@@ -973,7 +973,7 @@ const ROWS: readonly Row[] = [
   ],
   [
     "t120",
-    "advanced",
+    "standard",
     "Researchers once thought that plants compete for sunlight in every case. Some studies, ___, suggest that related plants growing side by side may grow fewer leaves in each other's direction, as if sharing the light.",
     "in contrast",
     ["for example", "therefore", "similarly"],
