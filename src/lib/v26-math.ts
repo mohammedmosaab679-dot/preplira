@@ -244,7 +244,7 @@ export const V26_MATH: ShapeFamily[] = [
       yStep: 20,
     };
     return Q(
-      `The graph shows ${ctx.what} from January through June. Between which two consecutive months was the increase greatest, and by what percent of the earlier month's value did the value increase over that interval?`,
+      `The graph shows ${ctx.what} from January through June. Considering each pair of consecutive months, by what percent of the earlier month's value did the value increase over the interval with the greatest increase?`,
       `${pct}%`,
       [`${ofNew}%`, `${best}%`, `${whole}%`],
       `The month-to-month changes are ${rises.map(signed).join(", ")}, so the greatest increase, ${best}, came from ${MONTHS[at]} (${values[at]}) to ${MONTHS[at + 1]} (${values[at + 1]}). As a percent of the earlier month, ${best}/${values[at]} = ${pct / 100}, or ${pct}%. Measuring against the later month gives ${ofNew}%, reporting the raw increase as a percent gives ${best}%, and the change from January to June as a percent of January is ${whole}%.`,
