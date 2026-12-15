@@ -464,7 +464,7 @@ export function markForSolidGeometry(exam: ExamState): ExamState {
 /** Realism pass for a newly started session; version 1 is kept for re-grading older sittings. */
 export function prepareRealisticExam(
   exam: ExamState,
-  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 = 24,
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 = 26,
 ): ExamState {
   if (exam.privatePaper || exam.realistic) return exam;
   const pass = realismPass(version);

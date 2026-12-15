@@ -32,6 +32,13 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
+    id: "news-exams-v26",
+    title: "Fresh questions in full exams",
+    body: "Full practice exams now include new Reading and Writing passages and new Math questions, so repeats are rarer. Scoring and timing are unchanged.",
+    kind: "New",
+    to: "/mock-exam",
+  },
+  {
     id: "news-new-colors",
     title: "New colours for Preplira",
     body: "The whole site has a fresh look: navy and gold in light mode, deep blue in dark mode, with a matching logo. Everything works the same.",
