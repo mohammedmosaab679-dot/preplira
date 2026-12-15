@@ -24,8 +24,8 @@ function sit(start: ExamState, version: Version, strong: boolean) {
 }
 
 describe("v24 exam wording", { timeout: 900000 }, () => {
-  it("is the version new sittings use", () => {
-    expect(prepareRealisticExam(createFreeExam("full", 1, 0)).realistic).toBe(24);
+  it("is still available as a version", () => {
+    expect(prepareRealisticExam(createFreeExam("full", 1, 0), 24).realistic).toBe(24);
   });
 
   it("applies the practice fixes by choice text and changes nothing else", () => {
