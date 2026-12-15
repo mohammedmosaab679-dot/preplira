@@ -20,7 +20,7 @@ import type { ExamQuestion as RealismQuestion } from "./exam-bank";
 
 /** The module pass for each realism version; saved sittings keep the version they started with. */
 function realismPass(
-  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25,
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26,
 ): (questions: RealismQuestion[], previous: RealismQuestion[], seed: number, stage: number, hard: boolean) => RealismQuestion[] {
   if (version === 1) return realisticModule;
   if (version === 23) {
@@ -31,16 +31,16 @@ function realismPass(
     const base = realismPass(23);
     return (...args) => base(...args).map(examWordingV24);
   }
-  if (version === 25) {
+  if (version === 25 || version === 26) {
     // v25 selects from the v25 pools (see exam-realism-v8.ts), then applies the v23 and v24 wording.
-    const base = corePass(25);
+    const base = corePass(version);
     return (...args) => base(...args).map(mathWordingV23).map(examWordingV24);
   }
   return corePass(version);
 }
 
 function corePass(
-  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 25,
+  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 25 | 26,
 ): (questions: RealismQuestion[], previous: RealismQuestion[], seed: number, stage: number, hard: boolean) => RealismQuestion[] {
   return (
     questions: RealismQuestion[],
@@ -138,7 +138,7 @@ export type ExamState = {
   sourcedPractice?: true;
   solidGeometry?: true | 2;
   realistic?:
-    true | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25;
+    true | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26;
   stage: number;
   mode?: ExamMode;
   modules: Record<string, ExamQuestion[]>;
@@ -464,7 +464,7 @@ export function markForSolidGeometry(exam: ExamState): ExamState {
 /** Realism pass for a newly started session; version 1 is kept for re-grading older sittings. */
 export function prepareRealisticExam(
   exam: ExamState,
-  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 = 24,
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 = 24,
 ): ExamState {
   if (exam.privatePaper || exam.realistic) return exam;
   const pass = realismPass(version);
