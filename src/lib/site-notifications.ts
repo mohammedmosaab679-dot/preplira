@@ -32,6 +32,13 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
+    id: "news-new-colors",
+    title: "New colours for Preplira",
+    body: "The whole site has a fresh look: navy and gold in light mode, deep blue in dark mode, with a matching logo. Everything works the same.",
+    kind: "New",
+    to: "/home",
+  },
+  {
     id: "news-pencil-logo",
     title: "A new look for Preplira",
     body: "Preplira has a new logo: a P that ends in a pencil tip. Practice, exams and your progress are unchanged.",
@@ -69,7 +76,7 @@ const updates: SiteNotification[] = [
   {
     id: "news-extreme-module-two",
     title: "Extreme Module 2 for 750+",
-    body: "Pro now has a harder Module 2 for students aiming above 750, next to the 650+ one. The 650+ one also repeats fewer \"k is a constant\" questions.",
+    body: 'Pro now has a harder Module 2 for students aiming above 750, next to the 650+ one. The 650+ one also repeats fewer "k is a constant" questions.',
     kind: "New",
     to: "/mock-exam",
   },

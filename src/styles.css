@@ -130,7 +130,7 @@
   gap: 30px;
   overflow: hidden;
   border-radius: 24px;
-  background: #243c35;
+  background: #16254f;
   padding: 38px;
   color: #f5f2e7;
 }
@@ -369,7 +369,7 @@
   gap: 30px;
   overflow: hidden;
   border-radius: 24px;
-  background: #243c35;
+  background: #16254f;
   padding: 38px;
   color: var(--paper);
 }
@@ -398,7 +398,7 @@
   transform: rotate(-7deg);
   border: 1px solid #ffffff25;
   border-radius: 18px;
-  background: #385047;
+  background: #223468;
   padding: 28px;
   box-shadow: 0 18px 30px #0002;
 }
@@ -571,7 +571,7 @@
   min-height: 56px;
   border: 1px solid #ffffff30;
   border-radius: 99px;
-  background: #243c35;
+  background: #16254f;
   padding: 12px 18px;
   color: #f5f2e7;
   font-size: 12px;
@@ -2038,14 +2038,14 @@ i.lab-activity-cell {
 :root {
   --radius: 0.625rem;
 
-  --paper: oklch(0.94 0.028 95);
-  --ink: oklch(0.17 0.012 70);
-  --tomato: oklch(0.6 0.21 32);
-  --tomato-ink: oklch(0.94 0.028 95);
-  --butter: oklch(0.82 0.155 85);
-  --moss: oklch(0.47 0.08 155);
-  --lilac: oklch(0.74 0.11 300);
-  --line: oklch(0.17 0.012 70 / 12%);
+  --paper: #f6f4ee;
+  --ink: #0f1b3d;
+  --tomato: #13275c;
+  --tomato-ink: #f5c451;
+  --butter: #e3aa2e;
+  --moss: #1e7a5a;
+  --lilac: #6c63c9;
+  --line: #0f1b3d22;
 
   --background: var(--paper);
   --foreground: var(--ink);
@@ -2055,11 +2055,11 @@ i.lab-activity-cell {
   --popover-foreground: var(--ink);
   --primary: var(--tomato);
   --primary-foreground: var(--tomato-ink);
-  --secondary: oklch(0.82 0.155 85 / 20%);
+  --secondary: #e3aa2e26;
   --secondary-foreground: var(--ink);
-  --muted: oklch(0.17 0.012 70 / 6%);
-  --muted-foreground: oklch(0.17 0.012 70 / 70%);
-  --accent: oklch(0.74 0.11 300 / 25%);
+  --muted: #0f1b3d0d;
+  --muted-foreground: #0f1b3db3;
+  --accent: #e3aa2e26;
   --accent-foreground: var(--ink);
   --destructive: oklch(0.55 0.22 25);
   --destructive-foreground: var(--paper);
@@ -2081,18 +2081,19 @@ i.lab-activity-cell {
 }
 
 html.dark {
-  --paper: oklch(0.19 0.012 155);
-  --ink: oklch(0.93 0.02 95);
-  --tomato: oklch(0.73 0.16 35);
-  --tomato-ink: oklch(0.17 0.012 70);
-  --moss: oklch(0.74 0.09 155);
-  --butter: oklch(0.8 0.12 85);
-  --line: oklch(0.93 0.02 95 / 15%);
-  --card: oklch(0.23 0.012 155);
-  --muted: oklch(0.93 0.02 95 / 7%);
-  --muted-foreground: oklch(0.93 0.02 95 / 68%);
-  --secondary: oklch(0.8 0.12 85 / 12%);
-  --accent: oklch(0.74 0.11 300 / 18%);
+  --paper: #0b1020;
+  --ink: #eaf0ff;
+  --tomato: #6c8bff;
+  --tomato-ink: #0b1020;
+  --moss: #4fd1a1;
+  --butter: #ffd36b;
+  --lilac: #a99cff;
+  --line: #eaf0ff26;
+  --card: #131b35;
+  --muted: #eaf0ff12;
+  --muted-foreground: #eaf0ffad;
+  --secondary: #ffd36b1f;
+  --accent: #ffd36b1f;
   color-scheme: dark;
 }
 .dark .bg-white {
@@ -2111,7 +2112,7 @@ html.dark {
   color: #f5f2e7;
 }
 .dark .teacher-art-card {
-  background: #385047;
+  background: #223468;
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -5465,7 +5466,7 @@ html.winter:not(.dark) :is(.winter-bar__snowcap, .winter-bar__track, .winter-bar
 /* Readability fixes from the outside review (2026-12-12). Same colours, darker only where text sat on a
    too-similar background. */
 :root:not(.dark) .text-tomato {
-  color: oklch(0.5 0.2 32);
+  color: #13275c;
 }
 /* In dark mode the ink cards turn cream, so yellow text and yellow buttons need dark lettering. */
 .dark :is(.bg-ink, .lab-training-mission, .lab-word-mission) .text-butter {
@@ -5481,7 +5482,7 @@ html.winter:not(.dark) :is(.winter-bar__snowcap, .winter-bar__track, .winter-bar
 }
 /* Cream lettering on the light-theme tomato button was 3.7:1; dark lettering reads at about 5:1. */
 :root:not(.dark) :is(a, button).bg-tomato {
-  color: var(--ink);
+  color: var(--tomato-ink);
 }
 /* Tailwind's important utilities live in a layer, so this override must too (earlier layers win for !important). */
 @layer base {
@@ -5508,10 +5509,10 @@ html.winter:not(.dark) :is(.winter-bar__snowcap, .winter-bar__track, .winter-bar
 /* Wordmark: "lira" in the logo's orange, as in the logo lockup. */
 /* Preplira name: "Prep" in the text colour (white in dark mode), "lira" in the pencil-tip orange. */
 .lab-wordmark-accent {
-  color: #c2462e;
+  color: #b8801a;
 }
 .dark .lab-wordmark-accent {
-  color: #d2543a;
+  color: #ffd36b;
 }
 .dark :has(> .lab-wordmark-accent) {
   color: #fff;
