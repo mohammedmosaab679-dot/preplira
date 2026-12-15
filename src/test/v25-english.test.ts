@@ -3,6 +3,7 @@ import type { ExamQuestion } from "@/lib/exam-bank";
 import { reviewedReadingType } from "@/lib/exam-selection";
 import { V25_ENGLISH } from "@/lib/v25-english";
 import { V22_ENGLISH } from "@/lib/v22-english";
+import { V25_ENGLISH_HOMES } from "@/lib/v25-english-homes";
 
 const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 const key = (q: ExamQuestion) => q.choices[Number(q.answer)]!;
@@ -26,6 +27,7 @@ describe("v25 English rows", () => {
   it("are well formed and never point at a position", () => {
     expect(V25_ENGLISH.length).toBeGreaterThan(0);
     for (const q of V25_ENGLISH) {
+      if (q.difficulty !== "advanced") expect(V25_ENGLISH_HOMES.has(q.id), q.id).toBe(false);
       const type = typeOf(q);
       expect(reviewedReadingType(q), q.id).toBe(type);
       const range = RANGE[type];
@@ -38,7 +40,10 @@ describe("v25 English rows", () => {
       expect(q.explanation, q.id).not.toMatch(POSITION);
       expect(words(q.explanation), q.id).toBeGreaterThanOrEqual(40);
       const lengths = q.choices.map((c) => c.length);
-      expect(lengths.filter((l) => l >= key(q).length).length, `${q.id} key is the longest`).toBeGreaterThan(1);
+      expect(
+        lengths.filter((l) => l >= key(q).length).length,
+        `${q.id} key is the longest`,
+      ).toBeGreaterThan(1);
       if (type === "inference") expect(q.passage.trimEnd().endsWith("___"), q.id).toBe(true);
       if (type === "cross-text") expect(q.prompt, q.id).toMatch(/\(Text 2\)/);
       if (type === "synthesis") {
@@ -53,7 +58,9 @@ describe("v25 English rows", () => {
     const v22 = new Set(V22_ENGLISH.map((q) => q.id));
     expect(new Set(V25_ENGLISH.map((q) => q.id)).size).toBe(V25_ENGLISH.length);
     for (const q of V25_ENGLISH) expect(v22.has(q.id), q.id).toBe(false);
-    const openings = new Set(V25_ENGLISH.map((q) => q.passage.replace(/^While researching[^\n]*\n/, "").slice(0, 50)));
+    const openings = new Set(
+      V25_ENGLISH.map((q) => q.passage.replace(/^While researching[^\n]*\n/, "").slice(0, 50)),
+    );
     expect(openings.size).toBe(V25_ENGLISH.length);
   });
 

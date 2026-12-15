@@ -29,7 +29,7 @@ const rows: V8Row[] = [
   ],
   [
     "inference",
-    "a",
+    "s",
     `When the Wexford Public Library added Sunday hours in 2022, council members predicted that the change would mostly serve retirees, who already had free weekday afternoons. Researchers Dalia Foster and Min-jun Cho surveyed visitors on twelve Sundays and reached a different picture: most Sunday visitors were under thirty, and nearly half were holding a library card for the first time. The library's staff, who had expected a quiet first month, instead reported crowded reading rooms on most Sundays. Foster and Cho also compared the library's weekday visit counts for the six months before and after Sunday opening and found no meaningful change in either direction. If Sunday visitors had simply moved over from weekday afternoons, weekday counts would have dropped when Sunday opened; since the weekday counts held steady while Sunday visitors, many of them new, kept arriving, the researchers concluded that adding Sunday hours most likely ___`,
     INFER,
     "increased the library's total use by drawing in people who had not been using it on any other day.",
@@ -40,7 +40,7 @@ const rows: V8Row[] = [
   ],
   [
     "inference",
-    "a",
+    "s",
     `Mirela Costa's 1931 poem "The Salt Road" has appeared in English in two translations. The 1950 version ends with the line "and we walked home," while the 1994 version ends "and we walked on," two endings that point readers toward very different moods, one of arrival and one of unresolved travel. Literary scholar Dev Anand, who spent two years in the regional archive working from Costa's notebooks, found that she wrote in a regional dialect whose verb for the walkers' final action carries two meanings at once: to go home and to carry on. Anand argues that earlier critics, who blamed one translator or the other for the difference, had misunderstood the problem, which lies in the language and not in the translators' skill. Because English has no single verb that holds both senses, Anand suggests, the gap between the two endings most likely reflects ___`,
     INFER,
     "each translator's decision about which of two meanings in the original verb to keep.",
@@ -52,7 +52,7 @@ const rows: V8Row[] = [
   // ---------- Central ideas ----------
   [
     "central",
-    "a",
+    "s",
     `When railways reached the Saltmarsh district in the 1850s, historians once assumed that its canal quickly lost its purpose. Tomas Reyes, who read the canal company's toll ledgers from 1840 to 1900, found that the assumption does not fit the records. Total tonnage did fall after the railway opened, but the ledgers show that the canal's cargo changed rather than vanished: coal, which the railway carried faster and at lower cost, dropped from half of all tonnage to a tenth, while bricks and building stone, heavy goods of low value per ton that the railway charged high rates to carry, rose to more than half. The canal company lowered its tolls on these goods and kept running until 1900. Reyes concludes that the canal survived by moving to the heavy, cheap cargo the railway was poorly suited to carry.`,
     MAIN,
     "The Saltmarsh canal remained in use after the railway arrived because it shifted to cargo that the railway carried poorly.",
@@ -63,7 +63,7 @@ const rows: V8Row[] = [
   ],
   [
     "central",
-    "a",
+    "s",
     `Cuttlefish match the look of the seabed so closely that predators often fail to see them, and because their eyes contain only one type of light receptor, most biologists believe they cannot distinguish colors. How, then, do they match backgrounds so well? Biologist Hana Okafor placed cuttlefish on checkerboards made of red and blue squares that had been adjusted to reflect the same amount of light, so that an animal blind to color would see only a uniform gray surface. If the animals responded to hue, they would have shown little pattern on such a board. Instead, they produced a mottled skin pattern whose blotches were close in size to the checkerboard's squares, and the blotches grew or shrank when Okafor changed the square size. Okafor concludes that cuttlefish camouflage depends less on the colors of the background than on the size and contrast of its patterns, which the animals can detect without seeing hue.`,
     MAIN,
     "Cuttlefish appear to camouflage themselves by matching the pattern of their surroundings, not their colors.",
@@ -75,7 +75,7 @@ const rows: V8Row[] = [
   // ---------- Text structure ----------
   [
     "structure",
-    "a",
+    "s",
     `For decades, archaeologists dated the rise of copper smelting in the Merrow Valley to about 2800 B.C.E., because the oldest furnaces found anywhere in the valley, at the site of Cahir, produced copper dated to that period. In 2021, however, Esra Dogan's team excavated a hearth at the nearby site of Ballin that contained slag, the glassy waste of smelting, in a layer dated to about 3300 B.C.E. Dogan does not claim that Ballin was a production center; the hearth is small, and no ore or tools were found near it. She suggests instead that it records early experiments, in which smelters worked a few kilograms at a time and left little trace. If she is right, the Cahir furnaces mark not the start of smelting in the valley but the moment when it became an organized industry.`,
     OVERALL,
     "It presents an accepted dating, describes a find that complicates it, notes the find's limits, and offers an interpretation that reconciles the two.",
@@ -86,7 +86,7 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     `Every morning before the cannery whistle, Odile climbed the iron stairs to the roof and counted the boats coming in past the breakwater. It was a habit she had never explained to anyone, least of all to her mother, who thought the climb a waste of an hour's sleep. On the morning the count came up one short, Odile stood a long while without moving, then went down and said nothing, even when the foreman asked why she was late. That night she took out the ledger in which her father had once recorded every boat by name and found his handwriting at the bottom of the last page: the name of the boat she had not seen, and beside it a line of numbers she did not understand. She copied the numbers onto her hand before she slept, as if they might be gone by morning.`,
     OVERALL,
     "It establishes a character's private routine, shows a disruption of it, and ends with a gesture suggesting the disruption matters to her.",
@@ -109,7 +109,7 @@ const rows: V8Row[] = [
   ],
   [
     "evidence-text",
-    "a",
+    "s",
     `The Cartographer's Winter, a 2009 novel by Joaquin Ferrer, follows a harbor town's chart-maker, Ines, in the months after her younger brother Teo leaves on a trading ship and does not write. Critic Samira Lindqvist argues that in the novel, Ines insists she has stopped thinking about her brother Teo, but that her actions show how much she misses him. Lindqvist notes that Ferrer rarely lets his characters state their feelings directly. In her reading, the novel lets Ines's behavior contradict her words: she claims indifference to Teo's departure, and yet she is drawn back, again and again, to the places and objects he left behind.`,
     "Which quotation from The Cartographer's Winter most effectively illustrates the claim?",
     `"Ines told the ferryman she had not thought of Teo in weeks, then spent the evening redrawing the harbor chart, adding the pier where his boat had last moored."`,
@@ -132,7 +132,7 @@ const rows: V8Row[] = [
   ],
   [
     "cross-text",
-    "a",
+    "s",
     `Text 1\nEconomist Chidi Okonkwo argues that remote work raises worker productivity. He surveyed 1,200 employees at technology firms and found that 68 percent reported getting more done on days they worked from home, which he attributes to fewer interruptions and no commute. Okonkwo concludes that firms that require office attendance are giving up a large and easily obtained gain.\n\nText 2\nLabor researcher Elena Ruiz notes that Okonkwo's evidence consists of what workers say about themselves. In a separate study, she compared workers' own estimates of their output with measured output, such as tickets resolved and code reviewed. Estimates and measurements agreed for routine tasks, but for tasks that required collaboration, workers who worked from home reported getting more done than the measurements showed. Ruiz does not deny that remote work can raise productivity; she argues that the size of the gain is uncertain.`,
     "Based on the texts, how would Ruiz (Text 2) most likely respond to Okonkwo's conclusion about firms that require office attendance?",
     "By pointing out that workers' own reports can overstate their output, so the gain Okonkwo calls large and easy may be smaller than his survey suggests.",
@@ -144,7 +144,7 @@ const rows: V8Row[] = [
   // ---------- Words in context ----------
   [
     "words",
-    "a",
+    "s",
     `The architect's design for the new museum won praise for its _______: rather than imposing a grand facade on the narrow street, it matched the heights, materials, and rhythms of the older buildings beside it so closely that many visitors, looking for the entrance on the busy street, walked straight past it without noticing it. Some critics wished for a bolder statement, but residents, who had feared a building that would overwhelm their neighborhood and block the afternoon light from the street, were relieved.`,
     WORDS,
     "restraint",

@@ -19,7 +19,7 @@ const rows: V8Row[] = [
   // ---------- Text Structure and Purpose ----------
   [
     "structure",
-    "a",
+    "s",
     `Historians of the whaling trade have long cited the logbook of the bark Marguerite as proof that her captain, Elias Thorne, sailed into the Bering Strait in 1858, years before any other American whaler is known to have done so. The claim rests on a single entry, dated 14 August, that records ice "close astern" and "the Asian shore in plain sight." Archivist Noor Haddad recently examined the page under ultraviolet light and found that the entry is written in a darker ink than the entries around it and in a hand whose letter forms match the ship's second mate, not the captain. The surrounding entries, which give the ship's position each day, place the Marguerite more than three hundred miles south of the strait on that date. Haddad does not claim that no whaler reached the strait early; she argues only that this logbook should no longer be counted among the evidence.`,
     OVERALL,
     "It presents a record that historians have cited for a claim, reports an examination that undercuts the record, and limits what the examination shows.",
@@ -30,7 +30,7 @@ const rows: V8Row[] = [
   ],
   [
     "structure",
-    "a",
+    "s",
     `Linguists have long classed Kallari, a language spoken by about four thousand people in the Andean foothills, as an isolate, a language with no known relatives. In 2019, Ines Moreau argued that Kallari belongs to the Tupi family, pointing to about sixty words shared between the two, including words for "hand," "mother," and "two." Critics replied that the shared words might be loans rather than inheritance, since Kallari speakers traded for centuries with Tupi-speaking villages. Moreau then tested the loan explanation directly. Words borrowed in trade tend to name traded goods such as salt, cotton, and tools, but the shared words name body parts, numbers, and kin, which speakers rarely borrow. She also showed that the regular sound changes separating Kallari from Tupi apply across the shared words, a pattern that inheritance predicts and borrowing does not. Most linguists now treat the Tupi link as probable rather than certain.`,
     OVERALL,
     "It presents a classification, describes a proposal that challenges it, reports an objection to the proposal, and explains how the proposer answered the objection.",
@@ -42,7 +42,7 @@ const rows: V8Row[] = [
   // ---------- Central Ideas and Details ----------
   [
     "central",
-    "a",
+    "s",
     `When the only bakery in the town of Ferrol closed in 2015, residents formed a cooperative to reopen it, each household buying a share for forty dollars. Economist Ana Quiroga, who studied the cooperative for six years, found that it never earned a large profit; in most years it took in about enough to pay its three bakers and replace worn equipment. Yet she found that the bakery still reshaped how the town's money moved. Because it bought flour from a mill twenty miles away rather than from a distributor in the capital, money that would once have left the region stayed in it, and two neighboring farms began growing wheat to supply the mill. Quiroga concludes that judging the bakery by its profits misses what it does: its main effect lies in where the town's money goes after customers spend it, not in how much the bakery itself keeps.`,
     MAIN,
     "A small cooperative's value can lie less in its own earnings than in how it redirects spending within a region.",
@@ -53,7 +53,7 @@ const rows: V8Row[] = [
   ],
   [
     "central",
-    "a",
+    "s",
     `Cracks let water into concrete and rust its steel reinforcing bars, so engineers have tried mixing dormant bacterial spores and a food source into the concrete: when water enters a crack, the spores wake and produce limestone that seals it. In laboratory tests, such concrete closed cracks up to 0.8 millimeters wide. Materials scientist Sipho Dlamini cautions, however, that real structures behave differently. In a three-year trial on a footbridge, the treated concrete sealed fine cracks, but cracks wider than 0.3 millimeters, the kind that form when a bridge flexes under heavy loads, stayed open because the spores could not make limestone fast enough to bridge them. Dlamini does not dismiss the technique, noting that fine cracks are the ones that let water in first. He argues that it should be judged as a way to slow early damage rather than as a substitute for repairing larger cracks.`,
     MAIN,
     "Bacterial self-healing concrete sealed fine cracks in a real bridge but not wide ones, so it is best seen as protection against early damage.",
@@ -76,7 +76,7 @@ const rows: V8Row[] = [
   ],
   [
     "inference",
-    "a",
+    "s",
     `Concert halls are tuned so that sound lingers for about two seconds after an orchestra stops, a reverberation time that blends notes without blurring them. When acoustician Ravi Menon measured Linden Hall after its seats were replaced, he found that the reverberation time had fallen from 2.0 seconds to 1.6 seconds. The old seats were wooden benches that reflected sound back into the room; the new ones are thickly padded, and padding absorbs sound instead of reflecting it. Menon found no other change to the hall: the walls, ceiling, and stage were as they had been, and the hall holds the same audience as before. Menon repeated the measurement on three different days and got the same result each time. If Menon's account of why the reverberation time fell is correct, conductors who rehearsed in the hall before and after the new seats were installed would most likely ___`,
     INFER,
     "describe the hall as sounding drier after the change, since the new seats take in sound that the old benches sent back into the room.",
@@ -87,7 +87,7 @@ const rows: V8Row[] = [
   ],
   [
     "inference",
-    "a",
+    "s",
     `City planners often worry that replacing street parking with a bike lane will hurt nearby shops. Economist Ji-woo Han collected the sales receipts of forty shops on Alder Street for a year before and a year after a bike lane replaced its parking. Sales fell 4 percent at the five shops whose customers mostly drove in from outside the neighborhood, and rose 9 percent at the other thirty-five, whose customers mostly lived within a mile. Han also found that customers of the thirty-five shops visited more often after the change, though each visit was smaller. Han's results come from one street and one year, so she does not claim they settle the question. Still, if they hold on other streets like Alder Street, planners considering a bike lane on a street where most shops depend on nearby residents will most likely ___`,
     INFER,
     "find that most of the shops gain customers, though a few that depend on drivers from outside the neighborhood may lose some.",

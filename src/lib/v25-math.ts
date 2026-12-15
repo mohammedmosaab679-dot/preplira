@@ -5,15 +5,24 @@ import type { FamilyRandom, ShapeFamily } from "./sat-style-math-families";
  * Realism v25 (Claude): eight original hard Module 2 structures for gaps the v22 joint rating named:
  * data read from a box plot, a line graph and a histogram, a residual read as a percent, a sale
  * system, a quadratic read from symmetry, exponential decay between two readings, and similar solids.
- * Proposed label "advanced"; Codex reviews labels. Every distractor is one named mistake. Figures show
- * only prompt data. Used only by v25 (exam-realism-v2.ts), so older versions never see them.
+ * Codex review: three advanced families and five standard families. Every distractor is one
+ * named mistake. Figures show only prompt data. Used only by v25 (exam-realism-v2.ts), so older
+ * versions never see them.
  */
+// Routine graph/percent, linear-system, and volume-scaling procedures.
+const STANDARD_V25 = new Set([
+  "box-plots-quarter-counts",
+  "line-graph-same-percent-next",
+  "best-fit-residual-percent",
+  "sale-system-count",
+  "similar-solids-volume-scale",
+]);
 const G = (
   id: string,
   domain: 0 | 1 | 2 | 3,
   make: (r: FamilyRandom) => CheckedDraft,
 ): ShapeFamily => ({
-  ...F(id, domain, "a", (r) => {
+  ...F(id, domain, STANDARD_V25.has(id) ? "s" : "a", (r) => {
     const q = make(r);
     if (!q.ok) throw new Error(`v25-${id}: answer check failed`);
     if (new Set([q.answer, ...q.wrong].map(String)).size !== 4)
