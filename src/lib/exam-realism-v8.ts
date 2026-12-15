@@ -36,7 +36,7 @@ import { V22_ENGLISH } from "./v22-english";
 import { V25_ENGLISH } from "./v25-english";
 import { V25_ENGLISH_HOMES, V25_ENGLISH_FIRST_MODULE } from "./v25-english-homes";
 import { V26_ENGLISH } from "./v26-english";
-import { V26_ENGLISH_HOMES, V26_ENGLISH_FIRST_MODULE } from "./v26-english-homes";
+import { V26_ENGLISH_HOMES, V26_ENGLISH_HOMES_SECOND, V26_ENGLISH_FIRST_MODULE } from "./v26-english-homes";
 import { V8_DATA } from "./v8-data";
 import { V8_GRAMMAR } from "./v8-grammar";
 import { V8_LANGUAGE } from "./v8-language";
@@ -481,7 +481,8 @@ export function readingModuleV8(
       (q) =>
         (V22_ENGLISH_HOMES.get(q.id) === place ||
           (version >= 25 && V25_ENGLISH_HOMES.get(q.id) === place) ||
-          (version >= 26 && V26_ENGLISH_HOMES.get(q.id) === place)) &&
+          (version >= 26 &&
+            (V26_ENGLISH_HOMES.get(q.id) === place || V26_ENGLISH_HOMES_SECOND.get(q.id) === place))) &&
         (V22_ENGLISH_FIRST_MODULE.has(q.id) || V25_ENGLISH_FIRST_MODULE.has(q.id) || V26_ENGLISH_FIRST_MODULE.has(q.id)) === (stage === 0),
     );
   // These first looks never take an item that delivery relabels below what the slot asks for.
@@ -547,7 +548,7 @@ export function readingModuleV8(
         level: number,
         unused = false,
         only?: (g: Group) => boolean,
-        restedOnly = false,
+        restedOnly: boolean | "home" = false,
       ) => {
         const list = all.filter(
           (g) =>
@@ -568,7 +569,8 @@ export function readingModuleV8(
                 .map((g, i) => ({ g, i, age: age(g) }))
                 .sort((a, b) => a.age - b.age || a.i - b.i)
                 .map(({ g }) => g);
-        if (restedOnly) walk = walk.filter(rested);
+        // v26: a homed long row comes back six tests later at its second place, so it needs only five tests' rest.
+        if (restedOnly) walk = walk.filter(restedOnly === "home" ? (g) => !(age(g) > 0 && now - age(g) < 5) : rested);
         for (let i = 0; i < walk.length; i++) {
           const group = walk[i]!;
           if (usedGroups.has(group.key)) continue;
@@ -587,7 +589,7 @@ export function readingModuleV8(
           step % 2,
           false,
           (g) => atHome(g) && (stage === 0 || delivers(g, wanted)),
-          true,
+          version >= 26 ? "home" : true,
         );
       // Hard Module 2 Words in Context reaches first for a rested passage of 60 or more words.
       const fuller = (g: Group) => g.words >= 60 && !isLiterary(g) && delivers(g, wanted);

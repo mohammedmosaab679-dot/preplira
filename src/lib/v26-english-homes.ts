@@ -28,3 +28,13 @@ export const V26_ENGLISH_HOMES: ReadonlyMap<string, number> = new Map([
 
 /** Homed v26 rows that look for their home in Module 1 instead. */
 export const V26_ENGLISH_FIRST_MODULE: ReadonlySet<string> = new Set([]);
+
+/**
+ * Second place for each v26 row: six tests after the first, so every homed long row returns twice per
+ * twelve-test cycle (never closer than six tests). English repeat limits have ample room (the lock
+ * measures 0 repeats at two, four, six and twelve tests), and this doubles how often the long passages
+ * reach hard Module 2.
+ */
+export const V26_ENGLISH_HOMES_SECOND: ReadonlyMap<string, number> = new Map(
+  [...V26_ENGLISH_HOMES].map(([id, place]) => [id, ((place - 1 + 6) % 12) + 1] as [string, number]),
+);
