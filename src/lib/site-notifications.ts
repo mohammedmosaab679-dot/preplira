@@ -32,6 +32,13 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
+    id: "news-test-day-mode",
+    title: "Test day mode",
+    body: "In any exam, turn on Test day mode to practise like the real thing: the exam needs fullscreen, right-click is off, and leaving the tab is counted. It is optional.",
+    kind: "New",
+    to: "/mock-exam",
+  },
+  {
     id: "news-exams-v26",
     title: "Fresh questions in full exams",
     body: "Full practice exams now include new Reading and Writing passages and new Math questions, so repeats are rarer. Scoring and timing are unchanged.",

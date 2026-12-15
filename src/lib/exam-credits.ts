@@ -113,7 +113,7 @@ export function gradeCreditExam(input: {
     2,
     1,
   ] as const;
-  function* candidateExams() {
+  function* candidateExams(realismVersion: number) {
     const sourced = input.questionIds.some((id) => id.includes("sourced-practice-"));
     if (sourced) {
       const previous = input.questionIds.some((id) => /^source-mixed-\d/.test(id));
@@ -237,7 +237,12 @@ export function gradeCreditExam(input: {
   let match:
     | { exam: ReturnType<typeof createExam>; questions: ReturnType<typeof examQuestions> }
     | undefined;
-  for (const candidate of candidateExams()) {
+  // Sittings of v22 to v26 all carry realism-v22 ids; v26 and v25 pick different questions, so try them first.
+  const realismChoices = realismVersion === 22 ? [26, 25, 22] : [realismVersion];
+  function* allCandidates() {
+    for (const choice of realismChoices) yield* candidateExams(choice);
+  }
+  for (const candidate of allCandidates()) {
     const exam = solidGeometry ? applyExamSolidGeometry(candidate, solidGeometry) : candidate;
     const questions = examQuestions(exam);
     if (

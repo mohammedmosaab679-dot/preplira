@@ -9,6 +9,7 @@ import {
   ChevronDown,
   Grid2X2,
   Highlighter,
+  Lock,
   LogOut,
   Maximize2,
   Minimize2,
@@ -200,6 +201,10 @@ export function ExamWorkspace<T extends WorkspaceState>({
   const [showCalc, setShowCalc] = useState(q.section === "math");
   const [showReference, setShowReference] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
+  // Optional Test day mode: fullscreen is required, right-click is off and leaving the tab is counted.
+  const [testDay, setTestDay] = useState(false);
+  const [awayCount, setAwayCount] = useState(0);
+  const canFullscreen = typeof document !== "undefined" && Boolean(document.documentElement?.requestFullscreen);
   const [hint, setHint] = useState("");
   const [reader, setReader] = useState(false);
   const [readerY, setReaderY] = useState(0);
@@ -210,6 +215,26 @@ export function ExamWorkspace<T extends WorkspaceState>({
   const questionScrollRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const ownsFullscreen = useRef(false);
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem("preplira-test-day-mode") === "1") setTestDay(true);
+    } catch {
+      /* storage is unavailable */
+    }
+  }, []);
+  useEffect(() => {
+    if (!testDay) return;
+    const noMenu = (event: Event) => event.preventDefault();
+    const away = () => {
+      if (document.visibilityState === "hidden") setAwayCount((n) => n + 1);
+    };
+    document.addEventListener("contextmenu", noMenu);
+    document.addEventListener("visibilitychange", away);
+    return () => {
+      document.removeEventListener("contextmenu", noMenu);
+      document.removeEventListener("visibilitychange", away);
+    };
+  }, [testDay]);
   const hasFiveMinuteWarning = remaining !== null && remaining <= 300;
   const timerVisible = !hiddenTimer || hasFiveMinuteWarning;
   const timed = remaining !== null;
@@ -360,6 +385,23 @@ export function ExamWorkspace<T extends WorkspaceState>({
         },
       };
     });
+  const toggleTestDay = async () => {
+    const next = !testDay;
+    setTestDay(next);
+    try {
+      window.localStorage.setItem("preplira-test-day-mode", next ? "1" : "0");
+    } catch {
+      /* storage is unavailable */
+    }
+    if (next && canFullscreen && !document.fullscreenElement) {
+      try {
+        await document.documentElement.requestFullscreen();
+        ownsFullscreen.current = true;
+      } catch {
+        /* the overlay asks again */
+      }
+    }
+  };
   const toggleFullscreen = async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
@@ -377,6 +419,27 @@ export function ExamWorkspace<T extends WorkspaceState>({
       className={`exam-workspace ${largeText ? "exam-large-text" : ""}`}
       data-testid="exam-workspace"
     >
+      {testDay && canFullscreen && !fullscreen && (
+        <div
+          role="alertdialog"
+          aria-label="Test day mode"
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-4 bg-background p-6 text-center"
+        >
+          <Lock size={32} />
+          <h2 className="text-2xl font-semibold">Test day mode is on</h2>
+          <p className="max-w-md">
+            The exam needs the whole screen. Go back to fullscreen to see your questions. The timer keeps running.
+            {awayCount > 0 && ` You left the exam tab ${awayCount} ${awayCount === 1 ? "time" : "times"}.`}
+          </p>
+          <button className="exam-tool-button" onClick={toggleFullscreen}>
+            <Maximize2 size={18} />
+            <span>Return to fullscreen</span>
+          </button>
+          <button className="underline" onClick={toggleTestDay}>
+            Turn off Test day mode
+          </button>
+        </div>
+      )}
       <div className="exam-accent-rule" />
       <header className="exam-header">
         <div className="exam-section-heading">
@@ -451,6 +514,15 @@ export function ExamWorkspace<T extends WorkspaceState>({
           >
             <span className="exam-aa">Aa</span>
             <span>Text size</span>
+          </button>
+          <button
+            className="exam-tool-button"
+            onClick={toggleTestDay}
+            aria-pressed={testDay}
+            aria-label="Test day mode: required fullscreen, no right-click, tab leaves counted"
+          >
+            <Lock size={18} />
+            <span>{testDay ? "Test day: on" : "Test day"}</span>
           </button>
           <button
             className="exam-tool-button exam-fullscreen-button"
