@@ -32,9 +32,9 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
-    id: "news-new-logo",
+    id: "news-pencil-logo",
     title: "A new look for Preplira",
-    body: "Preplira has a new logo: the P with an open book and a bookmark. Practice, exams and your progress are unchanged.",
+    body: "Preplira has a new logo: a P that ends in a pencil tip. Practice, exams and your progress are unchanged.",
     kind: "New",
     to: "/home",
   },
