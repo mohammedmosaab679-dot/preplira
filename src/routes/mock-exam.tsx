@@ -228,6 +228,24 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
     }
   }, [currentQuestion, exam?.stage, userId]);
 
+  // Leaving the exam (save and exit, results, or another page) also leaves fullscreen; the break keeps it.
+  const inExam = Boolean(exam) && (exam?.stage ?? 5) < 5;
+  const wasInExam = useRef(false);
+  useEffect(() => {
+    const leave = () => {
+      if (document.fullscreenElement) void document.exitFullscreen?.().catch(() => {});
+    };
+    if (wasInExam.current && !inExam) leave();
+    wasInExam.current = inExam;
+  }, [inExam]);
+  useEffect(
+    () => () => {
+      if (wasInExam.current && document.fullscreenElement)
+        void document.exitFullscreen?.().catch(() => {});
+    },
+    [],
+  );
+
   function startSession(next: ExamState) {
     next = prepareRealisticExam(next);
     window.scrollTo(0, 0);
