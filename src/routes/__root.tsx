@@ -15,6 +15,7 @@ import { useEffect, type ReactNode } from "react";
 import { BackgroundRain } from "@/components/WelcomeTour";
 import { recordPageView } from "@/lib/page-views";
 import { WinterSnow } from "@/components/WinterSnow";
+import { NewYearSky } from "@/components/NewYearSky";
 import { EntryTour } from "@/components/EntryTour";
 import { competitiveDestination } from "@/lib/navigation";
 import appCss from "../styles.css?url";
@@ -209,6 +210,7 @@ function RootComponent() {
         quiet={!competitiveDestination(pathname) && pathname !== "/home"}
       />
       <WinterSnow competitive={Boolean(competitiveDestination(pathname))} />
+      <NewYearSky competitive={Boolean(competitiveDestination(pathname))} />
       <Outlet />
       <EntryTour />
       <ComplimentaryTrialNotice />

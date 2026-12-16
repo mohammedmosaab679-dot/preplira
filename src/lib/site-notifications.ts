@@ -6,6 +6,7 @@ import {
 } from "./arena-tournaments";
 import { WINTER_DISCOUNT, winterActive } from "./winter-update";
 import { christmasActive } from "./christmas";
+import { NEW_YEAR_DISCOUNT, NEW_YEAR_MIDNIGHT, newYearActive } from "./new-year";
 
 type SiteNotification = {
   id: string;
@@ -278,5 +279,16 @@ export function siteNotifications(now: number | null): SiteNotification[] {
         },
       ]
     : [];
-  return [...christmas, ...winter, ...events, ...updates];
+  const newYear: SiteNotification[] = newYearActive(now)
+    ? [
+        {
+          id: "event-new-year-update-2027",
+          kind: "Event",
+          title: now < NEW_YEAR_MIDNIGHT ? "New Year update" : "Happy New Year!",
+          body: `${NEW_YEAR_DISCOUNT}% off every Pro plan, a midnight-and-gold look in Competitive with a countdown to 2027, and a limited New Year crate. Until 1 January.`,
+          to: "/competitive",
+        },
+      ]
+    : [];
+  return [...newYear, ...christmas, ...winter, ...events, ...updates];
 }

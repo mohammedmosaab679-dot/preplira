@@ -38,6 +38,7 @@ import {
   type RainDuration,
 } from "@/lib/competitive";
 import { PageShell, LoginGate } from "./PageShell";
+import { NewYearCountdown } from "@/components/NewYearSky";
 import { CompetitiveNavigation } from "./CompetitiveNavigation";
 import { FormulaReference } from "@/components/ExamCalculator";
 import { CalculatorDock } from "./CalculatorDock";
@@ -112,6 +113,7 @@ export function CompetitivePractice({
     >
       {!playing ? (
         <>
+          <NewYearCountdown />
           <section className="arena-hero">
             <div>
               <h2 className="mt-4 font-display text-4xl leading-tight">

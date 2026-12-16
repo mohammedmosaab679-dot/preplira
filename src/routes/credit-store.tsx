@@ -13,8 +13,10 @@ import {
   Star,
   TreePine,
   UserRound,
+  PartyPopper,
 } from "lucide-react";
 import { winterActive, winterDaysLeft } from "@/lib/winter-update";
+import { newYearActive, newYearDaysLeft } from "@/lib/new-year";
 import { christmasActive } from "@/lib/christmas";
 import { CrateOpening, REWARD_RARITY } from "@/components/CrateOpening";
 import { ChristmasQuestion } from "@/components/ChristmasQuestion";
@@ -59,6 +61,7 @@ const marks = {
   master: Crown,
   winter: Snowflake,
   christmas: TreePine,
+  newyear: PartyPopper,
 };
 type Crate = (typeof CRATES)[number];
 const percent = new Intl.NumberFormat("en", { maximumFractionDigits: 4 });
@@ -429,6 +432,7 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
           {CRATES.filter(
             (crate) =>
               (crate.id !== "winter" || winterActive(Date.now())) &&
+              (crate.id !== "newyear" || newYearActive(Date.now())) &&
               (crate.id !== "christmas" || christmas),
           ).map((crate) => {
             const Icon = marks[crate.id];
@@ -437,11 +441,11 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
                 className={`credit-crate credit-crate--${crate.id}${freeCrate(crate) ? " is-free" : ""}`}
                 key={crate.id}
               >
-                {(crate.id === "winter" || crate.id === "christmas") && (
+                {(crate.id === "winter" || crate.id === "christmas" || crate.id === "newyear") && (
                   <span className="credit-crate-ribbon">
                     {freeCrate(crate)
                       ? "First one free"
-                      : `Limited · ${winterDaysLeft(Date.now())} days left`}
+                      : `Limited · ${crate.id === "newyear" ? newYearDaysLeft(Date.now()) : winterDaysLeft(Date.now())} days left`}
                   </span>
                 )}
                 <div className="credit-crate-mark">
