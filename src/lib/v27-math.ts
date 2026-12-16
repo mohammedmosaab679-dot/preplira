@@ -4,7 +4,7 @@ import type { FamilyRandom, ShapeFamily } from "./sat-style-math-families";
  * Realism v27 (Claude): pilot Module 2 structures that Codex rates before the rest of v27 is written.
  * Each chains three linked ideas, the pattern Codex kept as advanced in v25 and v26: set two
  * expressions equal and read the discriminant as an inequality, combine two constraints and round
- * the right way, or convert a half-life into a growth factor for another unit of time. Proposed
+ * the right way, or infer an hourly rate from two readings and express it per day. Proposed
  * label "advanced"; Codex reviews labels. Every distractor is one named mistake. Used only by v27.
  */
 const STANDARD_V27 = new Set<string>([]);
@@ -90,21 +90,42 @@ export const V27_MATH: ShapeFamily[] = [
         small * (n - answer + 1) + large * (answer - 1) < w,
     );
   }),
-  // Advanced Math: a half-life in hours becomes the decay factor per day
-  G("half-life-hours-to-daily-factor", 1, (r) => {
-    const { hours, start } = draw(
-      () => ({ hours: r.pick([3, 4, 6, 8] as const), start: r.int(3, 18) * 40 }),
-      () => true,
+  // Advanced Math: two readings with an unknown starting amount give the rate; express it per day
+  G("two-readings-daily-factor", 1, (r) => {
+    const { f, g, k, c, t1, grow } = draw(
+      () => ({
+        f: r.pick([2, 3] as const),
+        g: r.pick([4, 6, 8, 12] as const),
+        k: r.pick([1, 2, 3] as const),
+        c: r.int(2, 9) * 5,
+        t1: r.int(2, 5),
+        grow: r.pick([true, false] as const),
+      }),
+      (v) => {
+        const e = (24 * v.k) / v.g;
+        return (
+          Number.isInteger(e) &&
+          e >= 2 &&
+          v.f ** e <= 729 &&
+          new Set([v.f ** e, v.f ** v.k, v.f * e]).size === 3
+        );
+      },
+      2000,
     );
-    const per = 24 / hours; // half-lives in one day
-    const answer = `1/${2 ** per}`;
-    const wrong = [`1/${2 * per}`, `1/${2 ** hours}`, "1/2"];
+    const e = (24 * k) / g; // factors of f per day
+    const big = c * f ** k;
+    const [m1, m2] = grow ? [c, big] : [big, c];
+    const show = (n: number) => (grow ? String(n) : `1/${n}`);
+    const answer = show(f ** e);
+    const wrong = [show(f ** k), grow ? `1/${f ** e}` : String(f ** e), show(f * e)];
+    const what = grow ? "number of bacteria in a culture" : "mass, in grams, of a sample";
+    const unit = grow ? "" : " grams";
     return Q(
-      `The mass of a radioactive sample is ${start} grams and decreases by half every ${hours} hours. The mass, in grams, of the sample t days from now can be modeled by m(t) = ${start}b^t, where b is a constant. What is the value of b?`,
+      `The ${what} is multiplied by the same factor every hour. It was ${m1}${unit} ${t1} hours after a study began and ${m2}${unit} ${t1 + g} hours after the study began. The ${grow ? "number of bacteria" : "mass"} t days after the study began can be modeled by f(t) = ab^t, where a and b are positive constants. What is the value of b?`,
       answer,
       wrong,
-      `One day is 24 hours, which is 24 ÷ ${hours} = ${per} half-lives, so each day the mass is multiplied by (1/2)^${per} = ${answer}. That makes b = ${answer}. ${wrong[0]} multiplies 2 by the ${per} half-lives instead of raising it to that power, ${wrong[1]} uses the ${hours} hours as the exponent, and 1/2 is the factor for ${hours} hours, not for a whole day.`,
-      Math.abs((1 / 2) ** per - 1 / 2 ** per) < 1e-12 && per === Math.round(per),
+      `From ${t1} to ${t1 + g} hours the amount went from ${m1} to ${m2}, a factor of ${m2}/${m1} = ${show(f ** k)} over ${g} hours, whatever the starting amount a was. A day is 24 hours, or 24/${g} of those ${g}-hour stretches, so the daily factor is (${show(f ** k)})^(24/${g}) = ${answer}. ${wrong[0]} is the factor for ${g} hours, not for a day; ${wrong[1]} ${grow ? "treats the growth as decay" : "treats the decay as growth"}; and ${wrong[2]} multiplies ${f} by ${e} instead of raising it to that power.`,
+      Math.abs((m2 / m1) ** (24 / g) - (grow ? f ** e : 1 / f ** e)) < 1e-9,
     );
   }),
 ];
