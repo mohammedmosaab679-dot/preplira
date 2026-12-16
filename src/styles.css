@@ -47,7 +47,7 @@
   background: var(--paper);
   color: var(--ink);
   min-height: 100vh;
-  animation: arcade-enter 0.42s ease-out both;
+  animation: arcade-enter 0.42s ease-out backwards;
 }
 @keyframes arcade-enter {
   from {
@@ -2083,7 +2083,7 @@ i.lab-activity-cell {
 html.dark {
   --paper: #0b1020;
   --ink: #eaf0ff;
-  --tomato: #6c8bff;
+  --tomato: #f5c451;
   --tomato-ink: #0b1020;
   --moss: #4fd1a1;
   --butter: #ffd36b;
@@ -5533,4 +5533,733 @@ html .lab-site-header img[src="/preplira-logo.png"] {
 }
 html .lab-site-header img[src="/preplira-logo-dark.png"] {
   display: block;
+}
+
+/* Welcome choice between the top bar and the sidebar, wide screens only. */
+.prep-chooser {
+  display: none;
+}
+.prep-side-label {
+  margin: 12px 13px 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8f9ccc;
+}
+@media (min-width: 1024px) {
+  .prep-chooser {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 32px;
+    overflow-y: auto;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  body:has(.exam-workspace, .exam-break) .prep-chooser {
+    display: none;
+  }
+  .prep-choice {
+    flex: 1;
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 18px;
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    transition: border-color 160ms, transform 160ms;
+  }
+  .prep-choice:hover,
+  .prep-choice:focus-visible {
+    border-color: #e3aa2e;
+    transform: translateY(-4px);
+  }
+  .prep-preview {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    margin-bottom: 8px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #f6f4ee;
+    box-shadow: 0 10px 30px #00000030;
+  }
+  .prep-preview.is-side {
+    flex-direction: row;
+  }
+  .prep-preview-menu {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    height: 16%;
+    background: #0f1b3d;
+  }
+  .prep-preview.is-side .prep-preview-menu {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 24%;
+    height: auto;
+    padding-top: 16px;
+  }
+  .prep-preview-menu i {
+    width: 26px;
+    height: 5px;
+    border-radius: 9px;
+    background: #8f9ccc;
+  }
+  .prep-preview-menu i:first-child {
+    background: #e3aa2e;
+  }
+  .prep-preview-page {
+    flex: 1;
+    display: grid;
+    align-content: start;
+    gap: 9px;
+    padding: 16px 20px;
+  }
+  .prep-preview-page b {
+    width: 45%;
+    height: 11px;
+    border-radius: 4px;
+    background: #0f1b3d;
+  }
+  .prep-preview-page em {
+    height: 20px;
+    border: 1px solid #dcd8cc;
+    border-radius: 6px;
+    background: #fff;
+  }
+
+  /* Sidebar layout: the same header, stood on its side. */
+  body:has(.lab-site-header) {
+    --side: 14rem;
+  }
+  html.side-menu body:has(.lab-site-header) {
+    padding-left: var(--side);
+  }
+  html.side-menu .lab-site-header {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 14rem;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    border: 0;
+    border-right: 3px solid #e3aa2e;
+    backdrop-filter: none;
+  }
+  html.side-menu .lab-site-header > div:first-of-type {
+    flex: 1 0 auto;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 14px;
+    max-width: none;
+    padding: 16px 12px;
+  }
+  html.side-menu .lab-site-header nav[aria-label="Primary"] {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+  }
+  html.side-menu .lab-site-header nav[aria-label="Primary"] .lab-primary-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 13px;
+    font-size: 13px;
+  }
+  html.side-menu .lab-site-header nav[aria-label="Primary"] .lab-primary-link.is-active {
+    background: #fff;
+    color: #0f1b3d;
+  }
+  html.side-menu .lab-student-sidebar {
+    display: none;
+  }
+  html.side-menu .lab-student-layout {
+    display: block;
+  }
+  html.side-menu .lab-site-header nav[aria-label="Primary"] .prep-side-sub {
+    padding-left: 40px;
+    font-size: 12px;
+  }
+  html.side-menu .lab-site-header .lab-header-actions {
+    margin-top: auto;
+    flex-wrap: wrap;
+  }
+}
+
+/* Sidebar layout: a deep navy column with the page as a rounded panel beside it. */
+.prep-upgrade {
+  display: none;
+}
+@media (min-width: 1024px) {
+  html.side-menu,
+  html.side-menu body:has(.lab-site-header) {
+    background: #0b1330;
+  }
+  html.side-menu body:has(.lab-site-header) {
+    padding: 8px 8px 8px 15.5rem;
+  }
+  html.side-menu .min-h-screen:has(> .lab-site-header) {
+    min-height: calc(100dvh - 16px);
+    border-radius: 22px;
+    overflow: clip;
+  }
+  html.side-menu .lab-site-header {
+    width: 15.5rem;
+    border-right: 0;
+    background: linear-gradient(170deg, #1b2a5e, #0b1330 75%);
+  }
+  html.side-menu .lab-site-header > div:first-of-type {
+    padding: 18px 14px;
+  }
+  html.side-menu .lab-site-header .prep-side-label {
+    margin: 16px 14px 4px;
+  }
+  html.side-menu .lab-site-header nav[aria-label="Primary"] .lab-primary-link {
+    padding: 10px 14px;
+    border-radius: 999px;
+    font-size: 14px;
+  }
+  html.side-menu .prep-upgrade {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: auto;
+    padding: 12px 14px;
+    border: 1px solid #e3aa2e55;
+    border-radius: 16px;
+    background: #e3aa2e1f;
+    color: #ffd36b;
+  }
+  html.side-menu .prep-upgrade span {
+    display: grid;
+    font-size: 13px;
+  }
+  html.side-menu .prep-upgrade small {
+    color: #c3cbe8;
+    font-size: 11px;
+  }
+  html.side-menu .lab-site-header .lab-header-actions {
+    margin-top: 0;
+    padding: 10px;
+    border-radius: 16px;
+    background: #ffffff0f;
+  }
+}
+
+/* Sidebar layout: only the page list scrolls, so the Pro card and account stay in view. */
+@media (min-width: 1024px) {
+  html.side-menu .lab-site-header {
+    overflow: hidden;
+  }
+  html.side-menu .lab-site-header > div:first-of-type {
+    flex: 1 1 0;
+    min-height: 0;
+    gap: 10px;
+  }
+  html.side-menu .lab-site-header nav[aria-label="Primary"] {
+    flex: 1 1 0;
+    min-height: 0;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #ffffff2e transparent;
+  }
+  html.side-menu .lab-site-header nav[aria-label="Primary"] > * {
+    flex: none;
+  }
+  html.side-menu .prep-upgrade {
+    margin-top: 0;
+  }
+}
+
+/* Sidebar layout, Preplira's own details: a study notebook with a gold pencil line. */
+@media (min-width: 1024px) {
+  html.side-menu,
+  html.side-menu body:has(.lab-site-header) {
+    background: #0f1b3d;
+  }
+  html.side-menu .lab-site-header {
+    background: #0f1b3d;
+  }
+  html.side-menu .lab-site-header .prep-side-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-style: italic;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #ffd36b;
+  }
+  html.side-menu .lab-site-header .prep-side-label::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #ffd36b3d;
+  }
+  html.side-menu .lab-site-header nav[aria-label="Primary"] .lab-primary-link {
+    padding: 9px 12px;
+    border-radius: 4px;
+    border-left: 3px solid transparent;
+  }
+  html.side-menu .lab-site-header nav[aria-label="Primary"] .lab-primary-link.is-active {
+    border-left-color: #e3aa2e;
+    background: #ffffff14;
+    color: #ffd36b;
+  }
+  html.side-menu .prep-upgrade {
+    border: 0;
+    border-radius: 6px;
+    background: #e3aa2e;
+    color: #0f1b3d;
+  }
+  html.side-menu .prep-upgrade small {
+    color: #2a3763;
+  }
+  html.side-menu .prep-upgrade-mark {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    background: #fff;
+  }
+  html.side-menu .prep-upgrade-mark img[src="/preplira-logo.png"] {
+    display: block;
+  }
+  html.side-menu .prep-upgrade-mark img[src="/preplira-logo-dark.png"] {
+    display: none;
+  }
+  html.side-menu .lab-site-header .lab-header-actions {
+    padding: 12px 2px 0;
+    border-top: 1px solid #ffffff1f;
+    border-radius: 0;
+    background: none;
+  }
+}
+
+/* Sidebar layout, plain: short list, quiet labels, small Pro button. */
+@media (min-width: 1024px) {
+  html.side-menu .lab-site-header .prep-side-label {
+    margin: 18px 14px 4px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-style: normal;
+    color: #8f9ccc;
+  }
+  html.side-menu .lab-site-header .prep-side-label::after {
+    display: none;
+  }
+  html.side-menu .prep-upgrade {
+    padding: 8px 10px;
+  }
+  html.side-menu .prep-upgrade-mark {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+/* Winter paints the Competitive header pale; the sidebar stays navy so it can be read. */
+@media (min-width: 1024px) {
+  html.side-menu.side-menu body .lab-site-header {
+    --ink: #eaf0ff;
+    --foreground: #eaf0ff;
+    --paper: #0f1b3d;
+    --card: #16244c;
+    --muted-foreground: #c3cbe8;
+    --line: #ffffff2e;
+    --butter: #ffd36b;
+    color: #eaf0ff;
+    background: #0f1b3d;
+    border-bottom: 0;
+    box-shadow: none;
+  }
+}
+
+/* The pale winter top bar needs the navy logo back. */
+html.winter:not(.dark):not(.side-menu) .lab-site-header img[src="/preplira-logo.png"] {
+  display: block;
+}
+html.winter:not(.dark):not(.side-menu) .lab-site-header img[src="/preplira-logo-dark.png"] {
+  display: none;
+}
+html.winter:not(.dark) .arena-hero em {
+  color: #1f5fae;
+}
+
+/* Short windows: tighter sidebar rows so every page stays in view. */
+@media (min-width: 1024px) and (max-height: 760px) {
+  html.side-menu .lab-site-header nav[aria-label="Primary"] .lab-primary-link {
+    padding-block: 6px;
+    font-size: 13px;
+  }
+  html.side-menu .lab-site-header .prep-side-label {
+    margin-top: 8px;
+  }
+  html.side-menu .lab-site-header > div:first-of-type {
+    padding-block: 10px;
+    gap: 6px;
+  }
+  html.side-menu .prep-upgrade {
+    padding-block: 5px;
+  }
+}
+
+/* The frame around the page stays navy, even where the season paints the body. */
+@media (min-width: 1024px) {
+  html.side-menu.side-menu body:has(.lab-site-header) {
+    background: #0f1b3d;
+  }
+}
+
+/* Competitive in winter: the sidebar turns pine green (dark) or Christmas red (light), with the
+   lights, garland and trees on top and the snowy track, snowmen and reindeer below. */
+@media (min-width: 1024px) {
+  html.side-menu.winter.winter body:has(.lab-site-header) {
+    background: #9f1d35;
+  }
+  html.side-menu.dark.winter.winter body:has(.lab-site-header) {
+    background: #0c3b24;
+  }
+  html.side-menu.winter.winter body .lab-site-header {
+    --paper: #9f1d35;
+    --card: #b3293f;
+    --ink: #ffffff;
+    --foreground: #ffffff;
+    background: #9f1d35;
+  }
+  html.side-menu.dark.winter.winter body .lab-site-header {
+    --paper: #0c3b24;
+    --card: #134e31;
+    background: #0c3b24;
+  }
+  html.side-menu.winter .lab-site-header .winter-bar {
+    display: block;
+    left: 0;
+    width: 100%;
+  }
+  html.side-menu.winter .lab-site-header .winter-bar__garland {
+    display: none;
+  }
+  /* The trees stand on the bottom of the sidebar instead of hanging below the old top bar. */
+  html.side-menu.winter .lab-site-header .winter-bar__tree {
+    top: auto;
+    bottom: 5px;
+    padding-top: 0;
+    transform-origin: 50% 100%;
+  }
+  html.side-menu.winter .lab-site-header .winter-bar__tree::before {
+    display: none;
+  }
+  html.side-menu.winter .lab-site-header .winter-bar__tree--wide {
+    display: none;
+  }
+  html.side-menu.winter.winter .lab-site-header > div:first-of-type {
+    padding-top: 40px;
+    padding-bottom: 46px;
+  }
+}
+
+
+
+/* Exam Center: score estimate with section bars, status tabs and numbered test cards. */
+.exam-score-card {
+  display: grid;
+  gap: 1.5rem;
+  margin-bottom: 1.75rem;
+  border-radius: 1.5rem;
+  background: #0f1b3d;
+  color: #eaf0ff;
+  padding: 1.75rem;
+}
+@media (min-width: 768px) {
+  .exam-score-card {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    padding: 2rem 2.25rem;
+  }
+}
+.dark .exam-score-card {
+  border: 1px solid #ffffff1f;
+  background: #16244c;
+}
+.exam-score-kicker {
+  font-size: 0.85rem;
+  color: #c3cbe8;
+}
+.exam-score-number {
+  margin-top: 0.4rem;
+  font-family: var(--font-display, Fraunces, serif);
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1;
+  color: #ffd36b;
+}
+.exam-score-confidence {
+  display: inline-block;
+  margin-top: 0.85rem;
+  border-radius: 999px;
+  background: #ffffff14;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8rem;
+}
+.exam-score-bars {
+  display: grid;
+  gap: 1rem;
+}
+.exam-score-bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+.exam-score-bar {
+  position: relative;
+  margin-top: 0.4rem;
+  height: 0.6rem;
+  border-radius: 999px;
+  background: #ffffff1f;
+}
+.exam-score-bar span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: #e3aa2e;
+}
+.exam-score-note {
+  font-size: 0.8rem;
+  color: #c3cbe8;
+}
+.exam-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+.exam-tabs {
+  display: flex;
+  gap: 1.5rem;
+}
+.exam-tab {
+  margin-bottom: -1px;
+  border-bottom: 3px solid transparent;
+  padding: 0.5rem 0.1rem 0.65rem;
+  font-size: 0.95rem;
+  color: var(--muted-foreground);
+}
+.exam-tab[aria-pressed="true"] {
+  border-bottom-color: #e3aa2e;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.exam-chip {
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--card);
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+}
+.exam-chip[aria-pressed="true"] {
+  border-color: #e3aa2e;
+  background: #e3aa2e24;
+  font-weight: 600;
+}
+.exam-select {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+.exam-select select {
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--card);
+  padding: 0.35rem 0.6rem;
+  color: var(--foreground);
+}
+.exam-test-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  background: var(--card);
+  padding: 1.1rem 1.2rem 1.2rem;
+  transition: border-color 0.15s;
+}
+.exam-test-card:hover {
+  border-color: #e3aa2e;
+}
+.exam-test-number {
+  display: grid;
+  place-items: center;
+  min-width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 0.75rem;
+  background: #e3aa2e;
+  padding: 0 0.5rem;
+  font-family: var(--font-display, Fraunces, serif);
+  font-weight: 700;
+  color: #0f1b3d;
+}
+.exam-done {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+.exam-test-status {
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+.exam-test-status::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.5;
+}
+.exam-test-status.is-done {
+  color: var(--moss);
+}
+.exam-start {
+  margin-top: auto;
+  padding-top: 1rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.exam-start:hover {
+  color: #b8801a;
+}
+.dark .exam-start:hover {
+  color: #ffd36b;
+}
+
+.exam-score-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.5rem;
+  border-left: 4px solid #e3aa2e;
+  border-radius: 0.9rem;
+  background: var(--card);
+  padding: 0.9rem 1.2rem;
+  font-size: 0.9rem;
+}
+.exam-score-empty-link {
+  font-weight: 600;
+  color: #8a6410;
+}
+.dark .exam-score-empty-link {
+  color: #ffd36b;
+}
+
+.exam-fold summary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  cursor: pointer;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-left: 4px solid #e3aa2e;
+  border-radius: 1rem;
+  background: var(--card);
+  padding: 1rem 1.25rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.exam-fold summary::-webkit-details-marker {
+  display: none;
+}
+.exam-fold summary:hover {
+  border-color: #e3aa2e;
+  box-shadow: 0 6px 18px #0f1b3d14;
+}
+.exam-fold-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  background: #e3aa2e;
+  color: #0f1b3d;
+}
+.exam-fold-text {
+  display: grid;
+  flex: 1;
+  gap: 0.2rem;
+}
+.exam-fold-text strong {
+  font-family: var(--font-display, Fraunces, serif);
+  font-size: 1.15rem;
+}
+.exam-fold-text small {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+.exam-fold-open {
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: #0f1b3d;
+  padding: 0.45rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #ffd36b;
+}
+.dark .exam-fold-open {
+  background: #ffd36b;
+  color: #0f1b3d;
+}
+.exam-fold[open] .exam-fold-open::before {
+  content: "Hide";
+}
+.exam-fold[open] .exam-fold-open {
+  font-size: 0;
+}
+.exam-fold[open] .exam-fold-open::before {
+  font-size: 0.85rem;
+}
+
+
+/* One gold line, like the top bar line: down the sidebar edge, curving into the top of the page. */
+@media (min-width: 1024px) {
+  html.side-menu.side-menu:not(.winter) body .min-h-screen {
+    border-top: 3px solid #e3aa2e;
+    border-left: 3px solid #e3aa2e;
+  }
+}
+
+/* Competitive draws its background on a wrapper around the page; round that wrapper too, so the
+   page curves away from the sidebar like every other page. */
+@media (min-width: 1024px) {
+  html.side-menu .arcade-world:has(> .min-h-screen > .lab-site-header) {
+    min-height: calc(100dvh - 16px);
+    border-radius: 22px;
+    overflow: clip;
+  }
 }

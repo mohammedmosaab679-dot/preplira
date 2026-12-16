@@ -246,35 +246,37 @@ describe("Connected study workspace", () => {
     ]);
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(screen.getByText("Full-length Practice Test 13")).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Math · 300" }));
+    fireEvent.change(screen.getByLabelText("Test type"), { target: { value: "math" } });
     expect(screen.getByRole("status")).toHaveTextContent("300 tests");
     expect(screen.getAllByRole("checkbox")[0]).not.toBeChecked();
     fireEvent.change(screen.getByLabelText("Test order"), { target: { value: "reverse" } });
     expect(screen.getAllByRole("heading", { level: 3 })[0]).toHaveTextContent(
       "Math Practice Test 300",
     );
-    fireEvent.click(screen.getByRole("button", { name: "Adaptive · Pro · 200" }));
+    fireEvent.change(screen.getByLabelText("Test type"), { target: { value: "adaptive" } });
     expect(screen.getAllByRole("link", { name: /Start adaptive/ })).toHaveLength(12);
     expect(screen.getByRole("status")).toHaveTextContent("200 tests");
     for (const [label, mode] of [
       ["English", "rw"],
       ["Math", "math"],
     ] as const) {
-      fireEvent.click(screen.getByRole("button", { name: "Adaptive " + label + " · Pro · 100" }));
+      fireEvent.change(screen.getByLabelText("Test type"), {
+        target: { value: "adaptive-" + mode },
+      });
       expect(screen.getByRole("status")).toHaveTextContent("100 tests");
       expect(screen.getAllByRole("link", { name: /Start adaptive/ })[0]).toHaveAttribute(
         "href",
         expect.stringContaining("mode=" + mode),
       );
     }
-    fireEvent.click(screen.getByRole("button", { name: "New Questions · 200" }));
+    fireEvent.change(screen.getByLabelText("Test type"), { target: { value: "fresh" } });
     expect(screen.getByRole("status")).toHaveTextContent("200 tests");
     expect(screen.getAllByRole("heading", { level: 3 })[0]).toHaveTextContent("New Questions Exam");
     expect(screen.getAllByRole("link", { name: /Start free test/ })[0]).toHaveAttribute(
       "href",
       expect.stringContaining("/mock-exam"),
     );
-    fireEvent.click(screen.getByRole("button", { name: "Full-length · " + FREE_FULL_TESTS }));
+    fireEvent.change(screen.getByLabelText("Test type"), { target: { value: "full" } });
     fireEvent.change(screen.getByLabelText("Test order"), { target: { value: "reverse" } });
     expect(screen.getAllByRole("heading", { level: 3 })[0]).toHaveTextContent(
       "Full-length Practice Test " + FREE_FULL_TESTS,

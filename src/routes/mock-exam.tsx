@@ -1,6 +1,6 @@
 import { ExamFigureView } from "@/components/ExamFigureView";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ExamWorkspace, ExamBreak, examTime as time } from "@/components/ExamWorkspace";
 import { GeometryDiagram } from "@/components/GeometryDiagram";
 import { formatMathNotation } from "@/components/MathNotation";
@@ -12,6 +12,7 @@ import { ExamCreditReceipt } from "@/components/ExamCreditReceipt";
 import { CreditRules } from "@/components/CreditRules";
 import { PageShell } from "@/components/PageShell";
 import { ExamLibrary } from "@/components/ExamLibrary";
+import { ExamScoreHeader } from "@/components/ExamScoreHeader";
 import { QuickStartExam, WeeklyBenchmark } from "@/components/ExamDiscovery";
 import { TestDayRehearsal } from "@/components/TestDayRehearsal";
 import {
@@ -37,7 +38,7 @@ import {
   type ExamMode,
 } from "@/lib/exam-engine";
 import { progressStorageKey, recordAttempt } from "@/lib/study-history";
-import { ArrowRight, Check, History, Play } from "lucide-react";
+import { ArrowRight, Check, History, Play, SlidersHorizontal, Wrench } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useStudyHistory } from "@/hooks/use-study-history";
 import { SatScoreEstimate } from "@/components/SatScoreEstimate";
@@ -367,13 +368,17 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
     return (
       <PageShell
         kicker={
-          isForecast ? "Free forecast exam" : selectedDated ? "Past-paper practice" : "Exam Center"
+          isForecast
+            ? "Free forecast exam"
+            : selectedDated
+              ? "Past-paper practice"
+              : "Practice tests"
         }
-        title={selectedDated ? datedFormTitle(selectedDated) : "A clear head. A complete test."}
+        title={selectedDated ? datedFormTitle(selectedDated) : "Exams"}
         intro={
           selectedDated
             ? datedFormNotice(selectedDated)
-            : "Practice under real test conditions. Your answers save as you go."
+            : "Full practice tests, timed like the real SAT. Your answers save as you go."
         }
       >
         {selectedDated && (
@@ -429,16 +434,23 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
               )}
             </div>
           )}
-        {!selectedDated && <ExamCenterShortcuts />}
+        {!selectedDated && <ExamScoreHeader />}
+        {!selectedDated && <ExamLibrary />}
         {!selectedDated && (
           <div id="quick-start" className="scroll-mt-28">
             <QuickStartExam key={userId ?? "guest"} userId={userId} onStart={startSession} />
           </div>
         )}
-        {!selectedDated && <ModuleTwoSimulator onStart={startSession} />}
-        {!selectedDated && <PdfExamStudio onStart={startSession} />}
+        {!selectedDated && (
+          <ExamToolsFold>
+            <ExamCenterShortcuts />
+            <ModuleTwoSimulator onStart={startSession} />
+            <PdfExamStudio onStart={startSession} />
+            <TestDayRehearsal />
+          </ExamToolsFold>
+        )}
         <details
-          className="mb-6"
+          className="exam-fold mb-6"
           open={Boolean(
             selectedDated ||
             search.benchmark ||
@@ -447,8 +459,18 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
             (search.paper ?? 1) > 1,
           )}
         >
-          <summary className="cursor-pointer rounded-2xl border border-line px-5 py-4 text-sm font-semibold">
-            More options: choose a specific test, Pro adaptive tests, weekly benchmark
+          <summary>
+            <span className="exam-fold-icon" aria-hidden="true">
+              <SlidersHorizontal size={18} />
+            </span>
+            <span className="exam-fold-text">
+              <strong>More test options</strong>
+              <small>
+                Pick an exact test number, take a Pro adaptive test that changes with your answers,
+                or join this week’s benchmark to compare with others.
+              </small>
+            </span>
+            <span className="exam-fold-open">Show</span>
           </summary>
           <div className="mt-5">
             <WeeklyBenchmark requestedWeek={search.benchmark} onStart={startSession} />
@@ -675,8 +697,8 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
             <CreditRules />
           </div>
         </details>
-        <ExamLibrary />
-        <TestDayRehearsal />
+        {selectedDated && <ExamLibrary />}
+        {selectedDated && <TestDayRehearsal />}
         <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
           <span className="text-sm text-muted-foreground">
             Need a smaller Reading & Writing check?
@@ -1092,5 +1114,40 @@ function ExamAccess({
     <ProFeatureGate title="Adaptive practice is included in Pro.">{children}</ProFeatureGate>
   ) : (
     <>{children}</>
+  );
+}
+
+const FOLDED_TOOLS = ["#module-two", "#pdf-exam", "#exam-tools"];
+
+/** Module 2 drills, PDF import and the rest, folded under the test list; opens for links that point inside. */
+function ExamToolsFold({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const open = () => {
+      if (!FOLDED_TOOLS.includes(window.location.hash) || !ref.current) return;
+      ref.current.open = true;
+      document.querySelector(window.location.hash)?.scrollIntoView();
+    };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, []);
+  return (
+    <details ref={ref} id="exam-tools" className="exam-fold mb-4 scroll-mt-28">
+      <summary>
+        <span className="exam-fold-icon" aria-hidden="true">
+          <Wrench size={18} />
+        </span>
+        <span className="exam-fold-text">
+          <strong>More exam tools</strong>
+          <small>
+            Practise just the hard Module 2, turn a PDF test into a timed exam, or rehearse test day
+            from check-in to the break.
+          </small>
+        </span>
+        <span className="exam-fold-open">Show</span>
+      </summary>
+      <div className="mt-5">{children}</div>
+    </details>
   );
 }

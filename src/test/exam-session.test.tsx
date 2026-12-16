@@ -61,7 +61,7 @@ describe("Exam sitting lifecycle", () => {
       click("Start full SAT mock");
     });
     expect(screen.getByTestId("exam-workspace")).toBeVisible();
-    expect(screen.queryByText("A clear head. A complete test.")).toBeNull();
+    expect(screen.queryByText(/Full practice tests, timed like the real SAT/)).toBeNull();
     click(/^Answer A:/);
     click("Guessed");
     expect(saved().confidence?.[saved().modules[0]![0]!.id]).toBe("guessed");

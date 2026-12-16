@@ -2,16 +2,14 @@ import { useAuth } from "@/hooks/use-auth";
 import { progressStorageKey } from "@/lib/study-history";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { FileText, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { readLabValue, writeLabValue } from "@/lib/training";
 import {
   ADAPTIVE_TESTS,
   ADAPTIVE_SECTION_TESTS,
-  ADAPTIVE_TEST_TOTAL,
   FREE_ENGLISH_TESTS,
   FREE_FULL_TESTS,
   FREE_MATH_TESTS,
-  FREE_TEST_TOTAL,
 } from "@/lib/exam-engine";
 
 export const EXAM_COLLECTIONS = [
@@ -133,49 +131,72 @@ function ExamLibraryForAccount({ userId, ready }: { userId: string | undefined; 
   return (
     <section
       id="exam-library"
-      className="mt-10 scroll-mt-28 border-t border-line pt-9"
+      className="exam-library mt-6 scroll-mt-28"
       aria-labelledby="exam-library-title"
     >
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h2 id="exam-library-title" className="mt-2 font-display text-3xl">
-            {FREE_TEST_TOTAL.toLocaleString("en-US")} free tests. {ADAPTIVE_TEST_TOTAL} adaptive
-            options.
-          </h2>
+      <h2 id="exam-library-title" className="sr-only">
+        Practice tests
+      </h2>
+      <div className="exam-filter-row">
+        <div className="exam-tabs" aria-label="Test status">
+          {(
+            [
+              ["all", "All"],
+              ["remaining", "Not taken"],
+              ["completed", "Completed"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={status === value}
+              className="exam-tab"
+              onClick={() => {
+                setStatus(value);
+                setPage(1);
+              }}
+            >
+              {label}
+            </button>
+          ))}
         </div>
-        <span className="rounded-full bg-moss/10 px-3 py-2 text-xs text-moss">
-          Free practice + Pro adaptive
-        </span>
+        <div className="flex flex-wrap gap-3">
+          <label className="exam-select">
+            <span>Type</span>
+            <select
+              aria-label="Test type"
+              value={collection}
+              onChange={(e) => {
+                setCollection(e.target.value);
+                setPage(1);
+                setQuery("");
+              }}
+            >
+              {EXAM_COLLECTIONS.map((c) => (
+                <option key={c.key} value={c.key}>
+                  {c.title} ({c.count})
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="exam-select">
+            <span>Sort by</span>
+            <select
+              aria-label="Test order"
+              value={order}
+              onChange={(e) => {
+                setOrder(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="number">Test number · Ascending</option>
+              <option value="reverse">Test number · Descending</option>
+              <option value="unfinished">Unfinished first</option>
+            </select>
+          </label>
+        </div>
       </div>
-      <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">
-        Each free test has a fixed hard Module 2. Tests use Preplira’s original question bank, and
-        questions may repeat across tests. Choose from 625 full-length, 175 English, and 300 Math
-        non-adaptive tests, plus {ADAPTIVE_TEST_TOTAL} Pro adaptive starting papers. The 200 New
-        Questions exams use questions found in no other test, with long Reading passages and
-        multi-step Math in Module 2. Adaptive second modules respond to your answers. These are
-        unofficial practice combinations, with answer explanations after completion.
-      </p>
-      <p className="mt-3 text-xs text-muted-foreground">
-        {completed.length}/{PRACTICE_TESTS.length} marked complete on this device. Adaptive modules
-        are available with Pro.
-      </p>
-      <div className="mt-5 flex flex-wrap gap-2" aria-label="Exam collections">
-        {EXAM_COLLECTIONS.map((c) => (
-          <button
-            key={c.key}
-            aria-pressed={collection === c.key}
-            className={collection === c.key ? "lab-button" : "lab-button-secondary"}
-            onClick={() => {
-              setCollection(c.key);
-              setPage(1);
-              setQuery("");
-            }}
-          >
-            {c.title} · {c.count}
-          </button>
-        ))}
-      </div>
-      <div className="my-5 flex flex-wrap gap-3">
+      <div className="my-4 flex flex-wrap gap-3">
         <label className="relative min-w-40 flex-1">
           <span className="sr-only">Search practice tests</span>
           <Search className="absolute left-3 top-3" size={16} />
@@ -189,45 +210,15 @@ function ExamLibraryForAccount({ userId, ready }: { userId: string | undefined; 
             }}
           />
         </label>
-        <label className="text-xs">
-          Test order
-          <select
-            aria-label="Test order"
-            className="lab-input"
-            value={order}
-            onChange={(e) => {
-              setOrder(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="number">Test number · Ascending</option>
-            <option value="reverse">Test number · Descending</option>
-            <option value="unfinished">Unfinished first</option>
-          </select>
-        </label>
-        <label className="text-xs">
-          Completion
-          <select
-            aria-label="Test completion"
-            className="lab-input"
-            value={status}
-            onChange={(e) => {
-              setStatus(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="all">All tests</option>
-            <option value="remaining">Not completed</option>
-            <option value="completed">Completed</option>
-          </select>
-        </label>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {tests.slice((current - 1) * 12, current * 12).map((p) => (
-          <article key={p.id} className="lab-card p-5">
-            <div className="flex justify-between gap-3">
-              <FileText className="text-tomato" size={22} />
-              <label className="flex items-center gap-2 text-xs">
+          <article key={p.id} className="exam-test-card">
+            <div className="flex items-center justify-between gap-3">
+              <span className="exam-test-number" aria-hidden="true">
+                {p.number}
+              </span>
+              <label className="exam-done">
                 <input
                   type="checkbox"
                   disabled={!ready}
@@ -243,24 +234,26 @@ function ExamLibraryForAccount({ userId, ready }: { userId: string | undefined; 
                 Complete
               </label>
             </div>
-            <h3 className="mt-4 font-display text-2xl">{p.title}</h3>
-            <p className="mt-2 text-xs text-muted-foreground">
-              {p.questions} questions ·{" "}
-              {p.mode === "rw"
-                ? "64 minutes"
-                : p.mode === "math"
-                  ? "70 minutes"
-                  : "134 minutes + 10-minute break"}
+            <h3 className="mt-3 font-display text-lg font-semibold leading-snug">{p.title}</h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {p.style === "adaptive"
+                ? "Adaptive"
+                : p.style === "fresh"
+                  ? "New questions"
+                  : "Standard"}{" "}
+              · {p.questions} questions ·{" "}
+              {p.mode === "rw" ? "64 min" : p.mode === "math" ? "70 min" : "2 h 14 min"}
             </p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Link
-                className="lab-button"
-                to="/mock-exam"
-                search={{ style: p.style, paper: p.number, mode: p.mode }}
-              >
-                {p.style === "adaptive" ? "Start adaptive · Pro" : "Start free test"} →
-              </Link>
-            </div>
+            <p className={`exam-test-status${completed.includes(p.id) ? " is-done" : ""}`}>
+              {completed.includes(p.id) ? "Completed" : "Not taken yet"}
+            </p>
+            <Link
+              className="exam-start"
+              to="/mock-exam"
+              search={{ style: p.style, paper: p.number, mode: p.mode }}
+            >
+              {p.style === "adaptive" ? "Start adaptive · Pro" : "Start free test"} →
+            </Link>
           </article>
         ))}
       </div>

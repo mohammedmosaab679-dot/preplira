@@ -28,7 +28,11 @@ async function renderAt(path: string) {
   await router.load();
   return { ...render(<RouterProvider router={router} />), router };
 }
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  // A returning visitor: the first-visit tour is not part of these screens.
+  localStorage.setItem("preplira:welcome-seen", "1");
+});
 
 afterEach(() => {
   cleanup();

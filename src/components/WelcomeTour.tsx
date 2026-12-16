@@ -23,6 +23,7 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { markWelcomeSeen } from "@/lib/welcome-tour";
 
 const tracks = [
   { id: "english", title: "Reading & Writing", to: "/english", icon: BookOpen },
@@ -354,7 +355,15 @@ function SceneTitle({ text }: { text: string }) {
   );
 }
 
-export function WelcomeTour({ teacher, onDone }: { teacher: boolean; onDone: () => void }) {
+export function WelcomeTour({
+  teacher,
+  guest = false,
+  onDone,
+}: {
+  teacher: boolean;
+  guest?: boolean;
+  onDone: () => void;
+}) {
   const scenes = useMemo(() => scenesFor(teacher), [teacher]);
   const reducedMotion = useRef(
     typeof window.matchMedia === "function" &&
@@ -387,15 +396,18 @@ export function WelcomeTour({ teacher, onDone }: { teacher: boolean; onDone: () 
     setError("");
   }
 
-  async function finish(focus?: Track, skipAll = false) {
+  async function finish(focus?: Track) {
     if (busy) return;
+    markWelcomeSeen();
+    // A visitor without an account has nowhere to save the choice.
+    if (guest) return onDone();
     setBusy(true);
     setError("");
     try {
       const { error: saveError } = await supabase.auth.updateUser({
         data: {
           preplira_welcome_done: true,
-          preplira_section_tours: !skipAll,
+          preplira_section_tours: true,
           ...(focus && { preplira_study_focus: focus }),
         },
       });
@@ -540,14 +552,6 @@ export function WelcomeTour({ teacher, onDone }: { teacher: boolean; onDone: () 
               onClick={() => void finish()}
             >
               Skip tour
-            </button>
-            <button
-              type="button"
-              className="cinema-skip"
-              disabled={busy}
-              onClick={() => void finish(undefined, true)}
-            >
-              Skip all tours
             </button>
           </div>
           <span className="cinema-count" aria-hidden="true">

@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/LabNavigation";
 import { PolicyLinks } from "@/components/PolicyLinks";
 import { HomeStudyCard } from "@/components/HomeStudyCard";
-import { FindYourWay } from "@/components/FindYourWay";
 import { useAuth } from "@/hooks/use-auth";
 import { BrandMark } from "@/components/BrandMark";
 
@@ -68,7 +67,6 @@ function Index() {
             <HomeStudyCard />
           </div>
         </section>
-        <FindYourWay />
       </main>
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-6 py-10 lg:flex-row">

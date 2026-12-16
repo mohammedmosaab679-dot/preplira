@@ -1,6 +1,21 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import {
+  BarChart3,
+  CalendarDays,
+  Sparkles,
+  Trophy,
+  RotateCcw,
+  ChevronDown,
+  GraduationCap,
+  House,
+  Languages,
+  Library,
+  Menu,
+  Target,
+  Timer,
+  X,
+} from "lucide-react";
 import {
   HOME_LINK,
   PRACTICE_MENU_ITEMS,
@@ -11,7 +26,6 @@ import {
   type MenuItem,
 } from "@/lib/navigation";
 import { useAuth } from "@/hooks/use-auth";
-import { FirstVisitNote } from "@/components/FindYourWay";
 import { useAccountRole } from "@/hooks/use-account-role";
 import { LabSearch } from "@/components/LabSearch";
 import { AccountMenu } from "@/components/AccountMenu";
@@ -25,6 +39,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ThemeToggle } from "./ThemeToggle";
+import { SidebarToggle } from "./SidebarToggle";
+import { LayoutChooser } from "./LayoutChooser";
+import { useMenuLayout } from "@/lib/menu-layout";
 import { SiteNotifications } from "./SiteNotifications";
 import { WinterBarDecor } from "./WinterBarDecor";
 import { BrandMark } from "./BrandMark";
@@ -32,6 +49,26 @@ import { BrandMark } from "./BrandMark";
 const assistantDestinations = [
   { to: "/math", label: "Math" },
   { to: "/english", label: "English" },
+] as const;
+
+/** The sidebar layout's pages, grouped. It also replaces the dashboard's second panel. */
+const SIDE_GROUPS = [
+  {
+    title: "",
+    links: [
+      { to: "/home", label: "Home", icon: House },
+      { to: "/dashboard", label: "Dashboard", icon: BarChart3 },
+      { to: "/practice", label: "Practice", icon: Target },
+      { to: "/mock-exam", label: "Exams", icon: Timer },
+      { to: "/question-bank", label: "Question bank", icon: Library },
+      { to: "/dashboard", view: "plan", label: "Study plan", icon: CalendarDays },
+      { to: "/dashboard", view: "revision", label: "Review mistakes", icon: RotateCcw },
+      { to: "/learn", label: "Lessons", icon: GraduationCap },
+      { to: "/vocab", label: "Vocab", icon: Languages },
+      { to: "/ai-chat", label: "AI tutor", icon: Sparkles },
+      { to: "/competitive", label: "Competitive", icon: Trophy },
+    ],
+  },
 ] as const;
 
 /** The menu item for the current page: hash links never count as the current page. */
@@ -186,6 +223,7 @@ export function SiteHeader() {
       </Link>
     </DropdownMenuItem>
   );
+  const side = useMenuLayout().layout === "side";
   return (
     <header className="lab-site-header">
       <a href="#main-content" className="lab-skip-link">
@@ -202,36 +240,73 @@ export function SiteHeader() {
           </Link>
         </div>
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
-          <Link
-            to="/home"
-            aria-current={pathname === "/home" || pathname === "/" ? "page" : undefined}
-            className={`lab-primary-link${pathname === "/home" || pathname === "/" ? " is-active" : ""}`}
-          >
-            Home
-          </Link>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className={`lab-primary-link inline-flex items-center gap-2${current === "practice" ? " is-active" : ""}`}
+          {side ? (
+            <>
+              {SIDE_GROUPS.map((group) => (
+                <Fragment key={group.title}>
+                  {group.title && <p className="prep-side-label">{group.title}</p>}
+                  {group.links.map((item) => {
+                    const view = "view" in item ? item.view : undefined;
+                    const active =
+                      item.to === "/dashboard"
+                        ? pathname === "/dashboard" &&
+                          (view ? search.view === view : !search.view || search.view === "overview")
+                        : item.to === "/home"
+                          ? pathname === "/home" || pathname === "/"
+                          : isCurrent({ ...item, description: "" }, pathname, search);
+                    return (
+                      <Link
+                        key={item.label}
+                        to={item.to}
+                        search={view ? { view } : {}}
+                        aria-current={active ? "page" : undefined}
+                        className={`lab-primary-link${active ? " is-active" : ""}`}
+                      >
+                        <item.icon size={17} aria-hidden="true" />
+                        {item.label}
+                      </Link>
+                    );
+                  })}
+                </Fragment>
+              ))}
+            </>
+          ) : (
+            <>
+              <Link
+                to="/home"
+                aria-current={pathname === "/home" || pathname === "/" ? "page" : undefined}
+                className={`lab-primary-link${pathname === "/home" || pathname === "/" ? " is-active" : ""}`}
               >
-                Practice <ChevronDown size={14} aria-hidden="true" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-56 border-line bg-paper p-1.5 text-ink">
-              {PRACTICE_MENU_ITEMS.map(menuLink)}
-            </DropdownMenuContent>
-          </DropdownMenu>
-          {TOP_LINKS.map((item) => (
-            <Link
-              key={item.label}
-              to={item.to}
-              aria-current={current === topNavItem(item.to) ? "page" : undefined}
-              className={`lab-primary-link${current === topNavItem(item.to) ? " is-active" : ""}`}
-            >
-              {item.label}
-            </Link>
-          ))}
+                Home
+              </Link>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className={`lab-primary-link inline-flex items-center gap-2${current === "practice" ? " is-active" : ""}`}
+                  >
+                    Practice <ChevronDown size={14} aria-hidden="true" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="start"
+                  className="w-56 border-line bg-paper p-1.5 text-ink"
+                >
+                  {PRACTICE_MENU_ITEMS.map(menuLink)}
+                </DropdownMenuContent>
+              </DropdownMenu>
+              {TOP_LINKS.map((item) => (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  aria-current={current === topNavItem(item.to) ? "page" : undefined}
+                  className={`lab-primary-link${current === topNavItem(item.to) ? " is-active" : ""}`}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </>
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
@@ -242,6 +317,15 @@ export function SiteHeader() {
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-60 border-line bg-paper p-1.5 text-ink">
+              {side && (
+                <>
+                  <DropdownMenuItem asChild>
+                    <Link to="/dashboard" search={{ view: "progress" }} className="px-3 py-2">
+                      Progress backup
+                    </Link>
+                  </DropdownMenuItem>
+                </>
+              )}
               {moreMenuItems(teacher).map(menuLink)}
               {showQuestionAssistant && (
                 <DropdownMenuSub>
@@ -268,8 +352,19 @@ export function SiteHeader() {
             </DropdownMenuContent>
           </DropdownMenu>
         </nav>
+        {side && (
+          <Link to="/pro" className="prep-upgrade">
+            <span className="prep-upgrade-mark" aria-hidden="true">
+              <BrandMark className="size-7" />
+            </span>
+            <span>
+              <strong>Go Pro</strong>
+            </span>
+          </Link>
+        )}
         <div className="lab-header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
           {/* On narrow phones these two move into the menu, so the bar keeps account and menu visible. */}
+          <SidebarToggle />
           <span className="lab-header-secondary">
             <ThemeToggle />
             <LabSearch />
@@ -288,7 +383,7 @@ export function SiteHeader() {
         </div>
         <WinterBarDecor />
       </div>
-      <FirstVisitNote />
+      <LayoutChooser />
       {mobile && (
         <div
           id="lab-mobile-menu"

@@ -1,4 +1,7 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useState, type CSSProperties } from "react";
+
+/** Runs before paint in the browser, so a Competitive page never flashes its everyday colours. */
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
 import { winterActive, winterThemed } from "@/lib/winter-update";
 
 const FLAKES = Array.from({ length: 26 }, (_, i) => ({
@@ -35,18 +38,18 @@ export function WinterSnow({ competitive }: { competitive: boolean }) {
     const id = window.setInterval(() => setNow(Date.now()), 60_000);
     return () => window.clearInterval(id);
   }, []);
-  const season = now !== null && winterActive(now);
+  const season = winterActive(now ?? (typeof window === "undefined" ? 0 : Date.now()));
   const on = season && winterThemed(competitive);
-  useEffect(() => {
+  useBeforePaint(() => {
     document.documentElement.classList.toggle("winter", on);
     return () => document.documentElement.classList.remove("winter");
   }, [on]);
   // The Competitive menus wear winter colours on every page; the rest of Prep keeps its look.
-  useEffect(() => {
+  useBeforePaint(() => {
     document.documentElement.classList.toggle("winter-season", season);
     return () => document.documentElement.classList.remove("winter-season");
   }, [season]);
-  if (!on) return null;
+  if (!on || now === null) return null;
   return (
     <div className="winter-snow" aria-hidden="true">
       {FLAKES.map((flake, i) => (

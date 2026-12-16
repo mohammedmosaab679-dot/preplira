@@ -15,7 +15,7 @@ import { useEffect, type ReactNode } from "react";
 import { BackgroundRain } from "@/components/WelcomeTour";
 import { recordPageView } from "@/lib/page-views";
 import { WinterSnow } from "@/components/WinterSnow";
-import { FirstVisitTours } from "@/components/FirstVisitTours";
+import { EntryTour } from "@/components/EntryTour";
 import { competitiveDestination } from "@/lib/navigation";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -142,7 +142,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <script
           nonce={nonce}
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem('sel:theme');var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';}catch(e){}`,
+            __html: `try{var t=localStorage.getItem('sel:theme');var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';document.documentElement.classList.toggle('side-menu',localStorage.getItem('preplira:menu')==='side');}catch(e){}`,
           }}
         />
         <HeadContent />
@@ -210,7 +210,7 @@ function RootComponent() {
       />
       <WinterSnow competitive={Boolean(competitiveDestination(pathname))} />
       <Outlet />
-      <FirstVisitTours />
+      <EntryTour />
       <ComplimentaryTrialNotice />
     </QueryClientProvider>
   );
