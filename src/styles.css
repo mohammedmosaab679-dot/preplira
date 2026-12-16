@@ -6270,3 +6270,51 @@ html.winter:not(.dark) .arena-hero em {
     animation: none;
   }
 }
+
+/* Before a test starts: Test day mode on or off. */
+.test-day-choice {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  background: #0b102099;
+  padding: 1rem;
+}
+.test-day-choice-card {
+  width: min(40rem, 100%);
+  border-radius: 1.5rem;
+  background: var(--card);
+  color: var(--foreground);
+  padding: 1.75rem;
+  box-shadow: 0 30px 80px #00000055;
+}
+.test-day-option {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 1.1rem;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+}
+.test-day-option:hover,
+.test-day-option:focus-visible {
+  border-color: #e3aa2e;
+  background: #e3aa2e14;
+}
+.test-day-option svg {
+  color: #b8801a;
+}
+.dark .test-day-option svg {
+  color: #ffd36b;
+}
+.test-day-option strong {
+  font-size: 1.05rem;
+}
+.test-day-option span {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}

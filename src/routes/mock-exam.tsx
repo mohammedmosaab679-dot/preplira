@@ -15,6 +15,7 @@ import { ExamLibrary } from "@/components/ExamLibrary";
 import { ExamScoreHeader } from "@/components/ExamScoreHeader";
 import { QuickStartExam, WeeklyBenchmark } from "@/components/ExamDiscovery";
 import { TestDayRehearsal } from "@/components/TestDayRehearsal";
+import { TestDayChoice } from "@/components/TestDayChoice";
 import {
   advanceExam,
   prepareRealisticExam,
@@ -239,6 +240,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
 
   // A test card asks to start its test at once; wait until the chosen test and Pro status are known.
   const autoStarted = useRef(false);
+  const [choosing, setChoosing] = useState(false);
   useEffect(() => {
     if (!search.start || exam || autoStarted.current || checkingPro) return;
     if (
@@ -248,7 +250,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
     )
       return;
     autoStarted.current = true;
-    void start();
+    setChoosing(true);
     // Drop the start flag from the address, so a reload resumes this sitting instead of starting another.
     const url = new URL(window.location.href);
     url.searchParams.delete("start");
@@ -415,6 +417,28 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
             : "Full practice tests, timed like the real SAT. Your answers save as you go."
         }
       >
+        {choosing && (
+          <TestDayChoice
+            title={
+              (style === "fresh"
+                ? "New Questions Exam "
+                : (style === "adaptive" ? "Adaptive " : "") +
+                  (mode === "rw" ? "English" : mode === "math" ? "Math" : "Full-length") +
+                  " Practice Test ") + paper
+            }
+            onCancel={() => setChoosing(false)}
+            onChoose={(testDay) => {
+              try {
+                window.localStorage.setItem("preplira-test-day-mode", testDay ? "1" : "0");
+              } catch {
+                /* The exam still starts; Test day can be turned on inside it. */
+              }
+              if (testDay) void document.documentElement.requestFullscreen?.().catch(() => {});
+              setChoosing(false);
+              void start();
+            }}
+          />
+        )}
         {selectedDated && (
           <section id="dated-practice" className="lab-card mb-6 scroll-mt-28 p-6">
             <p className="text-base">{selectedDated.focus}</p>
