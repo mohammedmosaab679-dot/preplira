@@ -6263,3 +6263,10 @@ html.winter:not(.dark) .arena-hero em {
     overflow: clip;
   }
 }
+
+/* The Competitive entrance animation would carry the fixed sidebar with it for a frame. */
+@media (min-width: 1024px) {
+  html.side-menu .arcade-world {
+    animation: none;
+  }
+}
