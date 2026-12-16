@@ -11,7 +11,7 @@ description: How SEO is wired in the Preplira codebase (src/lib/seo.ts pageMeta/
   trailing slash), `pageMeta(title, description)` (title, description, og:title,
   og:description), `NO_INDEX` (`noindex, follow`).
 - `src/routes/__root.tsx`: site-wide meta, `<link rel="canonical">` and `og:url` from the current
-  path, default `og-image.jpg`.
+  path, default `preplira-share.png`.
 - Each route: `head: () => ({ meta: pageMeta("…", "…") })`.
 - `src/lib/sitemap.ts`: `SITEMAP_PATHS` (public pages, every `LESSONS` slug, every
   `PRACTICE_GROUPS` slug). `public/sitemap.xml` must equal `sitemapXml()`; `seo.test.ts` checks.
