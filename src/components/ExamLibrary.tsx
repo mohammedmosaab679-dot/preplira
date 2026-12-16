@@ -250,7 +250,7 @@ function ExamLibraryForAccount({ userId, ready }: { userId: string | undefined; 
             <Link
               className="exam-start"
               to="/mock-exam"
-              search={{ style: p.style, paper: p.number, mode: p.mode }}
+              search={{ style: p.style, paper: p.number, mode: p.mode, start: true }}
             >
               {p.style === "adaptive" ? "Start adaptive · Pro" : "Start free test"} →
             </Link>

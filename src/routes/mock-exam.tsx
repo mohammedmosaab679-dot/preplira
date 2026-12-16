@@ -81,7 +81,12 @@ export const Route = createFileRoute("/mock-exam")({
     paper?: number;
     benchmark?: string;
     dated?: DatedFormId;
+    /** Set by a test card: start that test straight away instead of showing its options. */
+    start?: true;
   } => ({
+    ...(search["start"] === true || search["start"] === "true" || search["start"] === 1
+      ? { start: true as const }
+      : {}),
     ...(["full", "rw", "math"].includes(String(search["mode"]))
       ? { mode: search["mode"] as ExamMode }
       : {}),
@@ -224,12 +229,41 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
 
   function startSession(next: ExamState) {
     next = prepareRealisticExam(next);
+    window.scrollTo(0, 0);
     setExam(next);
     setResume(null);
     setIndex(0);
     setScoreSaved(false);
     setNow(Date.now());
   }
+
+  // A test card asks to start its test at once; wait until the chosen test and Pro status are known.
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!search.start || exam || autoStarted.current || checkingPro) return;
+    if (
+      mode !== (search.mode ?? "full") ||
+      style !== search.style ||
+      paper !== freePaper(search.paper)
+    )
+      return;
+    autoStarted.current = true;
+    void start();
+    // Drop the start flag from the address, so a reload resumes this sitting instead of starting another.
+    const url = new URL(window.location.href);
+    url.searchParams.delete("start");
+    window.history.replaceState(window.history.state, "", url);
+  }, [
+    search.start,
+    search.mode,
+    search.style,
+    search.paper,
+    mode,
+    style,
+    paper,
+    checkingPro,
+    exam,
+  ]);
 
   // Without Pro, full-length Adaptive Tests 1–50 are free for signed-in students.
   const freeAdaptive =
