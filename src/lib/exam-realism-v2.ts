@@ -10,6 +10,8 @@ import { V25_MATH } from "./v25-math";
 import { V25_MATH_HOMES } from "./v25-math-homes";
 import { V26_MATH } from "./v26-math";
 import { V26_MATH_HOMES } from "./v26-math-homes";
+import { V27_MATH } from "./v27-math";
+import { V27_MATH_HOMES } from "./v27-math-homes";
 import { V22_MATH_R7 } from "./v22-math-r7";
 import { V10_MATH } from "./v10-math";
 import { V11_MATH } from "./v11-math";
@@ -308,7 +310,7 @@ export function realisticModuleV2(
   seed: number,
   stage: number,
   hard: boolean,
-  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 25 | 26 = 2,
+  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 25 | 26 | 27 = 2,
   /** v14 English: whether the first tests of a group also avoid the end of the group before. */
   carry = true,
   mathPlan?: Difficulty[],
@@ -792,14 +794,30 @@ export function mathCatalogV26() {
   );
   return (catalogV26 = base.map((shapes, d) => [...shapes, ...fresh[d]!]));
 }
+let catalogV27: MathShape[][] | undefined;
+/** v27: the v26 catalog plus the v27 hard structures (v27-math.ts). */
+export function mathCatalogV27() {
+  if (catalogV27) return catalogV27;
+  const base = mathCatalogV26();
+  const fresh = withFamilies(base.map(() => []), V27_MATH).map((shapes) =>
+    shapes.map((shape) => ({
+      ...shape,
+      difficulties: new Set([...shape.difficulties].map((level) => {
+        const sample = shape.make(101, level, false);
+        return sample ? difficultyV22({ ...sample, difficulty: level }).difficulty : level;
+      })),
+    })),
+  );
+  return (catalogV27 = base.map((shapes, d) => [...shapes, ...fresh[d]!]));
+}
 const catalogsR7V22 = new Map<string, MathShape[][]>();
 let roundSixV22: MathShape[][] | undefined;
 const roundSixV25 = new WeakMap<MathShape[][], MathShape[][]>();
 /** v22 round 7: Module 2 sees a round-7 family only at its home place on its own route. A domain
  * with none at home gets one fixed array equal to the round-6 catalog, so rankings stay as they were. */
-function atHomeR7V22(catalog: MathShape[][], hard: boolean, now: number, tier: 22 | 25 | 26 = 22): MathShape[][] {
+function atHomeR7V22(catalog: MathShape[][], hard: boolean, now: number, tier: 22 | 25 | 26 | 27 = 22): MathShape[][] {
   const v25 = tier !== 22;
-  const homes = tier === 26 ? V26_MATH_HOMES : tier === 25 ? V25_MATH_HOMES : V22_R7_HOMES;
+  const homes = tier === 27 ? V27_MATH_HOMES : tier === 26 ? V26_MATH_HOMES : tier === 25 ? V25_MATH_HOMES : V22_R7_HOMES;
   let base = v25 ? roundSixV25.get(catalog) : roundSixV22;
   if (!base) {
     base = catalog.map((shapes) => shapes.filter((s) => !homes.has(s.key)));
@@ -1064,7 +1082,9 @@ function shapeMathModule(
     version >= 22
       ? moduleNumber === 1
         ? mathCatalogM1V22()
-        : version >= 26
+        : version >= 27
+          ? atHomeR7V22(mathCatalogV27(), hard, catalogR7Now, 27)
+          : version >= 26
           ? atHomeR7V22(mathCatalogV26(), hard, catalogR7Now, 26)
           : version >= 25
           ? atHomeR7V22(mathCatalogV25(), hard, catalogR7Now, 25)
@@ -1155,7 +1175,7 @@ function shapeMathModule(
   const featuredV22 = (shape: MathShape) =>
     version >= 22 && moduleNumber === 2 && hard && V22_MATH_FEATURED.has(shape.key);
   // Round 7: present only at home (atHomeR7V22), and ranked right after the round-5 families.
-  const featuredR7V22 = (shape: MathShape) => version >= 22 && (version >= 26 ? V26_MATH_HOMES : version >= 25 ? V25_MATH_HOMES : V22_R7_HOMES).has(shape.key);
+  const featuredR7V22 = (shape: MathShape) => version >= 22 && (version >= 27 ? V27_MATH_HOMES : version >= 26 ? V26_MATH_HOMES : version >= 25 ? V25_MATH_HOMES : V22_R7_HOMES).has(shape.key);
   const recency = (shape: MathShape) => {
     const last = lastUsed(shape);
     return isModel(shape) && last > 0 && now - last >= (version >= 19 ? 12 : V18_MODEL_MATH_GAP)

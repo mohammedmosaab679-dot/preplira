@@ -237,8 +237,8 @@ export function gradeCreditExam(input: {
   let match:
     | { exam: ReturnType<typeof createExam>; questions: ReturnType<typeof examQuestions> }
     | undefined;
-  // Sittings of v22 to v26 all carry realism-v22 ids; v26 and v25 pick different questions, so try them first.
-  const realismChoices = realismVersion === 22 ? [26, 25, 22] : [realismVersion];
+  // Sittings of v22 to v27 all carry realism-v22 ids; v27, v26 and v25 pick different questions, so try them first.
+  const realismChoices = realismVersion === 22 ? [27, 26, 25, 22] : [realismVersion];
   function* allCandidates() {
     for (const choice of realismChoices) yield* candidateExams(choice);
   }

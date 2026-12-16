@@ -37,6 +37,8 @@ import { V25_ENGLISH } from "./v25-english";
 import { V25_ENGLISH_HOMES, V25_ENGLISH_FIRST_MODULE } from "./v25-english-homes";
 import { V26_ENGLISH } from "./v26-english";
 import { V26_ENGLISH_HOMES, V26_ENGLISH_HOMES_SECOND, V26_ENGLISH_FIRST_MODULE } from "./v26-english-homes";
+import { V27_ENGLISH } from "./v27-english";
+import { V27_ENGLISH_HOMES, V27_ENGLISH_HOMES_SECOND, V27_ENGLISH_FIRST_MODULE } from "./v27-english-homes";
 import { V8_DATA } from "./v8-data";
 import { V8_GRAMMAR } from "./v8-grammar";
 import { V8_LANGUAGE } from "./v8-language";
@@ -322,7 +324,7 @@ function template(q: ExamQuestion) {
 }
 type Group = { key: string; items: ExamQuestion[]; words: number; tier: Difficulty };
 const groupCache = new Map<number, Map<RwType, Group[]>>();
-function grouped(base: Map<RwType, ExamQuestion[]>, pool: 8 | 10 | 12 | 14 | 18 | 22 | 25 | 26) {
+function grouped(base: Map<RwType, ExamQuestion[]>, pool: 8 | 10 | 12 | 14 | 18 | 22 | 25 | 26 | 27) {
   const v10 = pool >= 10;
   const v12 = pool >= 12;
   const known = groupCache.get(pool);
@@ -389,6 +391,7 @@ function grouped(base: Map<RwType, ExamQuestion[]>, pool: 8 | 10 | 12 | 14 | 18 
       ...(pool >= 22 ? V22_ENGLISH : []),
       ...(pool >= 25 ? V25_ENGLISH : []),
       ...(pool >= 26 ? V26_ENGLISH : []),
+      ...(pool >= 27 ? V27_ENGLISH.filter((q) => !q.figure) : []),
     ])
       add(q, reviewedReadingType(q));
   if (v12) for (const q of V12_READING) add(q, reviewedReadingType(q));
@@ -397,6 +400,7 @@ function grouped(base: Map<RwType, ExamQuestion[]>, pool: 8 | 10 | 12 | 14 | 18 
     ...(v10 ? [...V8_DATA, ...V10_DATA] : V8_DATA),
     ...(pool >= 14 ? V14_DATA : []),
     ...(pool >= 18 ? V18_EVIDENCE.filter((e) => e.figure) : []),
+    ...(pool >= 27 ? V27_ENGLISH.filter((q) => q.figure) : []),
   ]) {
     const list = result.get("evidence-data") ?? [];
     result.set("evidence-data", list);
@@ -438,7 +442,7 @@ export function readingModuleV8(
   const age = (g: Group) =>
     recent ? g.items.reduce((most, q) => Math.max(most, recent.get(q.id) ?? 0), 0) : 0;
   const v12 = version >= 12;
-  const pool = grouped(base, version >= 26 ? 26 : version >= 25 ? 25 : version >= 22 ? 22 : version >= 18 ? 18 : version >= 14 ? 14 : v12 ? 12 : v10 ? 10 : 8);
+  const pool = grouped(base, version >= 27 ? 27 : version >= 26 ? 26 : version >= 25 ? 25 : version >= 22 ? 22 : version >= 18 ? 18 : version >= 14 ? 14 : v12 ? 12 : v10 ? 10 : 8);
   // v12: a few passages per test are literary prose or poetry.
   let literaryLeft = v12 ? (stage === 0 ? 2 : 1) : 0;
   // The literary pool lasts about fifteen tests; only later tests in a group may reuse it.
@@ -482,8 +486,13 @@ export function readingModuleV8(
         (V22_ENGLISH_HOMES.get(q.id) === place ||
           (version >= 25 && V25_ENGLISH_HOMES.get(q.id) === place) ||
           (version >= 26 &&
-            (V26_ENGLISH_HOMES.get(q.id) === place || V26_ENGLISH_HOMES_SECOND.get(q.id) === place))) &&
-        (V22_ENGLISH_FIRST_MODULE.has(q.id) || V25_ENGLISH_FIRST_MODULE.has(q.id) || V26_ENGLISH_FIRST_MODULE.has(q.id)) === (stage === 0),
+            (V26_ENGLISH_HOMES.get(q.id) === place || V26_ENGLISH_HOMES_SECOND.get(q.id) === place)) ||
+          (version >= 27 &&
+            (V27_ENGLISH_HOMES.get(q.id) === place || V27_ENGLISH_HOMES_SECOND.get(q.id) === place))) &&
+        (V22_ENGLISH_FIRST_MODULE.has(q.id) ||
+          V25_ENGLISH_FIRST_MODULE.has(q.id) ||
+          V26_ENGLISH_FIRST_MODULE.has(q.id) ||
+          V27_ENGLISH_FIRST_MODULE.has(q.id)) === (stage === 0),
     );
   // These first looks never take an item that delivery relabels below what the slot asks for.
   const delivers = (g: Group, wanted: Difficulty) =>

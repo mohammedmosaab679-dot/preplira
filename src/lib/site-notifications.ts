@@ -33,6 +33,13 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
+    id: "news-exams-v27",
+    title: "Harder full exams",
+    body: "Full practice exams now include new Reading and Writing passages, table questions and Math questions written to match the hardest real SAT questions. Scoring and timing are unchanged.",
+    kind: "New",
+    to: "/mock-exam",
+  },
+  {
     id: "news-menu-choice",
     title: "Top bar or sidebar: your choice",
     body: "Preplira now has a sidebar too. Pick the menu you like, and switch any time with the button next to dark mode. The Exams page is simpler, with your score estimate at the top.",
