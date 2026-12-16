@@ -5517,3 +5517,20 @@ html.winter:not(.dark) :is(.winter-bar__snowcap, .winter-bar__track, .winter-bar
 .dark :has(> .lab-wordmark-accent) {
   color: #fff;
 }
+
+/* Navy top bar in both themes, with the light logo. */
+html .lab-site-header {
+  --ink: #eaf0ff;
+  --paper: #0f1b3d;
+  --line: #ffffff24;
+  --tomato: #ffd36b;
+  background: #0f1b3d;
+  color: #eaf0ff;
+  border-bottom: 3px solid #e3aa2e;
+}
+html .lab-site-header img[src="/preplira-logo.png"] {
+  display: none;
+}
+html .lab-site-header img[src="/preplira-logo-dark.png"] {
+  display: block;
+}

@@ -32,6 +32,13 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
+    id: "news-navy-top-bar",
+    title: "New top bar colour",
+    body: "The top bar is now navy with a gold line, in light and dark mode. Everything is in the same place.",
+    kind: "New",
+    to: "/home",
+  },
+  {
     id: "news-test-day-mode",
     title: "Test day mode",
     body: "In any exam, turn on Test day mode to practise like the real thing: the exam needs fullscreen, right-click is off, and leaving the tab is counted. It is optional.",
