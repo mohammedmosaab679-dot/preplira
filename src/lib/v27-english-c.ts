@@ -35,7 +35,7 @@ const rows: V8Row[] = [
   // ---------- A watermark dates the paper, not the letter ----------
   [
     "inference",
-    "a",
+    "s",
     `An undated letter by the merchant Josiah Penrose is written on paper bearing a watermark from a mold that a nearby paper mill used only from 1748 to 1752. An archivist first concluded from this that Penrose wrote the letter no later than 1752. But the letter describes the new stone bridge over the river Lune as already open, and town records show that the bridge first opened to traffic in 1755. Penrose's account books also show that in 1751 he bought a large stock of paper from that mill, enough to last him until his death in 1763, and that he never bought paper from anyone else afterward. Taken together, this evidence indicates that Penrose wrote the letter ___`,
     INFER,
     "between 1755 and 1763, since the watermark shows only when the paper was made, and he used that stock long after.",

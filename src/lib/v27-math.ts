@@ -7,7 +7,7 @@ import type { FamilyRandom, ShapeFamily } from "./sat-style-math-families";
  * the right way, or infer an hourly rate from two readings and express it per day. Proposed
  * label "advanced"; Codex reviews labels. Every distractor is one named mistake. Used only by v27.
  */
-const STANDARD_V27 = new Set<string>([]);
+const STANDARD_V27 = new Set<string>(["percentage-points-count-change"]);
 const G = (
   id: string,
   domain: 0 | 1 | 2 | 3,

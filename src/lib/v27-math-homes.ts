@@ -15,6 +15,5 @@ export const V27_MATH_HOMES: ReadonlyMap<string, { place: number; hard: boolean 
   ["v27-circle-inscribed-hexagon-area", { place: 6, hard: true }],
   ["v27-shared-root-greatest-constant", { place: 7, hard: true }],
   ["v27-circle-line-sum-of-y", { place: 9, hard: true }],
-  ["v27-percentage-points-count-change", { place: 10, hard: true }],
   ["v27-terminal-point-sine-minus-cosine", { place: 10, hard: true }],
 ]);

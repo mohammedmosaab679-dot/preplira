@@ -7,8 +7,8 @@ import { V27_ENGLISH } from "./v27-english";
  * rates standard.
  */
 export const V27_ENGLISH_HOMES: ReadonlyMap<string, number> = new Map(
-  V27_ENGLISH.filter((q) => q.difficulty === "advanced").map(
-    (q, i) => [q.id, (i % 12) + 1] as [string, number],
+  V27_ENGLISH.map((q, i) => [q.id, (i % 12) + 1] as [string, number]).filter(
+    ([id]) => V27_ENGLISH.some((q) => q.id === id && q.difficulty === "advanced"),
   ),
 );
 

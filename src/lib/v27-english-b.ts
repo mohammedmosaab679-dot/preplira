@@ -11,7 +11,7 @@ const rows: V8Row[] = [
   // ---------- A wage rise and a tourism boom both fit steady jobs ----------
   [
     "evidence-text",
-    "a",
+    "s",
     `When the city of Harlow raised its minimum wage by 15 percent in 2022, many economists expected restaurants, which employ many low-wage workers, to cut jobs. Instead, restaurant employment held steady. Economist Awa Ndiaye argues that restaurants kept their staff by passing the higher wage costs on to diners through higher menu prices. Economist Piotr Kowal offers another explanation: a tourism boom that year raised diners' spending so much that restaurants could absorb the higher costs without raising prices. Both accounts fit the employment figures, so a comparison with Easton, a nearby city that shared the boom but kept its old minimum wage, may help decide between them.`,
     "Which finding, if true, would most strongly support Ndiaye's explanation over Kowal's?",
     "Menu prices rose about 6 percent in Harlow's restaurants, even in neighborhoods tourists rarely visit, but barely changed in Easton's restaurants.",
@@ -35,7 +35,7 @@ const rows: V8Row[] = [
   // ---------- A press or a school: who learned to sign ----------
   [
     "evidence-text",
-    "a",
+    "s",
     `Historian Lena Marsh studies the town of Wexley, where the share of brides and grooms able to sign their names in the parish marriage register rose from about 20 percent in the 1480s to about 45 percent by the 1520s. Marsh credits a printing press set up in Wexley in 1490, which sold cheap primers and almanacs at the town market every week. Another historian credits the town's new grammar school, opened in 1495, which taught reading and writing to the sons of local families but admitted no girls. Both changes came early enough to have affected the couples who married in the 1520s.`,
     "Which finding, if true, would most strongly support Marsh's explanation over the other historian's?",
     "The share of brides able to sign the register rose by about as much as the share of grooms able to sign it between the 1480s and the 1520s.",
@@ -47,7 +47,7 @@ const rows: V8Row[] = [
   // ---------- Cover crops, or the farmers who choose them ----------
   [
     "evidence-text",
-    "a",
+    "s",
     `Farms in the Ardel Valley that plant cover crops, such as clover, between corn seasons harvest about 8 percent more corn per acre than farms that do not. Agronomist Rafael Duarte argues that the cover crops cause the gain by adding organic matter that helps the soil hold water, and he points to soil samples showing more organic matter on cover-crop farms. Economist Hye-jin Park doubts this. Farmers who adopt cover crops, she notes, tend to be the ones who also test their soil, time their planting carefully, and buy better seed, so their farms might harvest more corn even without the cover crops.`,
     "Which finding, if true, would most directly weaken Duarte's argument?",
     "On farms where cover crops were planted on half of each field, with the half chosen by a coin toss, both halves yielded about the same amount of corn.",
@@ -59,7 +59,7 @@ const rows: V8Row[] = [
   // ---------- Higher songs: adjusted in the moment or inherited ----------
   [
     "evidence-text",
-    "a",
+    "s",
     `Great tits living in cities sing at higher pitches than great tits in nearby forests. Biologist Clara Ferreira argues that each city bird raises its pitch from moment to moment to be heard over traffic, whose low rumble drowns out low notes. Biologist Kenji Ito argues instead that city populations have changed over many generations: birds whose songs happened to be higher were heard by more mates and left more young, so city birds now inherit higher songs. Both accounts predict that a city bird recorded on a busy street will sing higher than a forest bird, so recordings made under other conditions are needed to tell them apart.`,
     "Which finding, if true, would most strongly support Ferreira's account over Ito's?",
     "City birds recorded at dawn on Sundays, when traffic is light, sang at about the same pitch as forest birds, then sang higher as traffic built up.",
@@ -83,7 +83,7 @@ const rows: V8Row[] = [
   // ---------- Bigger toe pads, or bigger lizards ----------
   [
     "evidence-text",
-    "a",
+    "s",
     `Two weeks after a hurricane struck the island of Cay Verde, biologist Tomas Reyes measured the anole lizards that had survived and compared them with measurements he had taken of the island's anoles a month before the storm. The survivors had larger toe pads, the sticky pads that let the lizards cling to branches. Reyes argues that the storm selected for clinging ability: lizards with larger pads held on while others were blown away. A colleague suggests a simpler explanation: the storm may have favored larger lizards, which have larger toe pads simply because the pads grow with the rest of the body.`,
     "Which finding, if true, would most strongly support Reyes's argument over his colleague's?",
     "Survivors had larger toe pads than lizards measured before the storm even when only lizards of the same body length were compared.",
@@ -95,7 +95,7 @@ const rows: V8Row[] = [
   // ---------- Cross-Text: a critique of a trial that its author already qualified ----------
   [
     "cross-text",
-    "a",
+    "s",
     `Text 1\nEconomist Kwame Adeyemi studied a travel company that let employees volunteer to work from home and then chose by lottery which volunteers would do so for nine months. Because the lottery, not the workers, decided who stayed home, the two groups of volunteers started out alike, and those at home handled about 10 percent more calls per hour. Adeyemi concludes that working from home raises output for employees who want to work there, though not necessarily for anyone else.\n\nText 2\nSociologist Ilona Varga agrees that a lottery among volunteers rules out the worry that eager or able workers chose themselves. But she notes that in a trial, workers know the arrangement is temporary and may work harder to keep a privilege, a burst of effort that often fades once the arrangement becomes routine.`,
     "Based on the texts, how would Varga (Text 2) most likely respond to Adeyemi's conclusion?",
     "She would accept that his lottery made the two groups comparable but argue that the gain may partly reflect effort to keep a temporary privilege.",
