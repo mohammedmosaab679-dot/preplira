@@ -19,6 +19,15 @@ export const AP_EXAM_SUBJECTS = [
 ] as const;
 export type ApExamSubject = (typeof AP_EXAM_SUBJECTS)[number];
 
+/** Subjects whose questions are written; only these appear on the AP exams page. */
+export const AP_READY_SUBJECTS: readonly ApExamSubject[] = [
+  "calculus-ab",
+  "precalculus",
+  "statistics",
+  "biology",
+  "us-history",
+];
+
 type Part = Partial<Pick<ApBank, "mcq" | "mcqTemplates" | "frq" | "frqTemplates">>;
 
 /** Joins a subject's files; a subject may spread its questions over several files. */

@@ -13,7 +13,7 @@ import {
   type ApBank,
   type ApForm,
 } from "@/lib/ap-forms";
-import { AP_BANKS, AP_EXAM_SUBJECTS, type ApExamSubject } from "@/lib/ap-banks";
+import { AP_BANKS, AP_READY_SUBJECTS, type ApExamSubject } from "@/lib/ap-banks";
 import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/ap/exams")({
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/ap/exams")({
     const subject = String(search["subject"] ?? "");
     const form = Math.floor(Number(search["form"]));
     return {
-      ...((AP_EXAM_SUBJECTS as readonly string[]).includes(subject)
+      ...((AP_READY_SUBJECTS as readonly string[]).includes(subject)
         ? { subject: subject as ApExamSubject }
         : {}),
       ...(form >= 1 && form <= AP_FORMS_PER_SUBJECT ? { form } : {}),
@@ -39,7 +39,7 @@ export const Route = createFileRoute("/ap/exams")({
 function ApExams() {
   const { subject: linked, form: linkedForm } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const subject: ApExamSubject = linked ?? AP_EXAM_SUBJECTS[0];
+  const subject: ApExamSubject = linked ?? AP_READY_SUBJECTS[0]!;
   const formNumber = linkedForm ?? 1;
   const [bank, setBank] = useState<ApBank | null>(null);
   const [form, setForm] = useState<ApForm | null>(null);
@@ -98,7 +98,7 @@ function ApExams() {
               onChange={(e) => go({ subject: e.target.value as ApExamSubject, form: 1 })}
               className="mt-1 block rounded-lg border border-line bg-paper px-3 py-2 text-sm outline-none focus:border-tomato"
             >
-              {AP_EXAM_SUBJECTS.map((slug) => (
+              {AP_READY_SUBJECTS.map((slug) => (
                 <option key={slug} value={slug}>
                   AP {getApSubject(slug)?.name ?? slug}
                 </option>
