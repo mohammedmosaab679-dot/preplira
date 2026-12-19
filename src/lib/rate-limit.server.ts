@@ -73,3 +73,9 @@ export const AUTH_LIMITS = {
   /** Sign-in attempts for one username, from any address: slows password guessing. */
   loginPerAccount: { binding: "LOGIN_ACCOUNT_LIMITER", limit: 5, period: 60 },
 } as const satisfies Record<string, RateLimit>;
+
+/** Limits on AI endpoints, on top of the monthly allowance. Each must match wrangler.production.jsonc. */
+export const AI_LIMITS = {
+  /** ACT and AP "Explain my mistake" requests from one account. */
+  trackTutor: { binding: "TRACK_TUTOR_LIMITER", limit: 6, period: 60 },
+} as const satisfies Record<string, RateLimit>;

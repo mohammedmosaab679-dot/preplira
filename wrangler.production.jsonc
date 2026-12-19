@@ -24,8 +24,21 @@
   // match AUTH_LIMITS; namespace_id only has to be unique within the Cloudflare account.
   "ratelimits": [
     { "name": "SIGNUP_IP_LIMITER", "namespace_id": "4101", "simple": { "limit": 3, "period": 60 } },
-    { "name": "SIGNUP_TOTAL_LIMITER", "namespace_id": "4102", "simple": { "limit": 20, "period": 60 } },
+    {
+      "name": "SIGNUP_TOTAL_LIMITER",
+      "namespace_id": "4102",
+      "simple": { "limit": 20, "period": 60 },
+    },
     { "name": "LOGIN_IP_LIMITER", "namespace_id": "4103", "simple": { "limit": 5, "period": 60 } },
-    { "name": "LOGIN_ACCOUNT_LIMITER", "namespace_id": "4104", "simple": { "limit": 5, "period": 60 } },
+    {
+      "name": "LOGIN_ACCOUNT_LIMITER",
+      "namespace_id": "4104",
+      "simple": { "limit": 5, "period": 60 },
+    },
+    {
+      "name": "TRACK_TUTOR_LIMITER",
+      "namespace_id": "4105",
+      "simple": { "limit": 6, "period": 60 },
+    },
   ],
 }

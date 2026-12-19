@@ -1,3 +1,4 @@
+// Unreleased realism versions (v27 and later) stay out until they are published.
 // Use only Preplira's original generators. No external bank, scored sitting or
 // private pack is read. The ACT allowlist is built offline by scripts/act-draws.cjs.
 import type { ActMathFamily } from "./act-forms";
@@ -22,7 +23,6 @@ import { V22_MATH_HARD_R5 } from "./v22-math-hard-r5";
 import { V22_MATH_R7 } from "./v22-math-r7";
 import { V25_MATH } from "./v25-math";
 import { V26_MATH } from "./v26-math";
-import { V27_MATH } from "./v27-math";
 
 function comparable(value: string) {
   const normalized = value.replace(/−/g, "-").trim();
@@ -95,7 +95,6 @@ export const sharedCandidates: ActMathFamily[] = [
   ...V22_MATH_R7,
   ...V25_MATH,
   ...V26_MATH,
-  ...V27_MATH,
 ]
   .filter((f) => !OUT_OF_SCOPE_V12.has(f.id))
   .map(adapt);

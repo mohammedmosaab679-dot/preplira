@@ -460,6 +460,9 @@ export const explainTrackQuestion = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((value: unknown) => trackExplainRequest.parse(value))
   .handler(async ({ data, context }): Promise<TrackExplainReply | Fail> => {
+    const { AI_LIMITS, allowRequest } = await import("./rate-limit.server");
+    if (!(await allowRequest(AI_LIMITS.trackTutor, context.userId)))
+      return { error: "Too many requests at once. Wait a minute and try again." };
     const quotaError = await consumeAiQuota(context.userId, "track-tutor");
     if (quotaError) return { error: quotaError };
     const { generateText, extractJson } = await import("./ai-gateway.server");
@@ -481,9 +484,13 @@ export const explainTrackQuestion = createServerFn({ method: "POST" })
     };
     try {
       const reply = trackExplainResponse.safeParse(
-        extractJson<Record<string, unknown>>(await generateText(instructions, JSON.stringify(input), [])),
+        extractJson<Record<string, unknown>>(
+          await generateText(instructions, JSON.stringify(input), []),
+        ),
       );
-      return reply.success ? reply.data : { error: "The tutor could not explain this one. Try again." };
+      return reply.success
+        ? reply.data
+        : { error: "The tutor could not explain this one. Try again." };
     } catch {
       return { error: "The tutor is unavailable right now. Try again in a moment." };
     }

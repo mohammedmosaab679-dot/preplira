@@ -490,12 +490,4 @@ export const ACT_MATH_ALLOW = new Set<string>([
   "shared-v26-parabola-roots-point-vertex-height",
   "shared-v26-symmetric-system-sum",
   "shared-v26-mean-after-removal-count",
-  "shared-v27-box-mix-fewest-large",
-  "shared-v27-percentage-points-count-change",
-  "shared-v27-terminal-point-sine-minus-cosine",
-  "shared-v27-conditional-from-group-percents",
-  "shared-v27-circle-inscribed-hexagon-area",
-  "shared-v27-intercept-gap-leading-coefficient",
-  "shared-v27-circle-line-sum-of-y",
-  "shared-v27-shared-root-greatest-constant",
 ]);

@@ -192,9 +192,14 @@ export function mathSection(series: ActSeries, form: number, draw = 0): TrackQue
       ),
     );
     const rest = families.filter((f) => !focus.includes(f));
-    const core = count - 1;
+    // SAT-style shared families fill at most a third of each band, so the section keeps an ACT feel.
+    const native = rest.filter((f) => !f.id.startsWith("shared-"));
+    const shared = rest.filter((f) => f.id.startsWith("shared-"));
+    const extra = shared.length ? Math.floor(count / 3) : 0;
+    const core = count - 1 - extra;
     const chosen = actRandom(seedOf(series, form, level, 32)).shuffle([
-      ...walk(rest, series, 100 + level, (form - 1) * core, core),
+      ...walk(native, series, 100 + level, (form - 1) * core, core),
+      ...(extra ? walk(shared, series, 120 + level, (form - 1) * extra, extra) : []),
       ...walk(focus, series, 110 + level, form - 1, 1),
     ]);
     return chosen.map((family, k) => {
@@ -259,6 +264,31 @@ export function scienceSection(series: ActSeries, form: number, draw = 0): Track
   });
 }
 
+const hashText = (text: string) =>
+  [...text].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
+
+/**
+ * Written items store the key in a fixed slot, so each form reorders the choices. ACT English keeps
+ * its conventions: NO CHANGE first, a DELETE or OMIT choice last, and Yes/Yes/No/No or
+ * Kept/Kept/Deleted/Deleted pairs in place.
+ */
+function reorderChoices<Q extends { id: string; choices: string[]; answer: number; ref?: number }>(
+  q: Q,
+  series: ActSeries,
+  form: number,
+): Q {
+  const paired = /^(?:Yes|No|Kept|Deleted)\b/;
+  if (q.choices.filter((c) => paired.test(c)).length >= 2) return q;
+  const fixed = q.choices.map(
+    (c, i) => (i === 0 && c === "NO CHANGE") || /^(?:DELETE|OMIT)\b/.test(c),
+  );
+  const movable = q.choices.map((_, i) => i).filter((i) => !fixed[i]);
+  const order = actRandom(seedOf(series, form, hashText(q.id), 53)).shuffle(movable);
+  const slots = q.choices.map((_, i) => i);
+  movable.forEach((slot, k) => (slots[slot] = order[k]!));
+  return { ...q, choices: slots.map((i) => q.choices[i]!), answer: slots.indexOf(q.answer) };
+}
+
 function writtenSection(
   sets: readonly ActWrittenSet[],
   series: ActSeries,
@@ -267,7 +297,7 @@ function writtenSection(
 ) {
   return sets.flatMap((set) =>
     set.questions.map((q) => ({
-      ...q,
+      ...reorderChoices(q, series, form),
       id: `act${series}-f${form}-${tag}-${q.id}`,
       passage: set.passage,
     })),
@@ -286,7 +316,7 @@ function englishSection(series: ActSeries, form: number) {
       ),
     };
     return set.questions.map((q) => ({
-      ...q,
+      ...reorderChoices(q, series, form),
       id: `act${series}-f${form}-en-${q.id}`,
       passage,
       ...(q.ref ? { ref: shift(q.ref) } : {}),

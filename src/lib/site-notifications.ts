@@ -33,6 +33,13 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
+    id: "news-act-500",
+    title: "500 ACT practice tests",
+    body: "ACT 1 and ACT 2 now have 500 full-length timed tests each, in the current format with optional Science. Tests 1 to 100 of each are free. Pro members can ask the AI tutor to explain any question they missed.",
+    kind: "New",
+    to: "/act/exams",
+  },
+  {
     id: "news-exams-v27",
     title: "Harder full exams",
     body: "Full practice exams now include new Reading and Writing passages, table questions and Math questions written to match the hardest real SAT questions. Scoring and timing are unchanged.",

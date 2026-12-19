@@ -51,8 +51,8 @@ export const ACT_NAV: TrackNav = {
     { label: "Writing", to: "/act/writing", description: "The optional essay" },
   ],
   links: [
-    { label: "ACT 1", to: "/act/exams", search: { test: 1 }, description: "Practice Test 1" },
-    { label: "ACT 2", to: "/act/exams", search: { test: 2 }, description: "Practice Test 2" },
+    { label: "ACT 1", to: "/act/exams", search: { test: 1 }, description: "500 full tests" },
+    { label: "ACT 2", to: "/act/exams", search: { test: 2 }, description: "500 full tests" },
     { label: "Progress", to: "/act/progress", description: "" },
   ],
   more: [

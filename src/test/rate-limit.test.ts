@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  AI_LIMITS,
   AUTH_LIMITS,
   allowRequest,
   resetLocalRateLimits,
@@ -58,9 +59,13 @@ describe("rate limits", () => {
       .replace(/^\s*\/\/.*$/gm, "")
       .replace(/,(\s*[}\]])/g, "$1");
     const config = JSON.parse(text) as {
-      ratelimits: { name: string; namespace_id: string; simple: { limit: number; period: number } }[];
+      ratelimits: {
+        name: string;
+        namespace_id: string;
+        simple: { limit: number; period: number };
+      }[];
     };
-    for (const limit of Object.values(AUTH_LIMITS)) {
+    for (const limit of [...Object.values(AUTH_LIMITS), ...Object.values(AI_LIMITS)]) {
       const declared = config.ratelimits.find((r) => r.name === limit.binding);
       expect(declared, limit.binding).toBeDefined();
       expect(declared!.simple).toEqual({ limit: limit.limit, period: limit.period });
