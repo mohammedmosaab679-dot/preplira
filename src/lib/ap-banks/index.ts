@@ -16,6 +16,8 @@ export const AP_EXAM_SUBJECTS = [
   "us-government",
   "psychology",
   "macroeconomics",
+  "microeconomics",
+  "environmental-science",
 ] as const;
 export type ApExamSubject = (typeof AP_EXAM_SUBJECTS)[number];
 
@@ -111,5 +113,17 @@ export const AP_BANKS: Record<ApExamSubject, () => Promise<ApBank>> = {
       "macroeconomics",
       import("./macroeconomics-mcq").then((m) => m.MACROECONOMICS_MCQ),
       import("./macroeconomics-frq").then((m) => m.MACROECONOMICS_FRQ),
+    ),
+  "microeconomics": () =>
+    join(
+      "microeconomics",
+      import("./microeconomics-mcq").then((m) => m.MICROECONOMICS_MCQ),
+      import("./microeconomics-frq").then((m) => m.MICROECONOMICS_FRQ),
+    ),
+  "environmental-science": () =>
+    join(
+      "environmental-science",
+      import("./environmental-science-mcq").then((m) => m.ENVIRONMENTAL_SCIENCE_MCQ),
+      import("./environmental-science-frq").then((m) => m.ENVIRONMENTAL_SCIENCE_FRQ),
     ),
 };
