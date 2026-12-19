@@ -1,5 +1,7 @@
 # ACT practice variety
 
+**Current catalog:** Six full-length forms total, three per series, with no reused passage, Math family, Science investigation, or question across the catalog. The former 1,000-form rolling audit below is historical. The current generator calculates the maximum catalog size from the available pools and the existing difficulty, content, and passage mix. Run `node scripts/act-draws.cjs` and the ACT variety test after expanding the pools.
+
 ACT 1 and ACT 2 are Preplira practice series. They use a shared catalog. A form number identifies a deterministic selection, so 1,000 forms do not imply 1,000 independent sets of passages.
 
 ## Audit of both 500-form series

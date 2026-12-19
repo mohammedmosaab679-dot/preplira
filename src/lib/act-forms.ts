@@ -7,22 +7,23 @@ import { ACT_ENGLISH_POOL } from "./act-english-pool";
 import { ACT_READING_POOL } from "./act-reading-pool";
 
 /*
- * ACT 1 and ACT 2: 500 full-length practice forms each, built from original Preplira material.
+ * ACT 1 and ACT 2: distinct full-length practice forms, built from original Preplira material.
  * The format follows the enhanced ACT: English 50 questions in 35 minutes, Math 45 in 50, Reading 36
  * in 40, Science 40 in 40, four answer choices throughout. Math and Science come from templates with
  * random values; English and Reading come from written passage sets. A form is fully determined by
- * its series and number, so a student who returns to Form 37 sees the same questions.
+ * its series and number, so a student who returns to a form sees the same questions.
  */
 
 export {
   ACT_FORM_COUNTS,
   ACT_FORM_MINUTES,
   ACT_FORMS_PER_SERIES,
+  actFormsForSeries,
   ACT_FREE_FORMS,
   actFormIsFree,
   type ActSeries,
 } from "./act-meta";
-import { ACT_FORMS_PER_SERIES, type ActSeries } from "./act-meta";
+import { actFormsForSeries, type ActSeries } from "./act-meta";
 
 /** 1 easy, 2 medium, 3 hard. */
 export type ActLevel = 1 | 2 | 3;
@@ -106,12 +107,8 @@ function choicesFrom(draft: ActDraft, r: ActRandom, where: string) {
   return { choices: order.map((i) => all[i]!), answer: order.indexOf(0) };
 }
 
-// Slot selection is independent of the order in which a student opens tests.
-// Walk the written pool without replacement and offset the two series by half
-// a deck. Shuffle within a section so the same essay does not always open it.
-const schedule = new Map<string, number[][]>();
-const writtenSlots = new Map<string, number[]>();
-
+// Both series draw from one deterministic deck. Each form has a disjoint slice;
+// the same bank and form number always produce the same selection.
 function walk<T>(
   pool: readonly T[],
   series: ActSeries,
@@ -119,76 +116,57 @@ function walk<T>(
   start: number,
   count: number,
 ) {
-  const index = start / count;
-  if (salt >= 300) {
-    // A continuous queue keeps the 12-test guarantee even when a series
-    // starts partway through a group. Stagger the four Reading categories.
-    const offset = series === 1 ? 0 : salt === 300 ? 32 : 3 + 2 * (salt - 400);
-    const cacheKey = [salt, pool.length, count].join(":");
-    let slots = writtenSlots.get(cacheKey);
-    if (!slots) {
-      const random = actRandom(seedOf(salt, 29));
-      const queue = random.shuffle(pool.map((_, i) => i));
-      slots = [];
-      const options = pool.length - 12 * count + 1;
-      if (options < 1) throw Error("ACT passage supply below 12 forms");
-      for (let i = 0; i < ACT_FORMS_PER_SERIES * count + pool.length; i++) {
-        const at = random.int(0, options - 1);
-        const item = queue.splice(at, 1)[0]!;
-        slots.push(item);
-        queue.push(item);
-      }
-      writtenSlots.set(cacheKey, slots);
-    }
-    const draw = slots.slice(offset + start, offset + start + count).map((i) => pool[i]!);
-    return actRandom(seedOf(series, salt, index)).shuffle(draw);
+  const index = (start / count) * 2 + (series - 1);
+  const deck = actRandom(seedOf(salt, 29)).shuffle(pool);
+  const draw = deck.slice(index * count, (index + 1) * count);
+  if (draw.length !== count) throw Error("ACT catalog exhausted");
+  return actRandom(seedOf(series, salt, index)).shuffle(draw);
+}
+
+const ACT_MATH_PLAN: [ActLevel, number][] = [
+  [1, 15],
+  [2, 18],
+  [3, 12],
+];
+const ACT_SCIENCE_PLAN = [
+  ["data", 2],
+  ["research", 3],
+  ["viewpoints", 1],
+] as const;
+function mathPools(level: ActLevel, count: number) {
+  const families = ACT_MATH_FAMILIES.filter((f) => f.level === level);
+  const focus = families.filter((f) =>
+    /^(?:b-log-|c-(?:matrix|complex|permutation|combination|law-of|vector-|unit-circle|trig-quadrant|arrangements)|d-(?:matrix|complex|factorial|vector|coterminal|set$|i-power))/.test(
+      f.id,
+    ),
+  );
+  const rest = families.filter((f) => !focus.includes(f));
+  const native = rest.filter((f) => !f.id.startsWith("shared-"));
+  const shared = rest.filter((f) => f.id.startsWith("shared-"));
+  const extra = shared.length ? Math.floor(count / 3) : 0;
+  const core = count - 1 - extra;
+  return { focus, native, shared, extra, core };
+}
+
+export function actCatalogCapacity() {
+  const limits = [Math.floor(ACT_ENGLISH_POOL.length / 5)];
+  for (const category of ["literary", "social", "humanities", "natural"]) {
+    limits.push(ACT_READING_POOL.filter((s) => s.category === category).length);
   }
-  // Exclude recent sections for as long as each generator pool permits.
-  // Refill from least recently used families, mixing the spare slots on every
-  // turn instead of repeating a fixed pair of Math sections forever.
-  const key = [series, salt, pool.length, count].join("-");
-  let rows = schedule.get(key);
-  if (!rows) {
-    rows = [];
-    schedule.set(key, rows);
+  for (const [kind, count] of ACT_SCIENCE_PLAN) {
+    limits.push(Math.floor(ACT_SCIENCE_GENERATORS.filter((g) => g.kind === kind).length / count));
   }
-  const gap = Math.max(0, Math.floor(pool.length / count) - 1);
-  while (rows.length <= index) {
-    const random = actRandom(seedOf(series, salt, rows.length, 31));
-    const recent = new Set(rows.slice(Math.max(0, rows.length - gap)).flat());
-    const available = random.shuffle(pool.map((_, i) => i).filter((i) => !recent.has(i)));
-    const previous = new Set(rows.slice(Math.max(0, rows.length - gap - 1)).flat());
-    // Give long-absent families priority, while retaining some random choices.
-    const overdue = available.filter((i) => !previous.has(i));
-    const priority = new Set(overdue.slice(0, Math.ceil(overdue.length / 2)));
-    rows.push(
-      random.shuffle([...priority, ...available.filter((i) => !priority.has(i))].slice(0, count)),
-    );
+  for (const [level, count] of ACT_MATH_PLAN) {
+    const { focus, native, shared, extra, core } = mathPools(level, count);
+    limits.push(focus.length, Math.floor(native.length / core));
+    if (extra) limits.push(Math.floor(shared.length / extra));
   }
-  return rows[index]!.map((i) => pool[i]!);
+  return Math.min(...limits);
 }
 
 export function mathSection(series: ActSeries, form: number, draw = 0): TrackQuestion[] {
-  // A real section runs from easy to hard: 15 easy, 18 medium, 12 hard.
-  const plan: [ActLevel, number][] = [
-    [1, 15],
-    [2, 18],
-    [3, 12],
-  ];
-  return plan.flatMap(([level, count]) => {
-    const families = ACT_MATH_FAMILIES.filter((f) => f.level === level);
-    // Keep ACT-specific content in each difficulty band as the general pool grows.
-    const focus = families.filter((f) =>
-      /^(?:b-log-|c-(?:matrix|complex|permutation|combination|law-of|vector-|unit-circle|trig-quadrant|arrangements)|d-(?:matrix|complex|factorial|vector|coterminal|set$|i-power))/.test(
-        f.id,
-      ),
-    );
-    const rest = families.filter((f) => !focus.includes(f));
-    // SAT-style shared families fill at most a third of each band, so the section keeps an ACT feel.
-    const native = rest.filter((f) => !f.id.startsWith("shared-"));
-    const shared = rest.filter((f) => f.id.startsWith("shared-"));
-    const extra = shared.length ? Math.floor(count / 3) : 0;
-    const core = count - 1 - extra;
+  return ACT_MATH_PLAN.flatMap(([level, count]) => {
+    const { focus, native, shared, extra, core } = mathPools(level, count);
     const chosen = actRandom(seedOf(series, form, level, 32)).shuffle([
       ...walk(native, series, 100 + level, (form - 1) * core, core),
       ...(extra ? walk(shared, series, 120 + level, (form - 1) * extra, extra) : []),
@@ -220,13 +198,8 @@ export function mathSection(series: ActSeries, form: number, draw = 0): TrackQue
 }
 
 export function scienceSection(series: ActSeries, form: number, draw = 0): TrackQuestion[] {
-  const plan = [
-    ["data", 2],
-    ["research", 3],
-    ["viewpoints", 1],
-  ] as const;
   const gens = actRandom(seedOf(series, form, 204)).shuffle(
-    plan.flatMap(([kind, count], i) =>
+    ACT_SCIENCE_PLAN.flatMap(([kind, count], i) =>
       walk(
         ACT_SCIENCE_GENERATORS.filter((g) => g.kind === kind),
         series,
@@ -341,7 +314,7 @@ export type ActForm = {
 const cache = new Map<string, ActForm>();
 
 export function actForm(series: ActSeries, form: number): ActForm {
-  const n = Math.min(ACT_FORMS_PER_SERIES, Math.max(1, Math.floor(form)));
+  const n = Math.min(actFormsForSeries(series), Math.max(1, Math.floor(form)));
   const key = `${series}-${n}`;
   const hit = cache.get(key);
   if (hit) return hit;

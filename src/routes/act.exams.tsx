@@ -8,7 +8,7 @@ import { ACT_SECTIONS, ACT_TEST_ORDER, type ActTestSectionId } from "@/lib/act-c
 import {
   ACT_FORM_COUNTS,
   ACT_FORM_MINUTES,
-  ACT_FORMS_PER_SERIES,
+  actFormsForSeries,
   ACT_FREE_FORMS,
   actFormIsFree,
   type ActSeries,
@@ -21,15 +21,16 @@ export const Route = createFileRoute("/act/exams")({
   validateSearch: (search: Record<string, unknown>): { test?: 1 | 2; form?: number } => {
     const test = String(search["test"] ?? "");
     const form = Math.floor(Number(search["form"]));
+    const limit = actFormsForSeries(test === "2" ? 2 : 1);
     return {
       ...(test === "1" || test === "2" ? { test: Number(test) as 1 | 2 } : {}),
-      ...(form >= 1 && form <= ACT_FORMS_PER_SERIES ? { form } : {}),
+      ...(form >= 1 && form <= limit ? { form } : {}),
     };
   },
   head: () => ({
     meta: pageMeta(
       "ACT 1 and ACT 2 Practice Tests | Preplira",
-      "500 full-length ACT practice tests in each series, with English, Math, Reading and Science at test-day length and timing.",
+      "Full-length ACT practice tests with distinct question sets, English, Math, Reading and optional Science.",
     ),
   }),
   component: ActExams,
@@ -50,7 +51,8 @@ function ActExams() {
   const { test: linked, form: linkedForm } = Route.useSearch();
   const navigate = Route.useNavigate();
   const series: ActSeries = linked === 2 ? 2 : 1;
-  const formNumber = linkedForm ?? 1;
+  const limit = actFormsForSeries(series);
+  const formNumber = Math.min(linkedForm ?? 1, limit);
   const [section, setSection] = useState<ActTestSectionId>("english");
   const [results, setResults] = useState<Record<string, Results>>({});
   const [active, setActive] = useState(false);
@@ -80,7 +82,7 @@ function ActExams() {
     void navigate({
       search: {
         test: to.test ?? series,
-        form: Math.min(ACT_FORMS_PER_SERIES, Math.max(1, to.form ?? formNumber)),
+        form: Math.min(actFormsForSeries(to.test ?? series), Math.max(1, to.form ?? formNumber)),
       },
       replace: true,
     });
@@ -186,12 +188,15 @@ function ActExams() {
   );
 
   return (
-    <TrackFrame homeTo="/act" tagline={`ACT practice · Tests 1–${ACT_FREE_FORMS} free`}>
+    <TrackFrame
+      homeTo="/act"
+      tagline={`ACT practice · Tests 1–${Math.min(limit, ACT_FREE_FORMS)} free`}
+    >
       <TrackSection>
         <TrackPageTitle
           kicker="ACT practice tests"
           title={`ACT ${series}, Test ${formNumber}`}
-          intro="Full length and timed: English, Math, Reading, then optional Science."
+          intro="Full-length timed practice with a distinct set of questions in every test."
         />
 
         <div className="track-rise mb-6 flex flex-wrap items-center gap-3 [animation-delay:120ms]">
@@ -233,20 +238,20 @@ function ActExams() {
               <input
                 type="number"
                 min={1}
-                max={ACT_FORMS_PER_SERIES}
+                max={limit}
                 value={formNumber}
                 onChange={(event) => {
                   const n = Math.floor(Number(event.target.value));
-                  if (n >= 1 && n <= ACT_FORMS_PER_SERIES) go({ form: n });
+                  if (n >= 1 && n <= limit) go({ form: n });
                 }}
                 className="w-14 rounded-md bg-transparent text-center font-mono font-semibold"
               />
-              <span className="text-muted-foreground">of {ACT_FORMS_PER_SERIES}</span>
+              <span className="text-muted-foreground">of {limit}</span>
             </label>
             <button
               type="button"
               aria-label="Next test"
-              disabled={formNumber >= ACT_FORMS_PER_SERIES}
+              disabled={formNumber >= limit}
               onClick={() => go({ form: formNumber + 1 })}
               className="rounded-full p-2 hover:bg-accent disabled:opacity-30"
             >
@@ -270,7 +275,7 @@ function ActExams() {
         ) : (
           <ProFeatureGate
             title={`ACT ${series}, Test ${formNumber} is a Pro test`}
-            description={`Tests 1 to ${ACT_FREE_FORMS} of ACT 1 and ACT 2 are free. Pro opens all ${ACT_FORMS_PER_SERIES} tests in each series.`}
+            description={`The first ${ACT_FREE_FORMS} tests in each series are free. Pro opens every available test.`}
           >
             {exam}
           </ProFeatureGate>

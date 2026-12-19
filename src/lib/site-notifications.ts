@@ -4,6 +4,7 @@ import {
   TOURNAMENT_DURATION_MS,
   tournamentPrizeMultiplier,
 } from "./arena-tournaments";
+import { actFormsForSeries, ACT_FREE_FORMS } from "./act-meta";
 import { WINTER_DISCOUNT, winterActive } from "./winter-update";
 import { christmasActive } from "./christmas";
 import { NEW_YEAR_DISCOUNT, NEW_YEAR_MIDNIGHT, newYearActive } from "./new-year";
@@ -25,8 +26,7 @@ type SiteNotification = {
     | "/pro"
     | "/dashboard"
     | "/home"
-    | "/act/exams"
-    | "/ap/exams";
+    | "/act/exams";
 };
 
 /**
@@ -35,16 +35,9 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
-    id: "news-ap-free",
-    title: "Free full AP exams",
-    body: "AP Calculus AB, Precalculus, Statistics, Biology and US History now have 500 full practice exams each, free: timed multiple choice, then free response you score against the guidelines. Pro members can have the AI score their free response.",
-    kind: "New",
-    to: "/ap/exams",
-  },
-  {
-    id: "news-act-500",
-    title: "500 ACT practice tests",
-    body: "ACT 1 and ACT 2 now have 500 full-length timed tests each, in the current format with optional Science. Tests 1 to 100 of each are free. Pro members can ask the AI tutor to explain any question they missed.",
+    id: "news-act-distinct-forms",
+    title: "ACT practice with distinct exams",
+    body: `ACT 1 has ${actFormsForSeries(1)} tests and ACT 2 has ${actFormsForSeries(2)}. The full-length catalog uses distinct passages and Math families. Tests 1 to ${ACT_FREE_FORMS} are free. Pro members can ask the AI tutor to explain missed questions.`,
     kind: "New",
     to: "/act/exams",
   },

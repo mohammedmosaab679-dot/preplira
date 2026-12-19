@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { actForm, ACT_FORMS_PER_SERIES, actRandom } from "@/lib/act-forms";
+import { actForm, actFormsForSeries, actCatalogCapacity, actRandom } from "@/lib/act-forms";
 import { ACT_MATH_FAMILIES } from "@/lib/act-math-families";
 import { ACT_MATH_EXTRA } from "@/lib/act-math-extra";
 import { ACT_STUDIES } from "@/lib/act-science-studies";
@@ -64,57 +64,45 @@ describe("ACT bank quality", () => {
     }
   });
 });
-it("checks 12-form windows across both complete series", { timeout: 180000 }, () => {
-  const other = new Map<number, Set<string>>();
-  for (const s of [1, 2] as const) {
-    const history = new Map<string, number>();
-    const families = new Map<string, number>();
-    const math = new Map(ACT_MATH_FAMILIES.map((f) => [f.id, f.level]));
-    // ACT-native and shared (SAT-style, at most a third of each band) families; v27 is unreleased.
-    expect(math.size).toBeGreaterThanOrEqual(680);
-    const sampled = new Set<string>();
-    for (let n = 1; n <= ACT_FORMS_PER_SERIES; n++) {
-      const { sections } = actForm(s, n);
-      const written = new Set<string>();
-      let repeated = 0;
+it("uses the full bank capacity without repeating content across either series", () => {
+  const seenQuestions = new Set<string>();
+  const seenFamilies = new Set<string>();
+  const math = new Map(ACT_MATH_FAMILIES.map((f) => [f.id, f.level]));
+  expect(math.size).toBeGreaterThanOrEqual(680);
+  expect(actFormsForSeries(1) + actFormsForSeries(2)).toBe(actCatalogCapacity());
+  for (const series of [1, 2] as const) {
+    for (let n = 1; n <= actFormsForSeries(series); n++) {
+      const { sections } = actForm(series, n);
       for (const [i, q] of sections.math.entries()) {
         const id = q.id.split("-ma-")[1]!;
-        if (math.get(id) !== (i < 15 ? 1 : i < 33 ? 2 : 3))
-          throw Error("Unexpected math level " + id);
-        if (sampled.has(id)) repeated++;
-        sampled.add(id);
-        if (!q.choices[q.answer]?.trim() || new Set(q.choices).size !== 4 || !q.explanation.trim())
-          throw Error(q.id);
-        if (
-          q.passage?.table &&
-          q.passage.table.rows.some((row) => row.length !== q.passage!.table!.headers.length)
-        )
-          throw Error("Incomplete table " + q.id);
+        expect(math.get(id), id).toBe(i < 15 ? 1 : i < 33 ? 2 : 3);
+        expect(q.choices[q.answer]?.trim(), q.id).toBeTruthy();
+        expect(new Set(q.choices).size, q.id).toBe(4);
+        expect(q.explanation.trim(), q.id).toBeTruthy();
+        if (q.passage?.table)
+          expect(
+            q.passage.table.rows.every((row) => row.length === q.passage!.table!.headers.length),
+            q.id,
+          ).toBe(true);
       }
-      // No Math template returns in the first six tests; later tests reuse templates with new numbers.
-      if (n <= 6) expect(repeated, `math families reused by test ${n}`).toBe(0);
       for (const [section, qs] of Object.entries(sections)) {
-        const here = new Set<string>();
+        const families = new Set<string>();
         for (const q of qs) {
           const k = key(q);
-          if (here.has(k) || n - (history.get(k) ?? -12) < 12)
-            throw Error(`ACT ${s}/${n} ${section}: repeated ${q.id} from ${history.get(k)}`);
-          here.add(k);
-          history.set(k, n);
-          if (section === "english" || section === "reading") written.add(k);
+          expect(seenQuestions.has(k), q.id).toBe(false);
+          seenQuestions.add(k);
+          const source =
+            section === "math" ? q.id.split("-ma-")[1]! : q.passage!.id.replace(/^act\d-f\d+-/, "");
+          families.add(section + ":" + source);
         }
-        if (section === "math" || section === "science") {
-          const ids = new Set(qs.map((q) => (q.passage?.id ?? q.id).replace(/^act\d-f\d+-/, "")));
-          for (const id of ids) {
-            if (n - (families.get(id) ?? -12) < (section === "math" ? 2 : 12))
-              throw Error("Early template repeat " + id);
-            families.set(id, n);
-          }
+        expect(families.size, section).toBe(
+          ({ math: 45, english: 5, reading: 4, science: 6 } as Record<string, number>)[section],
+        );
+        for (const id of families) {
+          expect(seenFamilies.has(id), id).toBe(false);
+          seenFamilies.add(id);
         }
       }
-      if (s === 1) other.set(n, written);
-      else if ([...written].some((k) => other.get(n)!.has(k)))
-        throw Error("Written overlap across series at " + n);
     }
   }
 });

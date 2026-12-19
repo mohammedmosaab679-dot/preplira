@@ -1,3 +1,5 @@
+import { actFormsForSeries } from "./act-meta";
+
 /**
  * Preplira covers three tests. The URL decides which one a page belongs to, so the theme is
  * right on the first server render and never flashes: /act/* is ACT, /ap/* is AP, the rest is SAT.
@@ -51,8 +53,18 @@ export const ACT_NAV: TrackNav = {
     { label: "Writing", to: "/act/writing", description: "The optional essay" },
   ],
   links: [
-    { label: "ACT 1", to: "/act/exams", search: { test: 1 }, description: "500 full tests" },
-    { label: "ACT 2", to: "/act/exams", search: { test: 2 }, description: "500 full tests" },
+    {
+      label: "ACT 1",
+      to: "/act/exams",
+      search: { test: 1 },
+      description: `${actFormsForSeries(1)} full tests`,
+    },
+    {
+      label: "ACT 2",
+      to: "/act/exams",
+      search: { test: 2 },
+      description: `${actFormsForSeries(2)} full tests`,
+    },
     { label: "Progress", to: "/act/progress", description: "" },
   ],
   more: [
