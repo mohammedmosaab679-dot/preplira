@@ -1,3 +1,4 @@
+import { ACT_DRAWS } from "./act-draws";
 import type { TrackPassage, TrackQuestion } from "./track-questions";
 import type { ActTestSectionId } from "./act-content";
 import { ACT_MATH_FAMILIES } from "./act-math-families";
@@ -44,6 +45,7 @@ export type ActRandom = {
 
 /** What a Math template or a Science question returns: the key first, then three wrong answers. */
 export type ActDraft = {
+  table?: TrackPassage["table"];
   prompt: string;
   answer: string;
   wrong: [string, string, string];
@@ -112,7 +114,12 @@ function choicesFrom(draft: ActDraft, r: ActRandom, where: string) {
   return { choices: order.map((i) => all[i]!), answer: order.indexOf(0) };
 }
 
-/** Each series walks a pool in its own fixed order, so neighbouring forms share nothing. */
+// Slot selection is independent of the order in which a student opens tests.
+// Walk the written pool without replacement and offset the two series by half
+// a deck. Shuffle within a section so the same essay does not always open it.
+const schedule = new Map<string, number[][]>();
+const writtenSlots = new Map<string, number[]>();
+
 function walk<T>(
   pool: readonly T[],
   series: ActSeries,
@@ -120,11 +127,56 @@ function walk<T>(
   start: number,
   count: number,
 ) {
-  const order = actRandom(seedOf(series, salt)).shuffle(pool.map((_, i) => i));
-  return Array.from({ length: count }, (_, k) => pool[order[(start + k) % pool.length]!]!);
+  const index = start / count;
+  if (salt >= 300) {
+    // A continuous queue keeps the 12-test guarantee even when a series
+    // starts partway through a group. Stagger the four Reading categories.
+    const offset = series === 1 ? 0 : salt === 300 ? 32 : 3 + 2 * (salt - 400);
+    const cacheKey = [salt, pool.length, count].join(":");
+    let slots = writtenSlots.get(cacheKey);
+    if (!slots) {
+      const random = actRandom(seedOf(salt, 29));
+      const queue = random.shuffle(pool.map((_, i) => i));
+      slots = [];
+      const options = pool.length - 12 * count + 1;
+      if (options < 1) throw Error("ACT passage supply below 12 forms");
+      for (let i = 0; i < ACT_FORMS_PER_SERIES * count + pool.length; i++) {
+        const at = random.int(0, options - 1);
+        const item = queue.splice(at, 1)[0]!;
+        slots.push(item);
+        queue.push(item);
+      }
+      writtenSlots.set(cacheKey, slots);
+    }
+    const draw = slots.slice(offset + start, offset + start + count).map((i) => pool[i]!);
+    return actRandom(seedOf(series, salt, index)).shuffle(draw);
+  }
+  // Exclude recent sections for as long as each generator pool permits.
+  // Refill from least recently used families, mixing the spare slots on every
+  // turn instead of repeating a fixed pair of Math sections forever.
+  const key = [series, salt, pool.length, count].join("-");
+  let rows = schedule.get(key);
+  if (!rows) {
+    rows = [];
+    schedule.set(key, rows);
+  }
+  const gap = Math.max(0, Math.floor(pool.length / count) - 1);
+  while (rows.length <= index) {
+    const random = actRandom(seedOf(series, salt, rows.length, 31));
+    const recent = new Set(rows.slice(Math.max(0, rows.length - gap)).flat());
+    const available = random.shuffle(pool.map((_, i) => i).filter((i) => !recent.has(i)));
+    const previous = new Set(rows.slice(Math.max(0, rows.length - gap - 1)).flat());
+    // Give long-absent families priority, while retaining some random choices.
+    const overdue = available.filter((i) => !previous.has(i));
+    const priority = new Set(overdue.slice(0, Math.ceil(overdue.length / 2)));
+    rows.push(
+      random.shuffle([...priority, ...available.filter((i) => !priority.has(i))].slice(0, count)),
+    );
+  }
+  return rows[index]!.map((i) => pool[i]!);
 }
 
-function mathSection(series: ActSeries, form: number): TrackQuestion[] {
+export function mathSection(series: ActSeries, form: number, draw = 0): TrackQuestion[] {
   // A real section runs from easy to hard: 15 easy, 18 medium, 12 hard.
   const plan: [ActLevel, number][] = [
     [1, 15],
@@ -133,15 +185,20 @@ function mathSection(series: ActSeries, form: number): TrackQuestion[] {
   ];
   return plan.flatMap(([level, count]) => {
     const families = ACT_MATH_FAMILIES.filter((f) => f.level === level);
-    const chosen = walk(
-      families,
-      series,
-      100 + level,
-      (form - 1) * count,
-      Math.min(count, families.length),
+    // Keep ACT-specific content in each difficulty band as the general pool grows.
+    const focus = families.filter((f) =>
+      /^(?:b-log-|c-(?:matrix|complex|permutation|combination|law-of|vector-|unit-circle|trig-quadrant|arrangements)|d-(?:matrix|complex|factorial|vector|coterminal|set$|i-power))/.test(
+        f.id,
+      ),
     );
+    const rest = families.filter((f) => !focus.includes(f));
+    const core = count - 1;
+    const chosen = actRandom(seedOf(series, form, level, 32)).shuffle([
+      ...walk(rest, series, 100 + level, (form - 1) * core, core),
+      ...walk(focus, series, 110 + level, form - 1, 1),
+    ]);
     return chosen.map((family, k) => {
-      const r = actRandom(seedOf(series, form, level, k, 7));
+      const r = actRandom(seedOf(series, form, level, k, 7, draw));
       for (let tries = 0; ; tries++) {
         try {
           const draft = family.make(r);
@@ -149,6 +206,9 @@ function mathSection(series: ActSeries, form: number): TrackQuestion[] {
           return {
             id: `act${series}-f${form}-ma-${family.id}`,
             skill: family.skill,
+            ...(draft.table
+              ? { passage: { id: family.id, title: draft.table.caption, table: draft.table } }
+              : {}),
             prompt: draft.prompt,
             choices,
             answer,
@@ -162,12 +222,27 @@ function mathSection(series: ActSeries, form: number): TrackQuestion[] {
   });
 }
 
-function scienceSection(series: ActSeries, form: number): TrackQuestion[] {
-  const gens = walk(ACT_SCIENCE_GENERATORS, series, 200, (form - 1) * 6, 6);
+export function scienceSection(series: ActSeries, form: number, draw = 0): TrackQuestion[] {
+  const plan = [
+    ["data", 2],
+    ["research", 3],
+    ["viewpoints", 1],
+  ] as const;
+  const gens = actRandom(seedOf(series, form, 204)).shuffle(
+    plan.flatMap(([kind, count], i) =>
+      walk(
+        ACT_SCIENCE_GENERATORS.filter((g) => g.kind === kind),
+        series,
+        200 + i,
+        (form - 1) * count,
+        count,
+      ),
+    ),
+  );
   // 40 questions over six passages: 7, 7, 7, 7, 6, 6.
   const sizes = [7, 7, 7, 7, 6, 6];
   return gens.flatMap((gen, k) => {
-    const r = actRandom(seedOf(series, form, k, 11));
+    const r = actRandom(seedOf(series, form, k, 11, draw));
     const { passage, questions } = gen.make(r);
     return questions.slice(0, sizes[k]).map((draft, i) => {
       const { choices, answer } = choicesFrom(draft, r, gen.id);
@@ -248,15 +323,16 @@ export function actForm(series: ActSeries, form: number): ActForm {
   const key = `${series}-${n}`;
   const hit = cache.get(key);
   if (hit) return hit;
+  const draws = ACT_DRAWS[series - 1]!;
   const built: ActForm = {
     series,
     form: n,
     name: `ACT ${series} · Test ${n}`,
     sections: {
       english: englishSection(series, n),
-      math: mathSection(series, n),
+      math: mathSection(series, n, draws.math[n]),
       reading: readingSection(series, n),
-      science: scienceSection(series, n),
+      science: scienceSection(series, n, draws.science[n]),
     },
   };
   cache.set(key, built);

@@ -1,6 +1,16 @@
+import { sharedCandidates } from "./act-shared-math";
+import { ACT_MATH_ALLOW } from "./act-math-allow";
 import type { ActMathFamily } from "./act-forms";
 import { ACT_MATH_A } from "./act-math-a";
 import { ACT_MATH_B } from "./act-math-b";
 import { ACT_MATH_C } from "./act-math-c";
 
-export const ACT_MATH_FAMILIES: ActMathFamily[] = [...ACT_MATH_A, ...ACT_MATH_B, ...ACT_MATH_C];
+import { ACT_MATH_EXTRA } from "./act-math-extra";
+
+export const ACT_MATH_FAMILIES: ActMathFamily[] = [
+  ...ACT_MATH_A,
+  ...ACT_MATH_B,
+  ...ACT_MATH_C,
+  ...ACT_MATH_EXTRA,
+  ...sharedCandidates.filter((f) => ACT_MATH_ALLOW.has(f.id)),
+];
