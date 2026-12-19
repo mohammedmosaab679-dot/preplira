@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   BarChart3,
   CalendarDays,
@@ -45,6 +45,117 @@ import { useMenuLayout } from "@/lib/menu-layout";
 import { SiteNotifications } from "./SiteNotifications";
 import { WinterBarDecor } from "./WinterBarDecor";
 import { BrandMark } from "./BrandMark";
+import { TrackSwitch } from "./TrackSwitch";
+import {
+  TRACK_INFO,
+  isTrackLinkCurrent,
+  trackFromPath,
+  trackNav,
+  trackNavItem,
+  type TrackLink,
+  type TrackNav,
+} from "@/lib/track";
+
+/** ACT and AP top bar: Home, a section or subject menu, direct links. Same layout as SAT. */
+function TrackPrimaryLinks({
+  nav,
+  pathname,
+  menuLink,
+}: {
+  nav: TrackNav;
+  pathname: string;
+  menuLink: (item: TrackLink) => ReactNode;
+}) {
+  const current = trackNavItem(nav, pathname);
+  const search = useRouterState({ select: (state) => state.location.search });
+  return (
+    <>
+      <Link
+        to={nav.home.to}
+        aria-current={current === "home" ? "page" : undefined}
+        className={`lab-primary-link${current === "home" ? " is-active" : ""}`}
+      >
+        {nav.home.label}
+      </Link>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            className={`lab-primary-link inline-flex items-center gap-2${current === "practice" ? " is-active" : ""}`}
+          >
+            {nav.practiceLabel} <ChevronDown size={14} aria-hidden="true" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-64 border-line bg-paper p-1.5 text-ink">
+          {nav.practice.map(menuLink)}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {nav.links.map((item) => {
+        const active = current === item.to && isTrackLinkCurrent(item, pathname, search);
+        return (
+          <Link
+            key={item.label}
+            to={item.to}
+            {...(item.search ? { search: item.search } : {})}
+            aria-current={active ? "page" : undefined}
+            className={`lab-primary-link${active ? " is-active" : ""}`}
+          >
+            {item.label}
+          </Link>
+        );
+      })}
+    </>
+  );
+}
+
+function TrackMobileLinks({
+  nav,
+  pathname,
+  onNavigate,
+}: {
+  nav: TrackNav;
+  pathname: string;
+  onNavigate: (() => void) | undefined;
+}) {
+  const search = useRouterState({ select: (state) => state.location.search });
+  const row = (item: TrackLink) => {
+    const current = isTrackLinkCurrent(item, pathname, search);
+    return (
+      <Link
+        key={item.label + (item.hash ?? "")}
+        to={item.to}
+        {...(item.hash ? { hash: item.hash } : {})}
+        {...(item.search ? { search: item.search } : {})}
+        onClick={onNavigate}
+        aria-current={current ? "page" : undefined}
+        className={"lab-mobile-destination " + (current ? "is-active" : "")}
+      >
+        <strong>{item.label}</strong>
+      </Link>
+    );
+  };
+  return (
+    <>
+      {row(nav.home)}
+      <details className="prep-nav-section" open={trackNavItem(nav, pathname) === "practice"}>
+        <summary>
+          <span>{nav.practiceLabel}</span>
+          <ChevronDown size={14} aria-hidden="true" />
+        </summary>
+        {nav.practice.map(row)}
+      </details>
+      {nav.links.map(row)}
+      <TrackSwitch variant="row" onNavigate={onNavigate} />
+      <details className="prep-nav-section">
+        <summary>
+          <span>More</span>
+          <ChevronDown size={14} aria-hidden="true" />
+        </summary>
+        {nav.more.map(row)}
+      </details>
+    </>
+  );
+}
 
 const assistantDestinations = [
   { to: "/math", label: "Math" },
@@ -123,6 +234,13 @@ export function LabNavigation({
 }) {
   const { pathname, search } = useRouterState({ select: (s) => s.location });
   const current = topNavItem(pathname, search);
+  const nav = trackNav(trackFromPath(pathname));
+  if (nav)
+    return (
+      <nav aria-label="Mobile navigation" className="grid gap-1">
+        <TrackMobileLinks nav={nav} pathname={pathname} onNavigate={onNavigate} />
+      </nav>
+    );
   return (
     <nav aria-label="Mobile navigation" className="grid gap-1">
       <MobileLink item={HOME_LINK} pathname={pathname} search={search} onNavigate={onNavigate} />
@@ -150,6 +268,7 @@ export function LabNavigation({
           onNavigate={onNavigate}
         />
       ))}
+      <TrackSwitch variant="row" onNavigate={onNavigate} />
       <details className="prep-nav-section" open={current === "more"}>
         <summary>
           <span>More</span>
@@ -224,6 +343,21 @@ export function SiteHeader() {
     </DropdownMenuItem>
   );
   const side = useMenuLayout().layout === "side";
+  const track = trackFromPath(pathname);
+  const nav = trackNav(track);
+  const trackMenuLink = (item: TrackLink) => (
+    <DropdownMenuItem key={item.label + (item.hash ?? "")} asChild>
+      <Link
+        to={item.to}
+        {...(item.hash ? { hash: item.hash } : {})}
+        {...(item.search ? { search: item.search } : {})}
+        aria-current={isTrackLinkCurrent(item, pathname) ? "page" : undefined}
+        className="px-3 py-2"
+      >
+        {item.label}
+      </Link>
+    </DropdownMenuItem>
+  );
   return (
     <header className="lab-site-header">
       <a href="#main-content" className="lab-skip-link">
@@ -232,15 +366,26 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 md:gap-5 md:px-6">
         <div className="flex min-w-0 flex-none items-center gap-2 sm:gap-3">
           <SiteNotifications />
-          <Link to="/home" className="flex min-w-0 items-center gap-2.5" aria-label="Preplira home">
+          <Link
+            to={TRACK_INFO[track].home}
+            className="flex min-w-0 items-center gap-2.5"
+            aria-label="Preplira home"
+          >
             <BrandMark className="size-9 sm:size-10" />
             <span className="font-display text-sm font-semibold leading-tight sm:text-base">
               Prep<span className="lab-wordmark-accent">lira</span>
             </span>
+            {nav && (
+              <span key={track} className="track-badge" aria-hidden="true">
+                {TRACK_INFO[track].label}
+              </span>
+            )}
           </Link>
         </div>
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
-          {side ? (
+          {nav ? (
+            <TrackPrimaryLinks nav={nav} pathname={pathname} menuLink={trackMenuLink} />
+          ) : side ? (
             <>
               {SIDE_GROUPS.map((group) => (
                 <Fragment key={group.title}>
@@ -307,52 +452,65 @@ export function SiteHeader() {
               ))}
             </>
           )}
+          <TrackSwitch />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className={`lab-primary-link inline-flex items-center gap-2${current === "more" ? " is-active" : ""}`}
+                className={`lab-primary-link inline-flex items-center gap-2${!nav && current === "more" ? " is-active" : ""}`}
               >
                 More <ChevronDown size={14} aria-hidden="true" />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-60 border-line bg-paper p-1.5 text-ink">
-              {side && (
-                <>
-                  <DropdownMenuItem asChild>
-                    <Link to="/dashboard" search={{ view: "progress" }} className="px-3 py-2">
-                      Progress backup
-                    </Link>
-                  </DropdownMenuItem>
-                </>
-              )}
-              {moreMenuItems(teacher).map(menuLink)}
-              {showQuestionAssistant && (
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger className="px-3 py-2">
-                    AI Question Assistant
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent className="min-w-40 border-line bg-paper text-ink">
-                    {assistantDestinations.map(({ to, label }) => (
-                      <DropdownMenuItem key={to} asChild>
-                        <Link
-                          to={to}
-                          search={{ assistant: true }}
-                          aria-current={
-                            pathname === to && search.assistant === true ? "page" : undefined
-                          }
-                        >
-                          {label}
-                        </Link>
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuSubContent>
-                </DropdownMenuSub>
-              )}
-            </DropdownMenuContent>
+            {nav ? (
+              <DropdownMenuContent
+                align="start"
+                className="w-60 border-line bg-paper p-1.5 text-ink"
+              >
+                {nav.more.map(trackMenuLink)}
+              </DropdownMenuContent>
+            ) : (
+              <DropdownMenuContent
+                align="start"
+                className="w-60 border-line bg-paper p-1.5 text-ink"
+              >
+                {side && (
+                  <>
+                    <DropdownMenuItem asChild>
+                      <Link to="/dashboard" search={{ view: "progress" }} className="px-3 py-2">
+                        Progress backup
+                      </Link>
+                    </DropdownMenuItem>
+                  </>
+                )}
+                {moreMenuItems(teacher).map(menuLink)}
+                {showQuestionAssistant && (
+                  <DropdownMenuSub>
+                    <DropdownMenuSubTrigger className="px-3 py-2">
+                      AI Question Assistant
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent className="min-w-40 border-line bg-paper text-ink">
+                      {assistantDestinations.map(({ to, label }) => (
+                        <DropdownMenuItem key={to} asChild>
+                          <Link
+                            to={to}
+                            search={{ assistant: true }}
+                            aria-current={
+                              pathname === to && search.assistant === true ? "page" : undefined
+                            }
+                          >
+                            {label}
+                          </Link>
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuSubContent>
+                  </DropdownMenuSub>
+                )}
+              </DropdownMenuContent>
+            )}
           </DropdownMenu>
         </nav>
-        {side && (
+        {side && !nav && (
           <Link to="/pro" className="prep-upgrade">
             <span className="prep-upgrade-mark" aria-hidden="true">
               <BrandMark className="size-7" />

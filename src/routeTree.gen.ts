@@ -50,6 +50,19 @@ import { Route as TournamentsRouteImport } from './routes/tournaments'
 import { Route as TrainingRouteImport } from './routes/training'
 import { Route as VideosRouteImport } from './routes/videos'
 import { Route as VocabRouteImport } from './routes/vocab'
+import { Route as ActIndexRouteImport } from './routes/act.index'
+import { Route as ActSectionRouteImport } from './routes/act.$section'
+import { Route as ActExamsRouteImport } from './routes/act.exams'
+import { Route as ActLearnRouteImport } from './routes/act.learn'
+import { Route as ActPracticeRouteImport } from './routes/act.practice'
+import { Route as ActProgressRouteImport } from './routes/act.progress'
+import { Route as ApIndexRouteImport } from './routes/ap.index'
+import { Route as ApSubjectRouteImport } from './routes/ap.$subject'
+import { Route as ApExamsRouteImport } from './routes/ap.exams'
+import { Route as ApLearnRouteImport } from './routes/ap.learn'
+import { Route as ApPracticeRouteImport } from './routes/ap.practice'
+import { Route as ApProgressRouteImport } from './routes/ap.progress'
+import { Route as ApSubjectsRouteImport } from './routes/ap.subjects'
 import { Route as ChallengeIdRouteImport } from './routes/challenge.$id'
 import { Route as CompeteTestIdRouteImport } from './routes/compete.$testId'
 import { Route as LessonSlugRouteImport } from './routes/lesson.$slug'
@@ -260,6 +273,71 @@ const VocabRoute = VocabRouteImport.update({
   path: '/vocab',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ActIndexRoute = ActIndexRouteImport.update({
+  id: '/act/',
+  path: '/act/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ActSectionRoute = ActSectionRouteImport.update({
+  id: '/act/$section',
+  path: '/act/$section',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ActExamsRoute = ActExamsRouteImport.update({
+  id: '/act/exams',
+  path: '/act/exams',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ActLearnRoute = ActLearnRouteImport.update({
+  id: '/act/learn',
+  path: '/act/learn',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ActPracticeRoute = ActPracticeRouteImport.update({
+  id: '/act/practice',
+  path: '/act/practice',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ActProgressRoute = ActProgressRouteImport.update({
+  id: '/act/progress',
+  path: '/act/progress',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApIndexRoute = ApIndexRouteImport.update({
+  id: '/ap/',
+  path: '/ap/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApSubjectRoute = ApSubjectRouteImport.update({
+  id: '/ap/$subject',
+  path: '/ap/$subject',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApExamsRoute = ApExamsRouteImport.update({
+  id: '/ap/exams',
+  path: '/ap/exams',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApLearnRoute = ApLearnRouteImport.update({
+  id: '/ap/learn',
+  path: '/ap/learn',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApPracticeRoute = ApPracticeRouteImport.update({
+  id: '/ap/practice',
+  path: '/ap/practice',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApProgressRoute = ApProgressRouteImport.update({
+  id: '/ap/progress',
+  path: '/ap/progress',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApSubjectsRoute = ApSubjectsRouteImport.update({
+  id: '/ap/subjects',
+  path: '/ap/subjects',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ChallengeIdRoute = ChallengeIdRouteImport.update({
   id: '/challenge/$id',
   path: '/challenge/$id',
@@ -323,10 +401,23 @@ export interface FileRoutesByFullPath {
   '/training': typeof TrainingRoute
   '/videos': typeof VideosRoute
   '/vocab': typeof VocabRoute
+  '/act/$section': typeof ActSectionRoute
+  '/act/exams': typeof ActExamsRoute
+  '/act/learn': typeof ActLearnRoute
+  '/act/practice': typeof ActPracticeRoute
+  '/act/progress': typeof ActProgressRoute
+  '/ap/$subject': typeof ApSubjectRoute
+  '/ap/exams': typeof ApExamsRoute
+  '/ap/learn': typeof ApLearnRoute
+  '/ap/practice': typeof ApPracticeRoute
+  '/ap/progress': typeof ApProgressRoute
+  '/ap/subjects': typeof ApSubjectsRoute
   '/challenge/$id': typeof ChallengeIdRoute
   '/compete/$testId': typeof CompeteTestIdRoute
   '/lesson/$slug': typeof LessonSlugRoute
   '/practice/$skill': typeof PracticeSkillRoute
+  '/act/': typeof ActIndexRoute
+  '/ap/': typeof ApIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -370,10 +461,23 @@ export interface FileRoutesByTo {
   '/training': typeof TrainingRoute
   '/videos': typeof VideosRoute
   '/vocab': typeof VocabRoute
+  '/act/$section': typeof ActSectionRoute
+  '/act/exams': typeof ActExamsRoute
+  '/act/learn': typeof ActLearnRoute
+  '/act/practice': typeof ActPracticeRoute
+  '/act/progress': typeof ActProgressRoute
+  '/ap/$subject': typeof ApSubjectRoute
+  '/ap/exams': typeof ApExamsRoute
+  '/ap/learn': typeof ApLearnRoute
+  '/ap/practice': typeof ApPracticeRoute
+  '/ap/progress': typeof ApProgressRoute
+  '/ap/subjects': typeof ApSubjectsRoute
   '/challenge/$id': typeof ChallengeIdRoute
   '/compete/$testId': typeof CompeteTestIdRoute
   '/lesson/$slug': typeof LessonSlugRoute
   '/practice/$skill': typeof PracticeSkillRoute
+  '/act': typeof ActIndexRoute
+  '/ap': typeof ApIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -418,10 +522,23 @@ export interface FileRoutesById {
   '/training': typeof TrainingRoute
   '/videos': typeof VideosRoute
   '/vocab': typeof VocabRoute
+  '/act/$section': typeof ActSectionRoute
+  '/act/exams': typeof ActExamsRoute
+  '/act/learn': typeof ActLearnRoute
+  '/act/practice': typeof ActPracticeRoute
+  '/act/progress': typeof ActProgressRoute
+  '/ap/$subject': typeof ApSubjectRoute
+  '/ap/exams': typeof ApExamsRoute
+  '/ap/learn': typeof ApLearnRoute
+  '/ap/practice': typeof ApPracticeRoute
+  '/ap/progress': typeof ApProgressRoute
+  '/ap/subjects': typeof ApSubjectsRoute
   '/challenge/$id': typeof ChallengeIdRoute
   '/compete/$testId': typeof CompeteTestIdRoute
   '/lesson/$slug': typeof LessonSlugRoute
   '/practice/$skill': typeof PracticeSkillRoute
+  '/act/': typeof ActIndexRoute
+  '/ap/': typeof ApIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -467,10 +584,23 @@ export interface FileRouteTypes {
     | '/training'
     | '/videos'
     | '/vocab'
+    | '/act/$section'
+    | '/act/exams'
+    | '/act/learn'
+    | '/act/practice'
+    | '/act/progress'
+    | '/ap/$subject'
+    | '/ap/exams'
+    | '/ap/learn'
+    | '/ap/practice'
+    | '/ap/progress'
+    | '/ap/subjects'
     | '/challenge/$id'
     | '/compete/$testId'
     | '/lesson/$slug'
     | '/practice/$skill'
+    | '/act/'
+    | '/ap/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -514,10 +644,23 @@ export interface FileRouteTypes {
     | '/training'
     | '/videos'
     | '/vocab'
+    | '/act/$section'
+    | '/act/exams'
+    | '/act/learn'
+    | '/act/practice'
+    | '/act/progress'
+    | '/ap/$subject'
+    | '/ap/exams'
+    | '/ap/learn'
+    | '/ap/practice'
+    | '/ap/progress'
+    | '/ap/subjects'
     | '/challenge/$id'
     | '/compete/$testId'
     | '/lesson/$slug'
     | '/practice/$skill'
+    | '/act'
+    | '/ap'
   id:
     | '__root__'
     | '/'
@@ -561,10 +704,23 @@ export interface FileRouteTypes {
     | '/training'
     | '/videos'
     | '/vocab'
+    | '/act/$section'
+    | '/act/exams'
+    | '/act/learn'
+    | '/act/practice'
+    | '/act/progress'
+    | '/ap/$subject'
+    | '/ap/exams'
+    | '/ap/learn'
+    | '/ap/practice'
+    | '/ap/progress'
+    | '/ap/subjects'
     | '/challenge/$id'
     | '/compete/$testId'
     | '/lesson/$slug'
     | '/practice/$skill'
+    | '/act/'
+    | '/ap/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -609,9 +765,22 @@ export interface RootRouteChildren {
   TrainingRoute: typeof TrainingRoute
   VideosRoute: typeof VideosRoute
   VocabRoute: typeof VocabRoute
+  ActSectionRoute: typeof ActSectionRoute
+  ActExamsRoute: typeof ActExamsRoute
+  ActLearnRoute: typeof ActLearnRoute
+  ActPracticeRoute: typeof ActPracticeRoute
+  ActProgressRoute: typeof ActProgressRoute
+  ApSubjectRoute: typeof ApSubjectRoute
+  ApExamsRoute: typeof ApExamsRoute
+  ApLearnRoute: typeof ApLearnRoute
+  ApPracticeRoute: typeof ApPracticeRoute
+  ApProgressRoute: typeof ApProgressRoute
+  ApSubjectsRoute: typeof ApSubjectsRoute
   ChallengeIdRoute: typeof ChallengeIdRoute
   CompeteTestIdRoute: typeof CompeteTestIdRoute
   LessonSlugRoute: typeof LessonSlugRoute
+  ActIndexRoute: typeof ActIndexRoute
+  ApIndexRoute: typeof ApIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -903,6 +1072,97 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VocabRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/act/': {
+      id: '/act/'
+      path: '/act'
+      fullPath: '/act/'
+      preLoaderRoute: typeof ActIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/act/$section': {
+      id: '/act/$section'
+      path: '/act/$section'
+      fullPath: '/act/$section'
+      preLoaderRoute: typeof ActSectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/act/exams': {
+      id: '/act/exams'
+      path: '/act/exams'
+      fullPath: '/act/exams'
+      preLoaderRoute: typeof ActExamsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/act/learn': {
+      id: '/act/learn'
+      path: '/act/learn'
+      fullPath: '/act/learn'
+      preLoaderRoute: typeof ActLearnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/act/practice': {
+      id: '/act/practice'
+      path: '/act/practice'
+      fullPath: '/act/practice'
+      preLoaderRoute: typeof ActPracticeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/act/progress': {
+      id: '/act/progress'
+      path: '/act/progress'
+      fullPath: '/act/progress'
+      preLoaderRoute: typeof ActProgressRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ap/': {
+      id: '/ap/'
+      path: '/ap'
+      fullPath: '/ap/'
+      preLoaderRoute: typeof ApIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ap/$subject': {
+      id: '/ap/$subject'
+      path: '/ap/$subject'
+      fullPath: '/ap/$subject'
+      preLoaderRoute: typeof ApSubjectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ap/exams': {
+      id: '/ap/exams'
+      path: '/ap/exams'
+      fullPath: '/ap/exams'
+      preLoaderRoute: typeof ApExamsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ap/learn': {
+      id: '/ap/learn'
+      path: '/ap/learn'
+      fullPath: '/ap/learn'
+      preLoaderRoute: typeof ApLearnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ap/practice': {
+      id: '/ap/practice'
+      path: '/ap/practice'
+      fullPath: '/ap/practice'
+      preLoaderRoute: typeof ApPracticeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ap/progress': {
+      id: '/ap/progress'
+      path: '/ap/progress'
+      fullPath: '/ap/progress'
+      preLoaderRoute: typeof ApProgressRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ap/subjects': {
+      id: '/ap/subjects'
+      path: '/ap/subjects'
+      fullPath: '/ap/subjects'
+      preLoaderRoute: typeof ApSubjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/challenge/$id': {
       id: '/challenge/$id'
       path: '/challenge/$id'
@@ -988,9 +1248,22 @@ const rootRouteChildren: RootRouteChildren = {
   TrainingRoute: TrainingRoute,
   VideosRoute: VideosRoute,
   VocabRoute: VocabRoute,
+  ActSectionRoute: ActSectionRoute,
+  ActExamsRoute: ActExamsRoute,
+  ActLearnRoute: ActLearnRoute,
+  ActPracticeRoute: ActPracticeRoute,
+  ActProgressRoute: ActProgressRoute,
+  ApSubjectRoute: ApSubjectRoute,
+  ApExamsRoute: ApExamsRoute,
+  ApLearnRoute: ApLearnRoute,
+  ApPracticeRoute: ApPracticeRoute,
+  ApProgressRoute: ApProgressRoute,
+  ApSubjectsRoute: ApSubjectsRoute,
   ChallengeIdRoute: ChallengeIdRoute,
   CompeteTestIdRoute: CompeteTestIdRoute,
   LessonSlugRoute: LessonSlugRoute,
+  ActIndexRoute: ActIndexRoute,
+  ApIndexRoute: ApIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
