@@ -1,18 +1,19 @@
 import { createFileRoute, useBlocker } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Coffee, LockKeyhole } from "lucide-react";
 import { TrackFrame, TrackPageTitle, TrackSection } from "@/components/track/TrackFrame";
 import { QuestionSet } from "@/components/track/QuestionSet";
 import { ProFeatureGate } from "@/components/ProFeatureGate";
 import { ACT_SECTIONS, ACT_TEST_ORDER, type ActTestSectionId } from "@/lib/act-content";
 import {
+  ACT_FORM_COUNTS,
   ACT_FORM_MINUTES,
   ACT_FORMS_PER_SERIES,
   ACT_FREE_FORMS,
-  actForm,
   actFormIsFree,
   type ActSeries,
-} from "@/lib/act-forms";
+} from "@/lib/act-meta";
+import type { ActForm } from "@/lib/act-forms";
 import { actCompositeEstimate, actScaleScore } from "@/lib/act-score";
 import { pageMeta } from "@/lib/seo";
 
@@ -61,7 +62,16 @@ function ActExams() {
   const key = `${series}-${formNumber}`;
   useEffect(() => setSection("english"), [key]);
   const free = actFormIsFree(formNumber);
-  const form = useMemo(() => actForm(series, formNumber), [series, formNumber]);
+  // The question pools are large, so they load with this page instead of with the whole site.
+  const [form, setForm] = useState<ActForm | null>(null);
+  useEffect(() => {
+    let live = true;
+    setForm(null);
+    void import("@/lib/act-forms").then((m) => live && setForm(m.actForm(series, formNumber)));
+    return () => {
+      live = false;
+    };
+  }, [series, formNumber]);
   const done = results[key] ?? {};
   const next = ACT_TEST_ORDER[ACT_TEST_ORDER.indexOf(section) + 1];
   const composite = actCompositeEstimate(done);
@@ -104,7 +114,7 @@ function ActExams() {
                   <span className="block font-mono text-xs text-muted-foreground">
                     {result
                       ? `${result.correct}/${result.total} · ${actScaleScore(result.correct, result.total)}`
-                      : `${form.sections[id].length} q · ${ACT_FORM_MINUTES[id]} min`}
+                      : `${ACT_FORM_COUNTS[id]} q · ${ACT_FORM_MINUTES[id]} min`}
                   </span>
                 </span>
               </button>
@@ -131,22 +141,26 @@ function ActExams() {
         </div>
       )}
 
-      <QuestionSet
-        key={`${key}-${section}`}
-        questions={form.sections[section]}
-        track="act"
-        area={`act${series}-form-${section}`}
-        areaLabel={`${form.name} · ${NAMES[section]}`}
-        timeLimitSeconds={ACT_FORM_MINUTES[section] * 60}
-        startLabel={`Start ${NAMES[section]}`}
-        onTimedActive={setActive}
-        onFinish={(correct, total) =>
-          setResults((current) => ({
-            ...current,
-            [key]: { ...current[key], [section]: { correct, total } },
-          }))
-        }
-      />
+      {!form ? (
+        <p className="text-sm text-muted-foreground">Loading test…</p>
+      ) : (
+        <QuestionSet
+          key={`${key}-${section}`}
+          questions={form.sections[section]}
+          track="act"
+          area={`act${series}-form-${section}`}
+          areaLabel={`${form.name} · ${NAMES[section]}`}
+          timeLimitSeconds={ACT_FORM_MINUTES[section] * 60}
+          startLabel={`Start ${NAMES[section]}`}
+          onTimedActive={setActive}
+          onFinish={(correct, total) =>
+            setResults((current) => ({
+              ...current,
+              [key]: { ...current[key], [section]: { correct, total } },
+            }))
+          }
+        />
+      )}
 
       {!active && done[section] && next && (
         <div className="track-rise mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-card px-5 py-4">

@@ -14,23 +14,15 @@ import { ACT_READING_POOL } from "./act-reading-pool";
  * its series and number, so a student who returns to Form 37 sees the same questions.
  */
 
-export type ActSeries = 1 | 2;
-export const ACT_FORMS_PER_SERIES = 500;
-/** Forms 1 to 100 of each series are free; the rest need Pro. */
-export const ACT_FREE_FORMS = 100;
-
-export const ACT_FORM_COUNTS: Record<ActTestSectionId, number> = {
-  english: 50,
-  math: 45,
-  reading: 36,
-  science: 40,
-};
-export const ACT_FORM_MINUTES: Record<ActTestSectionId, number> = {
-  english: 35,
-  math: 50,
-  reading: 40,
-  science: 40,
-};
+export {
+  ACT_FORM_COUNTS,
+  ACT_FORM_MINUTES,
+  ACT_FORMS_PER_SERIES,
+  ACT_FREE_FORMS,
+  actFormIsFree,
+  type ActSeries,
+} from "./act-meta";
+import { ACT_FORMS_PER_SERIES, type ActSeries } from "./act-meta";
 
 /** 1 easy, 2 medium, 3 hard. */
 export type ActLevel = 1 | 2 | 3;
@@ -368,5 +360,3 @@ export function actForm(series: ActSeries, form: number): ActForm {
   cache.set(key, built);
   return built;
 }
-
-export const actFormIsFree = (form: number) => form <= ACT_FREE_FORMS;
