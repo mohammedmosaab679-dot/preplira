@@ -22,3 +22,17 @@ export function actScaleScore(correct: number, total: number) {
   }
   return 36;
 }
+
+type ActResults = Partial<
+  Record<"english" | "math" | "reading" | "science", { correct: number; total: number }>
+>;
+
+export function actCompositeEstimate(results: ActResults): number | null {
+  let sum = 0;
+  for (const section of ["english", "math", "reading"] as const) {
+    const result = results[section];
+    if (!result || result.total <= 0) return null;
+    sum += actScaleScore(result.correct, result.total);
+  }
+  return Math.round(sum / 3);
+}

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useBlocker } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Coffee, LockKeyhole } from "lucide-react";
 import { TrackFrame, TrackPageTitle, TrackSection } from "@/components/track/TrackFrame";
@@ -13,7 +13,7 @@ import {
   actFormIsFree,
   type ActSeries,
 } from "@/lib/act-forms";
-import { actScaleScore } from "@/lib/act-score";
+import { actCompositeEstimate, actScaleScore } from "@/lib/act-score";
 import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/act/exams")({
@@ -40,6 +40,10 @@ const NAMES = Object.fromEntries(
   ACT_SECTIONS.map((section) => [section.id, section.name]),
 ) as Record<ActTestSectionId, string>;
 
+function discardSection() {
+  return window.confirm("Leave this timed section? Your answers in this section will be lost.");
+}
+
 function ActExams() {
   // Series and test number live in the URL, so the ACT 1 / ACT 2 tabs in the top bar stay in step.
   const { test: linked, form: linkedForm } = Route.useSearch();
@@ -48,13 +52,19 @@ function ActExams() {
   const formNumber = linkedForm ?? 1;
   const [section, setSection] = useState<ActTestSectionId>("english");
   const [results, setResults] = useState<Record<string, Results>>({});
+  const [active, setActive] = useState(false);
+  useBlocker({
+    disabled: !active,
+    enableBeforeUnload: active,
+    shouldBlockFn: () => !discardSection(),
+  });
   const key = `${series}-${formNumber}`;
   useEffect(() => setSection("english"), [key]);
   const free = actFormIsFree(formNumber);
   const form = useMemo(() => actForm(series, formNumber), [series, formNumber]);
   const done = results[key] ?? {};
   const next = ACT_TEST_ORDER[ACT_TEST_ORDER.indexOf(section) + 1];
-  const finished = ACT_TEST_ORDER.every((id) => done[id]);
+  const composite = actCompositeEstimate(done);
 
   const go = (to: { test?: ActSeries; form?: number }) =>
     void navigate({
@@ -75,7 +85,9 @@ function ActExams() {
             <li key={id} data-tone={id}>
               <button
                 type="button"
-                onClick={() => setSection(id)}
+                onClick={() => {
+                  if (!current && (!active || discardSection())) setSection(id);
+                }}
                 aria-current={current ? "step" : undefined}
                 className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors ${
                   current ? "border-tomato bg-accent" : "border-line bg-card hover:border-tomato/60"
@@ -85,7 +97,10 @@ function ActExams() {
                   {result ? <Check size={15} aria-hidden="true" /> : i + 1}
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold">{NAMES[id]}</span>
+                  <span className="block text-sm font-semibold">
+                    {NAMES[id]}
+                    {id === "science" ? " (optional)" : ""}
+                  </span>
                   <span className="block font-mono text-xs text-muted-foreground">
                     {result
                       ? `${result.correct}/${result.total} · ${actScaleScore(result.correct, result.total)}`
@@ -98,19 +113,14 @@ function ActExams() {
         })}
       </ol>
 
-      {finished && (
+      {composite !== null && (
         <div className="track-card track-rise mb-6 flex flex-wrap items-center justify-between gap-4 p-6">
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.14em] text-tomato">
               Estimated composite
             </p>
             <p className="mt-1 font-display text-4xl font-semibold">
-              {Math.round(
-                (["english", "math", "reading"] as const).reduce(
-                  (sum, id) => sum + actScaleScore(done[id]!.correct, done[id]!.total),
-                  0,
-                ) / 3,
-              )}
+              {composite}
               <span className="text-lg text-muted-foreground"> / 36</span>
             </p>
           </div>
@@ -129,6 +139,7 @@ function ActExams() {
         areaLabel={`${form.name} · ${NAMES[section]}`}
         timeLimitSeconds={ACT_FORM_MINUTES[section] * 60}
         startLabel={`Start ${NAMES[section]}`}
+        onTimedActive={setActive}
         onFinish={(correct, total) =>
           setResults((current) => ({
             ...current,
@@ -137,7 +148,7 @@ function ActExams() {
         }
       />
 
-      {done[section] && next && (
+      {!active && done[section] && next && (
         <div className="track-rise mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-card px-5 py-4">
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
             {section === "math" && <Coffee size={16} aria-hidden="true" />}
@@ -153,7 +164,7 @@ function ActExams() {
             }}
             className="rounded-full bg-tomato px-5 py-2.5 text-sm font-semibold text-tomato-ink transition-opacity hover:opacity-90"
           >
-            Next: {NAMES[next]} →
+            {next === "science" ? "Try optional Science" : `Next: ${NAMES[next]}`} →
           </button>
         </div>
       )}
@@ -166,7 +177,7 @@ function ActExams() {
         <TrackPageTitle
           kicker="ACT practice tests"
           title={`ACT ${series}, Test ${formNumber}`}
-          intro="Full length and timed: English, Math, Reading, then Science."
+          intro="Full length and timed: English, Math, Reading, then optional Science."
         />
 
         <div className="track-rise mb-6 flex flex-wrap items-center gap-3 [animation-delay:120ms]">
@@ -236,7 +247,7 @@ function ActExams() {
                 <LockKeyhole size={12} aria-hidden="true" /> Pro
               </>
             )}{" "}
-            · 171 questions · 165 min
+            · 131 questions · 125 min (+40 questions in 40 min with Science)
           </span>
         </div>
 

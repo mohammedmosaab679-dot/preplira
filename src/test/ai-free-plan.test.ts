@@ -145,6 +145,7 @@ describe("AI messages and usage display", () => {
         "pdf-exam",
         "question-assistant",
         "review-plan",
+        "track-tutor",
       ].sort(),
     );
     expect(new Set(messages).size).toBe(messages.length);

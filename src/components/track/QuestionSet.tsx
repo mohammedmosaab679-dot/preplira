@@ -114,6 +114,7 @@ export function QuestionSet({
   areaLabel,
   timeLimitSeconds,
   onFinish,
+  onTimedActive,
   startLabel,
 }: {
   questions: TrackQuestion[];
@@ -122,6 +123,7 @@ export function QuestionSet({
   areaLabel: string;
   timeLimitSeconds?: number | undefined;
   onFinish?: ((correct: number, total: number) => void) | undefined;
+  onTimedActive?: (active: boolean) => void;
   startLabel?: string | undefined;
 }) {
   const timed = Boolean(timeLimitSeconds);
@@ -132,6 +134,12 @@ export function QuestionSet({
   const [done, setDone] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const topRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!timed || !started || done || !onTimedActive) return;
+    onTimedActive(true);
+    return () => onTimedActive(false);
+  }, [timed, started, done, onTimedActive]);
 
   useEffect(() => {
     setOrder(questions);
