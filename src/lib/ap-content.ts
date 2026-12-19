@@ -120,7 +120,7 @@ function language(slug: string, name: string): ApSubject {
   };
 }
 
-export const AP_SUBJECTS: readonly ApSubject[] = [
+const ALL_AP_SUBJECTS: readonly ApSubject[] = [
   // Math & Computer Science
   {
     slug: "calculus-ab",
@@ -783,6 +783,22 @@ export const AP_SUBJECTS: readonly ApSubject[] = [
     ],
   },
 ];
+
+/**
+ * Subjects without a timed written exam we can offer (portfolio courses, and exams that need
+ * licensed images or audio) are left out of the site.
+ */
+const NO_EXAM = new Set([
+  "seminar",
+  "research",
+  "art-history",
+  "music-theory",
+  "spanish-language",
+  "spanish-literature",
+]);
+export const AP_SUBJECTS: readonly ApSubject[] = ALL_AP_SUBJECTS.filter(
+  (s) => !NO_EXAM.has(s.slug),
+);
 
 export function getApSubject(slug: string) {
   return AP_SUBJECTS.find((subject) => subject.slug === slug);
