@@ -27,6 +27,8 @@ export const PRO_ONLY_TOOL_MESSAGES: Record<string, string> = {
     "AI diagnostic analysis is part of Pro. Upgrade to see which skills your diagnostic says to work on first.",
   "question-assistant":
     "The Question Assistant is part of Pro. Upgrade to ask the AI about any practice question and your answer.",
+  "track-tutor":
+    "The ACT and AP tutor is part of Pro. Upgrade to have the AI explain any question you missed.",
   "pdf-exam":
     "Turning a PDF into a digital exam is part of Pro. Upgrade to practice your own papers with SAT timing and review.",
 };

@@ -90,7 +90,7 @@ function mulberry(seed: number) {
 export function actRandom(seed: number): ActRandom {
   const next = mulberry(seed);
   const int = (min: number, max: number) => min + Math.floor(next() * (max - min + 1));
-  const shuffle = <T,>(items: readonly T[]) => {
+  const shuffle = <T>(items: readonly T[]) => {
     const out = [...items];
     for (let i = out.length - 1; i > 0; i--) {
       const j = int(0, i);
@@ -113,7 +113,13 @@ function choicesFrom(draft: ActDraft, r: ActRandom, where: string) {
 }
 
 /** Each series walks a pool in its own fixed order, so neighbouring forms share nothing. */
-function walk<T>(pool: readonly T[], series: ActSeries, salt: number, start: number, count: number) {
+function walk<T>(
+  pool: readonly T[],
+  series: ActSeries,
+  salt: number,
+  start: number,
+  count: number,
+) {
   const order = actRandom(seedOf(series, salt)).shuffle(pool.map((_, i) => i));
   return Array.from({ length: count }, (_, k) => pool[order[(start + k) % pool.length]!]!);
 }
@@ -127,7 +133,13 @@ function mathSection(series: ActSeries, form: number): TrackQuestion[] {
   ];
   return plan.flatMap(([level, count]) => {
     const families = ACT_MATH_FAMILIES.filter((f) => f.level === level);
-    const chosen = walk(families, series, 100 + level, (form - 1) * count, Math.min(count, families.length));
+    const chosen = walk(
+      families,
+      series,
+      100 + level,
+      (form - 1) * count,
+      Math.min(count, families.length),
+    );
     return chosen.map((family, k) => {
       const r = actRandom(seedOf(series, form, level, k, 7));
       for (let tries = 0; ; tries++) {
@@ -172,9 +184,18 @@ function scienceSection(series: ActSeries, form: number): TrackQuestion[] {
   });
 }
 
-function writtenSection(sets: readonly ActWrittenSet[], series: ActSeries, form: number, tag: string) {
+function writtenSection(
+  sets: readonly ActWrittenSet[],
+  series: ActSeries,
+  form: number,
+  tag: string,
+) {
   return sets.flatMap((set) =>
-    set.questions.map((q) => ({ ...q, id: `act${series}-f${form}-${tag}-${q.id}`, passage: set.passage })),
+    set.questions.map((q) => ({
+      ...q,
+      id: `act${series}-f${form}-${tag}-${q.id}`,
+      passage: set.passage,
+    })),
   );
 }
 

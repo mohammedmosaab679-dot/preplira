@@ -28,16 +28,26 @@ import { ACT_READING_POOL } from "@/lib/act-reading-pool";
 
 const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 // Positions must not be named in explanations, because the engine shuffles Math and Science choices.
-const POSITION = /\b(choice|option|answer) [A-DF-J]\b|\b[A-DF-J]\) |\b(first|second|third|fourth|last) (choice|option)/i;
+const POSITION =
+  /\b(choice|option|answer) [A-DF-J]\b|\b[A-DF-J]\) |\b(first|second|third|fourth|last) (choice|option)/i;
 
 function checkDraft(d: ActDraft, where: string) {
   const all = [d.answer, ...d.wrong];
-  expect(all.every((c) => typeof c === "string" && c.trim().length > 0), `${where} empty choice`).toBe(true);
-  expect(new Set(all.map((c) => c.trim())).size, `${where} repeated choice: ${all.join(" | ")}`).toBe(4);
+  expect(
+    all.every((c) => typeof c === "string" && c.trim().length > 0),
+    `${where} empty choice`,
+  ).toBe(true);
+  expect(
+    new Set(all.map((c) => c.trim())).size,
+    `${where} repeated choice: ${all.join(" | ")}`,
+  ).toBe(4);
   expect(d.prompt.length, `${where} prompt`).toBeGreaterThan(15);
   expect(words(d.explanation), `${where} explanation`).toBeGreaterThanOrEqual(12);
   expect(POSITION.test(d.explanation), `${where} names a position`).toBe(false);
-  expect(/NaN|undefined|Infinity|\[object/.test(all.join(" ") + d.prompt), `${where} broken value`).toBe(false);
+  expect(
+    /NaN|undefined|Infinity|\[object/.test(all.join(" ") + d.prompt),
+    `${where} broken value`,
+  ).toBe(false);
 }
 
 describe.each([
@@ -63,16 +73,24 @@ describe.each([
   ["B", ACT_SCIENCE_B],
   ["C", ACT_SCIENCE_C],
 ])("ACT Science part %s", (_, gens) => {
-  it.skipIf(gens.length === 0)("every generator gives a passage and 7 sound questions for 200 seeds", () => {
-    for (const g of gens) {
-      for (let s = 1; s <= 200; s++) {
-        const { passage, questions } = g.make(actRandom(s * 104729 + 7));
-        expect(questions.length, `${g.id} count`).toBeGreaterThanOrEqual(7);
-        expect((passage.tables?.length ?? 0) + (passage.table ? 1 : 0) + (passage.paragraphs?.length ?? 0), `${g.id} passage`).toBeGreaterThan(0);
-        questions.forEach((q, i) => checkDraft(q, `${g.id} seed ${s} q${i}`));
+  it.skipIf(gens.length === 0)(
+    "every generator gives a passage and 7 sound questions for 200 seeds",
+    () => {
+      for (const g of gens) {
+        for (let s = 1; s <= 200; s++) {
+          const { passage, questions } = g.make(actRandom(s * 104729 + 7));
+          expect(questions.length, `${g.id} count`).toBeGreaterThanOrEqual(7);
+          expect(
+            (passage.tables?.length ?? 0) +
+              (passage.table ? 1 : 0) +
+              (passage.paragraphs?.length ?? 0),
+            `${g.id} passage`,
+          ).toBeGreaterThan(0);
+          questions.forEach((q, i) => checkDraft(q, `${g.id} seed ${s} q${i}`));
+        }
       }
-    }
-  });
+    },
+  );
 });
 
 function checkSets(sets: ActWrittenSet[], size: number, english: boolean) {
@@ -108,8 +126,9 @@ describe("ACT English and Reading sets", () => {
     ["C", ACT_ENGLISH_C],
     ["D", ACT_ENGLISH_D],
   ] as const)
-    it.skipIf(sets.length === 0)(`English ${name}: 10 questions per passage, underlines in order`, () =>
-      checkSets(sets, 10, true),
+    it.skipIf(sets.length === 0)(
+      `English ${name}: 10 questions per passage, underlines in order`,
+      () => checkSets(sets, 10, true),
     );
   for (const [name, sets] of [
     ["literary", ACT_READING_LITERARY],
@@ -133,7 +152,9 @@ const ready =
   ACT_MATH_FAMILIES.filter((f) => f.level === 3).length >= 12 &&
   ACT_SCIENCE_GENERATORS.length >= 6 &&
   ACT_ENGLISH_POOL.length >= 5 &&
-  ["literary", "social", "humanities", "natural"].every((c) => ACT_READING_POOL.some((s) => s.category === c));
+  ["literary", "social", "humanities", "natural"].every((c) =>
+    ACT_READING_POOL.some((s) => s.category === c),
+  );
 
 describe("ACT forms", { timeout: 600000 }, () => {
   it.skipIf(!ready)("all 500 forms of both series build at full length", () => {
@@ -141,8 +162,13 @@ describe("ACT forms", { timeout: 600000 }, () => {
       for (let n = 1; n <= ACT_FORMS_PER_SERIES; n++) {
         const form = actForm(series, n);
         for (const [section, count] of Object.entries(ACT_FORM_COUNTS))
-          expect(form.sections[section as keyof typeof ACT_FORM_COUNTS].length, `ACT ${series} form ${n} ${section}`).toBe(count);
-        const ids = Object.values(form.sections).flat().map((q) => q.id);
+          expect(
+            form.sections[section as keyof typeof ACT_FORM_COUNTS].length,
+            `ACT ${series} form ${n} ${section}`,
+          ).toBe(count);
+        const ids = Object.values(form.sections)
+          .flat()
+          .map((q) => q.id);
         expect(new Set(ids).size, `ACT ${series} form ${n} ids`).toBe(ids.length);
       }
   });

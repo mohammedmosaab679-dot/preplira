@@ -6,6 +6,7 @@ import {
   type TrackPassage,
   type TrackQuestion,
 } from "@/lib/track-questions";
+import { TrackAiExplain } from "./TrackAiExplain";
 import { saveAttempt } from "@/lib/track";
 
 type Table = NonNullable<TrackPassage["table"]>;
@@ -291,6 +292,7 @@ export function QuestionSet({
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">
                   {question.explanation}
                 </p>
+                {!right && <TrackAiExplain track={track} question={question} picked={pick} />}
               </li>
             );
           })}
