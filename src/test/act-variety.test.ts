@@ -70,7 +70,8 @@ it("checks 12-form windows across both complete series", { timeout: 180000 }, ()
     const history = new Map<string, number>();
     const families = new Map<string, number>();
     const math = new Map(ACT_MATH_FAMILIES.map((f) => [f.id, f.level]));
-    expect(math.size).toBeGreaterThanOrEqual(600);
+    // ACT-native and shared (SAT-style, at most a third of each band) families; v27 is unreleased.
+    expect(math.size).toBeGreaterThanOrEqual(680);
     const sampled = new Set<string>();
     for (let n = 1; n <= ACT_FORMS_PER_SERIES; n++) {
       const { sections } = actForm(s, n);
@@ -90,7 +91,8 @@ it("checks 12-form windows across both complete series", { timeout: 180000 }, ()
         )
           throw Error("Incomplete table " + q.id);
       }
-      if (n <= 12) expect(repeated).toBeLessThanOrEqual(17);
+      // No Math template returns in the first six tests; later tests reuse templates with new numbers.
+      if (n <= 6) expect(repeated, `math families reused by test ${n}`).toBe(0);
       for (const [section, qs] of Object.entries(sections)) {
         const here = new Set<string>();
         for (const q of qs) {

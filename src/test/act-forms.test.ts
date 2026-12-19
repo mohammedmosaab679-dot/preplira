@@ -10,6 +10,9 @@ import {
 import { ACT_MATH_A } from "@/lib/act-math-a";
 import { ACT_MATH_B } from "@/lib/act-math-b";
 import { ACT_MATH_C } from "@/lib/act-math-c";
+import { ACT_MATH_E } from "@/lib/act-math-e";
+import { ACT_MATH_F } from "@/lib/act-math-f";
+import { ACT_MATH_G } from "@/lib/act-math-g";
 import { ACT_SCIENCE_A } from "@/lib/act-science-a";
 import { ACT_SCIENCE_B } from "@/lib/act-science-b";
 import { ACT_SCIENCE_C } from "@/lib/act-science-c";
@@ -54,6 +57,9 @@ describe.each([
   ["A", ACT_MATH_A],
   ["B", ACT_MATH_B],
   ["C", ACT_MATH_C],
+  ["E", ACT_MATH_E],
+  ["F", ACT_MATH_F],
+  ["G", ACT_MATH_G],
 ])("ACT Math part %s", (_, families) => {
   it.skipIf(families.length === 0)("every template works for 300 seeds and varies", () => {
     for (const f of families) {
