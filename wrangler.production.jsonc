@@ -40,5 +40,10 @@
       "namespace_id": "4105",
       "simple": { "limit": 6, "period": 60 },
     },
+    {
+      "name": "AP_GRADER_LIMITER",
+      "namespace_id": "4106",
+      "simple": { "limit": 4, "period": 60 },
+    },
   ],
 }

@@ -24,7 +24,9 @@ type SiteNotification = {
     | "/learn"
     | "/pro"
     | "/dashboard"
-    | "/home";
+    | "/home"
+    | "/act/exams"
+    | "/ap/exams";
 };
 
 /**
@@ -32,6 +34,13 @@ type SiteNotification = {
  * to a handful of items in plain words; technical change notes belong in commit messages.
  */
 const updates: SiteNotification[] = [
+  {
+    id: "news-ap-free",
+    title: "Free full AP exams",
+    body: "AP Calculus AB, Precalculus, Statistics, Biology and US History now have 500 full practice exams each, free: timed multiple choice, then free response you score against the guidelines. Pro members can have the AI score their free response.",
+    kind: "New",
+    to: "/ap/exams",
+  },
   {
     id: "news-act-500",
     title: "500 ACT practice tests",

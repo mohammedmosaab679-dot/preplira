@@ -78,4 +78,6 @@ export const AUTH_LIMITS = {
 export const AI_LIMITS = {
   /** ACT and AP "Explain my mistake" requests from one account. */
   trackTutor: { binding: "TRACK_TUTOR_LIMITER", limit: 6, period: 60 },
+  /** AP free-response grading requests from one account. */
+  apGrader: { binding: "AP_GRADER_LIMITER", limit: 4, period: 60 },
 } as const satisfies Record<string, RateLimit>;
