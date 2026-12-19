@@ -1,0 +1,615 @@
+/*
+ * ACT and AP themes. <html data-track="act|ap"> follows the URL (src/lib/track.ts).
+ * All three tests share Preplira's navy base; each has its own accent family:
+ * SAT gold (styles.css), ACT sky → blue → indigo, AP emerald → teal → cyan.
+ * Loaded after styles.css.
+ */
+
+/* ---------- ACT · sky, blue, indigo ---------- */
+html[data-track="act"]:not(.dark) {
+  --paper: #f4f8fd;
+  --card: #ffffff;
+  --ink: #0b1a3a;
+  --tomato: #0369a1;
+  --tomato-ink: #ffffff;
+  --butter: #7dd3fc;
+  --moss: #15803d;
+  --lilac: #4f46e5;
+  --line: #0b1a3a1c;
+  --secondary: #0369a114;
+  --accent: #0284c712;
+  --muted: #0b1a3a09;
+  --muted-foreground: #0b1a3aad;
+  --track-accent: #0ea5e9;
+  --track-accent-2: #3b82f6;
+  --track-accent-3: #6366f1;
+  --track-gradient: linear-gradient(100deg, #0284c7 0%, #2563eb 55%, #4f46e5 100%);
+}
+html.dark[data-track="act"] {
+  --paper: #080f1e;
+  --card: #0f1a2e;
+  --ink: #e8f1ff;
+  --tomato: #5ccfff;
+  --tomato-ink: #04111f;
+  --butter: #7dd3fc;
+  --moss: #4ade80;
+  --lilac: #a5b4fc;
+  --line: #e8f1ff1f;
+  --secondary: #5ccfff1a;
+  --accent: #5ccfff17;
+  --muted: #e8f1ff0d;
+  --muted-foreground: #e8f1ffa8;
+  --track-accent: #38bdf8;
+  --track-accent-2: #60a5fa;
+  --track-accent-3: #818cf8;
+  --track-gradient: linear-gradient(100deg, #5ccfff 0%, #60a5fa 50%, #a5b4fc 100%);
+}
+html[data-track="act"] .lab-site-header {
+  --ink: #e8f1ff;
+  --paper: #0b1529;
+  --card: #111e38;
+  --line: #ffffff1f;
+  --tomato: #7dd3fc;
+  --butter: #38bdf8;
+  --muted-foreground: #b9c9e4;
+  --track-bar: linear-gradient(90deg, #38bdf8, #3b82f6 50%, #6366f1);
+  background: linear-gradient(180deg, #0d1931, #0a1427);
+  color: #e8f1ff;
+}
+
+/* ---------- AP · emerald, green, lime on a forest base (no blue, so it never reads as ACT) ---------- */
+html[data-track="ap"]:not(.dark) {
+  --paper: #f5faf5;
+  --card: #ffffff;
+  --ink: #0c2016;
+  --tomato: #047857;
+  --tomato-ink: #ffffff;
+  --butter: #86efac;
+  --moss: #15803d;
+  --lilac: #4d7c0f;
+  --line: #0c20161c;
+  --secondary: #04785712;
+  --accent: #15803d12;
+  --muted: #0c201609;
+  --muted-foreground: #0c2016ad;
+  --track-accent: #10b981;
+  --track-accent-2: #22c55e;
+  --track-accent-3: #84cc16;
+  --track-gradient: linear-gradient(100deg, #047857 0%, #15803d 55%, #4d7c0f 100%);
+}
+html.dark[data-track="ap"] {
+  --paper: #07130d;
+  --card: #0e1f16;
+  --ink: #e9fbef;
+  --tomato: #34d399;
+  --tomato-ink: #03160c;
+  --butter: #86efac;
+  --moss: #4ade80;
+  --lilac: #bef264;
+  --line: #e9fbef1f;
+  --secondary: #34d3991a;
+  --accent: #34d39917;
+  --muted: #e9fbef0d;
+  --muted-foreground: #e9fbefa8;
+  --track-accent: #34d399;
+  --track-accent-2: #4ade80;
+  --track-accent-3: #a3e635;
+  --track-gradient: linear-gradient(100deg, #34d399 0%, #4ade80 50%, #bef264 100%);
+}
+html[data-track="ap"] .lab-site-header {
+  --ink: #e9fbef;
+  --paper: #0b2217;
+  --card: #10301f;
+  --line: #ffffff1f;
+  --tomato: #86efac;
+  --butter: #34d399;
+  --muted-foreground: #b7d6c2;
+  --track-bar: linear-gradient(90deg, #10b981, #4ade80 50%, #a3e635);
+  background: linear-gradient(180deg, #0d2a1c, #0a1f15);
+  color: #e9fbef;
+}
+/* SAT keeps its navy bar; its gold rule becomes the same kind of gradient as ACT and AP.
+   Seasonal bars (winter, new year) keep their own look. */
+html[data-track="sat"]:not(.winter):not(.newyear) .lab-site-header {
+  --track-bar: linear-gradient(90deg, #c8891a, #e3aa2e 40%, #ffd36b 100%);
+}
+
+/* The bottom rule of the bar is a gradient that sweeps in when you switch tests. */
+html:is([data-track="act"], [data-track="ap"]) .lab-site-header,
+html[data-track="sat"]:not(.winter):not(.newyear) .lab-site-header {
+  border-bottom: 0;
+}
+html:is([data-track="act"], [data-track="ap"]) .lab-site-header::after,
+html[data-track="sat"]:not(.winter):not(.newyear) .lab-site-header::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+  left: 0;
+  height: 3px;
+  background: var(--track-bar);
+  pointer-events: none;
+}
+html.track-switching .lab-site-header::after {
+  transform-origin: left;
+  animation: track-bar-sweep 640ms cubic-bezier(0.32, 0.72, 0, 1) 120ms both;
+}
+@keyframes track-bar-sweep {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Small laptop widths (1024–1279px): the top bar did not fit, even on SAT, so the links get
+   slightly tighter and the test badge steps aside. The side-menu layout is unaffected. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  html:not(.side-menu) .lab-site-header .lab-primary-link {
+    padding-inline: 8px;
+  }
+  html:not(.side-menu) .lab-site-header .track-badge {
+    display: none;
+  }
+}
+
+/* Side-menu layout on desktop: the bar becomes a column, so no bottom rule, and ACT/AP keep
+   their own colours instead of the SAT navy that layout normally forces. */
+@media (min-width: 1024px) {
+  html.side-menu .lab-site-header::after {
+    display: none;
+  }
+  html.side-menu.side-menu[data-track="act"] body .lab-site-header {
+    --paper: #0b1529;
+    --card: #111e38;
+    --butter: #7dd3fc;
+    --tomato: #7dd3fc;
+    background: linear-gradient(170deg, #13264d, #0a1427 75%);
+  }
+  html.side-menu.side-menu[data-track="ap"] body .lab-site-header {
+    --paper: #0b2217;
+    --card: #10301f;
+    --butter: #86efac;
+    --tomato: #86efac;
+    background: linear-gradient(170deg, #12392a, #0a1f15 75%);
+  }
+  /* The SAT gold line down the sidebar, into the page and on the current link, in each test's colour. */
+  html.side-menu[data-track="act"] {
+    --side-line: #38bdf8;
+    --side-text: #7dd3fc;
+  }
+  html.side-menu[data-track="ap"] {
+    --side-line: #34d399;
+    --side-text: #86efac;
+  }
+  html.side-menu.side-menu:is([data-track="act"], [data-track="ap"]) body .lab-site-header {
+    border-right-color: var(--side-line);
+  }
+  html.side-menu.side-menu.side-menu:not(.winter):is([data-track="act"], [data-track="ap"])
+    body
+    .min-h-screen {
+    border-top-color: var(--side-line);
+    border-left-color: var(--side-line);
+  }
+  html.side-menu:is([data-track="act"], [data-track="ap"])
+    .lab-site-header
+    nav[aria-label="Primary"]
+    .lab-primary-link.is-active {
+    border-left-color: var(--side-line);
+    color: var(--side-text);
+  }
+  html.side-menu:is([data-track="act"], [data-track="ap"]) .lab-site-header .prep-side-label {
+    color: var(--side-text);
+  }
+  html.side-menu:is([data-track="act"], [data-track="ap"])
+    .lab-site-header
+    .prep-side-label::after {
+    background: color-mix(in srgb, var(--side-text) 24%, transparent);
+  }
+}
+
+/* Section and subject tones: a second colour that tells parts of a test apart. */
+html[data-track="act"] [data-tone] {
+  --tone: var(--tomato);
+}
+html[data-track="act"]:not(.dark) [data-tone="english"] {
+  --tone: #0284c7;
+}
+html[data-track="act"]:not(.dark) [data-tone="math"] {
+  --tone: #4f46e5;
+}
+html[data-track="act"]:not(.dark) [data-tone="reading"] {
+  --tone: #0d9488;
+}
+html[data-track="act"]:not(.dark) [data-tone="science"] {
+  --tone: #7c3aed;
+}
+html[data-track="act"]:not(.dark) [data-tone="writing"] {
+  --tone: #2563eb;
+}
+html.dark[data-track="act"] [data-tone="english"] {
+  --tone: #5ccfff;
+}
+html.dark[data-track="act"] [data-tone="math"] {
+  --tone: #a5b4fc;
+}
+html.dark[data-track="act"] [data-tone="reading"] {
+  --tone: #5eead4;
+}
+html.dark[data-track="act"] [data-tone="science"] {
+  --tone: #c4b5fd;
+}
+html.dark[data-track="act"] [data-tone="writing"] {
+  --tone: #93c5fd;
+}
+html[data-track="ap"] [data-tone] {
+  --tone: var(--tomato);
+}
+html[data-track="ap"]:not(.dark) [data-tone="math"] {
+  --tone: #047857;
+}
+html[data-track="ap"]:not(.dark) [data-tone="sciences"] {
+  --tone: #15803d;
+}
+html[data-track="ap"]:not(.dark) [data-tone="history"] {
+  --tone: #b45309;
+}
+html[data-track="ap"]:not(.dark) [data-tone="english"] {
+  --tone: #be123c;
+}
+html[data-track="ap"]:not(.dark) [data-tone="arts"] {
+  --tone: #a21caf;
+}
+html[data-track="ap"]:not(.dark) [data-tone="languages"] {
+  --tone: #4d7c0f;
+}
+html[data-track="ap"]:not(.dark) [data-tone="capstone"] {
+  --tone: #475569;
+}
+html.dark[data-track="ap"] [data-tone="math"] {
+  --tone: #34d399;
+}
+html.dark[data-track="ap"] [data-tone="sciences"] {
+  --tone: #4ade80;
+}
+html.dark[data-track="ap"] [data-tone="history"] {
+  --tone: #fbbf24;
+}
+html.dark[data-track="ap"] [data-tone="english"] {
+  --tone: #fb7185;
+}
+html.dark[data-track="ap"] [data-tone="arts"] {
+  --tone: #e879f9;
+}
+html.dark[data-track="ap"] [data-tone="languages"] {
+  --tone: #bef264;
+}
+html.dark[data-track="ap"] [data-tone="capstone"] {
+  --tone: #cbd5e1;
+}
+.track-tone-chip {
+  display: grid;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 11px;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 13%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 26%, transparent);
+}
+.track-tone-text {
+  color: var(--tone);
+}
+.track-tone-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--tone);
+}
+[data-tone].track-card::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: 18px;
+  left: 18px;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: var(--tone);
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+a[data-tone].track-card:hover::before,
+a[data-tone].track-card:focus-visible::before {
+  opacity: 1;
+}
+a[data-tone].track-card:hover,
+a[data-tone].track-card:focus-visible {
+  border-color: color-mix(in srgb, var(--tone) 55%, var(--line));
+  box-shadow: 0 16px 36px -26px color-mix(in srgb, var(--tone) 80%, transparent);
+}
+
+/* Gradient type for one phrase per page, never body text. */
+.track-gradient-text {
+  background: var(--track-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Wordmark and the faint ambient light follow the accent. */
+html[data-track="act"] .lab-wordmark-accent {
+  color: #0369a1;
+}
+html[data-track="ap"] .lab-wordmark-accent {
+  color: #047857;
+}
+html.dark[data-track="act"] .lab-wordmark-accent,
+html[data-track="act"] .lab-site-header .lab-wordmark-accent {
+  color: #7dd3fc;
+}
+html.dark[data-track="ap"] .lab-wordmark-accent,
+html[data-track="ap"] .lab-site-header .lab-wordmark-accent {
+  color: #86efac;
+}
+html:is([data-track="act"], [data-track="ap"]) .site-drift {
+  background:
+    radial-gradient(
+      ellipse at 4% 18%,
+      color-mix(in srgb, var(--track-accent) 12%, transparent),
+      transparent 24rem
+    ),
+    radial-gradient(
+      ellipse at 96% 70%,
+      color-mix(in srgb, var(--track-accent-3) 10%, transparent),
+      transparent 28rem
+    );
+}
+
+/* Test badge next to the wordmark. */
+.track-badge {
+  display: inline-block;
+  margin-left: 2px;
+  padding: 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--tomato) 45%, transparent);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--tomato);
+  background: color-mix(in srgb, var(--tomato) 12%, transparent);
+  animation: track-badge-in 480ms var(--ease-editorial) both;
+}
+@keyframes track-badge-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* ---------- Switching between tests ----------
+   The top bar stays in place and recolours, its gradient rule sweeps across, the old page
+   fades out and the new one rises in. Browsers without View Transitions get a colour ease. */
+.lab-site-header {
+  view-transition-name: site-header;
+}
+html.track-switching::view-transition-group(site-header) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+html.track-switching::view-transition-old(site-header),
+html.track-switching::view-transition-new(site-header) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+html.track-switching::view-transition-old(root) {
+  animation: track-out 200ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+html.track-switching::view-transition-new(root) {
+  animation: track-in 560ms cubic-bezier(0.32, 0.72, 0, 1) 80ms both;
+}
+@keyframes track-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.995);
+  }
+}
+@keyframes track-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+html.track-switching body,
+html.track-switching .lab-site-header {
+  transition:
+    background-color 400ms ease,
+    color 400ms ease,
+    border-color 400ms ease;
+}
+
+/* ---------- Building blocks for ACT and AP pages ---------- */
+:root {
+  --track-wrong: #d93d42;
+}
+html.dark {
+  --track-wrong: #ff6b70;
+}
+.text-track-wrong {
+  color: var(--track-wrong);
+}
+.track-rise {
+  animation: track-rise 560ms var(--ease-editorial) both;
+}
+@keyframes track-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.track-card {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  transition:
+    transform 220ms var(--ease-editorial),
+    box-shadow 220ms var(--ease-editorial),
+    border-color 220ms var(--ease-editorial);
+}
+a.track-card:hover,
+a.track-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--tomato) 50%, var(--line));
+  box-shadow: 0 16px 36px -26px color-mix(in srgb, var(--tomato) 70%, transparent);
+}
+.track-panel {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: var(--card);
+  box-shadow: 0 24px 60px -36px rgb(0 0 0 / 0.45);
+}
+.track-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--track-gradient);
+}
+.track-panel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.track-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--tomato);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tomato) 18%, transparent);
+  animation: track-breathe 2.4s ease-in-out infinite;
+}
+@keyframes track-breathe {
+  50% {
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--tomato) 6%, transparent);
+  }
+}
+.track-choice {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.55;
+  background: var(--card);
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+.track-choice:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--tomato) 70%, var(--line));
+  background: color-mix(in srgb, var(--tomato) 5%, var(--card));
+}
+.track-choice[aria-checked="true"] {
+  border-color: var(--tomato);
+  background: color-mix(in srgb, var(--tomato) 8%, var(--card));
+}
+.track-choice:disabled {
+  cursor: default;
+}
+.track-choice[data-state="right"] {
+  border-color: var(--moss);
+  background: color-mix(in srgb, var(--moss) 10%, var(--card));
+}
+.track-choice[data-state="wrong"] {
+  border-color: var(--track-wrong);
+  background: color-mix(in srgb, var(--track-wrong) 9%, var(--card));
+}
+.track-choice[data-state="dim"] {
+  opacity: 0.55;
+}
+.track-choice-letter {
+  display: grid;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
+}
+.track-choice[aria-checked="true"] .track-choice-letter {
+  border-color: var(--tomato);
+  background: var(--tomato);
+  color: var(--tomato-ink);
+}
+.track-progress-bar {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--muted);
+}
+.track-progress-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--track-gradient, var(--tomato));
+  transition: width 420ms var(--ease-editorial);
+}
+/* ACT English: numbered, underlined portions inside the passage. */
+.track-underline {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  border-radius: 3px;
+  transition: background-color 200ms ease;
+}
+.track-underline[data-current="true"] {
+  background: color-mix(in srgb, var(--tomato) 16%, transparent);
+  text-decoration-color: var(--tomato);
+}
+.track-underline-number {
+  margin-left: 2px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  vertical-align: super;
+  color: var(--muted-foreground);
+}
+.track-underline[data-current="true"] + .track-underline-number {
+  color: var(--tomato);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.track-switching::view-transition-old(root),
+  html.track-switching::view-transition-new(root),
+  html.track-switching::view-transition-group(site-header),
+  html.track-switching .lab-site-header::after,
+  .track-rise,
+  .track-badge,
+  .track-live-dot {
+    animation: none;
+  }
+  .track-card,
+  .track-choice,
+  .track-progress-bar > span {
+    transition: none;
+  }
+}

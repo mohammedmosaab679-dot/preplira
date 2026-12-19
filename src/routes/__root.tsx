@@ -19,10 +19,12 @@ import { NewYearSky } from "@/components/NewYearSky";
 import { EntryTour } from "@/components/EntryTour";
 import { competitiveDestination } from "@/lib/navigation";
 import appCss from "../styles.css?url";
+import trackCss from "../track-themes.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { canonicalUrl } from "@/lib/seo";
 import { rememberReferral } from "@/lib/referrals";
+import { trackFromPath } from "@/lib/track";
 
 function NotFoundComponent() {
   return (
@@ -117,6 +119,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      { rel: "stylesheet", href: trackCss },
       { rel: "icon", href: "/favicon.ico", sizes: "16x16 32x32 64x64" },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/preplira-icon-192.png" },
@@ -136,9 +139,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   const nonce = useRouter().options.ssr?.nonce;
-  const canonical = canonicalUrl(useRouterState({ select: (state) => state.location.pathname }));
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const canonical = canonicalUrl(pathname);
+  // ACT and AP pages carry their own palette; the attribute changes with the page, so the
+  // server render already has the right colours.
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-track={trackFromPath(pathname)} suppressHydrationWarning>
       <head>
         <script
           nonce={nonce}
