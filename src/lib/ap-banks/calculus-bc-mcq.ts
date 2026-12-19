@@ -1,0 +1,4 @@
+import type { ApBank } from "../ap-forms";
+
+/** Being written. */
+export const CALCULUS_BC_MCQ: Partial<ApBank> = {};

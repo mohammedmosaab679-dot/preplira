@@ -10,6 +10,12 @@ export const AP_EXAM_SUBJECTS = [
   "statistics",
   "biology",
   "us-history",
+  "calculus-bc",
+  "chemistry",
+  "physics-1",
+  "us-government",
+  "psychology",
+  "macroeconomics",
 ] as const;
 export type ApExamSubject = (typeof AP_EXAM_SUBJECTS)[number];
 
@@ -60,5 +66,41 @@ export const AP_BANKS: Record<ApExamSubject, () => Promise<ApBank>> = {
       import("./us-history-mcq-2").then((m) => m.US_HISTORY_MCQ_2),
       import("./us-history-mcq-3").then((m) => m.US_HISTORY_MCQ_3),
       import("./us-history-frq").then((m) => m.US_HISTORY_FRQ),
+    ),
+  "calculus-bc": () =>
+    join(
+      "calculus-bc",
+      import("./calculus-bc-mcq").then((m) => m.CALCULUS_BC_MCQ),
+      import("./calculus-bc-frq").then((m) => m.CALCULUS_BC_FRQ),
+    ),
+  chemistry: () =>
+    join(
+      "chemistry",
+      import("./chemistry-mcq").then((m) => m.CHEMISTRY_MCQ),
+      import("./chemistry-frq").then((m) => m.CHEMISTRY_FRQ),
+    ),
+  "physics-1": () =>
+    join(
+      "physics-1",
+      import("./physics-1-mcq").then((m) => m.PHYSICS_1_MCQ),
+      import("./physics-1-frq").then((m) => m.PHYSICS_1_FRQ),
+    ),
+  "us-government": () =>
+    join(
+      "us-government",
+      import("./us-government-mcq").then((m) => m.US_GOVERNMENT_MCQ),
+      import("./us-government-frq").then((m) => m.US_GOVERNMENT_FRQ),
+    ),
+  psychology: () =>
+    join(
+      "psychology",
+      import("./psychology-mcq").then((m) => m.PSYCHOLOGY_MCQ),
+      import("./psychology-frq").then((m) => m.PSYCHOLOGY_FRQ),
+    ),
+  macroeconomics: () =>
+    join(
+      "macroeconomics",
+      import("./macroeconomics-mcq").then((m) => m.MACROECONOMICS_MCQ),
+      import("./macroeconomics-frq").then((m) => m.MACROECONOMICS_FRQ),
     ),
 };

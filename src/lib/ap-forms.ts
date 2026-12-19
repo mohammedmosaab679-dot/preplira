@@ -101,7 +101,12 @@ export function apPlan(slug: string) {
   const mc = parts.find((p) => /multiple choice/i.test(p.part));
   const free = parts.filter((p) => !/multiple choice/i.test(p.part));
   const mcq = mc ? parsePart(mc.detail) : { count: 0, minutes: 0 };
-  const frq = free.map((p) => ({ part: p.part, ...parsePart(p.detail) }));
+  const frq = free.map((p) => ({
+    part: p.part,
+    ...parsePart(p.detail),
+    // "6 questions (2 long, 4 short)": how many of them are long questions.
+    long: Number(p.detail.match(/\((\d+)\s+long/)?.[1] ?? 0),
+  }));
   // Share of the composite from Section I, as College Board weights it ("50%", "≈63%").
   const mcqWeight = Number(mc?.weight?.match(/(\d+)/)?.[1] ?? 50) / 100;
   return {
@@ -283,7 +288,23 @@ export function buildApForm(bank: ApBank, form: number): ApForm {
           p.count,
         ),
       )
-    : rotateWithCycle(frqPool, salt + 2, form, plan.frq.count);
+    : plan.frqParts[0]?.long
+      ? (() => {
+          // Long questions are those worth 8 points or more, as on the real exam.
+          const isLong = (q: ApFrq | ApFrqTemplate) =>
+            ("parts" in q ? q : q.make(apRandom(1))).parts.reduce((t, x) => t + x.guide.length, 0) >= 8;
+          const long = plan.frqParts[0]!.long;
+          return [
+            ...rotateWithCycle(frqPool.filter(isLong), salt + 2, form, long),
+            ...rotateWithCycle(
+              frqPool.filter((q) => !isLong(q)),
+              salt + 3,
+              form,
+              plan.frq.count - long,
+            ),
+          ];
+        })()
+      : rotateWithCycle(frqPool, salt + 2, form, plan.frq.count);
   const frq = picks.map(({ item, cycle }, k) => {
     if ("parts" in item) return { ...item, id: `ap-${bank.slug}-f${form}-${item.id}` };
     const seed = templateSeed(`${bank.slug}:frq:${item.id}`, cycle, (sd) => {

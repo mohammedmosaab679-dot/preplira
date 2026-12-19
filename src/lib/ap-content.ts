@@ -529,7 +529,7 @@ export const AP_SUBJECTS: readonly ApSubject[] = [
       { part: "Multiple choice", detail: "75 questions · 1 h 30 min", weight: "67%" },
       {
         part: "Free response",
-        detail: "Article Analysis and Evidence-Based questions · 1 h 10 min",
+        detail: "2 questions (Article Analysis and Evidence-Based) · 1 h 10 min",
         weight: "33%",
       },
     ],
