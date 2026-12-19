@@ -1,6 +1,6 @@
 # ACT practice variety
 
-**Current catalog:** Six full-length forms total, three per series, with no reused passage, Math family, Science investigation, or question across the catalog. The former 1,000-form rolling audit below is historical. The current generator calculates the maximum catalog size from the available pools and the existing difficulty, content, and passage mix. Run `node scripts/act-draws.cjs` and the ACT variety test after expanding the pools.
+**Current catalog:** Six general ACT (ACT 1) full-length forms total, three per set, with no reused passage, Math family, Science investigation, or question across the catalog. The former 1,000-form rolling audit below is historical. ACT 2 is now the separate Math 2 subject-test catalog, currently two full forms with distinct questions and no reused generator ID from ACT 1. The current generator calculates the maximum catalog size from the available pools and the existing difficulty, content, and passage mix. Run `node scripts/act-draws.cjs` and the ACT variety test after expanding the pools.
 
 ACT 1 and ACT 2 are Preplira practice series. They use a shared catalog. A form number identifies a deterministic selection, so 1,000 forms do not imply 1,000 independent sets of passages.
 
@@ -32,3 +32,9 @@ Combinations count sorted sets of source IDs. Numerical substitutions, answer sh
 5. Run `npx vitest run src/test/act-forms.test.ts src/test/act-variety.test.ts` and the normal release checks. No publication is automatic.
 
 The next priority is original written content. A lifetime cap of 5% previously seen items over 500 sequential forms per series would need at least 2,378 English passage sets and 1,903 Reading passage sets, assuming reuse is counted per item, the first 12 forms are clean, and later forms average 95% fresh content. A strict per-form cap requires entirely new written sets because a single reused passage already exceeds 5% of either section.
+
+## AP exam variety
+
+The five full AP banks now support two complete tests each. The AP selector derives its count from the available multiple-choice and free-response pools. Stimulus groups stay intact, and selection stops when another complete form cannot be assembled. Precalculus includes one of each of the four free-response task types in each test. The AP tests check content and source IDs across every available form. Similar underlying mathematical skills can still occur in different question families.
+
+Add questions or free-response templates to the relevant AP bank, run the AP content tests, and the available form count grows automatically when there is enough material for another complete test.

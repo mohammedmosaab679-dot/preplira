@@ -53,7 +53,14 @@ function ActHome() {
               to="/act/exams"
               className="rounded-full border border-line px-6 py-3 text-[15px] font-semibold transition-colors hover:border-tomato hover:text-tomato"
             >
-              ACT 1 &amp; ACT 2
+              ACT 1 full exams
+            </Link>
+            <Link
+              to="/act/exams"
+              search={{ subject: "math2" }}
+              className="rounded-full border border-line px-6 py-3 text-[15px] font-semibold hover:text-tomato"
+            >
+              ACT 2 · Math 2
             </Link>
           </div>
         </div>

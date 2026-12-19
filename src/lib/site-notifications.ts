@@ -4,7 +4,7 @@ import {
   TOURNAMENT_DURATION_MS,
   tournamentPrizeMultiplier,
 } from "./arena-tournaments";
-import { actFormsForSeries, ACT_FREE_FORMS } from "./act-meta";
+import { actFormsForSeries } from "./act-meta";
 import { WINTER_DISCOUNT, winterActive } from "./winter-update";
 import { christmasActive } from "./christmas";
 import { NEW_YEAR_DISCOUNT, NEW_YEAR_MIDNIGHT, newYearActive } from "./new-year";
@@ -26,7 +26,8 @@ type SiteNotification = {
     | "/pro"
     | "/dashboard"
     | "/home"
-    | "/act/exams";
+    | "/act/exams"
+    | "/ap/exams";
 };
 
 /**
@@ -35,9 +36,16 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
+    id: "news-ap-practice-forms",
+    title: "Five AP practice exam banks",
+    body: "Timed multiple-choice and free-response practice is available for Calculus AB, Precalculus, Statistics, Biology and U.S. History. Review scoring guidelines and see an estimated AP score.",
+    kind: "New",
+    to: "/ap/exams",
+  },
+  {
     id: "news-act-distinct-forms",
-    title: "ACT practice with distinct exams",
-    body: `ACT 1 has ${actFormsForSeries(1)} tests and ACT 2 has ${actFormsForSeries(2)}. The full-length catalog uses distinct passages and Math families. Tests 1 to ${ACT_FREE_FORMS} are free. Pro members can ask the AI tutor to explain missed questions.`,
+    title: "ACT 1 and Math 2 practice",
+    body: `ACT 1 has ${actFormsForSeries(1) + actFormsForSeries(2)} full-length tests across two sets. ACT 2 Math 2 has timed advanced algebra and precalculus practice. Pro members can use the AI tutor in review.`,
     kind: "New",
     to: "/act/exams",
   },

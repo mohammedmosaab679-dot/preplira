@@ -7,7 +7,7 @@ import { ACT_ENGLISH_POOL } from "./act-english-pool";
 import { ACT_READING_POOL } from "./act-reading-pool";
 
 /*
- * ACT 1 and ACT 2: distinct full-length practice forms, built from original Preplira material.
+ * Two distinct sets of ACT 1 full-length practice forms, built from original Preplira material.
  * The format follows the enhanced ACT: English 50 questions in 35 minutes, Math 45 in 50, Reading 36
  * in 40, Science 40 in 40, four answer choices throughout. Math and Science come from templates with
  * random values; English and Reading come from written passage sets. A form is fully determined by
@@ -322,7 +322,7 @@ export function actForm(series: ActSeries, form: number): ActForm {
   const built: ActForm = {
     series,
     form: n,
-    name: `ACT ${series} · Test ${n}`,
+    name: `ACT 1 · Set ${series === 1 ? "A" : "B"} · Test ${n}`,
     sections: {
       english: englishSection(series, n),
       math: mathSection(series, n, draws.math[n]),

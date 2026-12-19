@@ -30,7 +30,7 @@ export type TrackLink = {
   to: string;
   description: string;
   hash?: string;
-  search?: { test: 1 | 2 };
+  search?: { test?: 1 | 2; subject?: "math2" };
 };
 
 export type TrackNav = {
@@ -57,13 +57,13 @@ export const ACT_NAV: TrackNav = {
       label: "ACT 1",
       to: "/act/exams",
       search: { test: 1 },
-      description: `${actFormsForSeries(1)} full tests`,
+      description: `${actFormsForSeries(1) + actFormsForSeries(2)} full tests`,
     },
     {
-      label: "ACT 2",
+      label: "ACT 2 · Math 2",
       to: "/act/exams",
-      search: { test: 2 },
-      description: `${actFormsForSeries(2)} full tests`,
+      search: { subject: "math2" },
+      description: "Advanced algebra and precalculus",
     },
     { label: "Progress", to: "/act/progress", description: "" },
   ],
@@ -111,8 +111,8 @@ export function isTrackLinkCurrent(link: TrackLink, pathname: string, search?: u
   const path = pathname.replace(/\/$/, "") || "/";
   if (path !== link.to) return false;
   if (!link.search) return true;
-  const test = Number((search as { test?: unknown } | undefined)?.test ?? 1);
-  return test === link.search.test;
+  const subject = (search as { subject?: unknown } | undefined)?.subject;
+  return subject === link.search.subject;
 }
 
 /** Which top-bar item of a track a page belongs to: section and subject pages open the menu. */
