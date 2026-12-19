@@ -18,6 +18,7 @@ export const AP_EXAM_SUBJECTS = [
   "macroeconomics",
   "microeconomics",
   "environmental-science",
+  "physics-2",
 ] as const;
 export type ApExamSubject = (typeof AP_EXAM_SUBJECTS)[number];
 
@@ -126,5 +127,11 @@ export const AP_BANKS: Record<ApExamSubject, () => Promise<ApBank>> = {
       "environmental-science",
       import("./environmental-science-mcq").then((m) => m.ENVIRONMENTAL_SCIENCE_MCQ),
       import("./environmental-science-frq").then((m) => m.ENVIRONMENTAL_SCIENCE_FRQ),
+    ),
+  "physics-2": () =>
+    join(
+      "physics-2",
+      import("./physics-2-mcq").then((m) => m.PHYSICS_2_MCQ),
+      import("./physics-2-frq").then((m) => m.PHYSICS_2_FRQ),
     ),
 };
