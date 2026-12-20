@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ExamWorkspace, type WorkspaceState } from "./ExamWorkspace";
 import { englishQuestionOrder } from "@/lib/exam-bank";
 import type { Question } from "@/lib/question-bank";
@@ -107,8 +108,9 @@ function ExamQuiz({ questions, onFinish, timeLimit, title, module, onExit }: Pro
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!question) return null;
-  return (
+  if (!question || typeof document === "undefined") return null;
+  // The animated page shell would otherwise constrain the fixed workspace to its own bounds.
+  return createPortal(
     <ExamWorkspace
       exam={exam}
       index={index}
@@ -125,7 +127,8 @@ function ExamQuiz({ questions, onFinish, timeLimit, title, module, onExit }: Pro
       }}
       onSubmit={finish}
       onExit={() => (onExit ? onExit() : window.history.back())}
-    />
+    />,
+    document.body,
   );
 }
 

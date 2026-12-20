@@ -1178,6 +1178,13 @@ i.lab-activity-cell {
   text-align: center;
   background: var(--butter);
 }
+.dark .exam-timing-alert,
+.dark .exam-passage-text mark,
+.dark .exam-prompt mark,
+.dark .exam-note-highlight mark,
+.dark .exam-eliminate-toggle.is-active {
+  color: var(--paper);
+}
 .exam-timing-alert:not(:empty) {
   padding: 7px 16px;
 }
@@ -1844,6 +1851,7 @@ i.lab-activity-cell {
   }
   .exam-tools {
     grid-column: 1 / -1;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 19px;
     border-top: 1px solid var(--line);

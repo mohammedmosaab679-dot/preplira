@@ -15,6 +15,21 @@ const questions = [
 ];
 afterEach(cleanup);
 describe("QuizRunner", () => {
+  it("keeps timed practice and review outside the animated page container", () => {
+    const { unmount } = render(
+      <div className="animate-rise">
+        <QuizRunner questions={questions} feedback="none" timeLimit={285} onFinish={vi.fn()} />
+      </div>,
+    );
+    const workspace = screen.getByTestId("exam-workspace");
+    expect(workspace.parentElement).toBe(document.body);
+    fireEvent.click(screen.getByRole("button", { name: "Review answers" }));
+    expect(within(workspace).getByText("Check your work")).toBeVisible();
+    expect(within(workspace).getByText(/5 minutes or less remain/)).toBeVisible();
+    unmount();
+    expect(document.body).not.toContainElement(workspace);
+  });
+
   it("reveals reasoning, locks the learning answer, and submits the original choice", () => {
     const finish = vi.fn();
     render(<QuizRunner questions={questions} onFinish={finish} />);
