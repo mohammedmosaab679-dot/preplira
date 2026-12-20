@@ -460,7 +460,10 @@ const ALL_AP_SUBJECTS: readonly ApSubject[] = [
     ],
     exam: [
       { part: "Multiple choice", detail: "55 questions · 1 h", weight: "50%" },
-      { part: "Free response", detail: "4 questions · 1 h 30 min", weight: "50%" },
+      { part: "Conceptual analysis", detail: "1 question · 10 min", weight: "12.5%" },
+      { part: "Quantitative analysis", detail: "1 question · 20 min", weight: "12.5%" },
+      { part: "Comparative analysis", detail: "1 question · 20 min", weight: "12.5%" },
+      { part: "Argument essay", detail: "1 question · 40 min", weight: "12.5%" },
     ],
     duration: "2 h 30 min",
   },
@@ -549,7 +552,11 @@ const ALL_AP_SUBJECTS: readonly ApSubject[] = [
     exam: [
       { part: "Multiple choice", detail: "60 questions · 1 h 10 min", weight: "60%" },
       { part: "Project validation question", detail: "1 question · 10 min", weight: "1.5%" },
-      { part: "Free response", detail: "4 questions (3 short answer, 1 DBQ) · 1 h 25 min", weight: "30%" },
+      {
+        part: "Free response",
+        detail: "4 questions (3 short answer, 1 DBQ) · 1 h 25 min",
+        weight: "30%",
+      },
       { part: "Individual student project", detail: "Completed during the course", weight: "8.5%" },
     ],
     duration: "2 h 45 min",
