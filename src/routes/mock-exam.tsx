@@ -528,14 +528,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
                     onClick={() => startSession(createPrivateExam(paper))}
                   >
                     <Play size={14} className="shrink-0" aria-hidden="true" />
-                    <span className="min-w-0">
-                      <span className="block">{paper.title}</span>
-                      {paper.assembled && (
-                        <span className="block text-xs font-normal text-muted-foreground">
-                          Mixed-source practice
-                        </span>
-                      )}
-                    </span>
+                    <span className="min-w-0">{paper.title}</span>
                   </button>
                 </li>
               ))}
