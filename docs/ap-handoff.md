@@ -42,8 +42,9 @@ Adding a finished subject: put its slug in AP_READY_SUBJECTS (src/lib/ap-banks/i
 checks pass, commit, push act-bank (only that branch).
 
 ## Review (2026-12-20, late)
-On the page (14): the 11 above plus physics-2, computer-science-a, english-language.
-Passing checks but held back (below 8.4, from sample review):
+On the page (17): the 11 above plus physics-2, computer-science-a, english-language, and (owner accepts 8.0
+and above for now) both Physics C and computer-science-principles.
+Known gaps (only world-history is still held back, below 8.0):
 - physics-c-mechanics (~8.2): template answers like "0.5555556 rad/s" need rounding; key is the longest
   choice in 40% of written items (aim near 25%).
 - physics-c-electricity-and-magnetism (~8.0): templates are mostly one step; add multistep and symbolic ones.

@@ -50,6 +50,9 @@ export const AP_READY_SUBJECTS: readonly ApExamSubject[] = [
   "physics-2",
   "computer-science-a",
   "english-language",
+  "physics-c-mechanics",
+  "physics-c-electricity-and-magnetism",
+  "computer-science-principles",
 ];
 
 type Part = Partial<Pick<ApBank, "mcq" | "mcqTemplates" | "frq" | "frqTemplates">>;
