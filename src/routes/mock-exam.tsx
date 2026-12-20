@@ -7,7 +7,7 @@ import { formatMathNotation } from "@/components/MathNotation";
 import { difficultyAdjustedScore, roundSectionEstimate } from "@/lib/practice-score";
 import { ADAPTIVE_HARD_CUTOFFS, isCorrect } from "@/lib/exam-bank";
 import { textForSavedPacketQuestion } from "@/lib/exact-math-packet";
-import { PRIVATE_PAPERS, createPrivateExam } from "@/lib/private-question-pack";
+import { PRIVATE_FULL_PAPERS, createPrivateExam } from "@/lib/private-question-pack";
 import { ExamCreditReceipt } from "@/components/ExamCreditReceipt";
 import { CreditRules } from "@/components/CreditRules";
 import { PageShell } from "@/components/PageShell";
@@ -511,6 +511,37 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
             </div>
           )}
         {!selectedDated && <ExamScoreHeader />}
+        {!selectedDated && PRIVATE_FULL_PAPERS.length > 0 && (
+          <section className="lab-card mb-6 p-5" aria-labelledby="past-papers">
+            <h2 id="past-papers" className="font-display text-2xl">
+              Past papers
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Full-length SAT practice. Scores stay on this device.
+            </p>
+            <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {PRIVATE_FULL_PAPERS.map((paper) => (
+                <li key={paper.id}>
+                  <button
+                    type="button"
+                    className="lab-button-secondary h-full w-full justify-start text-left"
+                    onClick={() => startSession(createPrivateExam(paper))}
+                  >
+                    <Play size={14} className="shrink-0" aria-hidden="true" />
+                    <span className="min-w-0">
+                      <span className="block">{paper.title}</span>
+                      {paper.assembled && (
+                        <span className="block text-xs font-normal text-muted-foreground">
+                          Mixed-source practice
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {!selectedDated && <ExamLibrary />}
         {!selectedDated && (
           <div id="quick-start" className="scroll-mt-28">
@@ -550,34 +581,6 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
           </summary>
           <div className="mt-5">
             <WeeklyBenchmark requestedWeek={search.benchmark} onStart={startSession} />
-            {PRIVATE_PAPERS.length > 0 && (
-              <section className="lab-card mb-6 p-5" aria-labelledby="local-practice-papers">
-                <h2 id="local-practice-papers" className="font-display text-2xl">
-                  Local practice papers
-                </h2>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Timed practice from your local question pack. Scores stay on this device.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {PRIVATE_PAPERS.map((paper) => (
-                    <button
-                      key={paper.id}
-                      className="lab-button-secondary"
-                      onClick={() => {
-                        const time = Date.now();
-                        setExam(createPrivateExam(paper, time));
-                        setIndex(0);
-                        setResume(null);
-                        setScoreSaved(false);
-                        setNow(time);
-                      }}
-                    >
-                      <Play size={14} /> {paper.title}
-                    </button>
-                  ))}
-                </div>
-              </section>
-            )}
             <section className="mb-6 rounded-2xl border border-line p-5">
               <div className="flex flex-wrap gap-3" aria-label="Exam type">
                 <button

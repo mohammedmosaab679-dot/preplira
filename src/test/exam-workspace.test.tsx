@@ -117,6 +117,24 @@ describe("Dedicated exam workspace", () => {
       "Check the subject, not the nearest noun.",
     );
   });
+  it("keeps imported underlining visible across a student highlight", () => {
+    const exam = createExam("rw", 100000000);
+    const [original, ...rest] = exam.modules[0]!;
+    const question = {
+      ...original!,
+      passage: "Read the marked words carefully.",
+      underlinedText: "marked words",
+    };
+    exam.modules[0] = [question, ...rest];
+    exam.highlights[question.id] = [{ area: "passage", start: 4, end: 17 }];
+    const { container } = render(<Harness initial={exam} />);
+    const passage = container.querySelector(".exam-passage-text")!;
+    expect(passage.textContent).toBe(question.passage);
+    expect(passage.querySelector("mark u")).toHaveTextContent("marked w");
+    expect([...passage.querySelectorAll("u")].map((node) => node.textContent).join("")).toBe(
+      question.underlinedText,
+    );
+  });
   it("saves multiple highlights with separate notes and lets students remove one", () => {
     const { container } = render(<Harness />);
     const passage = container.querySelector(".exam-passage-text")!;

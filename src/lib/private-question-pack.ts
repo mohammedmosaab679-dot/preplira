@@ -6,6 +6,8 @@ type Paper = {
   id: string;
   title: string;
   mode: ExamMode;
+  /** The exam combines modules from different source papers. */
+  assembled?: boolean;
   modules?: Record<string, string[]>;
   pool?: string[];
 };
@@ -37,6 +39,26 @@ export const PRIVATE_PAPERS = pack.papers.filter(({ mode, modules, pool }) => {
     (pool?.filter(scoredQuestion).length ?? 0) >=
     stages.reduce((sum, stage) => sum + STAGES[stage]!.count, 0)
   );
+});
+
+const monthAndYear =
+  /\b(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/i;
+
+export const PRIVATE_FULL_PAPERS = PRIVATE_PAPERS.filter(
+  (paper) => paper.mode === "full" && paper.modules,
+).map((paper, index) => {
+  // Use only a date and form identifier from legacy titles. Source names stay in the pack.
+  const date = paper.title.match(monthAndYear)?.[0];
+  const assembled = paper.assembled ?? /\b(?:assembled|mixed)\b|\+/.test(paper.title.toLowerCase());
+  const form = paper.title.match(/\bForm ([a-z]|\d+)\b/i)?.[1]?.toUpperCase();
+  const practice = paper.title.match(/\b(?:assembled practice|set) (\d+)\b/i)?.[1];
+  const number = index + 1;
+  const label = assembled
+    ? `Assembled Practice ${practice ?? number}`
+    : form
+      ? `Form ${form}`
+      : `Practice Paper ${number}`;
+  return { ...paper, title: date ? `${date} · ${label}` : label, assembled };
 });
 
 export function createPrivateExam(paper: Paper, now = Date.now()): ExamState {

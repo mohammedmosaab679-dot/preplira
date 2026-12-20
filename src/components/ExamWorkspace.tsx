@@ -1,5 +1,5 @@
 import { ExamFigureView } from "./ExamFigureView";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -75,21 +75,34 @@ function markedText(
   area: ExamHighlight["area"],
   highlights: ExamHighlight[],
   math = false,
+  underlinedText?: string,
 ) {
-  const format = math ? formatMathNotation : (value: string) => value;
+  const underlineStart = underlinedText ? text.indexOf(underlinedText) : -1;
+  const underlineEnd = underlineStart + (underlinedText?.length ?? 0);
+  function formatRange(start: number, end: number) {
+    const slice = text.slice(start, end);
+    if (math) return formatMathNotation(slice);
+    if (underlineStart < 0 || end <= underlineStart || start >= underlineEnd) return slice;
+    const from = Math.max(start, underlineStart);
+    const to = Math.min(end, underlineEnd);
+    return (
+      <Fragment key={`underline-${start}`}>
+        {text.slice(start, from)}
+        <u>{text.slice(from, to)}</u>
+        {text.slice(to, end)}
+      </Fragment>
+    );
+  }
   let offset = 0;
   const parts: ReactNode[] = [];
   for (const { start, end } of highlights
     .filter((h) => h.area === area)
     .sort((a, b) => a.start - b.start)) {
     if (start < offset || end <= start || end > text.length) continue;
-    parts.push(
-      format(text.slice(offset, start)),
-      <mark key={start}>{format(text.slice(start, end))}</mark>,
-    );
+    parts.push(formatRange(offset, start), <mark key={start}>{formatRange(start, end)}</mark>);
     offset = end;
   }
-  parts.push(format(text.slice(offset)));
+  parts.push(formatRange(offset, text.length));
   return parts;
 }
 
@@ -663,7 +676,7 @@ export function ExamWorkspace<T extends WorkspaceState>({
                     <div className="exam-line-reader" aria-hidden="true" style={{ top: readerY }} />
                   )}
                   <p ref={passageRef} className="exam-passage-text">
-                    {markedText(q.passage, "passage", highlights)}
+                    {markedText(q.passage, "passage", highlights, false, q.underlinedText)}
                   </p>
                 </div>
                 {q.figure && <GeometryDiagram question={q} />}
