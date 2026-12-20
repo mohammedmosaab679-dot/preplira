@@ -19,6 +19,18 @@ export const AP_EXAM_SUBJECTS = [
   "microeconomics",
   "environmental-science",
   "physics-2",
+  "physics-c-mechanics",
+  "physics-c-electricity-and-magnetism",
+  "computer-science-a",
+  "computer-science-principles",
+  "world-history",
+  "european-history",
+  "comparative-government",
+  "human-geography",
+  "african-american-studies",
+  "english-language",
+  "english-literature",
+  "latin",
 ] as const;
 export type ApExamSubject = (typeof AP_EXAM_SUBJECTS)[number];
 
@@ -133,5 +145,77 @@ export const AP_BANKS: Record<ApExamSubject, () => Promise<ApBank>> = {
       "physics-2",
       import("./physics-2-mcq").then((m) => m.PHYSICS_2_MCQ),
       import("./physics-2-frq").then((m) => m.PHYSICS_2_FRQ),
+    ),
+  "physics-c-mechanics": () =>
+    join(
+      "physics-c-mechanics",
+      import("./physics-c-mechanics-mcq").then((m) => m.PHYSICS_C_MECHANICS_MCQ),
+      import("./physics-c-mechanics-frq").then((m) => m.PHYSICS_C_MECHANICS_FRQ),
+    ),
+  "physics-c-electricity-and-magnetism": () =>
+    join(
+      "physics-c-electricity-and-magnetism",
+      import("./physics-c-electricity-and-magnetism-mcq").then((m) => m.PHYSICS_C_ELECTRICITY_AND_MAGNETISM_MCQ),
+      import("./physics-c-electricity-and-magnetism-frq").then((m) => m.PHYSICS_C_ELECTRICITY_AND_MAGNETISM_FRQ),
+    ),
+  "computer-science-a": () =>
+    join(
+      "computer-science-a",
+      import("./computer-science-a-mcq").then((m) => m.COMPUTER_SCIENCE_A_MCQ),
+      import("./computer-science-a-frq").then((m) => m.COMPUTER_SCIENCE_A_FRQ),
+    ),
+  "computer-science-principles": () =>
+    join(
+      "computer-science-principles",
+      import("./computer-science-principles-mcq").then((m) => m.COMPUTER_SCIENCE_PRINCIPLES_MCQ),
+      import("./computer-science-principles-frq").then((m) => m.COMPUTER_SCIENCE_PRINCIPLES_FRQ),
+    ),
+  "world-history": () =>
+    join(
+      "world-history",
+      import("./world-history-mcq").then((m) => m.WORLD_HISTORY_MCQ),
+      import("./world-history-frq").then((m) => m.WORLD_HISTORY_FRQ),
+    ),
+  "european-history": () =>
+    join(
+      "european-history",
+      import("./european-history-mcq").then((m) => m.EUROPEAN_HISTORY_MCQ),
+      import("./european-history-frq").then((m) => m.EUROPEAN_HISTORY_FRQ),
+    ),
+  "comparative-government": () =>
+    join(
+      "comparative-government",
+      import("./comparative-government-mcq").then((m) => m.COMPARATIVE_GOVERNMENT_MCQ),
+      import("./comparative-government-frq").then((m) => m.COMPARATIVE_GOVERNMENT_FRQ),
+    ),
+  "human-geography": () =>
+    join(
+      "human-geography",
+      import("./human-geography-mcq").then((m) => m.HUMAN_GEOGRAPHY_MCQ),
+      import("./human-geography-frq").then((m) => m.HUMAN_GEOGRAPHY_FRQ),
+    ),
+  "african-american-studies": () =>
+    join(
+      "african-american-studies",
+      import("./african-american-studies-mcq").then((m) => m.AFRICAN_AMERICAN_STUDIES_MCQ),
+      import("./african-american-studies-frq").then((m) => m.AFRICAN_AMERICAN_STUDIES_FRQ),
+    ),
+  "english-language": () =>
+    join(
+      "english-language",
+      import("./english-language-mcq").then((m) => m.ENGLISH_LANGUAGE_MCQ),
+      import("./english-language-frq").then((m) => m.ENGLISH_LANGUAGE_FRQ),
+    ),
+  "english-literature": () =>
+    join(
+      "english-literature",
+      import("./english-literature-mcq").then((m) => m.ENGLISH_LITERATURE_MCQ),
+      import("./english-literature-frq").then((m) => m.ENGLISH_LITERATURE_FRQ),
+    ),
+  "latin": () =>
+    join(
+      "latin",
+      import("./latin-mcq").then((m) => m.LATIN_MCQ),
+      import("./latin-frq").then((m) => m.LATIN_FRQ),
     ),
 };

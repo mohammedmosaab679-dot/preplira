@@ -214,7 +214,7 @@ const ALL_AP_SUBJECTS: readonly ApSubject[] = [
       { part: "Multiple choice", detail: "70 questions · 2 h", weight: "70%" },
       {
         part: "Create performance task",
-        detail: "Program built in class, plus 2 written-response questions · 1 h on exam day",
+        detail: "Program built in class; on exam day, 2 questions about it in writing · 1 h",
         weight: "30%",
       },
     ],
@@ -549,7 +549,7 @@ const ALL_AP_SUBJECTS: readonly ApSubject[] = [
     exam: [
       { part: "Multiple choice", detail: "60 questions · 1 h 10 min", weight: "60%" },
       { part: "Project validation question", detail: "1 question · 10 min", weight: "1.5%" },
-      { part: "Free response", detail: "3 short answer and 1 DBQ · 1 h 25 min", weight: "30%" },
+      { part: "Free response", detail: "4 questions (3 short answer, 1 DBQ) · 1 h 25 min", weight: "30%" },
       { part: "Individual student project", detail: "Completed during the course", weight: "8.5%" },
     ],
     duration: "2 h 45 min",
@@ -568,7 +568,7 @@ const ALL_AP_SUBJECTS: readonly ApSubject[] = [
       {
         part: "Free response",
         detail:
-          "Synthesis, rhetorical analysis and argument essays · 2 h 15 min, incl. 15-min reading",
+          "3 essays (synthesis, rhetorical analysis, argument) · 2 h 15 min, incl. 15-min reading",
         weight: "55%",
       },
     ],
@@ -594,7 +594,7 @@ const ALL_AP_SUBJECTS: readonly ApSubject[] = [
       { part: "Multiple choice", detail: "55 questions in 5 sets", weight: "45%" },
       {
         part: "Free response",
-        detail: "Poetry analysis, prose fiction analysis and literary argument",
+        detail: "3 essays (poetry analysis, prose fiction analysis, literary argument) · 2 h",
         weight: "55%",
       },
     ],
