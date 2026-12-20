@@ -453,7 +453,10 @@ pvq(
 pvq(
   "A student project on a musical form",
   "A student plans a project on how the blues developed in the Mississippi Delta, using recordings, folklore collections and scholarly books.",
-  ["Identify one primary source for the project.", "Early blues recordings made at the time are primary sources for the project."],
+  [
+    "Identify one primary source for the project.",
+    "Early blues recordings made at the time are primary sources for the project.",
+  ],
   [
     "Explain one way a scholarly book helps the project.",
     "It offers analysis and context that interpret the recordings.",

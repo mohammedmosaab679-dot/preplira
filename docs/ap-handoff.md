@@ -55,7 +55,7 @@ Known gaps (only world-history is still held back, below 8.0):
 
 ## Left (2026-12-20, 21:00) - waiting for the Codex limit to reset
 - us-government written and listed (20 on the page), own rating about 8.0.
-- african-american-studies written but NOT listed (own rating about 7.3: 251 multiple-choice, 17 short-answer/document-based, 5 project-validation items; many wrong choices were only lengthened, not made sharper; needs a rewrite pass like world-history and european-history).
+- african-american-studies, european-history, world-history: distractors rewritten 2026-12-21 (own estimate about 8); now listed. Not published.
 - european-history written but NOT listed (own rating about 7.5: many weak wrong choices in the standalone questions; same fix needed as world-history).
 - human-geography written and listed (23 on the page), own rating about 8.1.
 - comparative-government written and listed (22 on the page), own rating about 8.2.
