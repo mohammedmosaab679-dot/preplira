@@ -54,7 +54,7 @@ export const PRIVATE_FULL_PAPERS = PRIVATE_PAPERS.filter(
   const practice = paper.title.match(/\b(?:assembled practice|set) (\d+)\b/i)?.[1];
   const number = index + 1;
   const label = assembled
-    ? `Assembled Practice ${practice ?? number}`
+    ? `${date ? "Paper" : "Practice Paper"} ${practice ?? number}`
     : form
       ? `Form ${form}`
       : `Practice Paper ${number}`;
