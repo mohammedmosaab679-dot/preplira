@@ -892,8 +892,7 @@ const costCurves: ApFrqTemplate = {
           label: "(b)",
           prompt: `Calculate the marginal cost of the ${ORD[qAsk - 1]} unit and the average total cost at ${qAsk} units.`,
           guide: [
-            `1 point: marginal cost = ${usd(tc(qAsk))} − ${usd(tc(qAsk - 1))} = ${usd(tc(qAsk) - tc(qAsk - 1))}.`,
-            `1 point: average total cost = ${usd(tc(qAsk))} ÷ ${qAsk} = ${usd(tc(qAsk) / qAsk)}.`,
+            `1 point: marginal cost = ${usd(tc(qAsk))} − ${usd(tc(qAsk - 1))} = ${usd(tc(qAsk) - tc(qAsk - 1))} AND average total cost = ${usd(tc(qAsk))} ÷ ${qAsk} = ${usd(tc(qAsk) / qAsk)}.`,
           ],
           sample: `The ${ORD[qAsk - 1]} unit raises total cost from ${usd(tc(qAsk - 1))} to ${usd(tc(qAsk))}, so marginal cost is ${usd(tc(qAsk) - tc(qAsk - 1))}. Average total cost is ${usd(tc(qAsk))} ÷ ${qAsk} = ${usd(tc(qAsk) / qAsk)}.`,
         },
@@ -1018,8 +1017,7 @@ const monopsony: ApFrqTemplate = {
           label: "(a)",
           prompt: `Write the equation for the employer's marginal factor cost of labor and explain why it lies above the labor supply curve.`,
           guide: [
-            `1 point: MFC = ${a} + ${2 * bd}L.`,
-            "1 point: to hire another worker the monopsonist must raise the wage for all of its workers, not only the new one, so the extra cost exceeds the wage.",
+            `1 point: MFC = ${a} + ${2 * bd}L AND explains that hiring another worker means raising the wage for all of its workers, so the extra cost exceeds the wage.`,
           ],
           sample: `Total labor cost is (${a} + ${co(bd)}L) × L, so marginal factor cost is ${a} + ${2 * bd}L. It lies above supply because hiring one more worker means paying that higher wage to everyone already employed.`,
         },
@@ -1036,8 +1034,7 @@ const monopsony: ApFrqTemplate = {
           label: "(c)",
           prompt: `Calculate the employment and wage that would result in a perfectly competitive labor market with the same supply and MRP curves.`,
           guide: [
-            `1 point: sets MRP = supply: ${c} − ${co(bd)}L = ${a} + ${co(bd)}L, so L = ${num(lc)} hundred workers.`,
-            `1 point: wage = ${a} + ${bd} × ${num(lc)} = ${usd(wc)}.`,
+            `1 point: sets MRP = supply: ${c} − ${co(bd)}L = ${a} + ${co(bd)}L, so L = ${num(lc)} hundred workers, and wage = ${a} + ${bd} × ${num(lc)} = ${usd(wc)}.`,
           ],
           sample: `With competitive hiring, firms hire until MRP equals the wage on the supply curve: ${c} − ${co(bd)}L = ${a} + ${co(bd)}L, so L = ${num(lc)} hundred workers at a wage of ${usd(wc)}.`,
         },
@@ -1147,6 +1144,29 @@ const marketShocks: ApFrqTemplate = {
   },
 };
 
+const TRIM_E = new Set([
+  "micf-game-theory", "micf-rent-control", "micf-public-good", "micf-monopolistic-competition",
+  "micf-income-distribution", "micf-cost-curves", "micf-monopsony",
+]);
+
+/** Draws again when a random draw gives unclean numbers, so every seed yields a question. */
+const retrying = (t: ApFrqTemplate): ApFrqTemplate => ({
+  ...t,
+  make: (r) => {
+    let last: unknown;
+    for (let i = 0; i < 80; i++) {
+      try {
+        const q = t.make(r);
+        // Short questions are worth five points: drop the optional sixth-point part of these.
+        return TRIM_E.has(t.id) ? { ...q, parts: q.parts.filter((p) => p.label !== "(e)") } : q;
+      } catch (e) {
+        last = e;
+      }
+    }
+    throw last;
+  },
+});
+
 export const MICROECONOMICS_FRQ: Pick<ApBank, "frq" | "frqTemplates"> = {
   frq: [],
   frqTemplates: [
@@ -1165,5 +1185,5 @@ export const MICROECONOMICS_FRQ: Pick<ApBank, "frq" | "frqTemplates"> = {
     incomeDistribution,
     monopsony,
     marketShocks,
-  ],
+  ].map(retrying),
 };
