@@ -41,6 +41,15 @@ Who is doing the rest:
 Adding a finished subject: put its slug in AP_READY_SUBJECTS (src/lib/ap-banks/index.ts) after both
 checks pass, commit, push act-bank (only that branch).
 
+## Review (2026-12-20, late)
+On the page (14): the 11 above plus physics-2, computer-science-a, english-language.
+Passing checks but held back (below 8.4, from sample review):
+- physics-c-mechanics (~8.2): template answers like "0.5555556 rad/s" need rounding; key is the longest
+  choice in 40% of written items (aim near 25%).
+- physics-c-electricity-and-magnetism (~8.0): templates are mostly one step; add multistep and symbolic ones.
+- computer-science-principles (~8.0): adjacent-number distractors, "1 samples" wording, simulated project tasks.
+- world-history (~7.5): many wrong choices are still absurd; use real attributed sources.
+
 ## Before release
 - Spot-check quoted primary sources in the US History files (writers quoted from memory).
 - Rate each subject 1–10 against its CED; fix the two biggest gaps where below 8.4.

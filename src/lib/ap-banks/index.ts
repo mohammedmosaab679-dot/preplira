@@ -48,6 +48,8 @@ export const AP_READY_SUBJECTS: readonly ApExamSubject[] = [
   "physics-1",
   "microeconomics",
   "physics-2",
+  "computer-science-a",
+  "english-language",
 ];
 
 type Part = Partial<Pick<ApBank, "mcq" | "mcqTemplates" | "frq" | "frqTemplates">>;
@@ -134,7 +136,7 @@ export const AP_BANKS: Record<ApExamSubject, () => Promise<ApBank>> = {
       import("./macroeconomics-mcq").then((m) => m.MACROECONOMICS_MCQ),
       import("./macroeconomics-frq").then((m) => m.MACROECONOMICS_FRQ),
     ),
-  "microeconomics": () =>
+  microeconomics: () =>
     join(
       "microeconomics",
       import("./microeconomics-mcq").then((m) => m.MICROECONOMICS_MCQ),
@@ -161,8 +163,12 @@ export const AP_BANKS: Record<ApExamSubject, () => Promise<ApBank>> = {
   "physics-c-electricity-and-magnetism": () =>
     join(
       "physics-c-electricity-and-magnetism",
-      import("./physics-c-electricity-and-magnetism-mcq").then((m) => m.PHYSICS_C_ELECTRICITY_AND_MAGNETISM_MCQ),
-      import("./physics-c-electricity-and-magnetism-frq").then((m) => m.PHYSICS_C_ELECTRICITY_AND_MAGNETISM_FRQ),
+      import("./physics-c-electricity-and-magnetism-mcq").then(
+        (m) => m.PHYSICS_C_ELECTRICITY_AND_MAGNETISM_MCQ,
+      ),
+      import("./physics-c-electricity-and-magnetism-frq").then(
+        (m) => m.PHYSICS_C_ELECTRICITY_AND_MAGNETISM_FRQ,
+      ),
     ),
   "computer-science-a": () =>
     join(
@@ -219,7 +225,7 @@ export const AP_BANKS: Record<ApExamSubject, () => Promise<ApBank>> = {
       import("./english-literature-mcq").then((m) => m.ENGLISH_LITERATURE_MCQ),
       import("./english-literature-frq").then((m) => m.ENGLISH_LITERATURE_FRQ),
     ),
-  "latin": () =>
+  latin: () =>
     join(
       "latin",
       import("./latin-mcq").then((m) => m.LATIN_MCQ),
