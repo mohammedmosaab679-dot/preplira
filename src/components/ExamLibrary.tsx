@@ -254,6 +254,31 @@ function ExamLibraryForAccount({ userId, ready }: { userId: string | undefined; 
             >
               {p.style === "adaptive" ? "Start adaptive · Pro" : "Start free test"} →
             </Link>
+            {p.style !== "adaptive" && (
+              <button
+                type="button"
+                className="lab-button-secondary mt-3"
+                onClick={() => {
+                  const popup = window.open("", "_blank");
+                  if (!popup) {
+                    setNotice("Allow pop-ups to open the printable exam, then choose Save as PDF.");
+                    return;
+                  }
+                  popup.opener = null;
+                  popup.document.body.textContent = "Preparing your exam…";
+                  void import("./ExamPdf")
+                    .then(({ printExam }) => {
+                      printExam(popup, p.title, p.mode, p.number, p.style === "fresh");
+                    })
+                    .catch(() => {
+                      popup.close();
+                      setNotice("The exam PDF could not be prepared. Please try again.");
+                    });
+                }}
+              >
+                Print / Save PDF
+              </button>
+            )}
           </article>
         ))}
       </div>
