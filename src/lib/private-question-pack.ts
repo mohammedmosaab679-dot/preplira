@@ -51,7 +51,7 @@ export const PRIVATE_FULL_PAPERS = PRIVATE_PAPERS.filter(
   const date = paper.title.match(monthAndYear)?.[0];
   const assembled = paper.assembled ?? /\b(?:assembled|mixed)\b|\+/.test(paper.title.toLowerCase());
   const form = paper.title.match(/\bForm ([a-z]|\d+)\b/i)?.[1]?.toUpperCase();
-  const practice = paper.title.match(/\b(?:assembled practice|set) (\d+)\b/i)?.[1];
+  const practice = paper.title.match(/\b(?:assembled practice|paper|set) (\d+)\b/i)?.[1];
   const number = index + 1;
   const label = assembled
     ? `${date ? "Paper" : "Practice Paper"} ${practice ?? number}`
