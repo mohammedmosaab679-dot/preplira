@@ -63,7 +63,9 @@ function matchesFocus(question: ExamQuestion, focus: string) {
     case "long":
       return isLongBankPassage(question);
     case "underlined":
-      return Boolean(question.underlinedText && question.passage.includes(question.underlinedText));
+      return (question.underlinedParts ?? [question.underlinedText]).some(
+        (part) => part && question.passage.includes(part),
+      );
     case "modifiers":
       return question.skill === "Modifiers";
     case "geometry-set":

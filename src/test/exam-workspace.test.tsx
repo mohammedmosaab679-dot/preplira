@@ -135,6 +135,22 @@ describe("Dedicated exam workspace", () => {
       question.underlinedText,
     );
   });
+  it("keeps each marked phrase when a passage repeats the same words", () => {
+    const exam = createExam("rw", 100000000);
+    const [original, ...rest] = exam.modules[0]!;
+    const question = {
+      ...original!,
+      passage: "A bird, a fish, and a bird.",
+      underlinedParts: ["bird", "fish", "bird"],
+    };
+    exam.modules[0] = [question, ...rest];
+    const { container } = render(<Harness initial={exam} />);
+    const passage = container.querySelector(".exam-passage-text")!;
+    expect(passage.textContent).toBe(question.passage);
+    expect([...passage.querySelectorAll("u")].map((node) => node.textContent)).toEqual(
+      question.underlinedParts,
+    );
+  });
   it("saves multiple highlights with separate notes and lets students remove one", () => {
     const { container } = render(<Harness />);
     const passage = container.querySelector(".exam-passage-text")!;

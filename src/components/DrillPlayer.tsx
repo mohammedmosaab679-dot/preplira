@@ -1,5 +1,5 @@
 import { ExamFigureView } from "./ExamFigureView";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Calculator, Check, Clock3, RotateCcw } from "lucide-react";
 import { isCorrect, type ExamQuestion } from "@/lib/exam-bank";
@@ -15,16 +15,22 @@ import { answerIsValid, type DrillAnswer } from "@/lib/training";
 function BankPassage({
   passage,
   underlinedText,
-}: Pick<ExamQuestion, "passage" | "underlinedText">) {
-  const start = underlinedText ? passage.indexOf(underlinedText) : -1;
-  if (start < 0 || !underlinedText) return <>{passage}</>;
-  return (
-    <>
-      {passage.slice(0, start)}
-      <u className="decoration-2 underline-offset-4">{underlinedText}</u>
-      {passage.slice(start + underlinedText.length)}
-    </>
-  );
+  underlinedParts = underlinedText ? [underlinedText] : [],
+}: Pick<ExamQuestion, "passage" | "underlinedText" | "underlinedParts">) {
+  let offset = 0;
+  const parts = underlinedParts.flatMap((part) => {
+    const start = passage.indexOf(part, offset);
+    if (start < 0 || !part) return [];
+    const before = passage.slice(offset, start);
+    offset = start + part.length;
+    return (
+      <Fragment key={start}>
+        {before}
+        <u className="decoration-2 underline-offset-4">{part}</u>
+      </Fragment>
+    );
+  });
+  return <>{parts}{passage.slice(offset)}</>;
 }
 
 export function QuestionAttempt({

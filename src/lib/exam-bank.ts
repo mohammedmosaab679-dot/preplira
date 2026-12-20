@@ -127,6 +127,7 @@ export type ExamQuestion = {
   passage: string;
   prompt: string;
   underlinedText?: string;
+  underlinedParts?: string[];
   choices: string[];
   answer: string; // MC: a choice index; SPR: normalized numeric response
   explanation: string;

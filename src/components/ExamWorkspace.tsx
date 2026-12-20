@@ -75,23 +75,29 @@ function markedText(
   area: ExamHighlight["area"],
   highlights: ExamHighlight[],
   math = false,
-  underlinedText?: string,
+  underlinedParts: string[] = [],
 ) {
-  const underlineStart = underlinedText ? text.indexOf(underlinedText) : -1;
-  const underlineEnd = underlineStart + (underlinedText?.length ?? 0);
+  let searchFrom = 0;
+  const underlines = underlinedParts.flatMap((part) => {
+    const start = text.indexOf(part, searchFrom);
+    if (!part || start < 0) return [];
+    searchFrom = start + part.length;
+    return [{ start, length: part.length }];
+  });
   function formatRange(start: number, end: number) {
     const slice = text.slice(start, end);
     if (math) return formatMathNotation(slice);
-    if (underlineStart < 0 || end <= underlineStart || start >= underlineEnd) return slice;
-    const from = Math.max(start, underlineStart);
-    const to = Math.min(end, underlineEnd);
-    return (
-      <Fragment key={`underline-${start}`}>
-        {text.slice(start, from)}
-        <u>{text.slice(from, to)}</u>
-        {text.slice(to, end)}
-      </Fragment>
-    );
+    const parts: ReactNode[] = [];
+    let cursor = start;
+    for (const underline of underlines) {
+      const from = Math.max(cursor, underline.start);
+      const to = Math.min(end, underline.start + underline.length);
+      if (from >= to) continue;
+      parts.push(text.slice(cursor, from), <u key={from}>{text.slice(from, to)}</u>);
+      cursor = to;
+    }
+    parts.push(text.slice(cursor, end));
+    return <Fragment key={`underline-${start}`}>{parts}</Fragment>;
   }
   let offset = 0;
   const parts: ReactNode[] = [];
@@ -565,7 +571,7 @@ export function ExamWorkspace<T extends WorkspaceState>({
         <main className="exam-review" ref={questionScrollRef}>
           <div className="exam-review-content">
             <span className="exam-review-eyebrow">
-              {info.name} · {info.module}
+              {[info.name, info.module].filter(Boolean).join(" · ")}
             </span>
             <h2 ref={headingRef} tabIndex={-1}>
               Check your work
@@ -676,7 +682,13 @@ export function ExamWorkspace<T extends WorkspaceState>({
                     <div className="exam-line-reader" aria-hidden="true" style={{ top: readerY }} />
                   )}
                   <p ref={passageRef} className="exam-passage-text">
-                    {markedText(q.passage, "passage", highlights, false, q.underlinedText)}
+                    {markedText(
+                      q.passage,
+                      "passage",
+                      highlights,
+                      false,
+                      q.underlinedParts ?? (q.underlinedText ? [q.underlinedText] : []),
+                    )}
                   </p>
                 </div>
                 {q.figure && <GeometryDiagram question={q} />}
