@@ -1,4 +1,5 @@
-import {cp,mkdir,writeFile,realpath,rm,readFile,readdir} from 'node:fs/promises';
+import {cp,mkdir,writeFile,realpath,rm,readFile,readdir,copyFile} from 'node:fs/promises';
+import {constants} from 'node:fs';
 import {resolve} from 'node:path';
 
 const privateFile = /(?:^|\/)(?:\.env(?:\.[^/]*)?|\.git|node_modules|\.openai|src|supabase|drizzle|scripts|\.preview|\.output)(?:\/|$)|\.(?:map|pdf|ts|tsx|jsx|mts|cts|pem|pfx|key|sql|zip|tar|gz)$/i;
@@ -33,6 +34,25 @@ async function auditPublicFiles(path, prefix = '') {
       throw new Error(`Refusing to publish a possible server credential in ${name}`);
     }
   }
+}
+
+// Content-hashed files from the previous public release keep existing tabs working
+// when they request a lazy-loaded route or stylesheet after a deploy.
+const previousAssets = process.env.PREPLIRA_PREVIOUS_PUBLIC_ASSETS;
+if (previousAssets) {
+  const destination = resolve('.output/public/assets');
+  await mkdir(destination, {recursive: true});
+  let retained = 0;
+  for (const entry of await readdir(previousAssets, {withFileTypes: true})) {
+    if (!entry.isFile() || !/-[A-Za-z0-9_-]{8}\.[A-Za-z0-9]+$/.test(entry.name)) continue;
+    try {
+      await copyFile(resolve(previousAssets, entry.name), resolve(destination, entry.name), constants.COPYFILE_EXCL);
+      retained++;
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+    }
+  }
+  console.log(`Retained ${retained} previous release assets for open browser tabs.`);
 }
 
 await auditPublicFiles('.output/public');

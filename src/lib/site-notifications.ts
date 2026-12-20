@@ -36,11 +36,18 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
-    id: "news-ap-practice-forms",
-    title: "Five AP practice exam banks",
-    body: "Timed multiple-choice and free-response practice is available for Calculus AB, Precalculus, Statistics, Biology and U.S. History. Review scoring guidelines and see an estimated AP score.",
+    id: "news-ap-26-subjects",
+    title: "26 AP practice subjects",
+    body: "Explore 500 timed practice exams per AP subject, with multiple-choice and free-response questions, scoring guidelines and estimated AP scores.",
     kind: "New",
     to: "/ap/exams",
+  },
+  {
+    id: "news-sat-pdf-export",
+    title: "Save SAT practice tests as PDFs",
+    body: "Open the Exams library and select Print / Save PDF on a free practice test. Print it or save a PDF on your device.",
+    kind: "New",
+    to: "/mock-exam",
   },
   {
     id: "news-act-distinct-forms",
