@@ -98,7 +98,7 @@ function matchesSource(q: ExamQuestion, source: string) {
 
 function bankQuestionSource(q: ExamQuestion) {
   if (q.id.startsWith("public-rw-")) return "Public-domain passage";
-  if (q.id.startsWith("local-pdf-")) return "Local PDF question";
+  if (q.id.startsWith("local-pdf-")) return "Past paper or source question";
   if (q.id.startsWith("import:")) return "Your imported practice";
   if (isSourceAdaptation(q) && q.section === "math") return "Source-based Math variant";
   if (q.sourceReferences?.length) return "Source-based practice";
@@ -706,7 +706,7 @@ export function QuestionBank({
                 <option value="variants">Template-based practice</option>
                 <option value="imported">My imported pack</option>
                 {PRIVATE_QUESTIONS.length > 0 && (
-                  <option value="private-pdf">Local PDF questions</option>
+                  <option value="private-pdf">Past papers and source questions</option>
                 )}
               </select>
               <select

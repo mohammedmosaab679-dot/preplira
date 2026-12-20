@@ -752,7 +752,7 @@ function marks(figure: ExamFigure) {
 
 export function ExamFigureView({ figure }: { figure: ExamFigure }) {
   if (figure.kind === "image") {
-    if (!/^\/__local-question-art\/[a-z0-9-]+\.webp$/.test(figure.src)) return null;
+    if (!/^\/(?:__local-question-art|published-question-art)\/[a-z0-9-]+\.webp$/.test(figure.src)) return null;
     return (
       <img
         className="my-4 h-auto max-w-full rounded-md bg-white"

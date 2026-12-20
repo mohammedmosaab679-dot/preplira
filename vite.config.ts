@@ -11,6 +11,7 @@ import { resolve } from "node:path";
 
 const privatePackId = "virtual:preplira-private-pack";
 const privatePackDir = resolve(".preview/pdf-import");
+const publishedPackFile = resolve("src/data/published-question-pack.json");
 let servePrivatePack = false;
 
 export default defineConfig({
@@ -29,8 +30,8 @@ export default defineConfig({
       },
       load(id) {
         if (id !== "\0" + privatePackId) return null;
-        const file = resolve(privatePackDir, "local-data.json");
-        if (servePrivatePack && existsSync(file)) {
+        const file = servePrivatePack ? resolve(privatePackDir, "local-data.json") : publishedPackFile;
+        if (existsSync(file)) {
           const { questions, papers } = JSON.parse(readFileSync(file, "utf8"));
           const retained = questions.filter(
             ({ id }: { id: string }) => !id.startsWith("local-pdf-hard-"),
