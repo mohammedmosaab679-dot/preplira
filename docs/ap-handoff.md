@@ -44,6 +44,8 @@ checks pass, commit, push act-bank (only that branch).
 ## Review (2026-12-20, late)
 On the page (17): the 11 above plus physics-2, computer-science-a, english-language, and (owner accepts 8.0
 and above for now) both Physics C and computer-science-principles.
+Also on the page (19 in all): english-literature (~8.2), latin (~8.3; key is longest in 34%).
+
 Known gaps (only world-history is still held back, below 8.0):
 - physics-c-mechanics (~8.2): template answers like "0.5555556 rad/s" need rounding; key is the longest
   choice in 40% of written items (aim near 25%).
