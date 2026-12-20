@@ -55,6 +55,7 @@ export const AP_READY_SUBJECTS: readonly ApExamSubject[] = [
   "computer-science-principles",
   "english-literature",
   "latin",
+  "us-government",
 ];
 
 type Part = Partial<Pick<ApBank, "mcq" | "mcqTemplates" | "frq" | "frqTemplates">>;
