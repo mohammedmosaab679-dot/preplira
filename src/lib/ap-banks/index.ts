@@ -42,6 +42,7 @@ export const AP_READY_SUBJECTS: readonly ApExamSubject[] = [
   "biology",
   "us-history",
   "macroeconomics",
+  "environmental-science",
 ];
 
 type Part = Partial<Pick<ApBank, "mcq" | "mcqTemplates" | "frq" | "frqTemplates">>;

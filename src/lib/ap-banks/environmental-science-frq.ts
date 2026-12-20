@@ -103,12 +103,12 @@ const AQUATIC = [
 const aquaticInvestigation = frqT("escf-t-aquatic-design", SK_DESIGN, (r) => {
   const c = r.pick(AQUATIC);
   const levels = r.pick([4, 5]);
-  const mult = r.pick([1, 1, 2]);
+  const mult = r.pick([1, 1, 2, 5]);
   const doses = c.doses.slice(0, levels).map((d) => d * mult);
   const n = r.pick([3, 4, 5, 6]);
   const days = r.pick([7, 10, 14, 21]);
   const total = levels * n;
-  const volume = r.pick([250, 500, 1000]);
+  const volume = r.pick([250, 300, 500, 750, 1000]);
   const place = r.pick(["Cedar Pond", "Mill Creek Pond", "Harbor Marsh", "Lake Alder", "the Fenwick wetland"]);
   const rows = doses.map((d, i) => [`Treatment ${i + 1}`, `${N(d)} ${c.unit}`, String(n)]);
   return {
@@ -228,9 +228,8 @@ const erosionInvestigation = frqT("escf-t-erosion-design", SK_DESIGN, (r) => {
         [
           `1 point: explains that ${p.why}`,
           "1 point: a valid limitation, such as one slope or soil type, a simulated rather than natural rainfall, or a single season",
-          "1 point: suggests a way to improve, such as repeating on other soils and in several seasons",
         ],
-        `${cap(p.b)} reduces erosion because ${p.why}. A limitation is that the test used one slope and a simulated storm, so the result may not hold on other soils. It could be improved by repeating the experiment across several soils and seasons.`,
+        `${cap(p.b)} reduces erosion because ${p.why}. A limitation is that the test used one slope and a simulated storm, so the result may not hold on other soils.`,
       ),
     ],
   };
@@ -246,7 +245,7 @@ const GERM = [
 
 const acidGermination = frqT("escf-t-acid-germination", SK_DESIGN, (r) => {
   const g = r.pick(GERM);
-  const seeds = r.pick([20, 25, 40, 50]);
+  const seeds = r.pick([20, 25, 30, 40, 50]);
   const phs = r.pick([
     [7, 6, 5, 4, 3],
     [6, 5, 4, 3],
@@ -261,7 +260,6 @@ const acidGermination = frqT("escf-t-acid-germination", SK_DESIGN, (r) => {
   const hi = phs[lowIdx]!;
   const lo = phs[phs.length - 1]!;
   const acid = 10 ** (hi - lo);
-  const total = phs.length * dishes * seeds;
   return {
     skill: SK_DESIGN,
     title: `Acid precipitation and ${g.crop} germination`,
@@ -308,11 +306,8 @@ const acidGermination = frqT("escf-t-acid-germination", SK_DESIGN, (r) => {
         ],
         "Acid precipitation comes from sulfur dioxide and nitrogen oxides released by burning coal and gasoline. Installing scrubbers on power-plant smokestacks and replacing coal with wind or solar would cut these emissions.",
       ),
-    ].concat(
-      [] as ApFrqPart[],
-    ),
-  } satisfies Omit<ApFrq, "id"> & { _total?: number } as Omit<ApFrq, "id">;
-  void total;
+    ],
+  };
 });
 
 const SURVEY = [
@@ -385,8 +380,379 @@ const biodiversitySurvey = frqT("escf-t-biodiversity-survey", SK_DESIGN, (r) => 
   };
 });
 
-// Unfinished: more templates follow in the next round.
+
+// ---------- Type 2: analyze a problem and propose a solution ----------
+
+const LAKE_SRC = [
+  { src: "dairy farms in the watershed", fix: "fencing cattle away from streams and storing manure in lined lagoons", how: "less manure phosphorus washes into the lake" },
+  { src: "fertilized lawns and golf courses around the shore", fix: "banning phosphorus lawn fertilizer and planting shoreline buffers", how: "buffers trap runoff and plants take up phosphorus before it reaches the water" },
+  { src: "a sewage treatment plant that discharges into the lake", fix: "adding phosphorus removal to the treatment plant", how: "less phosphorus leaves the plant in treated water" },
+  { src: "cropland drained by field tiles", fix: "planting cover crops and reducing fertilizer to match crop needs", how: "plants take up nutrients in place of letting them drain away" },
+];
+
+const eutrophication = frqT("escf-t-eutrophication", SK_SOLUTION, (r) => {
+  const s = r.pick(LAKE_SRC);
+  const lake = r.pick(["Lake Marlow", "Heron Lake", "Pine Reservoir", "Lake Oswin", "Calder Lake"]);
+  const y0 = r.pick([1985, 1990, 1995]);
+  const p0 = r.pick([15, 20, 25, 30]);
+  const grow = r.pick([1.5, 2, 2.5]);
+  const years = [y0, y0 + 10, y0 + 20, y0 + 30];
+  const P = [0, 1, 2, 3].map((i) => Math.round(p0 * grow ** (i * 0.8)));
+  const DO = [8.4, 6.9, 4.6, 2.1].map((x) => x + r.pick([-0.3, 0, 0.3]));
+  const kills = [0, 0, r.int(1, 2), r.int(3, 6)];
+  return {
+    skill: SK_SOLUTION,
+    title: `Declining water quality in ${lake}`,
+    intro: `${lake} is popular for fishing. Over three decades, residents noticed greener water and fish kills. The main nutrient inputs come from ${s.src}.`,
+    stimulus: {
+      id: `escf-lake-${lake.replace(/\W/g, "")}-${P.join("-")}`,
+      title: "Summer water quality",
+      table: {
+        caption: `${lake} summer averages`,
+        headers: ["Year", "Phosphorus (µg/L)", "Bottom dissolved oxygen (mg/L)", "Fish kills"],
+        rows: years.map((y, i) => [String(y), String(P[i]), N(DO[i]!, 1), String(kills[i])]),
+      },
+    },
+    parts: [
+      part("(a)", "Describe the trends in phosphorus and bottom dissolved oxygen shown in the table.",
+        [`1 point: phosphorus increased from ${P[0]} to ${P[3]} µg/L`, `1 point: bottom dissolved oxygen decreased from ${N(DO[0]!, 1)} to ${N(DO[3]!, 1)} mg/L`],
+        `Phosphorus rose steadily from ${P[0]} µg/L in ${years[0]} to ${P[3]} µg/L in ${years[3]}, while bottom dissolved oxygen fell from ${N(DO[0]!, 1)} to ${N(DO[3]!, 1)} mg/L.`),
+      part("(b)", "Explain how an increase in phosphorus leads to low oxygen near the lake bottom and to fish kills.",
+        ["1 point: extra phosphorus causes algal blooms because it is a limiting nutrient", "1 point: dead algae sink and are broken down by decomposers", "1 point: decomposition consumes dissolved oxygen, so fish and other aerobic organisms die"],
+        "Phosphorus is a limiting nutrient, so extra phosphorus causes algal blooms. When the algae die they sink and decomposers break them down, using up dissolved oxygen near the bottom. With too little oxygen, fish suffocate and fish kills occur."),
+      part("(c)", "Propose one solution that reduces the main source of the phosphorus and explain how it works.",
+        [`1 point: a reasonable solution, such as ${s.fix}`, `1 point: explains that ${s.how}`],
+        `A good solution is ${s.fix}. This works because ${s.how}, so the lake receives less of the limiting nutrient.`),
+      part("(d)", "Identify one economic or social cost of your proposed solution.",
+        ["1 point: a valid cost, such as expense for equipment, lost income, or inconvenience to landowners"],
+        "The solution would cost money for equipment and labor and may reduce income or require landowners to change habits."),
+      part("(e)", "Describe a second measure that treats the lake itself, and describe a limitation.",
+        ["1 point: a treatment such as aerating the bottom water or dredging phosphorus-rich sediment", "1 point: a limitation, such as high cost or the problem returning if inputs continue"],
+        "The lake could be aerated to add oxygen to the bottom water. A limitation is that it is expensive and will not last if phosphorus keeps entering the lake."),
+    ],
+  };
+});
+
+const ACID = [
+  { place: "the Ridgeline lakes", src: "coal-burning power plants upwind", fix: "installing scrubbers on smokestacks", how: "scrubbers remove sulfur dioxide before it leaves the stack" },
+  { place: "the Alder Valley lakes", src: "a smelter and heavy truck traffic upwind", fix: "requiring catalytic converters and cleaner fuels", how: "they convert nitrogen oxides to nitrogen gas before release" },
+  { place: "the Highland Basin lakes", src: "industrial boilers burning high-sulfur oil", fix: "switching to natural gas or renewable energy", how: "these fuels release much less sulfur dioxide" },
+];
+
+const acidDeposition = frqT("escf-t-acid-deposition", SK_SOLUTION, (r) => {
+  const a = r.pick(ACID);
+  const base = r.pick([6.8, 7.0, 7.2]);
+  const dist = [10, 40, 80, 150];
+  const pHs = [4.4, 5.0, 5.8, base].map((x, i) => (i === 3 ? x : x + r.pick([-0.1, 0, 0.1])));
+  const fish = [0, r.int(1, 2), r.int(4, 6), r.int(9, 12)];
+  return {
+    skill: SK_SOLUTION,
+    title: `Acid deposition near ${a.place}`,
+    intro: `Biologists studied lakes at four distances downwind of ${a.src}. Lakes closer to the source have lost fish.`,
+    stimulus: {
+      id: `escf-acid-${a.place.replace(/\W/g, "")}-${pHs.map((p) => N(p, 1)).join("-")}`,
+      title: "Lake pH and fish",
+      table: {
+        caption: "Lakes downwind of the source",
+        headers: ["Distance downwind (km)", "Lake pH", "Fish species present"],
+        rows: dist.map((d, i) => [String(d), N(pHs[i]!, 1), String(fish[i])]),
+      },
+    },
+    parts: [
+      part("(a)", "Identify two pollutants that cause acid deposition.",
+        ["1 point: sulfur dioxide", "1 point: nitrogen oxides"],
+        "Acid deposition is caused by sulfur dioxide and nitrogen oxides, which are released by burning coal, oil and gasoline."),
+      part("(b)", "Describe the relationship between distance downwind, lake pH and fish species.",
+        [`1 point: as distance increases, pH rises (${N(pHs[0]!, 1)} to ${N(pHs[3]!, 1)}) and the number of fish species rises (${fish[0]} to ${fish[3]})`],
+        `Farther downwind, lakes are less acidic, with pH rising from ${N(pHs[0]!, 1)} to ${N(pHs[3]!, 1)}, and fish species increase from ${fish[0]} to ${fish[3]}.`),
+      part("(c)", "Explain two ways that acidic water harms aquatic ecosystems.",
+        ["1 point: low pH harms fish eggs and organisms directly, or reduces reproduction", "1 point: acid leaches aluminum from soil into the lake, which is toxic to fish"],
+        "Low pH kills fish eggs and sensitive organisms so reproduction fails. Acid also leaches aluminum from the soil into the lake, and the aluminum is toxic to fish."),
+      part("(d)", "Propose a solution at the source and explain how it reduces the problem.",
+        [`1 point: ${a.fix} (or another valid source solution)`, `1 point: explains that ${a.how}`],
+        `A good solution is ${a.fix}, because ${a.how}.`),
+      part("(e)", "Describe a treatment for an already acidified lake and one limitation.",
+        ["1 point: adding limestone (liming) to neutralize the acid", "1 point: a limitation, such as repeated cost or the fact that it treats symptoms and not the source"],
+        "Crushed limestone can be added to neutralize the acid. A limitation is that it must be repeated and does not stop the pollution at its source."),
+      part("(f)", "Identify one economic trade-off of reducing the emissions.",
+        ["1 point: a valid trade-off, such as higher electricity prices, equipment costs or lost jobs"],
+        "The trade-off is that cleaner technology costs money, which can raise electricity prices for customers."),
+    ],
+  };
+});
+
+const SOURCES = [
+  { name: "coal", cost: 6.5, co2: 980, land: 1.0, note: "dependable round-the-clock supply" },
+  { name: "natural gas", cost: 5.5, co2: 480, land: 0.5, note: "flexible and quick to start" },
+  { name: "wind", cost: 4.5, co2: 12, land: 70, note: "available only when the wind blows" },
+  { name: "solar photovoltaic", cost: 5.0, co2: 40, land: 20, note: "available only in daylight" },
+  { name: "nuclear", cost: 8.0, co2: 15, land: 1.5, note: "dependable supply that creates long-lived waste" },
+  { name: "hydroelectric", cost: 4.0, co2: 24, land: 100, note: "dependable but changes river habitat" },
+];
+
+const energyPlan = frqT("escf-t-energy-plan", SK_SOLUTION, (r) => {
+  const picks = r.shuffle(SOURCES).slice(0, 4);
+  const rows = picks.map((s) => {
+    const cost = Math.round((s.cost + r.pick([-0.5, 0, 0.5])) * 10) / 10;
+    const co2 = Math.round(s.co2 * r.pick([0.9, 1, 1.1]));
+    return { s, cost, co2 };
+  });
+  const lowCo2 = rows.reduce((a, b) => (b.co2 < a.co2 ? b : a));
+  const lowCost = rows.reduce((a, b) => (b.cost < a.cost ? b : a));
+  const town = r.pick(["Brookfield", "Eastport", "Marlow County", "Valley City"]);
+  const demand = r.pick([200, 300, 400, 500]);
+  const pick = lowCo2.s.name;
+  return {
+    skill: SK_SOLUTION,
+    title: `Choosing electricity for ${town}`,
+    intro: `${town} needs to add ${demand} megawatts of generating capacity and is comparing four sources. Planners also consider reliability and environmental effects.`,
+    stimulus: {
+      id: `escf-plan-${rows.map((x) => x.s.name + x.cost + x.co2).join("-").replace(/\W/g, "")}`,
+      title: "Electricity options",
+      table: {
+        caption: "Cost and life-cycle emissions",
+        headers: ["Source", "Cost (cents per kWh)", "CO₂ (g per kWh)", "Supply"],
+        rows: rows.map((x) => [x.s.name, N(x.cost, 1), N(x.co2), x.s.note]),
+      },
+    },
+    parts: [
+      part("(a)", "Identify the source with the lowest cost and the source with the lowest CO₂ emissions.",
+        [`1 point: lowest cost is ${lowCost.s.name} (${N(lowCost.cost, 1)} cents per kWh)`, `1 point: lowest CO₂ is ${lowCo2.s.name} (${N(lowCo2.co2)} g per kWh)`],
+        `${cap(lowCost.s.name)} is cheapest at ${N(lowCost.cost, 1)} cents per kWh, and ${lowCo2.s.name} has the lowest emissions at ${N(lowCo2.co2)} g of CO₂ per kWh.`),
+      part("(b)", "Recommend one source for the town and justify the choice using data from the table.",
+        ["1 point: a recommendation of one source from the table", "1 point: justification that cites cost or emissions data for that source"],
+        `I recommend ${pick}, since it has the lowest emissions in the table at ${N(lowCo2.co2)} g of CO₂ per kWh, which helps limit climate change.`),
+      part("(c)", "Describe one environmental or social disadvantage of the source you recommended.",
+        ["1 point: a valid disadvantage, such as habitat change, waste, land use, mining of materials or visual impact", "1 point: explains why it is a problem"],
+        "Every source has a cost to the environment: for example, large facilities may use land and disturb habitat, or require mined materials, which harm local ecosystems."),
+      part("(d)", "Describe one way to address a weakness in the reliability of your recommendation.",
+        ["1 point: a valid strategy such as storage, a mix of sources, backup generation or demand management", "1 point: explains how it works"],
+        "The town could combine the source with battery storage, so power stored when supply is high is released when supply is low, keeping electricity reliable."),
+      part("(e)", "Discuss one trade-off the town faces in choosing between the cheapest and the cleanest source.",
+        ["1 point: identifies the cost versus emissions trade-off", "1 point: explains the consequence for people or the environment"],
+        `The cheapest source, ${lowCost.s.name}, is not the cleanest, so choosing it saves money now but may increase emissions and health and climate costs later.`),
+    ],
+  };
+});
+
+const WATER = [
+  { place: "the Mesa Valley", crop: "cotton", fix1: "switching to drip irrigation", fix2: "pricing water by the amount used" },
+  { place: "the Prairie County aquifer", crop: "corn", fix1: "scheduling irrigation with soil-moisture sensors", fix2: "rotating to drought-tolerant crops" },
+  { place: "the Coastal Plain", crop: "rice", fix1: "lining canals to prevent seepage", fix2: "capturing and reusing runoff" },
+];
+
+const waterScarcity = frqT("escf-t-water-scarcity", SK_SOLUTION, (r) => {
+  const w = r.pick(WATER);
+  const d0 = r.pick([12, 15, 18, 20]);
+  const step = r.pick([6, 8, 10]);
+  const depth = [0, 1, 2, 3].map((i) => d0 + i * step + r.int(0, 2));
+  const area = [10, 14, 19, 25].map((x) => x * r.pick([1000, 1000, 1200]) / 1000 * 1000);
+  const yrs = [2000, 2007, 2014, 2021];
+  return {
+    skill: SK_SOLUTION,
+    title: `Groundwater decline in ${w.place}`,
+    intro: `Farmers in ${w.place} irrigate ${w.crop} with groundwater. The county monitors the depth to the water table in a central well and the irrigated area.`,
+    stimulus: {
+      id: `escf-water-${w.place.replace(/\W/g, "")}-${depth.join("-")}`,
+      title: "Water table and irrigation",
+      table: {
+        caption: "Well and land-use data",
+        headers: ["Year", "Depth to water (m)", "Irrigated area (hectares)"],
+        rows: yrs.map((y, i) => [String(y), String(depth[i]), N(area[i]!, 0)]),
+      },
+    },
+    parts: [
+      part("(a)", "Describe the trend in the water table from the data.",
+        [`1 point: the depth to water increased from ${depth[0]} m to ${depth[3]} m, meaning the water table is falling`],
+        `The depth to water increased from ${depth[0]} m to ${depth[3]} m, so the water table dropped over the period.`),
+      part("(b)", "Explain two reasons why the water table might fall.",
+        ["1 point: withdrawals for irrigation exceed recharge", "1 point: another valid reason, such as the expansion of irrigated area, drought, or impervious surfaces that reduce recharge"],
+        `Pumping for irrigation is greater than the natural recharge, and the irrigated area grew from ${N(area[0]!, 0)} to ${N(area[3]!, 0)} hectares, increasing demand.`),
+      part("(c)", "Describe two environmental or economic consequences if the decline continues.",
+        ["1 point: wells go dry or pumping costs rise as water must be lifted from deeper", "1 point: land subsidence, saltwater intrusion, or loss of baseflow to streams"],
+        "Farmers must drill deeper wells and pay more to pump, and the land may sink as the emptied aquifer compacts."),
+      part("(d)", `Explain how ${w.fix1} would reduce water use.`,
+        [`1 point: identifies ${w.fix1}`, "1 point: explains that less water is lost to evaporation, runoff or seepage"],
+        `${cap(w.fix1)} would deliver water to plants more efficiently, so less is lost to evaporation, runoff or seepage.`),
+      part("(e)", `Explain how ${w.fix2} could help, and identify a limitation.`,
+        [`1 point: explains how ${w.fix2} reduces demand`, "1 point: a valid limitation, such as cost or resistance from farmers"],
+        `${cap(w.fix2)} would lower demand because users have an incentive to use less water. A limitation is that it may increase costs for farmers.`),
+      part("(f)", "Describe one trade-off between agricultural production and aquifer protection.",
+        ["1 point: a valid trade-off, such as reduced crop income or yields in exchange for a sustainable water supply"],
+        "Limiting irrigation protects the aquifer, but farmers may earn less because they grow less or pay more."),
+    ],
+  };
+});
+
+// ---------- Type 3: calculations ----------
+
+const lighting = frqT("escf-t-lighting-payback", SK_CALC, (r) => {
+  const [W1, W2] = r.pick([[60, 10], [75, 15], [100, 20], [40, 8]] as const);
+  const n = r.pick([20, 40, 50, 80, 100]);
+  const h = r.pick([3, 4, 5, 6]);
+  const price = r.pick([10, 12, 15, 18]);
+  const ef = r.pick([0.4, 0.5, 0.8, 0.9]);
+  const led = r.pick([2, 3, 4, 5]);
+  const kwh = (n * (W1 - W2) * h * 365) / 1000;
+  const dollars = (kwh * price) / 100;
+  const co2 = kwh * ef;
+  const cost = n * led;
+  const pay = cost / dollars;
+  const place = r.pick(["A school", "A library", "A hospital wing", "An office building"]);
+  return {
+    skill: SK_CALC,
+    title: "Replacing light bulbs",
+    intro: `${place} replaces ${n} incandescent bulbs (${W1} W each) with LED bulbs (${W2} W each). The bulbs run ${h} hours per day, every day. Electricity costs ${price} cents per kWh, and the grid releases ${ef} kg of CO₂ per kWh. Each LED costs ${D(led, 0)}.`,
+    parts: [
+      part("(a)", "Calculate the electricity saved per year in kilowatt-hours.",
+        [`1 point: ${n} × (${W1} − ${W2}) W × ${h} h × 365 ÷ 1,000`, `1 point: ${N(kwh)} kWh with units`],
+        `${n} × ${W1 - W2} W × ${h} h × 365 days ÷ 1,000 = ${N(kwh)} kWh per year.`),
+      part("(b)", "Calculate the money saved per year.",
+        [`1 point: ${N(kwh)} kWh × ${D(price / 100)} = ${D(dollars)}`],
+        `${N(kwh)} kWh × ${D(price / 100)} per kWh = ${D(dollars)} per year.`),
+      part("(c)", "Calculate the kilograms of CO₂ emissions avoided per year.",
+        [`1 point: ${N(kwh)} kWh × ${ef} kg/kWh`, `1 point: ${N(co2)} kg of CO₂ with units`],
+        `${N(kwh)} kWh × ${ef} kg CO₂ per kWh = ${N(co2)} kg of CO₂ avoided per year.`),
+      part("(d)", "Calculate the cost of the LED bulbs and the payback period.",
+        [`1 point: ${n} × ${D(led, 0)} = ${D(cost, 0)}`, `1 point: ${D(cost, 0)} ÷ ${D(dollars)} per year = ${N(pay, 2)} years`],
+        `The bulbs cost ${n} × ${D(led, 0)} = ${D(cost, 0)}, and the payback is ${D(cost, 0)} ÷ ${D(dollars)} = ${N(pay, 2)} years.`),
+      part("(e)", "Describe one environmental benefit other than reduced CO₂ and one limitation of this action, and suggest another way to reduce energy use.",
+        ["1 point: a benefit such as less sulfur dioxide, mercury or fuel extraction from power plants", "1 point: a limitation such as disposal of bulbs or the rebound effect of using more light", "1 point: another valid energy-saving action, such as insulation or occupancy sensors"],
+        "Lower electricity use reduces air pollutants like sulfur dioxide from power plants. A limitation is that cheaper light may lead people to leave lights on longer. Installing occupancy sensors would cut use further."),
+    ],
+  };
+});
+
+const population = frqT("escf-t-population", SK_CALC, (r) => {
+  const b = r.int(14, 38);
+  const d = r.int(5, 11);
+  const i = r.int(1, 6);
+  const e = r.int(0, 3);
+  const net = b - d + i - e;
+  const rate = net / 10;
+  const dbl = 70 / rate;
+  const k = r.pick([2, 3]);
+  const P0 = r.pick([4, 6, 12, 20, 35, 50]);
+  const t = k * dbl;
+  const P = P0 * 2 ** k;
+  const country = r.pick(["Country A", "Country B", "Country C", "Country D"]);
+  return {
+    skill: SK_CALC,
+    title: `Population growth in ${country}`,
+    intro: `${country} has ${N(P0)} million people. Each year there are ${b} births, ${d} deaths, ${i} immigrants and ${e} emigrants per 1,000 people.`,
+    parts: [
+      part("(a)", "Calculate the annual growth rate as a percent.",
+        [`1 point: (${b} − ${d} + ${i} − ${e}) ÷ 1,000 = ${N(net / 1000, 3)}`, `1 point: ${N(rate, 1)}%`],
+        `Net change is ${net} per 1,000, which is ${N(net / 1000, 3)}, or ${N(rate, 1)}% per year.`),
+      part("(b)", "Use the rule of 70 to calculate the doubling time.",
+        [`1 point: 70 ÷ ${N(rate, 1)} = ${N(dbl, 1)} years`, "1 point: units shown (years)"],
+        `The doubling time is 70 ÷ ${N(rate, 1)} = ${N(dbl, 1)} years.`),
+      part("(c)", `Predict the population after ${N(t, 1)} years if the growth rate does not change.`,
+        [`1 point: identifies that ${N(t, 1)} years is ${k} doubling times`, `1 point: ${N(P0)} × 2^${k} = ${N(P)} million`],
+        `${N(t, 1)} years is ${k} doubling times, so the population is ${N(P0)} × 2^${k} = ${N(P)} million.`),
+      part("(d)", "Identify two factors that could reduce the country's growth rate.",
+        ["1 point: a valid factor such as education for girls and women or access to family planning", "1 point: another valid factor such as economic development, lower infant mortality or immigration limits"],
+        "Educating girls and women and expanding access to family planning lower birth rates. Lower infant mortality also reduces the number of children families choose to have."),
+      part("(e)", "Describe one environmental impact of the larger population.",
+        ["1 point: a valid impact, such as more land converted to farms and cities, habitat loss, or greater demand for fresh water"],
+        "A larger population converts more land to farms and cities, which destroys habitat and raises the demand for fresh water."),
+      part("(f)", "Explain how a large share of young people affects future growth.",
+        ["1 point: a large young population means many future parents, so growth continues (population momentum)"],
+        "If many people are young, many will become parents soon, so the population keeps growing even if each family has fewer children."),
+    ],
+  };
+});
+
+const farmNitrogen = frqT("escf-t-farm-nitrogen", SK_CALC, (r) => {
+  const A = r.pick([40, 80, 120, 200, 250]);
+  const rate = r.pick([100, 150, 180, 200]);
+  const lost = r.pick([10, 15, 20, 25, 30]);
+  const price = r.pick([0.8, 1, 1.2, 1.5]);
+  const buf = r.pick([40, 50, 60, 70, 80]);
+  const total = A * rate;
+  const loss = (total * lost) / 100;
+  const cost = loss * price;
+  const reach = (loss * (100 - buf)) / 100;
+  const crop = r.pick(["corn", "wheat", "cotton", "sorghum"]);
+  const water = r.pick(["Willow Creek", "the Dunmore River", "Pike Bay", "Otter Creek"]);
+  return {
+    skill: SK_CALC,
+    title: `Nitrogen runoff from a ${crop} farm`,
+    intro: `A farm applies ${rate} kg of nitrogen per hectare to ${A} hectares of ${crop}. About ${lost}% of the applied nitrogen is lost in runoff toward ${water}. Nitrogen fertilizer costs ${D(price)} per kg.`,
+    parts: [
+      part("(a)", "Calculate the total nitrogen applied.", [`1 point: ${A} ha × ${rate} kg/ha = ${N(total)} kg`],
+        `${A} hectares × ${rate} kg per hectare = ${N(total)} kg of nitrogen.`),
+      part("(b)", "Calculate the mass of nitrogen lost in runoff.", [`1 point: ${N(total)} kg × ${lost / 100}`, `1 point: ${N(loss)} kg with units`],
+        `${N(total)} kg × ${lost / 100} = ${N(loss)} kg of nitrogen lost.`),
+      part("(c)", "Calculate the value of the lost nitrogen.", [`1 point: ${N(loss)} kg × ${D(price)} = ${D(cost)}`],
+        `${N(loss)} kg × ${D(price)} per kg = ${D(cost)} lost each year.`),
+      part("(d)", `A vegetated buffer removes ${buf}% of the nitrogen in runoff. Calculate the nitrogen that still reaches ${water}.`,
+        [`1 point: ${N(loss)} kg × ${(100 - buf) / 100} (the share not removed)`, `1 point: ${N(reach)} kg`],
+        `${100 - buf}% of the ${N(loss)} kg is not removed, so ${N(loss)} × ${(100 - buf) / 100} = ${N(reach)} kg reaches ${water}.`),
+      part("(e)", `Explain one effect of nitrogen reaching ${water} on the aquatic ecosystem.`,
+        ["1 point: nutrient enrichment causes algal blooms", "1 point: decomposition of the algae lowers dissolved oxygen, harming fish"],
+        "Extra nitrogen causes algal blooms. When the algae die, decomposers use up the dissolved oxygen, which harms fish and other aquatic life."),
+      part("(f)", "Describe another practice that lowers fertilizer loss and how it works.",
+        ["1 point: a valid practice, such as splitting applications, cover crops, or testing soil to match crop need", "1 point: explains that more nitrogen stays in the field or is taken up by plants"],
+        "Testing the soil and applying only what the crop needs, in smaller doses, means plants take up more nitrogen, so less is left to wash away."),
+    ],
+  };
+});
+
+const commute = frqT("escf-t-commute-footprint", SK_CALC, (r) => {
+  const miles = r.pick([15, 20, 25, 30, 35, 40, 50]);
+  const days = r.pick([200, 230, 250]);
+  const mpg = r.pick([20, 25, 30, 40]);
+  const kwhm = r.pick([0.25, 0.3, 0.35]);
+  const grid = r.pick([0.4, 0.5, 0.6, 0.8]);
+  const tree = r.pick([20, 21, 22, 24, 25]);
+  const yr = miles * days;
+  const gal = yr / mpg;
+  const gas = gal * 8.9;
+  const kwh = yr * kwhm;
+  const ev = kwh * grid;
+  const diff = gas - ev;
+  const pct = (diff / gas) * 100;
+  const trees = Math.ceil(gas / tree);
+  const who = r.pick(["A teacher", "A nurse", "A technician", "An engineer"]);
+  return {
+    skill: SK_CALC,
+    title: "Comparing a gasoline car and an electric car",
+    intro: `${who} drives ${miles} miles each workday for ${days} days per year. A gasoline car gets ${mpg} miles per gallon and releases 8.9 kg of CO₂ per gallon. An electric car uses ${kwhm} kWh per mile on a grid that releases ${grid} kg of CO₂ per kWh. A mature tree absorbs about ${tree} kg of CO₂ per year.`,
+    parts: [
+      part("(a)", "Calculate the annual CO₂ emissions of the gasoline car.",
+        [`1 point: ${N(yr)} miles ÷ ${mpg} mpg = ${N(gal)} gallons`, `1 point: ${N(gal)} × 8.9 = ${N(gas)} kg`],
+        `${N(yr)} miles ÷ ${mpg} = ${N(gal)} gallons, and ${N(gal)} × 8.9 kg = ${N(gas)} kg of CO₂ per year.`),
+      part("(b)", "Calculate the annual CO₂ emissions of the electric car.",
+        [`1 point: ${N(yr)} miles × ${kwhm} = ${N(kwh)} kWh`, `1 point: ${N(kwh)} × ${grid} = ${N(ev)} kg`],
+        `${N(yr)} miles × ${kwhm} kWh = ${N(kwh)} kWh, and ${N(kwh)} × ${grid} kg = ${N(ev)} kg of CO₂ per year.`),
+      part("(c)", "Calculate the percent reduction in CO₂ from switching to the electric car.",
+        [`1 point: ${N(gas)} − ${N(ev)} = ${N(diff)} kg`, `1 point: ${N(diff)} ÷ ${N(gas)} × 100 = ${N(pct, 1)}%`],
+        `The savings are ${N(gas)} − ${N(ev)} = ${N(diff)} kg, which is ${N(diff)} ÷ ${N(gas)} × 100 = ${N(pct, 1)}%.`),
+      part("(d)", "Calculate how many mature trees would be needed to absorb the gasoline car's yearly emissions.",
+        [`1 point: ${N(gas)} ÷ ${tree} = ${N(gas / tree, 1)}, so about ${N(trees)} trees`, "1 point: rounds up or states the number of trees with units"],
+        `${N(gas)} kg ÷ ${tree} kg per tree = ${N(gas / tree, 1)}, so about ${N(trees)} trees are needed.`),
+      part("(e)", "Describe two other ways to reduce the footprint of commuting, and explain why the electric car's emissions depend on the grid.",
+        ["1 point: a valid action such as carpooling, public transit, or remote work", "1 point: explains that the electricity comes from sources such as coal or natural gas, so cleaner generation lowers the footprint"],
+        "Carpooling or taking public transit would cut the number of vehicle miles. The electric car's emissions depend on the grid because electricity from coal releases much more CO₂ than electricity from wind or solar."),
+    ],
+  };
+});
+
 export const ENVIRONMENTAL_SCIENCE_FRQ: Pick<ApBank, "frq" | "frqTemplates"> = {
   frq: [],
-  frqTemplates: [aquaticInvestigation, erosionInvestigation, acidGermination, biodiversitySurvey],
+  frqTemplates: [
+    aquaticInvestigation,
+    erosionInvestigation,
+    acidGermination,
+    biodiversitySurvey,
+    eutrophication,
+    acidDeposition,
+    energyPlan,
+    waterScarcity,
+    lighting,
+    population,
+    farmNitrogen,
+    commute,
+  ],
 };
