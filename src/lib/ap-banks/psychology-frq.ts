@@ -87,7 +87,7 @@ function article(s: Study) {
 article({
   title: "Sleep and word recall",
   summary:
-    "Sixty volunteers aged 18 to 22 at one university signed consent forms and were randomly assigned to sleep eight hours or four hours. Next morning each tried to recall a list of 40 words studied the evening before. The eight hour group recalled a mean of 27 words (SD 4) and the four hour group a mean of 19 (SD 4).",
+    "Sixty volunteers aged 18 to 22 at one university signed consent forms and were randomly assigned to sleep eight hours or four hours. Next morning each tried to recall a list of 40 words studied the evening before. The eight hour group recalled a mean of 27 words (SD 4) and the four hour group a mean of 19 (SD 4). Participants were recruited through campus flyers and received course credit. All slept in the laboratory, where staff woke the four hour group early. Each word list was presented once on a screen at 9 p.m., and recall was tested at 9 a.m. by a scorer who did not know each person’s group. Participants were told they could leave at any time. The researchers noted that the short sleep group also reported feeling more irritable, and that only one night of sleep was studied.",
   method: [
     "an experiment",
     "It is an experiment, because participants were randomly assigned to conditions.",
@@ -115,7 +115,7 @@ article({
 article({
   title: "Exercise and reported mood",
   summary:
-    "Researchers surveyed 500 adults from several regions about weekly exercise and rated mood on a 0 to 50 scale, higher being better. Responses were anonymous. The correlation between weekly exercise hours and mood score was +0.35.",
+    "Researchers surveyed 500 adults from several regions about weekly exercise and rated mood on a 0 to 50 scale, higher being better. Responses were anonymous. The correlation between weekly exercise hours and mood score was +0.35. Participants were recruited through community notices and an online panel, and ranged in age from 18 to 70. Each reported the hours spent in moderate or vigorous activity during the past seven days and then completed ten mood items, which were summed into the 0 to 50 score. No names or addresses were collected, and participants could skip any item. The researchers cautioned that the survey was completed once, that activity was not measured with devices, and that income and health were not recorded.",
   method: [
     "a correlational study",
     "It is a correlational study, since no variable was manipulated.",
@@ -143,7 +143,7 @@ article({
 article({
   title: "Praise and persistence",
   summary:
-    "Forty-eight fifth graders from one school, with parental permission, were randomly assigned to hear praise for effort or praise for intelligence after a puzzle. Each then worked on an unsolvable puzzle. Effort-praised children persisted a median of 9 minutes and intelligence-praised children a median of 6 minutes.",
+    "Forty-eight fifth graders from one school, with parental permission, were randomly assigned to hear praise for effort or praise for intelligence after a puzzle. Each then worked on an unsolvable puzzle. Effort-praised children persisted a median of 9 minutes and intelligence-praised children a median of 6 minutes. Each child was tested individually by the same adult during a school day. After a solvable puzzle, the child heard one scripted sentence of praise chosen by a random number table, then received a puzzle that had no solution and could stop whenever they wished. A second adult, unaware of which praise had been given, timed each child. Afterward every child was told the puzzle could not be solved and then completed an easy one. The researchers noted that persistence was measured only once.",
   method: ["an experiment", "This is an experiment with random assignment to two kinds of praise."],
   variable: [
     "persistence",
@@ -171,7 +171,7 @@ article({
 article({
   title: "Phones and attention",
   summary:
-    "Eighty adult volunteers who gave consent completed a proofreading task with their phone either on the desk or in another room, decided by coin flip. The phone-present group found a mean of 14 of 25 errors and the absent group a mean of 18. The difference was statistically significant (p < .05). Participants were debriefed.",
+    "Eighty adult volunteers who gave consent completed a proofreading task with their phone either on the desk or in another room, decided by coin flip. The phone-present group found a mean of 14 of 25 errors and the absent group a mean of 18. The difference was statistically significant (p < .05). Participants were debriefed. Participants were recruited through a local newspaper notice and paid for their time. Each was tested alone in the same room with the same two page passage and a ten minute limit. Phones in the desk condition were silenced and placed face down. A research assistant who did not know the condition counted the errors found. At the end, participants rated how often they had thought about their phones, and were told the purpose of the study. The researchers noted that only one kind of task was used.",
   method: [
     "an experiment",
     "It is an experiment because a coin flip assigned participants to conditions.",
@@ -199,7 +199,7 @@ article({
 article({
   title: "Waiting room kindness",
   summary:
-    "Observers in a public library recorded whether people helped pick up books that a confederate dropped, either when one bystander or five bystanders were nearby. No names were recorded. Help came in 60 percent of one-bystander trials and 22 percent of five-bystander trials across 100 trials each.",
+    "Observers in a public library recorded whether people helped pick up books that a confederate dropped, either when one bystander or five bystanders were nearby. No names were recorded. Help came in 60 percent of one-bystander trials and 22 percent of five-bystander trials across 100 trials each. Trials ran on weekday afternoons over six weeks. The confederate followed the same script, dropping a stack of books near seated or passing adults, and waited fifteen seconds for help. A second researcher seated nearby counted the bystanders and recorded whether anyone picked up a book. The number present was not arranged by the researchers in every trial, since some trials used whoever happened to be there. No one was approached afterward. The researchers noted that busier hours tended to have more people present.",
   method: [
     "a field experiment",
     "It is a field experiment, with the number of bystanders varied in a natural setting.",
@@ -278,9 +278,9 @@ evidence({
   title: "Spacing study sessions",
   question: "Should schools encourage students to spread out their study?",
   sources: [
-    "Students who reviewed vocabulary on four days recalled 71 percent; those who studied once for the same total time recalled 48 percent.",
-    "A class that took weekly low-stakes quizzes scored 9 points higher on the final than a class that reread notes.",
-    "A survey found that 64 percent of students believe cramming works best.",
+    "Researchers randomly assigned 90 ninth graders to review 40 foreign words either on four separate days or in one session of equal total length. Two weeks later the spaced group recalled 71 percent of the words and the single session group 48 percent.",
+    "Over one semester, two biology classes taught by the same teacher covered identical material. One took a short ungraded quiz each week and the other reread its notes for the same time. On a shared final exam the quiz class averaged 9 points higher.",
+    "A survey of 800 high school students asked which study habit led to the best results. A majority, 64 percent, chose studying intensively the night before a test, although the survey did not measure any grades.",
   ],
   claim: "Schools should encourage spaced study because it produces better long-term retention.",
   first: [
@@ -296,9 +296,9 @@ evidence({
   title: "Later school start times",
   question: "Should high schools start later in the morning?",
   sources: [
-    "After a district delayed its start by an hour, students reported 45 more minutes of sleep each night.",
-    "Teenagers tested at 8 a.m. made more reaction time errors than at 10 a.m.",
-    "Attendance rose from 90 percent to 94 percent in the year after a later start.",
+    "A district moved its high school start from 7:30 to 8:30. In sleep diaries completed by 600 students before and after the change, average nightly sleep on school nights rose by 45 minutes. No comparison district was studied.",
+    "In a laboratory study, 50 volunteers aged 15 to 17 completed the same computer attention task at 8 a.m. on one day and 10 a.m. on another, in random order. They made significantly more errors at the earlier time.",
+    "Administrative records from one high school showed average daily attendance of 90 percent in the year before it delayed its start and 94 percent in the year after. The school also added a free breakfast program that year.",
   ],
   claim: "High schools should start later because it improves adolescents’ sleep and functioning.",
   first: [
@@ -314,9 +314,9 @@ evidence({
   title: "Rewards for reading",
   question: "Should schools pay students for each book they read?",
   sources: [
-    "Children who received prizes for drawing later drew less in free time than children who received none.",
-    "A reading program with prizes raised books logged during the program but not three months after it ended.",
-    "Students who chose their own books reported greater enjoyment than students assigned titles.",
+    "Preschool children who enjoyed drawing were randomly assigned to be promised a prize for drawing or to receive none. Two weeks later, observers recorded that the promised prize group spent less free play time drawing.",
+    "A school offered prizes for each book logged during one term. Across 300 students, logged books rose during the program. Three months after the prizes ended, the average had returned to its earlier level.",
+    "Sixth grade classes either chose their own books or read assigned titles for eight weeks. On a questionnaire afterward, students who chose reported greater enjoyment of reading than students who were assigned books.",
   ],
   claim:
     "Schools should not rely on payments for reading because the gains do not last and interest can suffer.",
@@ -333,9 +333,9 @@ evidence({
   title: "Green space and stress",
   question: "Should cities add more parks to improve residents’ health?",
   sources: [
-    "After a 20 minute park walk, participants’ stress hormone levels were lower than after a walk beside traffic.",
-    "Neighborhoods with more parks have residents who report more friendships with neighbors.",
-    "A survey found that residents within 300 meters of a park exercise more often.",
+    "Forty adults walked for 20 minutes in a park on one day and along a busy road on another, in random order. Saliva samples showed lower cortisol, a stress hormone, after the park walk than after the road walk.",
+    "A survey compared 60 neighborhoods in one city. Residents of neighborhoods with more park space reported knowing and visiting more neighbors, after the researchers accounted for differences in average household income.",
+    "Among 2,000 adults surveyed, those living within 300 meters of a park reported exercising on more days per week than those living farther away. The researchers noted that active people may choose to live near parks.",
   ],
   claim: "Cities should add parks because access to them is likely to benefit health.",
   first: [
@@ -351,9 +351,9 @@ evidence({
   title: "Group work in class",
   question: "Should teachers grade group projects with individual accountability?",
   sources: [
-    "In a rope pulling task, individuals pulled less hard when they believed others were pulling too.",
-    "Teams whose members had separate graded roles completed more of their tasks than teams given one shared grade.",
-    "Students working in groups with shared grades reported that one or two members often did most of the work.",
+    "Blindfolded volunteers pulled a rope either alone or while believing several others were pulling with them, although they were in fact alone each time. A gauge showed weaker pulls when they believed others were helping.",
+    "Teachers randomly assigned 40 student teams to receive one shared grade or separate grades for named roles. Teams with separate graded roles completed more of the project’s required tasks by the deadline.",
+    "In interviews with 120 students who had worked in groups for a shared grade, most said that one or two members had usually done the majority of the work while others contributed little.",
   ],
   claim: "Teachers should include individual accountability so that every member contributes.",
   first: [

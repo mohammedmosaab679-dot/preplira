@@ -23,10 +23,16 @@ const mcq: ApBank["mcq"] = [];
 for (const [skill, clusters] of UNITS) {
   for (const cluster of clusters) {
     for (const [i, [name, definition, ...examples]] of cluster.entries()) {
+      const trap = cluster[(i + 1) % cluster.length]!;
       for (const example of examples) {
         const n = mcq.length;
         const answer = (n * 3 + Math.floor(n / 4)) % 4;
-        const choices = cluster.filter((_, j) => j !== i).map((t) => t[0]);
+        // The trap and one more near neighbour stay; the third choice comes from another group of the
+        // same unit, so two questions in one test rarely show the same four choices.
+        const others = clusters.filter((c) => c !== cluster);
+        const outside = others[n % others.length]![(n + Math.floor(n / others.length)) % 4]![0];
+        const near = cluster[(i + 2 + (n % 2)) % cluster.length]![0];
+        const choices = [trap[0], near, outside];
         choices.splice(answer, 0, name);
         mcq.push({
           id: `psy-${n + 1}`,
@@ -34,7 +40,7 @@ for (const [skill, clusters] of UNITS) {
           prompt: `${example} ${STEMS[(n + Math.floor(n / 8)) % STEMS.length]}`,
           choices,
           answer,
-          explanation: `${name} refers to ${definition}, which is what this example shows. The other choices are related ideas with different defining features.`,
+          explanation: `${name} is ${definition}, which is what this example shows. It is not ${trap[0]}, which is ${trap[1]}.`,
         });
       }
     }
