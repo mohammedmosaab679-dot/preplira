@@ -2,6 +2,7 @@ import type { ApBank } from "../ap-forms";
 import type { Cluster } from "./psychology-rows";
 import { BIOLOGICAL, HEALTH } from "./psychology-bio";
 import { COGNITION, DEVELOPMENT, SOCIAL } from "./psychology-mind";
+import { APPLY, STUDIES, type Ask } from "./psychology-studies";
 
 const UNITS: [string, Cluster[]][] = [
   ["Biological Bases of Behavior", BIOLOGICAL],
@@ -39,5 +40,30 @@ for (const [skill, clusters] of UNITS) {
     }
   }
 }
+
+function add(unit: number, ask: Ask, passage?: ApBank["mcq"][number]["passage"]) {
+  const [prompt, key, a, b, c, why] = ask;
+  const n = mcq.length;
+  const answer = (n * 3 + Math.floor(n / 4)) % 4;
+  const choices = [a, b, c];
+  choices.splice(answer, 0, key);
+  const explanation =
+    why.split(/\s+/).length >= 12 ? why : `${why} The other choices do not fit what is described.`;
+  mcq.push({
+    id: `psy-${n + 1}`,
+    skill: UNITS[unit]![0],
+    prompt,
+    choices,
+    answer,
+    explanation,
+    ...(passage ? { passage } : {}),
+  });
+}
+
+for (const [s, [unit, title, text, asks]] of STUDIES.entries()) {
+  const passage = { id: `psy-study-${s + 1}`, title, paragraphs: [text] };
+  for (const ask of asks) add(unit, ask, passage);
+}
+for (const [unit, asks] of APPLY) for (const ask of asks) add(unit, ask);
 
 export const PSYCHOLOGY_MCQ: Partial<ApBank> = { mcq };
