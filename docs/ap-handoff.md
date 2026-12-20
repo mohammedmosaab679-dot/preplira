@@ -53,6 +53,12 @@ Known gaps (only world-history is still held back, below 8.0):
 - computer-science-principles (~8.0): adjacent-number distractors, "1 samples" wording, simulated project tasks.
 - world-history (~7.5): many wrong choices are still absurd; use real attributed sources.
 
+## Left (2026-12-20, 21:00) - waiting for the Codex limit to reset
+- Write: us-government, psychology, human-geography, european-history, comparative-government,
+  african-american-studies (8.0 minimum, aim 8.4).
+- Improve world-history from about 7.5 to 8.0 or higher, then list it.
+- Sample ratings of the 11 earlier subjects were all 8.0 or higher (precalculus and environmental-science 8.0).
+
 ## Before release
 - Spot-check quoted primary sources in the US History files (writers quoted from memory).
 - Rate each subject 1–10 against its CED; fix the two biggest gaps where below 8.4.
