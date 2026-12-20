@@ -530,11 +530,8 @@ const ALL_AP_SUBJECTS: readonly ApSubject[] = [
     ],
     exam: [
       { part: "Multiple choice", detail: "75 questions · 1 h 30 min", weight: "67%" },
-      {
-        part: "Free response",
-        detail: "2 questions (Article Analysis and Evidence-Based) · 1 h 10 min",
-        weight: "33%",
-      },
+      { part: "Article Analysis Question", detail: "1 question · 25 min", weight: "16.5%" },
+      { part: "Evidence-Based Question", detail: "1 question · 45 min", weight: "16.5%" },
     ],
     duration: "2 h 40 min",
   },

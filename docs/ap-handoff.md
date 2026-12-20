@@ -55,7 +55,8 @@ Known gaps (only world-history is still held back, below 8.0):
 
 ## Left (2026-12-20, 21:00) - waiting for the Codex limit to reset
 - us-government written and listed (20 on the page), own rating about 8.0.
-- Write: psychology, human-geography, european-history, comparative-government,
+- psychology written and listed (21 on the page), own rating about 8.0.
+- Write: human-geography, european-history, comparative-government,
   african-american-studies (8.0 minimum, aim 8.4).
 - Improve world-history from about 7.5 to 8.0 or higher, then list it.
 - Sample ratings of the 11 earlier subjects were all 8.0 or higher (precalculus and environmental-science 8.0).
