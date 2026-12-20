@@ -18,19 +18,28 @@ against the College Board course frameworks.
   and `node node_modules/typescript/bin/tsc --noEmit -p .`
 - Free response is scored against guideline points by the student, or by AI for Pro (`gradeApFreeResponse`).
 
-## Status (2026-12-20)
-Done and on the page: calculus-ab, precalculus, statistics, biology, us-history, macroeconomics.
+## Status (2026-12-20, evening)
+Done and on the page (11): calculus-ab, precalculus, statistics, biology, us-history, macroeconomics,
+environmental-science, chemistry, calculus-bc, physics-1, microeconomics.
 
 Who is doing the rest:
-- Claude (Sonnet writers, local): calculus-bc (needs free response), environmental-science (needs free
-  response), then chemistry (1 failing check), physics-1 (1), microeconomics (3), then english-language,
-  english-literature, latin.
-- Codex CLI (local worktree `../preplira-codex`, branch `ap-codex-stem`, uncommitted output): physics-2,
-  physics-c-mechanics, physics-c-electricity-and-magnetism, computer-science-a, computer-science-principles.
-  Reports go to the session scratchpad `codex/report-<slug>.md`. Review, copy the two files per subject
-  into `act-bank`, commit as Codex (`git -c user.name=Codex -c user.email=noreply@openai.com commit`).
-- Codex web (owner runs it, one task per subject, PRs into `act-bank`): world-history, european-history,
-  us-government, comparative-government, human-geography, psychology, african-american-studies.
+- Claude 1 (main folder, branch act-bank): english-language reading sets + 3 essay types
+  (english-language-mcq.ts, english-language-frq.ts), being written now. If Claude 1 stops, its
+  uncommitted files stay in the main folder: run the checks and commit them.
+- Claude 2 (folder ../preplira-claude2, branch ap-claude2): english-language-mcq-2.ts (writing-section
+  sets: revision, rhetorical choices, at least 90 items in sets), then english-literature, then latin.
+  Commit on ap-claude2 after each subject passes; whoever runs the main folder merges into act-bank.
+- Codex CLI (folder ../preplira-codex, branch ap-codex-stem, leaves files uncommitted): physics-2,
+  physics-c-mechanics, physics-c-electricity-and-magnetism, computer-science-a,
+  computer-science-principles. Reports: C:/Users/moham/AppData/Local/Temp/claude/s/715276652285/scratchpad/codex/report-<slug>.md.
+  Review, copy the two files per subject into act-bank, commit as Codex
+  (git -c user.name=Codex -c user.email=noreply@openai.com commit).
+- Codex web (owner runs it at chatgpt.com/codex, one task per subject, PRs into act-bank): world-history,
+  european-history, us-government, comparative-government, human-geography, psychology,
+  african-american-studies. Needs the GitHub connector with access to mohammedmosaab679-dot/preplira.
+
+Adding a finished subject: put its slug in AP_READY_SUBJECTS (src/lib/ap-banks/index.ts) after both
+checks pass, commit, push act-bank (only that branch).
 
 ## Before release
 - Spot-check quoted primary sources in the US History files (writers quoted from memory).
