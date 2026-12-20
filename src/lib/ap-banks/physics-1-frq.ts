@@ -179,7 +179,7 @@ const mrPulleyDisk = T("mr-pulley-disk", MR, (r) => {
       part("(b)", "Calculate the acceleration of the block.", [
         `1 point: substitutes, a = (${m})(9.8)/(${m} + ${sg(M / 2)})`,
         `1 point: a ≈ ${sg(a)} m/s²`,
-      ], `a = ${sg(m * G)}/${sg(m + M / 2)} = ${sg(a)} m/s².`),
+      ], `Substituting into the result from part (a), a = ${sg(m * G)}/${sg(m + M / 2)} = ${sg(a)} m/s².`),
       part("(c)", "Calculate the tension in the string.", [
         "1 point: uses T = ½Ma or T = m(g − a)",
         `1 point: T ≈ ${sg(Tn)} N`,
