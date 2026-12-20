@@ -350,7 +350,7 @@ const templates: ApMcqTemplate[] = [
     };
   }),
   template("conv-which", U10, (r) => {
-    const c = r.int(1, 9);
+    const c = r.int(1, 14);
     const a = r.int(2, 5);
     const b = a + r.int(1, 4);
     const m = r.int(2, 4);
@@ -1053,7 +1053,7 @@ const templates2: ApMcqTemplate[] = [
   }),
   template("improper-converges", U6, (r) => {
     const k = r.int(1, 5);
-    const c = r.int(2, 6);
+    const c = r.int(2, 13);
     const pcv = r.pick(["3/2", "2", "3", "5/4"]);
     const pdv = r.pick(["1/2", "2/3", "3/4", "1"]);
     const good = [
@@ -1374,7 +1374,7 @@ const templates2: ApMcqTemplate[] = [
   }),
   template("inverse-derivative", U3, (r) => {
     const k = r.int(0, 6);
-    const a = r.int(-2, 3);
+    const a = k === 0 ? nonzero(r, -2, 3) : r.int(-2, 3);
     const c0 = r.int(-4, 5);
     const b = a ** 3 + k * a + c0;
     const d = 3 * a * a + k;
@@ -1388,7 +1388,242 @@ const templates2: ApMcqTemplate[] = [
   }),
 ];
 
-const written: Written[] = [];
+/* ---------------- written items ---------------- */
+
+/** One written item. The first choice is the key; the engine shuffles the order for each test. */
+const w = (
+  id: string,
+  skill: string,
+  prompt: string,
+  choices: [string, string, string, string],
+  explanation: string,
+  passage?: TrackPassage,
+): Written => ({ id: `cbc-${id}`, skill, prompt, choices, answer: 0, explanation, ...(passage ? { passage } : {}) });
+
+const psSeries: TrackPassage = {
+  id: "cbc-ps-group-a",
+  title: "A power series",
+  paragraphs: [
+    "The function S is defined by the power series S(x) = Σ from n = 1 to ∞ of (x − 2)^n / (n · 3^n) for every x at which the series converges.",
+  ],
+};
+const eulerTable: TrackPassage = {
+  id: "cbc-euler-group-a",
+  title: "Euler's method",
+  intro:
+    "Let y = f(x) be the solution of dy/dx = x + y with f(0) = 1. The table shows Euler's method with step size 0.5 starting at x = 0.",
+  table: {
+    caption: "Euler approximations to f(x)",
+    headers: ["x", "0", "0.5", "1", "1.5"],
+    rows: [["Approximation of f(x)", "1", "1.5", "2.5", "?"]],
+  },
+};
+const velTable: TrackPassage = {
+  id: "cbc-vel-group-a",
+  title: "Velocity components of a particle",
+  intro:
+    "A particle moves in the xy-plane. The table gives the components of its velocity at selected times t, in seconds.",
+  table: {
+    caption: "Velocity components, in meters per second",
+    headers: ["t", "0", "1", "2", "3"],
+    rows: [
+      ["dx/dt", "3", "4", "6", "6"],
+      ["dy/dt", "4", "−2", "8", "0"],
+    ],
+  },
+};
+
+const written: Written[] = [
+  /* ---- Unit 10: series ---- */
+  w("nth-term-must", U10, "If the series Σ a_n converges, which of the following must be true?", ["lim (n → ∞) a_n = 0", "Σ |a_n| converges", "a_n is decreasing for every n", "a_n > 0 for every n"],
+    "A convergent series has terms that approach 0, because the terms are differences of consecutive partial sums, which have the same limit. The series Σ (−1)^n/n converges although Σ |a_n| diverges and its terms are not all positive."),
+  w("nth-term-diverge", U10, "Which of the following can be concluded about the series Σ from n = 1 to ∞ of n/(2n + 1)?", ["It diverges, because its terms approach 1/2 rather than 0.", "It converges to 1/2, because its terms approach 1/2.", "It converges by the ratio test, because the ratio of terms approaches 1.", "No conclusion can be drawn from the terms."],
+    "The terms n/(2n + 1) approach 1/2, not 0, so the nth term test shows the series diverges. A limit of the terms is not the sum of the series, and a ratio limit of 1 would be inconclusive, not convergent."),
+  w("ratio-inconclusive", U10, "A series Σ a_n has positive terms, and lim (n → ∞) a(n+1)/a(n) = 1. Which of the following can be concluded?", ["The ratio test is inconclusive.", "The series converges.", "The series diverges.", "The series converges conditionally."],
+    "When the ratio limit equals 1 the ratio test gives no information; both Σ 1/n, which diverges, and Σ 1/n², which converges, have this limit. Conditional convergence needs terms of mixed signs."),
+  w("cond-conv", U10, "Which of the following series converges conditionally?", ["Σ from n = 1 to ∞ of (−1)^n/√n", "Σ from n = 1 to ∞ of (−1)^n/n²", "Σ from n = 1 to ∞ of (−1)^n n/(n + 1)", "Σ from n = 1 to ∞ of 1/n²"],
+    "The first series alternates with decreasing terms that approach 0, so it converges, but Σ 1/√n is a p-series with p = 1/2 and diverges. The second converges absolutely, the third has terms that do not approach 0, and the fourth has no alternating signs."),
+  w("abs-conv", U10, "What is true of the series Σ from n = 1 to ∞ of (−1)^n n/(n³ + 1)?", ["It converges absolutely.", "It converges conditionally but not absolutely.", "It diverges, because its terms alternate in sign.", "It diverges, because n/(n³ + 1) is not decreasing."],
+    "The absolute terms n/(n³ + 1) behave like 1/n², and limit comparison with the convergent p-series Σ 1/n² shows Σ |a_n| converges, so the series converges absolutely. Alternation alone does not cause divergence."),
+  w("integral-test-lnln", U10, "Which of the following describes the series Σ from n = 2 to ∞ of 1/(n ln n)?", ["It diverges, because the integral of 1/(x ln x) is ln(ln x), which is unbounded.", "It converges, because its terms approach 0.", "It converges, because 1/(n ln n) < 1/n for n ≥ 3.", "It converges by the alternating series test."],
+    "The integral test applies to the positive, decreasing function 1/(x ln x), and ∫ from 2 to ∞ of 1/(x ln x) dx = lim ln(ln b) − ln(ln 2), which is infinite, so the series diverges. Terms that approach 0 do not guarantee convergence, and comparison with a divergent series proves nothing."),
+  w("limit-comparison", U10, "Which of the following statements about Σ from n = 1 to ∞ of (2n + 1)/(n³ + 5) is true?", ["It converges, by limit comparison with Σ 1/n².", "It diverges, by limit comparison with Σ 1/n.", "It converges, by direct comparison with Σ 1/n.", "It diverges, because the ratio of consecutive terms approaches 1."],
+    "The terms behave like 2n/n³ = 2/n², and the limit of the quotient with 1/n² is 2, so by limit comparison the series converges with the p-series for p = 2. A ratio limit of 1 is inconclusive, and a series smaller than a divergent one can still converge."),
+  w("alt-test-conditions", U10, "Which conditions on b_n > 0 are enough to show that Σ from n = 1 to ∞ of (−1)^n b_n converges?", ["b_n is decreasing and lim b_n = 0.", "b_n is increasing and lim b_n = 0.", "Σ b_n converges and b_n is increasing.", "lim b(n+1)/b(n) < 1 and b_n is increasing."],
+    "The alternating series test requires the magnitudes to decrease and approach 0. Increasing terms cannot approach 0 while staying positive, so the other conditions are contradictory or insufficient."),
+  w("alt-error-leibniz", U10, "Let S₄ be the sum of the first four terms of the convergent alternating series 1 − 1/3 + 1/5 − 1/7 + 1/9 − ⋯. Which of the following is an upper bound for the error |S − S₄|, where S is the sum of the series?", ["1/9", "1/7", "1/11", "1/8"],
+    "For an alternating series with decreasing terms, the error after four terms is smaller than the first omitted term, which is 1/9. The last term used, 1/7, and a later term, 1/11, are not the bound."),
+  w("lagrange-exp", U10, "Let P₃ be the third-degree Maclaurin polynomial for e^x. Using the fact that e^0.5 < 2, which of the following is the best Lagrange error bound for |e^0.5 − P₃(0.5)|?", ["1/192", "1/24", "1/1920", "1/8"],
+    "The fourth derivative of e^x is e^x, which is less than 2 on [0, 0.5], so the bound is 2(0.5)⁴/4! = 2/(16·24) = 1/192. Using the third power and 3! gives 1/24, and using the fifth gives 1/1920."),
+  w("lagrange-cos", U10, "Let P₃ be the third-degree Maclaurin polynomial for cos x. Which of the following is the best Lagrange error bound for |cos 1 − P₃(1)|?", ["1/24", "1/6", "1/120", "1/2"],
+    "Every derivative of cos x is bounded by 1 in absolute value, so the bound for degree 3 is 1·1⁴/4! = 1/24. The values 1/6 and 1/120 come from the wrong factorial, and 1/2 from the wrong power and factorial."),
+  w("maclaurin-sin", U10, "What are the first three nonzero terms of the Maclaurin series for sin x?", ["x − x³/6 + x⁵/120", "x − x³/3 + x⁵/5", "x + x³/6 + x⁵/120", "1 − x²/2 + x⁴/24"],
+    "Since sin x = x − x³/3! + x⁵/5! − ⋯ the first three nonzero terms are x − x³/6 + x⁵/120. The version with denominators 3 and 5 is the arctangent series, and the fourth is the series for cos x."),
+  w("maclaurin-ex2", U10, "Which of the following is the Maclaurin series for e^(x²) through the x⁴ term?", ["1 + x² + x⁴/2", "1 + x + x²/2", "1 + x² + x⁴/24", "x² + x⁴/2 + x⁶/6"],
+    "Replacing x by x² in 1 + x + x²/2! + ⋯ gives 1 + x² + x⁴/2. The series 1 + x + x²/2 is the one for e^x, dividing by 4! is a factorial slip, and dropping the 1 omits the constant term."),
+  w("taylor-ln", U10, "Which of the following is the third-degree Taylor polynomial for ln x about x = 1?", ["(x − 1) − (x − 1)²/2 + (x − 1)³/3", "(x − 1) + (x − 1)²/2 + (x − 1)³/3", "1 + (x − 1) − (x − 1)²/2", "(x − 1) − (x − 1)²/2 + (x − 1)³/6"],
+    "The derivatives of ln x at 1 are 0, 1, −1 and 2, so the polynomial is (x − 1) − (x − 1)²/2! + 2(x − 1)³/3! = (x − 1) − (x − 1)²/2 + (x − 1)³/3. Dividing the third term by 6 forgets that f‴(1) = 2."),
+  w("taylor-sqrt", U10, "What is the second-degree Taylor polynomial for f(x) = √x about x = 4?", ["2 + (x − 4)/4 − (x − 4)²/64", "2 + (x − 4)/2 − (x − 4)²/8", "2 + (x − 4)/4 − (x − 4)²/32", "2 + (x − 4)/4 + (x − 4)²/64"],
+    "Here f(4) = 2, f′(4) = 1/(2√4) = 1/4 and f″(4) = −1/(4·4^(3/2)) = −1/32, so the coefficient of (x − 4)² is −1/64. Forgetting to divide by 2! gives −1/32, and the sign must be negative."),
+  w("radius-endpoint-logic", U10, "The power series Σ c_n (x − 2)^n has radius of convergence 3 and converges at x = 5. Which of the following must be true?", ["The series converges absolutely at x = 4.", "The series converges at x = −1.", "The series diverges at x = −1.", "The series converges for every real x."],
+    "The series converges absolutely for |x − 2| < 3, and x = 4 satisfies |4 − 2| = 2 < 3. Behavior at the other endpoint x = −1 is not determined by the behavior at x = 5."),
+  w("term-by-term-derivative", U10, "Let g(x) = Σ from n = 1 to ∞ of xⁿ/n for |x| < 1. Which of the following is a power series for g′(x)?", ["Σ from n = 0 to ∞ of xⁿ", "Σ from n = 1 to ∞ of x^(n−1)/n", "Σ from n = 1 to ∞ of n·x^(n−1)", "Σ from n = 1 to ∞ of x^(n+1)/(n(n + 1))"],
+    "Differentiating term by term gives Σ n·x^(n−1)/n = Σ x^(n−1), which after reindexing is Σ from n = 0 of xⁿ, the geometric series for 1/(1 − x). The other choices apply the wrong operation to the terms."),
+  w("series-x-over-1px2", U10, "Which of the following is the Maclaurin series for f(x) = x/(1 + x²)?", ["Σ from n = 0 to ∞ of (−1)^n x^(2n+1)", "Σ from n = 0 to ∞ of x^(2n+1)", "Σ from n = 0 to ∞ of (−1)^n x^(2n)", "Σ from n = 0 to ∞ of (−1)^n x^(n+1)"],
+    "Writing 1/(1 + x²) = Σ (−x²)^n = Σ (−1)^n x^(2n) and multiplying by x gives Σ (−1)^n x^(2n+1). Without the alternating sign the series would belong to x/(1 − x²)."),
+  w("series-ln-1px2", U10, "Which of the following is the Maclaurin series for ln(1 + x²) through the x⁶ term?", ["x² − x⁴/2 + x⁶/3", "x² − x⁴/2! + x⁶/3!", "x² + x⁴/2 + x⁶/3", "x − x²/2 + x³/3"],
+    "Substituting x² for u in ln(1 + u) = u − u²/2 + u³/3 − ⋯ gives x² − x⁴/2 + x⁶/3. The denominators are 2 and 3, not factorials, and the signs must alternate."),
+  w("radius-factorial", U10, "What is the set of x for which the series Σ from n = 0 to ∞ of n!·xⁿ converges?", ["Only x = 0", "All real x", "−1 < x < 1", "−1 ≤ x ≤ 1"],
+    "The ratio of consecutive terms is (n + 1)|x|, which grows without bound for every x ≠ 0, so the series converges only at its center. The factorial dominates every geometric factor."),
+  w("sum-exp-minus-one", U10, "What is the sum of the series Σ from n = 1 to ∞ of 1/n!?", ["e − 1", "e", "e + 1", "1/(e − 1)"],
+    "The series Σ from n = 0 of 1/n! sums to e, and removing the n = 0 term, which is 1, leaves e − 1. Starting the sum at n = 1 matters."),
+  w("geo-start-two", U10, "What is the sum of the series Σ from n = 2 to ∞ of (1/3)ⁿ?", ["1/6", "3/2", "1/2", "1/9"],
+    "The first term is (1/3)² = 1/9 and the ratio is 1/3, so the sum is (1/9)/(1 − 1/3) = 1/6. The values 3/2 and 1/2 are the sums when the index starts at 0 and at 1."),
+  w("telescoping", U10, "What is the sum of the series Σ from n = 1 to ∞ of 1/(n(n + 1))?", ["1", "1/2", "2", "The series diverges."],
+    "Since 1/(n(n + 1)) = 1/n − 1/(n + 1), the partial sum S_N = 1 − 1/(N + 1), which approaches 1. The series is a telescoping sum, not the divergent harmonic series."),
+  w("taylor-p2-coeffs", U10, "A function f has f(0) = 2, f′(0) = −1 and f″(0) = 6. What is the second-degree Maclaurin polynomial for f?", ["2 − x + 3x²", "2 − x + 6x²", "2 + x + 3x²", "2 − x + 3x²/2"],
+    "The polynomial is f(0) + f′(0)x + f″(0)x²/2!, which is 2 − x + 3x². Using 6 without dividing by 2 overstates the quadratic term."),
+  w("taylor-cubic-coeff", U10, "A function g has g(1) = 4, g′(1) = 3, g″(1) = −2 and g‴(1) = 12. In the third-degree Taylor polynomial for g about x = 1, what is the coefficient of (x − 1)³?", ["2", "12", "6", "1/2"],
+    "The coefficient is g‴(1)/3! = 12/6 = 2. Using the derivative value itself, or dividing by 3 or 24, gives the other numbers."),
+  w("radius-sub-x2", U10, "The power series Σ a_n xⁿ has radius of convergence 4. What is the radius of convergence of Σ a_n x^(2n)?", ["2", "4", "16", "1/2"],
+    "The new series converges when x² is inside the original radius, that is |x²| < 4, so |x| < 2. Squaring the radius would apply the substitution the wrong way."),
+  w("radius-derivative", U10, "The power series Σ a_n (x − 1)ⁿ has radius of convergence 3. What is the radius of convergence of Σ n·a_n (x − 1)^(n−1)?", ["3", "1", "9", "∞"],
+    "Differentiating a power series term by term does not change its radius of convergence, although convergence at the endpoints may change. The radius stays 3."),
+  w("p-series-values", U10, "For which values of p does Σ from n = 1 to ∞ of 1/n^p converge?", ["p > 1", "p ≥ 1", "p > 0", "p < 1"],
+    "By the integral test the p-series converges when ∫ from 1 to ∞ of x^(−p) dx converges, which happens exactly for p > 1. At p = 1 it is the harmonic series, which diverges."),
+  w("ps-radius", U10, "What is the radius of convergence of S?", ["3", "1", "2", "∞"],
+    "The ratio test gives |x − 2|·n/(3(n + 1)) → |x − 2|/3, so the series converges when |x − 2| < 3 and the radius is 3. The center, 2, is not the radius.", psSeries),
+  w("ps-interval", U10, "What is the interval of convergence of S?", ["[−1, 5)", "(−1, 5)", "(−1, 5]", "[−1, 5]"],
+    "The radius is 3, so the open interval is (−1, 5). At x = 5 the series is Σ 1/n, which diverges, and at x = −1 it is Σ (−1)^n/n, which converges by the alternating series test, so the interval is [−1, 5).", psSeries),
+  w("ps-derivative", U10, "Which of the following is a closed form for S′(x) for x in the interval of convergence?", ["1/(5 − x)", "1/(x − 5)", "3/(5 − x)", "1/(1 − x)"],
+    "Differentiating term by term gives Σ (x − 2)^(n−1)/3^n, a geometric series with first term 1/3 and ratio (x − 2)/3, so its sum is (1/3)/(1 − (x − 2)/3) = 1/(5 − x).", psSeries),
+
+  /* ---- Unit 9: parametric, polar, vector ---- */
+  w("par-horizontal-t", U9, "A curve is defined by x(t) = t³ − 3t and y(t) = t². At which value of t does the curve have a horizontal tangent line?", ["t = 0", "t = 1", "t = −1", "t = 0 and t = 1"],
+    "A horizontal tangent needs dy/dt = 2t = 0 with dx/dt ≠ 0. That gives t = 0, where dx/dt = −3. At t = ±1 we have dx/dt = 0, so the tangent there is not horizontal."),
+  w("par-vertical-t", U9, "A curve is defined by x(t) = t² − 4t and y(t) = t³ − 3t. At which value of t does the curve have a vertical tangent line?", ["t = 2", "t = 1", "t = 0", "t = 4"],
+    "A vertical tangent needs dx/dt = 2t − 4 = 0 with dy/dt ≠ 0. That gives t = 2, where dy/dt = 3(4) − 3 = 9. The values t = 1 and t = −1 make dy/dt zero instead."),
+  w("par-arc-setup", U9, "Which of the following gives the length of the curve x = t², y = t³ for 0 ≤ t ≤ 1?", ["∫ from 0 to 1 of √(4t² + 9t⁴) dt", "∫ from 0 to 1 of √(2t + 3t²) dt", "∫ from 0 to 1 of (2t + 3t²) dt", "∫ from 0 to 1 of √(t² + t³) dt"],
+    "The length is ∫ √((dx/dt)² + (dy/dt)²) dt with dx/dt = 2t and dy/dt = 3t², giving √(4t² + 9t⁴). Using the derivatives without squaring, or the functions themselves, does not measure arc length."),
+  w("par-speed-def", U9, "A particle moves along a curve with position (x(t), y(t)). Which expression gives the speed of the particle at time t?", ["√((dx/dt)² + (dy/dt)²)", "dy/dx", "dx/dt + dy/dt", "√(x(t)² + y(t)²)"],
+    "Speed is the magnitude of the velocity vector, √((dx/dt)² + (dy/dt)²). The slope dy/dx describes direction, and the distance from the origin uses position, not velocity."),
+  w("vec-position-integrate", U9, "A particle moves in the plane with velocity v(t) = ⟨2t, 3⟩ and position (1, 2) at time t = 0. What is its position at t = 2?", ["(5, 8)", "(4, 6)", "(5, 6)", "(4, 8)"],
+    "Integrating gives x(t) = t² + 1 and y(t) = 3t + 2, so the position at t = 2 is (5, 8). Omitting the initial position, in one or both coordinates, gives the other points."),
+  w("vec-circle-perp", U9, "A particle moves so that its position at time t is r(t) = ⟨cos t, sin t⟩. Which of the following is true?", ["The acceleration is perpendicular to the velocity at every time.", "The acceleration is parallel to the velocity at every time.", "The speed of the particle is increasing.", "The acceleration of the particle is zero."],
+    "Here v = ⟨−sin t, cos t⟩ and a = ⟨−cos t, −sin t⟩, whose dot product is 0, and the speed is constantly 1. The acceleration points toward the center and is never zero."),
+  w("vec-speed-dot", U9, "A particle has velocity v(t) = ⟨t² − 1, t⟩ and acceleration a(t) = ⟨2t, 1⟩. At t = 1, is the speed of the particle increasing or decreasing?", ["Increasing, because v · a > 0.", "Decreasing, because v · a < 0.", "Increasing, because the acceleration is positive.", "Neither, because the velocity has a zero component."],
+    "At t = 1, v = ⟨0, 1⟩ and a = ⟨2, 1⟩, so v · a = 1 > 0, which means the speed is increasing. A zero component of velocity does not make the speed constant."),
+  w("polar-area-setup", U9, "Which of the following gives the area of the region enclosed by the polar curve r = 2 + 2cos θ?", ["(1/2)∫ from 0 to 2π of (2 + 2cos θ)² dθ", "∫ from 0 to 2π of (2 + 2cos θ)² dθ", "(1/2)∫ from 0 to π of (2 + 2cos θ)² dθ", "(1/2)∫ from 0 to 2π of (2 + 2cos θ) dθ"],
+    "The area enclosed by a polar curve is (1/2)∫ r² dθ over one full trace, which for this cardioid is 0 to 2π. Omitting the factor 1/2, using half of the trace, or not squaring r gives the others."),
+  w("polar-between-setup", U9, "The polar curves r = 3cos θ and r = 1 + cos θ intersect at θ = ±π/3. Which of the following gives the area of the region inside r = 3cos θ and outside r = 1 + cos θ?", ["(1/2)∫ from −π/3 to π/3 of (9cos²θ − (1 + cos θ)²) dθ", "(1/2)∫ from −π/3 to π/3 of (3cos θ − (1 + cos θ))² dθ", "(1/2)∫ from −π/3 to π/3 of ((1 + cos θ)² − 9cos²θ) dθ", "(1/2)∫ from 0 to π/3 of (9cos²θ − (1 + cos θ)²) dθ"],
+    "On −π/3 < θ < π/3 the circle is farther from the origin, so the area is (1/2)∫ (outer² − inner²) dθ. Squaring the difference of the radii is not the difference of the squares, and swapping them or using half the interval changes the region."),
+  w("polar-circle", U9, "Which of the following describes the graph of the polar curve r = 4 sin θ?", ["A circle of radius 2 centered at (0, 2)", "A circle of radius 4 centered at (0, 4)", "A circle of radius 2 centered at (2, 0)", "A horizontal line"],
+    "Multiplying by r gives r² = 4r sin θ, so x² + y² = 4y, which is x² + (y − 2)² = 4, a circle of radius 2 centered at (0, 2). The sine form puts the center on the y-axis."),
+  w("polar-petals", U9, "How many petals does the graph of the polar curve r = 2cos(3θ) have?", ["3", "6", "2", "9"],
+    "A rose r = a cos(nθ) has n petals when n is odd and 2n petals when n is even. Here n = 3 is odd, so there are 3 petals."),
+  w("polar-r-prime", U9, "For the polar curve r = 4 + 2sin θ, what does dr/dθ = 2cos θ tell us at θ = π?", ["The distance from the origin is decreasing as θ increases through π.", "The curve has a horizontal tangent line at θ = π.", "The curve passes through the origin at θ = π.", "The distance from the origin is increasing as θ increases through π."],
+    "At θ = π, dr/dθ = 2cos π = −2 < 0, so the point moves closer to the origin as θ increases. A negative dr/dθ is not itself a slope of the tangent line."),
+  w("par-d2", U9, "A curve is defined by x(t) = t³ and y(t) = t² for t > 0. What is d²y/dx² at t = 1?", ["−2/9", "2/9", "−2/3", "2/3"],
+    "Here dy/dx = 2t/(3t²) = 2/(3t), whose derivative with respect to t is −2/(3t²). Dividing by dx/dt = 3t² gives −2/(9t⁴), which is −2/9 at t = 1."),
+  w("vec-limit", U9, "What is lim (t → 0) of the vector ⟨(sin t)/t, (1 − cos t)/t⟩?", ["⟨1, 0⟩", "⟨1, 1⟩", "⟨0, 0⟩", "⟨1, 1/2⟩"],
+    "The first component approaches 1 and the second, (1 − cos t)/t ≈ t/2, approaches 0. The limit of a vector function is taken one component at a time."),
+  w("tbl-speed", U9, "What is the speed of the particle at t = 2 seconds?", ["10 m/s", "14 m/s", "8 m/s", "√14 m/s"],
+    "At t = 2 the velocity components are 6 and 8, so the speed is √(36 + 64) = 10. Adding the components, or using only one, gives a different number.", velTable),
+  w("tbl-slope", U9, "What is the value of dy/dx at t = 1?", ["−1/2", "−2", "2", "1/2"],
+    "The slope is (dy/dt)/(dx/dt) = −2/4 = −1/2. Inverting the quotient, or dropping the sign, gives the other values.", velTable),
+  w("tbl-horizontal", U9, "At t = 3, which of the following is true about the tangent line to the path of the particle?", ["It is horizontal.", "It is vertical.", "Its slope is undefined.", "Its slope is 1."],
+    "At t = 3 the particle has dy/dt = 0 and dx/dt = 6 ≠ 0, so dy/dx = 0 and the tangent line is horizontal. A vertical tangent would need dx/dt = 0 with dy/dt ≠ 0.", velTable),
+
+  /* ---- Unit 7: differential equations ---- */
+  w("logistic-rate-position", U7, "A population P satisfies dP/dt = 0.2P(1 − P/500). Which of the following is true when P = 100?", ["P is increasing and its graph is concave up.", "P is increasing and its graph is concave down.", "P is decreasing and its graph is concave up.", "P is at an equilibrium."],
+    "Since 0 < P < 250, dP/dt > 0, and the growth rate is itself increasing until P reaches 250, so the graph is concave up. Concavity changes only at P = 250, and P = 100 is not an equilibrium."),
+  w("logistic-capacity", U7, "A population satisfies dP/dt = 3P − 0.01P². What is the carrying capacity of the population?", ["300", "3", "100", "0.01"],
+    "The right side factors as 0.01P(300 − P), so the nonzero equilibrium is P = 300. The coefficient 3 is the initial growth constant."),
+  w("logistic-inflection", U7, "A population P satisfies a logistic differential equation with carrying capacity K. At which value of P does the graph of P have a point of inflection?", ["K/2", "K", "K/4", "0"],
+    "The growth rate is greatest at P = K/2, so P′ stops increasing and starts decreasing there, which is an inflection point. At P = K the solution levels off."),
+  w("stable-equilibrium", U7, "For the differential equation dy/dx = y(2 − y), which of the following is true?", ["y = 2 is a stable equilibrium and y = 0 is unstable.", "y = 0 is a stable equilibrium and y = 2 is unstable.", "Both y = 0 and y = 2 are stable equilibria.", "Both y = 0 and y = 2 are unstable equilibria."],
+    "For 0 < y < 2 the slope is positive and for y > 2 it is negative, so solutions are drawn toward y = 2. Just below 0 the slope is negative, so solutions move away from y = 0."),
+  w("euler-concavity", U7, "Euler's method is used to approximate f(b), where f is the solution of a differential equation. If the graph of f is concave down on the interval, how does the approximation compare with f(b)?", ["It is greater than f(b).", "It is less than f(b).", "It equals f(b).", "It cannot be compared with f(b)."],
+    "Each Euler step follows a tangent line, and tangent lines lie above a concave-down graph, so the approximation overestimates. The error accumulates because each step starts from an already high value."),
+  w("sep-2y-over-x", U7, "What is the general solution of dy/dx = 2y/x for x > 0?", ["y = Cx²", "y = x² + C", "y = Ce^(2x)", "y = 2 ln x + C"],
+    "Separating gives dy/y = 2 dx/x, so ln|y| = 2 ln x + C₁ and y = Cx². Adding a constant to x² would not satisfy the equation."),
+  w("sep-exp-y2", U7, "The function f satisfies dy/dx = e^(−x)y² with f(0) = 1. What is f(x)?", ["e^x", "e^(−x)", "1 − e^(−x)", "1/(1 + e^(−x))"],
+    "Separating gives dy/y² = e^(−x) dx, so −1/y = −e^(−x) + C, and f(0) = 1 gives C = 0. Therefore y = e^x. Checking, y′ = e^x = e^(−x)(e^x)²."),
+  w("half-life", U7, "A quantity Q satisfies dQ/dt = −0.3Q, where t is in years. How long does it take for half of the quantity to remain?", ["(ln 2)/0.3 years", "0.3 ln 2 years", "ln 2 years", "(ln 0.5)/0.3 years"],
+    "The solution is Q = Q₀e^(−0.3t), and Q = Q₀/2 when e^(−0.3t) = 1/2, so t = (ln 2)/0.3. The expression with ln 0.5 would be negative."),
+  w("euler-value", U7, "What is the value of the missing entry in the table, the Euler approximation of f(1.5)?", ["4.25", "3.25", "3.5", "5"],
+    "At x = 1 the slope is 1 + 2.5 = 3.5, so the next value is 2.5 + 0.5(3.5) = 4.25. The other numbers come from using the previous point's slope or the step size incorrectly.", eulerTable),
+  w("euler-under", U7, "How does the Euler approximation for f(1.5) compare with the actual value f(1.5)?", ["It is less, because the solution is concave up for x ≥ 0.", "It is greater, because the solution is concave up for x ≥ 0.", "It is less, because dy/dx is decreasing.", "It is equal, because the step size is small."],
+    "Differentiating gives y″ = 1 + y′ = 1 + x + y, which is positive here, so tangent lines lie below the graph and each step underestimates. The step size does not remove this bias.", eulerTable),
+  w("euler-first-step", U7, "What does Euler's method with step size 0.5 give for f(1) in this table?", ["2.5", "2", "3", "2.25"],
+    "From (0.5, 1.5) the slope is 0.5 + 1.5 = 2, so f(1) ≈ 1.5 + 0.5(2) = 2.5. This is the table entry for x = 1.", eulerTable),
+
+  /* ---- Units 6 and 8: techniques ---- */
+  w("ibp-choice", U6, "To evaluate ∫ x ln x dx by integration by parts, which choice of u and dv is best?", ["u = ln x and dv = x dx", "u = x and dv = ln x dx", "u = x ln x and dv = dx", "u = 1/x and dv = x² dx"],
+    "Choosing u = ln x makes du = dx/x simpler and dv = x dx easy to integrate, while ln x has no elementary antiderivative to use as dv. The other choices lead to harder integrals."),
+  w("pf-repeated", U6, "Which of the following is the form of the partial fraction decomposition of (3x + 5)/((x − 1)(x + 2)²)?", ["A/(x − 1) + B/(x + 2) + C/(x + 2)²", "A/(x − 1) + B/(x + 2)²", "A/(x − 1) + (Bx + C)/(x + 2)²", "A/(x − 1) + B/(x + 2) + C/(x + 2)³"],
+    "A repeated linear factor (x + 2)² needs one term for each power up to 2, with constant numerators. A linear numerator would be needed only for an irreducible quadratic factor."),
+  w("improper-p", U6, "For which values of p does ∫ from 1 to ∞ of 1/x^p dx converge?", ["p > 1", "p ≥ 1", "p < 1", "p > 0"],
+    "For p ≠ 1 the integral is lim (b^(1−p) − 1)/(1 − p), which is finite only when 1 − p < 0. For p = 1 the integral is lim ln b, which diverges."),
+  w("comparison-integral", U6, "Which of the following is true about ∫ from 1 to ∞ of 1/(x² + x) dx?", ["It converges, because 0 < 1/(x² + x) < 1/x² for x ≥ 1.", "It diverges, because 1/(x² + x) approaches 0.", "It diverges, because 1/(x² + x) > 1/x for x ≥ 1.", "It converges, because the integrand is decreasing."],
+    "On [1, ∞) we have 0 < 1/(x² + x) < 1/x², and ∫ 1/x² converges, so the integral converges by comparison. A decreasing integrand is not enough, since 1/x is decreasing yet diverges."),
+  w("arc-formula", U8, "Which of the following gives the length of the graph of y = f(x) from x = a to x = b, where f′ is continuous?", ["∫ from a to b of √(1 + (f′(x))²) dx", "∫ from a to b of (1 + f′(x)) dx", "∫ from a to b of √(1 + f′(x)) dx", "∫ from a to b of (f′(x))² dx"],
+    "Small pieces of the curve have length √(dx² + dy²) = √(1 + (dy/dx)²) dx, and summing them gives the integral with the square root of 1 plus the squared derivative. The other expressions drop the square or the root."),
+  w("ibp-twice", U6, "Which of the following describes a method for evaluating ∫ x² sin x dx?", ["Integrate by parts twice, using u = x² and then u = x.", "Integrate by parts once, using u = sin x.", "Use the substitution u = x².", "Use partial fractions."],
+    "Each integration by parts with u = x² lowers the power of x by one, so two applications leave an integral of sin x or cos x. Substituting u = x² leaves a leftover factor of x."),
+  w("improper-unbounded", U6, "Which of the following is true about ∫ from 0 to 2 of 1/(x − 1)² dx?", ["It diverges, because the integrand is unbounded at x = 1 and the pieces on each side diverge.", "It converges to −2, by the Fundamental Theorem of Calculus.", "It converges to 2, because the integrand is positive.", "It converges to 0 by symmetry about x = 1."],
+    "The integrand is not defined at x = 1, so the integral is improper there, and ∫ from 0 to 1 of 1/(x − 1)² diverges. Applying the antiderivative −1/(x − 1) across the discontinuity wrongly gives −2, a negative value for a positive integrand."),
+  w("lhopital-ln", U6, "What is lim (x → ∞) of (ln x)/x?", ["0", "1", "∞", "1/e"],
+    "Both numerator and denominator approach infinity, and L′Hôpital's Rule gives lim (1/x)/1 = 0. The logarithm grows more slowly than any positive power of x."),
+  w("x-ln-x", U6, "What is lim (x → 0⁺) of x ln x?", ["0", "−∞", "−1", "1"],
+    "Writing x ln x = (ln x)/(1/x), which has the form −∞/∞, L′Hôpital's Rule gives lim (1/x)/(−1/x²) = lim (−x) = 0. The power x overpowers the logarithm."),
+  w("improper-ln-x2", U6, "What is the value of ∫ from 1 to ∞ of (ln x)/x² dx?", ["1", "0", "e", "The integral diverges."],
+    "Integration by parts gives the antiderivative −(ln x + 1)/x, which tends to 0 as x → ∞ and equals −1 at x = 1, so the integral is 0 − (−1) = 1. The factor 1/x² makes the integral converge."),
+  w("pf-log-form", U6, "Which of the following is an antiderivative of 1/(x² − 1) for x > 1?", ["(1/2) ln((x − 1)/(x + 1))", "ln(x² − 1)", "(1/2) ln(x² − 1)", "(1/2) ln((x + 1)/(x − 1))"],
+    "Since 1/(x² − 1) = (1/2)[1/(x − 1) − 1/(x + 1)], integrating gives (1/2)[ln(x − 1) − ln(x + 1)] = (1/2) ln((x − 1)/(x + 1)). Reversing the quotient reverses the sign."),
+
+  /* ---- Units 1 to 8: core skills ---- */
+  w("ivt", U1, "The function f is continuous on [1, 5] with f(1) = −2 and f(5) = 6. Which of the following must be true?", ["f(c) = 0 for some c in (1, 5).", "f′(c) = 0 for some c in (1, 5).", "f(c) = 8 for some c in (1, 5).", "f has an absolute maximum at x = 5."],
+    "The Intermediate Value Theorem guarantees every value between −2 and 6 is attained, including 0. Nothing is said about derivatives, about the value 8, or about where the maximum occurs."),
+  w("mvt", U5, "The function f is differentiable on [2, 6] with f(2) = 3 and f(6) = 11. Which of the following must be true?", ["f′(c) = 2 for some c in (2, 6).", "f(c) = 2 for some c in (2, 6).", "f′(c) = 8 for some c in (2, 6).", "f′(c) = 0 for some c in (2, 6)."],
+    "By the Mean Value Theorem there is a c with f′(c) = (11 − 3)/(6 − 2) = 2. The number 8 is the change in f, not the average rate."),
+  w("derivative-definition", U2, "Which of the following is equal to lim (h → 0) of (f(3 + h) − f(3))/h, assuming the limit exists?", ["f′(3)", "f(3)", "f″(3)", "(f(3 + h) − f(3))"],
+    "This limit of difference quotients is the definition of the derivative of f at x = 3. It measures the instantaneous rate of change, not the value of the function."),
+  w("riemann-decreasing", U6, "Let f be a positive, decreasing function on [a, b]. Which of the following is true about a left Riemann sum L and a right Riemann sum R with the same number of subintervals, and the integral I?", ["R < I < L", "L < I < R", "I < R < L", "R < L < I"],
+    "On a decreasing function each left rectangle reaches the left height, which is the largest on its subinterval, so L overestimates, and R underestimates. Hence R < I < L."),
+  w("ftc-local-max", U6, "Let g(x) = ∫ from 0 to x of f(t) dt, where f is continuous. Which of the following guarantees that g has a relative maximum at x = c?", ["f(c) = 0 and f changes from positive to negative at c.", "f(c) = 0 and f is increasing at c.", "f(c) > 0 and f is decreasing at c.", "f′(c) = 0 and f′ changes from positive to negative at c."],
+    "Since g′ = f, g has a relative maximum where its derivative f changes from positive to negative. The conditions on f′ describe a maximum of f, not of g."),
+  w("second-derivative-test", U5, "The function f is twice differentiable with f′(c) = 0 and f″(c) < 0. Which of the following is true?", ["f has a relative maximum at x = c.", "f has a relative minimum at x = c.", "f has a point of inflection at x = c.", "f is not continuous at x = c."],
+    "A zero derivative with negative second derivative means the graph is concave down at a horizontal tangent, so there is a relative maximum. A minimum would need f″(c) > 0."),
+  w("abs-value-diff", U2, "Let f(x) = |x − 2|. Which of the following is true about f at x = 2?", ["f is continuous but not differentiable.", "f is differentiable but not continuous.", "f is both continuous and differentiable.", "f is neither continuous nor differentiable."],
+    "The graph is a continuous V with a corner at x = 2, where the left and right slopes are −1 and 1. A corner prevents differentiability but not continuity."),
+  w("extreme-value", U5, "Which of the following is a sufficient condition for a function f to have an absolute maximum on an interval?", ["f is continuous on a closed interval.", "f is differentiable on an open interval.", "f is increasing on its domain.", "f has a critical point in the interval."],
+    "The Extreme Value Theorem guarantees both an absolute maximum and minimum for a continuous function on a closed, bounded interval. Differentiability on an open interval does not prevent the function from growing without bound."),
+  w("squeeze-sin", U1, "What is lim (x → 0) of x² sin(1/x)?", ["0", "1", "The limit does not exist.", "∞"],
+    "Since −1 ≤ sin(1/x) ≤ 1, we have −x² ≤ x² sin(1/x) ≤ x², and both bounds approach 0, so the Squeeze Theorem gives 0. The oscillation of the sine is damped by x²."),
+  w("accumulation-meaning", U6, "Water flows into a tank at a rate R(t) gallons per hour, where t is measured in hours. What does ∫ from 0 to 6 of R(t) dt represent?", ["The amount of water that flows into the tank during the first 6 hours", "The rate at which water enters at t = 6", "The amount of water in the tank at t = 6", "The average rate of flow during the first 6 hours"],
+    "The integral of a rate over an interval gives the total change in the accumulated quantity, here gallons entering. It is not the amount in the tank unless the starting amount is zero, and an average rate would divide by 6."),
+  w("slope-field-zero", U7, "A slope field is drawn for dy/dx = x − y. What is the slope of the segment at the point (1, 1)?", ["0", "1", "2", "−1"],
+    "At (1, 1), dy/dx = 1 − 1 = 0, so the segment is horizontal. The slope depends on the difference, not the sum, of the coordinates."),
+  w("speed-decreasing", U4, "A particle moves along a line with velocity v(t) and acceleration a(t). At time t = 3, v(3) = 4 and a(3) = −2. Which of the following is true?", ["The speed of the particle is decreasing.", "The speed of the particle is increasing.", "The particle is moving to the left.", "The particle is at rest."],
+    "Velocity and acceleration have opposite signs, so the speed is decreasing even though the particle still moves right at velocity 4."),
+  w("abs-max-cubic", U5, "What is the absolute maximum value of f(x) = x³ − 3x on the closed interval [−2, 2]?", ["2", "0", "−2", "4"],
+    "The critical points are x = ±1 with f(−1) = 2 and f(1) = −2, and the endpoints give f(−2) = −2 and f(2) = 2. The largest value is 2."),
+  w("antiderivative-chain", U6, "Which of the following is an antiderivative of 2x e^(x²)?", ["e^(x²)", "x² e^(x²)", "2e^(x²)", "e^(x²)/(2x)"],
+    "With u = x², du = 2x dx, so the integral of 2x e^(x²) dx equals ∫ e^u du = e^(x²) + C. Differentiating e^(x²) by the chain rule gives 2x e^(x²) as a check."),
+  w("integral-additivity", U6, "If ∫ from 1 to 3 of f(x) dx = 5 and ∫ from 1 to 5 of f(x) dx = 2, what is ∫ from 3 to 5 of f(x) dx?", ["−3", "3", "7", "−7"],
+    "The integrals add over adjacent intervals, so ∫ from 3 to 5 = ∫ from 1 to 5 − ∫ from 1 to 3 = 2 − 5 = −3. Reversing the subtraction gives 3."),
+  w("area-between-setup", U8, "Which of the following gives the area of the region enclosed by the graphs of y = x and y = x²?", ["∫ from 0 to 1 of (x − x²) dx", "∫ from 0 to 1 of (x² − x) dx", "∫ from 0 to 1 of x² dx − ∫ from 0 to 1 of x dx", "∫ from 0 to 2 of (x − x²) dx"],
+    "The graphs meet at x = 0 and x = 1, and the line y = x is above the parabola in between. The area is the integral of top minus bottom. Reversing the order would give a negative value."),
+  w("disk-setup", U8, "Which of the following gives the volume of the solid generated when the region under y = √x from x = 0 to x = 4 is rotated about the x-axis?", ["π ∫ from 0 to 4 of x dx", "π ∫ from 0 to 4 of √x dx", "π ∫ from 0 to 4 of x² dx", "2π ∫ from 0 to 4 of x√x dx"],
+    "Disks of radius √x have area π(√x)² = πx, so the volume is π∫ x dx. Forgetting to square the radius, or using shells for this axis, gives the other expressions."),
+  w("ftc-chain", U6, "Let F(x) = ∫ from 1 to x of e^(t²) dt. What is F′(x)?", ["e^(x²)", "2x e^(x²)", "e^(x²) − e", "e^(x²)/(2x)"],
+    "By the first Fundamental Theorem of Calculus, the derivative of ∫ from 1 to x of g(t) dt is g(x), so F′(x) = e^(x²). No chain rule factor appears because the upper limit is x."),
+  w("limit-poly-quot", U1, "What is lim (x → 2) of (x³ − 8)/(x − 2)?", ["12", "0", "8", "The limit does not exist."],
+    "Factoring gives (x − 2)(x² + 2x + 4)/(x − 2) = x² + 2x + 4, which approaches 12. The 0/0 form is not a sign that the limit fails."),
+  w("tangent-line-linear", U4, "The function f is differentiable with f(3) = 5 and f′(3) = −2. Using the tangent line at x = 3, what is the approximation for f(3.1)?", ["4.8", "5.2", "−0.2", "4.2"],
+    "The tangent line is y = 5 − 2(x − 3), so at x = 3.1 it gives 5 − 0.2 = 4.8. A positive change would come from using the wrong sign for the slope."),
+];
 
 export const CALCULUS_BC_MCQ: Pick<ApBank, "mcq" | "mcqTemplates"> = {
   mcq: written,
