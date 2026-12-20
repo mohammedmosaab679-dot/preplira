@@ -33,6 +33,7 @@ function Label({
 
 function describe(figure: ExamFigure) {
   switch (figure.kind) {
+    case "image":
     case "coordinate":
       return figure.description;
     case "bars":
@@ -174,6 +175,7 @@ function ValueGrid({ top, step, y }: { top: number; step: number; y: (v: number)
 
 function marks(figure: ExamFigure) {
   switch (figure.kind) {
+    case "image":
     case "coordinate":
       return null;
     case "table":
@@ -749,6 +751,16 @@ function marks(figure: ExamFigure) {
 }
 
 export function ExamFigureView({ figure }: { figure: ExamFigure }) {
+  if (figure.kind === "image") {
+    if (!/^\/__local-question-art\/[a-z0-9-]+\.webp$/.test(figure.src)) return null;
+    return (
+      <img
+        className="my-4 h-auto max-w-full rounded-md bg-white"
+        src={figure.src}
+        alt={figure.description}
+      />
+    );
+  }
   if (figure.kind === "coordinate") return <CoordinatePlot figure={figure} />;
   if (figure.kind === "table") {
     return (

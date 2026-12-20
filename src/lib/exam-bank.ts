@@ -35,6 +35,7 @@ import { ALL_QUESTIONS, questionKey, type Question } from "./question-bank";
 export type ExamSection = "rw" | "math";
 export type Difficulty = "foundation" | "standard" | "advanced";
 export type ExamFigure =
+  | { kind: "image"; src: string; description: string }
   | {
       kind: "coordinate";
       xRange: [number, number];
