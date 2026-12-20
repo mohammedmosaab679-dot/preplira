@@ -149,7 +149,8 @@ const kinetics: ApFrqTemplate = {
           `1 point: k = ${sci(k, 2)} and units of ${unit}.`,
         ], `Using experiment 1, k = ${sci(r1, 3)}/((${N(a, 2)})^${m}(${N(b, 2)})^${n}) = ${sci(k, 2)} ${unit}, where the units follow from an overall order of ${o}.`),
         part("(d)", `Predict the initial rate for a mixture in which [${A}] = ${N(a2, 3)} M and [${B}] = ${N(b2, 3)} M at ${temp} K.`, [
-          `1 point: substitutes into the rate law to get ${sci(rate(a2, b2), 3)} M/s.`,
+          `1 point: substitutes the new concentrations and k into the rate law, (${sci(k, 2)})(${N(a2, 3)})^${m}(${N(b2, 3)})^${n}.`,
+          `1 point: obtains ${sci(rate(a2, b2), 3)} M/s.`,
         ], `Rate = (${sci(k, 2)})(${N(a2, 3)})^${m}(${N(b2, 3)})^${n} = ${sci(rate(a2, b2), 3)} M/s.`),
         part("(e)", "The experiment is repeated at a higher temperature. Explain, at the particle level, why the rate constant increases.", [
           "1 point: a larger fraction of molecules has kinetic energy at or above the activation energy.",
@@ -220,7 +221,7 @@ const equilibrium: ApFrqTemplate = {
   id: "chemf-equilibrium-thermo",
   skill: SK_QUANT,
   make: (r) => {
-    const [x, a] = r.pick<[number, number]>([[0.10, 0.50], [0.20, 0.60], [0.20, 1.00], [0.10, 0.30], [0.30, 1.50], [0.10, 0.60], [0.40, 1.60]]);
+    const [x, a] = r.pick<[number, number]>([[0.10, 0.50], [0.20, 0.60], [0.20, 1.00], [0.10, 0.30], [0.30, 1.50], [0.10, 0.60], [0.40, 2.00]]);
     const K = (4 * x * x) / (a - x);
     if (Math.abs(K * 1000 - Math.round(K * 1000)) > 1e-9) throw new Error("not clean");
     const T = r.pick([298, 325, 350, 373, 400]);
@@ -249,6 +250,7 @@ const equilibrium: ApFrqTemplate = {
           "1 point: the dissociation is endothermic, so heat acts as a reactant and the equilibrium shifts toward NO₂, increasing K.",
         ], "Kc increases. The forward reaction is endothermic, so raising the temperature favors the products, and the equilibrium constant, which depends only on temperature, becomes larger."),
         part("(f)", "At constant temperature the volume of the vessel is reduced. Predict the direction of the shift and justify it.", [
+          "1 point: right after compression Q is greater than K, so the reaction proceeds in the reverse direction.",
           "1 point: the equilibrium shifts toward N₂O₄, because that direction has fewer moles of gas and relieves the pressure increase.",
         ], "The system shifts toward N₂O₄, the side with fewer gas particles, because compression raises the pressure and the shift partly offsets it; K itself is unchanged."),
       ],
@@ -327,9 +329,8 @@ const gasCollection: ApFrqTemplate = {
     const T = tc + 273.15;
     const n = (pH2 * (V / 1000)) / (RL * T);
     const mZn = n * 65.38;
-    const mass = r.pick([0.50, 0.60, 0.75, 0.80, 1.00]);
+    const mass = Number((mZn / r.pick([0.72, 0.80, 0.85, 0.90, 0.95])).toFixed(2));
     const frac = (mZn / mass) * 100;
-    if (frac > 105) throw new Error("impossible purity");
     return {
       skill: SK_QUANT,
       title: "Collecting hydrogen over water",
@@ -353,6 +354,7 @@ const gasCollection: ApFrqTemplate = {
         ], "Using the total pressure overstates the pressure of hydrogen, so the calculated moles of H₂ are too large. Since moles of zinc equal moles of H₂, the calculated percent zinc comes out too high."),
         part("(e)", "Using the kinetic molecular theory, explain why the gas exerts pressure on the walls of the vessel.", [
           "1 point: gas particles are in constant random motion and collide with the walls, each collision exerting a force; the sum of the forces per unit area is the pressure.",
+          "1 point: if the gas is warmed at constant volume, faster particles strike the walls harder and more often, so the pressure rises.",
         ], "The gas particles move randomly and constantly collide with the walls. Each collision transfers momentum, and the net force of many collisions per unit area is the pressure."),
       ],
     };
@@ -375,7 +377,9 @@ const shortIonization: ApFrqTemplate = {
   id: "chemf-ionization-energy",
   skill: SK_EXPLAIN,
   make: (r) => {
-    const x = r.pick(IES);
+    const x0 = r.pick(IES);
+    const d = () => r.int(-9, 9);
+    const x = { ...x0, ie: [x0.ie[0] + d(), x0.ie[1] + 4 * d(), x0.ie[2] + 6 * d()] as [number, number, number] };
     const jump = x.group === "1" ? 1 : x.group === "2" ? 2 : 3;
     const label = ["", "first", "second", "third"];
     return {
