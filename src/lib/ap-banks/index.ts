@@ -208,6 +208,7 @@ export const AP_BANKS: Record<ApExamSubject, () => Promise<ApBank>> = {
     join(
       "english-language",
       import("./english-language-mcq").then((m) => m.ENGLISH_LANGUAGE_MCQ),
+      import("./english-language-mcq-2").then((m) => m.ENGLISH_LANGUAGE_MCQ_2),
       import("./english-language-frq").then((m) => m.ENGLISH_LANGUAGE_FRQ),
     ),
   "english-literature": () =>

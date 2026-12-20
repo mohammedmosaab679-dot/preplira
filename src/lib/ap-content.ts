@@ -565,12 +565,9 @@ const ALL_AP_SUBJECTS: readonly ApSubject[] = [
     unitLabel: "Skills",
     exam: [
       { part: "Multiple choice", detail: "45 questions (reading and writing)", weight: "45%" },
-      {
-        part: "Free response",
-        detail:
-          "3 essays (synthesis, rhetorical analysis, argument) · 2 h 15 min, incl. 15-min reading",
-        weight: "55%",
-      },
+      { part: "Synthesis essay", detail: "1 essay · 55 min, incl. 15-min reading", weight: "18%" },
+      { part: "Rhetorical analysis essay", detail: "1 essay · 40 min", weight: "18%" },
+      { part: "Argument essay", detail: "1 essay · 40 min", weight: "19%" },
     ],
     duration: "3 h 15 min",
   },
@@ -592,11 +589,9 @@ const ALL_AP_SUBJECTS: readonly ApSubject[] = [
     ],
     exam: [
       { part: "Multiple choice", detail: "55 questions in 5 sets", weight: "45%" },
-      {
-        part: "Free response",
-        detail: "3 essays (poetry analysis, prose fiction analysis, literary argument) · 2 h",
-        weight: "55%",
-      },
+      { part: "Poetry analysis", detail: "1 essay · 40 min", weight: "18%" },
+      { part: "Prose fiction analysis", detail: "1 essay · 40 min", weight: "18%" },
+      { part: "Literary argument", detail: "1 essay · 40 min", weight: "19%" },
     ],
     duration: "3 h",
   },
