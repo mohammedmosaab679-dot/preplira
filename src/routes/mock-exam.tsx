@@ -11,6 +11,7 @@ import { ExamCreditReceipt } from "@/components/ExamCreditReceipt";
 import { CreditRules } from "@/components/CreditRules";
 import { PageShell } from "@/components/PageShell";
 import { ExamLibrary } from "@/components/ExamLibrary";
+import { PRIVATE_FULL_PAPERS, createPrivateExam } from "@/lib/private-question-pack";
 import { ExamScoreHeader } from "@/components/ExamScoreHeader";
 import { QuickStartExam, WeeklyBenchmark } from "@/components/ExamDiscovery";
 import { TestDayRehearsal } from "@/components/TestDayRehearsal";
@@ -81,6 +82,7 @@ export const Route = createFileRoute("/mock-exam")({
     paper?: number;
     benchmark?: string;
     dated?: DatedFormId;
+    past?: string;
     /** Set by a test card: start that test straight away instead of showing its options. */
     start?: true;
   } => ({
@@ -103,6 +105,10 @@ export const Route = createFileRoute("/mock-exam")({
     // Earlier past-paper attempts keep grading from their seeds.
     ...(search["dated"] === DECEMBER_FORECAST_FORM.id
       ? { dated: search["dated"] as DatedFormId }
+      : {}),
+    ...(typeof search["past"] === "string" &&
+    PRIVATE_FULL_PAPERS.some((p) => p.id === search["past"])
+      ? { past: search["past"] }
       : {}),
     ...(typeof search["benchmark"] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(search["benchmark"])
       ? { benchmark: search["benchmark"] }
@@ -260,6 +266,16 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
   const [choosing, setChoosing] = useState(false);
   useEffect(() => {
     if (!search.start || exam || autoStarted.current || checkingPro) return;
+    const pastPaper = PRIVATE_FULL_PAPERS.find((item) => item.id === search.past);
+    if (pastPaper) {
+      autoStarted.current = true;
+      startSession(createPrivateExam(pastPaper));
+      const url = new URL(window.location.href);
+      url.searchParams.delete("start");
+      url.searchParams.delete("past");
+      window.history.replaceState(window.history.state, "", url);
+      return;
+    }
     if (
       mode !== (search.mode ?? "full") ||
       style !== search.style ||
@@ -277,6 +293,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
     search.mode,
     search.style,
     search.paper,
+    search.past,
     mode,
     style,
     paper,
@@ -510,7 +527,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
             </div>
           )}
         {!selectedDated && <ExamScoreHeader />}
-        {!selectedDated && <ExamLibrary />}
+        {!selectedDated && <ExamLibrary onStartPast={startSession} />}
         {!selectedDated && (
           <div id="quick-start" className="scroll-mt-28">
             <QuickStartExam key={userId ?? "guest"} userId={userId} onStart={startSession} />
@@ -744,7 +761,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
             <CreditRules />
           </div>
         </details>
-        {selectedDated && <ExamLibrary />}
+        {selectedDated && <ExamLibrary onStartPast={startSession} />}
         {selectedDated && <TestDayRehearsal />}
         <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
           <span className="text-sm text-muted-foreground">

@@ -8,8 +8,30 @@ import {
   createFreshExam,
   prepareRealisticExam,
   type ExamMode,
+  type ExamState,
 } from "@/lib/exam-engine";
 
+function formatPassage(passage: string, underlines: string[]) {
+  let offset = 0;
+  const parts = underlines.flatMap((part) => {
+    const start = passage.indexOf(part, offset);
+    if (start < 0 || !part) return [];
+    const before = passage.slice(offset, start);
+    offset = start + part.length;
+    return (
+      <span key={start}>
+        {formatMathNotation(before)}
+        <u>{formatMathNotation(part)}</u>
+      </span>
+    );
+  });
+  return (
+    <>
+      {parts}
+      {formatMathNotation(passage.slice(offset))}
+    </>
+  );
+}
 export function printExam(
   popup: Window,
   title: string,
@@ -21,6 +43,10 @@ export function printExam(
     fresh ? createFreshExam(paper, 0) : createFreeExam(mode, paper, 0),
   );
   while (exam.stage < 5) exam = advanceExam(exam, 0);
+  printExamState(popup, title, exam);
+}
+
+export function printExamState(popup: Window, title: string, exam: ExamState) {
   const content = renderToStaticMarkup(
     <main>
       <h1>{title}</h1>
@@ -40,14 +66,10 @@ export function printExam(
                 <>
                   {q.passage && (
                     <p className="passage">
-                      {q.underlinedText && q.passage.includes(q.underlinedText)
-                        ? q.passage.split(q.underlinedText).map((part, index) => (
-                            <span key={index}>
-                              {index > 0 && <u>{formatMathNotation(q.underlinedText!)}</u>}
-                              {formatMathNotation(part)}
-                            </span>
-                          ))
-                        : formatMathNotation(q.passage)}
+                      {formatPassage(
+                        q.passage,
+                        q.underlinedParts ?? (q.underlinedText ? [q.underlinedText] : []),
+                      )}
                     </p>
                   )}
                   <GeometryDiagram question={q} />

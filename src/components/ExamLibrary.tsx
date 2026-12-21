@@ -10,7 +10,9 @@ import {
   FREE_ENGLISH_TESTS,
   FREE_FULL_TESTS,
   FREE_MATH_TESTS,
+  type ExamState,
 } from "@/lib/exam-engine";
+import { createPrivateExam, PRIVATE_FULL_PAPERS } from "@/lib/private-question-pack";
 
 export const EXAM_COLLECTIONS = [
   {
@@ -81,7 +83,19 @@ export const PRACTICE_TESTS = EXAM_COLLECTIONS.flatMap((c) =>
         : c.title.replace(" · Pro", "") + " Practice Test " + (i + 1),
   })),
 );
-export function ExamLibrary() {
+const PAST_PAPER_TESTS = PRIVATE_FULL_PAPERS.map((paper, index) => ({
+  key: "full" as const,
+  id: "past:" + paper.id,
+  paper,
+  title: paper.title,
+  style: "past" as const,
+  mode: "full" as const,
+  questions: 98,
+  number: index + 1,
+}));
+const libraryTests = [...PRACTICE_TESTS, ...PAST_PAPER_TESTS];
+
+export function ExamLibrary({ onStartPast }: { onStartPast?: (exam: ExamState) => void } = {}) {
   const { user, loading } = useAuth();
 
   return (
@@ -89,11 +103,20 @@ export function ExamLibrary() {
       key={loading ? "loading" : (user?.id ?? "guest")}
       userId={user?.id}
       ready={!loading}
+      onStartPast={onStartPast}
     />
   );
 }
 
-function ExamLibraryForAccount({ userId, ready }: { userId: string | undefined; ready: boolean }) {
+function ExamLibraryForAccount({
+  userId,
+  ready,
+  onStartPast,
+}: {
+  userId: string | undefined;
+  ready: boolean;
+  onStartPast?: ((exam: ExamState) => void) | undefined;
+}) {
   const completionKey = progressStorageKey("sel:practice-collections-complete", userId);
   const [collection, setCollection] = useState("full");
   const [query, setQuery] = useState("");
@@ -108,24 +131,29 @@ function ExamLibraryForAccount({ userId, ready }: { userId: string | undefined; 
     setCompleted(
       Array.isArray(saved)
         ? saved.filter(
-            (n): n is string => typeof n === "string" && PRACTICE_TESTS.some((p) => p.id === n),
+            (n): n is string => typeof n === "string" && libraryTests.some((p) => p.id === n),
           )
         : [],
     );
   }, []);
-  const tests = PRACTICE_TESTS.filter(
-    (p) =>
-      p.key === collection &&
-      p.title.toLowerCase().includes(query.trim().toLowerCase()) &&
-      (status === "all" ||
-        (status === "completed" ? completed.includes(p.id) : !completed.includes(p.id))),
-  ).sort((a, b) =>
-    order === "reverse"
-      ? b.number - a.number
-      : order === "unfinished"
-        ? Number(completed.includes(a.id)) - Number(completed.includes(b.id)) || a.number - b.number
-        : a.number - b.number,
-  );
+  const tests = libraryTests
+    .filter(
+      (p) =>
+        p.key === collection &&
+        p.title.toLowerCase().includes(query.trim().toLowerCase()) &&
+        (status === "all" ||
+          (status === "past" && p.style === "past") ||
+          (status !== "past" &&
+            (status === "completed" ? completed.includes(p.id) : !completed.includes(p.id)))),
+    )
+    .sort((a, b) =>
+      order === "reverse"
+        ? b.number - a.number
+        : order === "unfinished"
+          ? Number(completed.includes(a.id)) - Number(completed.includes(b.id)) ||
+            a.number - b.number
+          : a.number - b.number,
+    );
   const pages = Math.max(1, Math.ceil(tests.length / 12));
   const current = Math.min(page, pages);
   return (
@@ -144,6 +172,7 @@ function ExamLibraryForAccount({ userId, ready }: { userId: string | undefined; 
               ["all", "All"],
               ["remaining", "Not taken"],
               ["completed", "Completed"],
+              ["past", "Past Papers"],
             ] as const
           ).map(([value, label]) => (
             <button
@@ -153,6 +182,7 @@ function ExamLibraryForAccount({ userId, ready }: { userId: string | undefined; 
               className="exam-tab"
               onClick={() => {
                 setStatus(value);
+                if (value === "past") setCollection("full");
                 setPage(1);
               }}
             >
@@ -168,13 +198,14 @@ function ExamLibraryForAccount({ userId, ready }: { userId: string | undefined; 
               value={collection}
               onChange={(e) => {
                 setCollection(e.target.value);
+                if (status === "past") setStatus("all");
                 setPage(1);
                 setQuery("");
               }}
             >
               {EXAM_COLLECTIONS.map((c) => (
                 <option key={c.key} value={c.key}>
-                  {c.title} ({c.count})
+                  {c.title} ({c.count + (c.key === "full" ? PAST_PAPER_TESTS.length : 0)})
                 </option>
               ))}
             </select>
@@ -202,7 +233,7 @@ function ExamLibraryForAccount({ userId, ready }: { userId: string | undefined; 
           <Search className="absolute left-3 top-3" size={16} />
           <input
             className="lab-input pl-10!"
-            placeholder="Search a test number…"
+            placeholder="Search tests or dates…"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -236,24 +267,48 @@ function ExamLibraryForAccount({ userId, ready }: { userId: string | undefined; 
             </div>
             <h3 className="mt-3 font-display text-lg font-semibold leading-snug">{p.title}</h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              {p.style === "adaptive"
-                ? "Adaptive"
-                : p.style === "fresh"
-                  ? "New questions"
-                  : "Standard"}{" "}
+              {p.style === "past"
+                ? p.paper.assembled
+                  ? "Assembled practice paper"
+                  : "Past paper"
+                : p.style === "adaptive"
+                  ? "Adaptive"
+                  : p.style === "fresh"
+                    ? "New questions"
+                    : "Standard"}{" "}
               · {p.questions} questions ·{" "}
               {p.mode === "rw" ? "64 min" : p.mode === "math" ? "70 min" : "2 h 14 min"}
             </p>
             <p className={`exam-test-status${completed.includes(p.id) ? " is-done" : ""}`}>
               {completed.includes(p.id) ? "Completed" : "Not taken yet"}
             </p>
-            <Link
-              className="exam-start"
-              to="/mock-exam"
-              search={{ style: p.style, paper: p.number, mode: p.mode, start: true }}
-            >
-              {p.style === "adaptive" ? "Start adaptive · Pro" : "Start free test"} →
-            </Link>
+            {p.style === "past" ? (
+              onStartPast ? (
+                <button
+                  type="button"
+                  className="exam-start"
+                  onClick={() => onStartPast(createPrivateExam(p.paper))}
+                >
+                  Start past paper →
+                </button>
+              ) : (
+                <Link
+                  className="exam-start"
+                  to="/mock-exam"
+                  search={{ past: p.paper.id, start: true }}
+                >
+                  Start past paper →
+                </Link>
+              )
+            ) : (
+              <Link
+                className="exam-start"
+                to="/mock-exam"
+                search={{ style: p.style, paper: p.number, mode: p.mode, start: true }}
+              >
+                {p.style === "adaptive" ? "Start adaptive · Pro" : "Start free test"} →
+              </Link>
+            )}
             {p.style !== "adaptive" && (
               <button
                 type="button"
@@ -267,8 +322,10 @@ function ExamLibraryForAccount({ userId, ready }: { userId: string | undefined; 
                   popup.opener = null;
                   popup.document.body.textContent = "Preparing your exam…";
                   void import("./ExamPdf")
-                    .then(({ printExam }) => {
-                      printExam(popup, p.title, p.mode, p.number, p.style === "fresh");
+                    .then(({ printExam, printExamState }) => {
+                      if (p.style === "past")
+                        printExamState(popup, p.title, createPrivateExam(p.paper));
+                      else printExam(popup, p.title, p.mode, p.number, p.style === "fresh");
                     })
                     .catch(() => {
                       popup.close();
