@@ -45,6 +45,7 @@ type Session = {
   unit: ApUnit | null;
   size: number;
   timed: boolean;
+  correction: boolean;
 };
 
 const Pill = ({
@@ -79,6 +80,7 @@ function ApPractice() {
   const [preset, setPreset] = useState<number | "all" | "custom">(5);
   const [custom, setCustom] = useState("");
   const [timed, setTimed] = useState(false);
+  const [correction, setCorrection] = useState(true);
   const [session, setSession] = useState<Session | null>(null);
   const [set, setSet] = useState(0);
 
@@ -125,7 +127,7 @@ function ApPractice() {
     void navigate({ search: next, resetScroll: false });
   const start = () => {
     setSet(0);
-    setSession({ slug, unit, size, timed });
+    setSession({ slug, unit, size, timed, correction });
     window.scrollTo({ top: 0 });
   };
 
@@ -140,7 +142,8 @@ function ApPractice() {
               <h1 className="font-display text-2xl font-semibold">{label}</h1>
               <p className="mt-1 text-sm text-muted-foreground" aria-live="polite">
                 Set {set + 1} · {questions.length} question{questions.length === 1 ? "" : "s"} ·{" "}
-                {session.timed ? "Timer" : "No timer"}
+                {session.timed ? "Timer" : "No timer"} ·{" "}
+                {session.correction ? "Correction on" : "Correction off"}
                 {(set + 1) * questions.length > all && " · includes repeats"}
               </p>
             </div>
@@ -163,6 +166,7 @@ function ApPractice() {
               area={session.slug}
               areaLabel={label}
               practice
+              correction={session.correction}
               timeLimitSeconds={
                 session.timed ? apPracticeSeconds(session.slug, questions.length) : undefined
               }
@@ -274,8 +278,24 @@ function ApPractice() {
             </div>
             <p className="mt-2 text-sm text-muted-foreground">
               {timed
-                ? `${size ? `${Math.floor(limit / 60)}:${String(limit % 60).padStart(2, "0")} for this set, at real exam pace. ` : ""}You can pause. Answers appear at the end.`
-                : "Take as long as you need. You see the explanation after each question."}
+                ? `${size ? `${Math.floor(limit / 60)}:${String(limit % 60).padStart(2, "0")} for this set, at real exam pace. ` : ""}You can pause it and keep the question open.`
+                : "Take as long as you need."}
+            </p>
+          </fieldset>
+          <fieldset>
+            <legend className="text-sm font-semibold">Correction</legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Pill active={correction} onClick={() => setCorrection(true)}>
+                Correction on
+              </Pill>
+              <Pill active={!correction} onClick={() => setCorrection(false)}>
+                Correction off
+              </Pill>
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {correction
+                ? "You see the right answer and an explanation after each question."
+                : "Nothing is marked while you work. Your score and the explanations come after you submit."}
             </p>
           </fieldset>
           {failed && (

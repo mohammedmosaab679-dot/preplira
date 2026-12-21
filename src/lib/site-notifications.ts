@@ -39,7 +39,7 @@ const updates: SiteNotification[] = [
   {
     id: "news-ap-practice-section",
     title: "New AP Practice section",
-    body: "Pick a subject, a unit, how many questions, and a timer or no timer. You can also pause the timer in practice sets and drills.",
+    body: "Pick a subject, a unit, how many questions, a timer or no timer, and correction on or off. Pausing the timer now keeps the question on screen.",
     kind: "New",
     to: "/ap/practice",
   },

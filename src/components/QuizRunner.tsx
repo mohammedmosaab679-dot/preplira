@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { ExamWorkspace, type WorkspaceState } from "./ExamWorkspace";
 import { englishQuestionOrder } from "@/lib/exam-bank";
 import type { Question } from "@/lib/question-bank";
-import { PauseButton, PausedNotice } from "@/components/PracticePause";
+import { PauseButton } from "@/components/PracticePause";
 
 export type QuizResult = {
   answers: (number | null)[];
@@ -74,6 +74,7 @@ function ExamQuiz({ questions, onFinish, timeLimit, title, module, onExit, allow
   active.current = { exam, question, onFinish };
 
   function recordTime() {
+    if (pausedAt.current) return;
     const now = Math.min(Date.now(), deadline.current ?? Infinity);
     const q = active.current.question;
     if (q) {
@@ -113,7 +114,8 @@ function ExamQuiz({ questions, onFinish, timeLimit, title, module, onExit, allow
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paused]);
 
-  function pause() {
+  function togglePause() {
+    if (pausedAt.current) return resume();
     recordTime();
     pausedAt.current = Date.now();
     setPaused(true);
@@ -122,6 +124,7 @@ function ExamQuiz({ questions, onFinish, timeLimit, title, module, onExit, allow
   function resume() {
     if (deadline.current !== null) deadline.current += Date.now() - pausedAt.current;
     entered.current = Date.now();
+    pausedAt.current = 0;
     setPaused(false);
   }
 
@@ -130,7 +133,7 @@ function ExamQuiz({ questions, onFinish, timeLimit, title, module, onExit, allow
   return createPortal(
     <>
       <ExamWorkspace
-        {...(allowPause ? { onPause: pause, paused } : {})}
+        {...(allowPause ? { onPause: togglePause, paused } : {})}
         exam={exam}
         index={index}
         remaining={remaining}
@@ -147,11 +150,6 @@ function ExamQuiz({ questions, onFinish, timeLimit, title, module, onExit, allow
         onSubmit={finish}
         onExit={() => (onExit ? onExit() : window.history.back())}
       />
-      {paused && (
-        <div className="fixed inset-0 z-[70] grid place-items-center bg-paper">
-          <PausedNotice onResume={resume} />
-        </div>
-      )}
     </>,
     document.body,
   );
@@ -216,7 +214,9 @@ function LearningQuiz({ questions, onFinish, timeLimit, title, allowPause }: Pro
           {title ? `${title} · ` : ""}Q{i + 1} / {questions.length} · {q.skill}
         </span>
         <span className="flex items-center gap-3">
-          {allowPause && !paused && <PauseButton onClick={() => setPaused(true)} />}
+          {allowPause && (
+            <PauseButton paused={paused} onToggle={() => setPaused((value) => !value)} />
+          )}
           <span className={seconds[i]! > target ? "text-tomato" : ""}>
             this q {fmt(seconds[i]!)}
           </span>
@@ -235,51 +235,46 @@ function LearningQuiz({ questions, onFinish, timeLimit, title, allowPause }: Pro
         />
       </div>
 
-      {paused && <PausedNotice onResume={() => setPaused(false)} />}
-      <div hidden={paused}>
-        <p className="mb-4 rounded-xl bg-paper p-4 text-pretty leading-relaxed">{q.passage}</p>
-        <p className="mb-4 font-semibold text-pretty">{q.question}</p>
+      <p className="mb-4 rounded-xl bg-paper p-4 text-pretty leading-relaxed">{q.passage}</p>
+      <p className="mb-4 font-semibold text-pretty">{q.question}</p>
 
-        <div className="grid gap-2">
-          {q.options.map((o, k) => {
-            const isPick = picked === k;
-            const isRight = k === q.answer;
-            let cls = "border-line hover:border-ink";
-            if (revealed && isRight) cls = "border-moss bg-moss/10";
-            else if (revealed && isPick) cls = "border-tomato bg-tomato/10";
-            else if (isPick) cls = "border-ink bg-butter/20";
-            return (
-              <button
-                key={k}
-                onClick={() => choose(k)}
-                aria-pressed={isPick}
-                disabled={picked !== null}
-                className={`rounded-xl border-2 p-4 text-left transition-all ${cls}`}
-              >
-                <span className="mr-2 font-mono text-xs font-bold">
-                  {String.fromCharCode(65 + k)}
-                </span>
-                {o.text}
-                {revealed && (
-                  <span className="mt-2 block text-sm leading-6 text-muted-foreground">
-                    {o.why}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+      <div className="grid gap-2">
+        {q.options.map((o, k) => {
+          const isPick = picked === k;
+          const isRight = k === q.answer;
+          let cls = "border-line hover:border-ink";
+          if (revealed && isRight) cls = "border-moss bg-moss/10";
+          else if (revealed && isPick) cls = "border-tomato bg-tomato/10";
+          else if (isPick) cls = "border-ink bg-butter/20";
+          return (
+            <button
+              key={k}
+              onClick={() => choose(k)}
+              aria-pressed={isPick}
+              disabled={picked !== null}
+              className={`rounded-xl border-2 p-4 text-left transition-all ${cls}`}
+            >
+              <span className="mr-2 font-mono text-xs font-bold">
+                {String.fromCharCode(65 + k)}
+              </span>
+              {o.text}
+              {revealed && (
+                <span className="mt-2 block text-sm leading-6 text-muted-foreground">{o.why}</span>
+              )}
+            </button>
+          );
+        })}
+      </div>
 
-        <div className="mt-6 flex justify-between gap-3">
-          <span />
-          <button
-            onClick={() => go(i + 1)}
-            disabled={picked === null}
-            className="rounded-full bg-ink px-6 py-2 font-semibold text-paper disabled:opacity-30"
-          >
-            {i + 1 >= questions.length ? "Finish" : "Next →"}
-          </button>
-        </div>
+      <div className="mt-6 flex justify-between gap-3">
+        <span />
+        <button
+          onClick={() => go(i + 1)}
+          disabled={picked === null}
+          className="rounded-full bg-ink px-6 py-2 font-semibold text-paper disabled:opacity-30"
+        >
+          {i + 1 >= questions.length ? "Finish" : "Next →"}
+        </button>
       </div>
     </div>
   );

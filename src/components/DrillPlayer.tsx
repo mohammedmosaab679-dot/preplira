@@ -11,7 +11,7 @@ import { GeometryDiagram } from "./GeometryDiagram";
 import { formatMathNotation } from "./MathNotation";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
 import { answerIsValid, type DrillAnswer } from "@/lib/training";
-import { PauseButton, PausedNotice } from "@/components/PracticePause";
+import { PauseButton } from "@/components/PracticePause";
 
 function BankPassage({
   passage,
@@ -255,6 +255,8 @@ export function DrillPlayer({
   const q = questions[index]!,
     current = answers[index]!;
   const commitTime = useCallback(() => {
+    // While paused, the time was already counted when the clock stopped.
+    if (pausedAt.current) return answersRef.current;
     const next = answersRef.current.map((a, i) =>
       i === indexRef.current
         ? {
@@ -291,6 +293,7 @@ export function DrillPlayer({
   const resume = () => {
     pausedMs.current += Date.now() - pausedAt.current;
     enteredAt.current = Date.now();
+    pausedAt.current = 0;
     setPaused(false);
   };
   const edit = (change: Partial<DrillAnswer>) =>
@@ -320,7 +323,7 @@ export function DrillPlayer({
             {examTime(timed ? remaining : elapsed)}
             {timed ? " left" : ""}
           </span>
-          {!paused && <PauseButton onClick={pause} />}
+          <PauseButton paused={paused} onToggle={paused ? resume : pause} />
           <button onClick={onExit} className="text-xs text-paper/70 underline">
             Leave drill
           </button>
@@ -332,8 +335,7 @@ export function DrillPlayer({
           style={{ width: `${((index + 1) / questions.length) * 100}%` }}
         />
       </div>
-      {paused && <PausedNotice onResume={resume} />}
-      <div hidden={paused} className="px-5 py-6 md:px-8">
+      <div className="px-5 py-6 md:px-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <span className="rounded-full bg-lilac/15 px-3 py-1.5 text-xs font-semibold">
             {q.skill}

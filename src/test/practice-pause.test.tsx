@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QuestionSet } from "@/components/track/QuestionSet";
 import { QuizRunner } from "@/components/QuizRunner";
@@ -8,6 +9,11 @@ import { apPracticeUnits } from "@/lib/ap-unit-extra";
 import { AP_READY_SUBJECTS } from "@/lib/ap-banks";
 import { getApSubject } from "@/lib/ap-content";
 import type { ExamQuestion } from "@/lib/exam-bank";
+
+vi.mock("@tanstack/react-router", async (original) => ({
+  ...(await original<typeof import("@tanstack/react-router")>()),
+  Link: ({ children }: { children: ReactNode }) => <a href="/">{children}</a>,
+}));
 
 const wait = (seconds: number) => act(() => vi.advanceTimersByTime(seconds * 1000));
 const press = (name: RegExp) => fireEvent.click(screen.getByRole("button", { name }));
@@ -37,18 +43,44 @@ describe("pausing practice", () => {
     />
   );
 
-  it("stops an AP practice clock and hides the question until the student continues", () => {
+  it("stops an AP practice clock and keeps the question open to answer", () => {
     render(set(true));
     wait(10);
     expect(screen.getByRole("timer").textContent).toContain("0:50");
     press(/pause/i);
     wait(300);
     expect(screen.getByRole("timer").textContent).toContain("0:50");
-    expect(screen.queryByRole("radiogroup")).toBeNull();
-    press(/continue/i);
+    fireEvent.click(screen.getAllByRole("radio")[1]!);
+    expect(screen.getAllByRole("radio")[1]!.getAttribute("aria-checked")).toBe("true");
+    expect(screen.queryByText(/✓ Correct/)).toBeNull();
+    press(/resume/i);
     wait(5);
     expect(screen.getByRole("timer").textContent).toContain("0:45");
     expect(screen.getByRole("radiogroup")).toBeTruthy();
+  });
+
+  it.each([
+    [true, undefined],
+    [true, 60],
+    [false, undefined],
+    [false, 60],
+  ])("correction %s works with a time limit of %s", (correction, limit) => {
+    render(
+      <QuestionSet
+        questions={questions}
+        track="ap"
+        area="biology"
+        areaLabel="AP"
+        timeLimitSeconds={limit}
+        practice
+        correction={correction}
+      />,
+    );
+    fireEvent.click(screen.getAllByRole("radio")[1]!);
+    expect(Boolean(screen.queryByText(/✓ Correct/))).toBe(correction);
+    press(correction ? /see results/i : /submit/i);
+    expect(screen.getByText(/set complete/i)).toBeTruthy();
+    expect(screen.getAllByText(/Because\./).length).toBeGreaterThan(0);
   });
 
   it("leaves exam sections without a pause and with their start screen", () => {
@@ -77,7 +109,7 @@ describe("pausing practice", () => {
     press(/^pause/i);
     wait(600);
     expect(onFinish).not.toHaveBeenCalled();
-    press(/continue/i);
+    press(/resume/i);
     wait(5);
     expect(screen.getByText(/1:00 left/)).toBeTruthy();
     wait(61);
@@ -113,7 +145,7 @@ describe("pausing practice", () => {
     press(/^pause/i);
     wait(300);
     expect(onFinish).not.toHaveBeenCalled();
-    press(/continue/i);
+    press(/resume/i);
     wait(62);
     expect(onFinish).toHaveBeenCalledTimes(1);
     expect(onFinish.mock.calls[0]![0].totalSeconds).toBeLessThanOrEqual(72);

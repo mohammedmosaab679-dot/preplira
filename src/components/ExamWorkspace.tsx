@@ -440,7 +440,6 @@ export function ExamWorkspace<T extends WorkspaceState>({
 
   return (
     <div
-      inert={paused}
       className={`exam-workspace ${largeText ? "exam-large-text" : ""}`}
       data-testid="exam-workspace"
     >
@@ -495,7 +494,7 @@ export function ExamWorkspace<T extends WorkspaceState>({
             </span>
             {onPause && (
               <button className="exam-text-button" onClick={onPause}>
-                Pause
+                {paused ? "Resume timer" : "Pause timer"}
               </button>
             )}
             <button
