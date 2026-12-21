@@ -273,7 +273,14 @@ export function TrackFigureView({ figure }: { figure: TrackFigure }) {
   const height = rows ? 34 + (rows - 1) * (rows > 2 ? 92 : 120) + 40 : H;
   return (
     <figure className="mt-4">
-      <figcaption className="mb-2 text-xs font-semibold text-muted-foreground">
+      <figcaption
+        className={
+          // A plain "Figure" repeats the title above it, so only screen readers get it.
+          /^(Figure|Graph)$/.test(figure.caption)
+            ? "sr-only"
+            : "mb-2 text-xs font-semibold text-muted-foreground"
+        }
+      >
         {figure.caption}
       </figcaption>
       <svg

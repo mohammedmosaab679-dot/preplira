@@ -85,10 +85,10 @@ export function PassageView({
           )}
         </p>
       ))}
+      {passage.figure && <TrackFigureView figure={passage.figure} />}
       {tables.map((table, i) => (
         <DataTable key={i} table={table} />
       ))}
-      {passage.figure && <TrackFigureView figure={passage.figure} />}
     </div>
   );
 }
