@@ -46,7 +46,11 @@ export const ACT_NAV: TrackNav = {
   home: { label: "Home", to: "/act", description: "" },
   practiceLabel: "Practice",
   practice: [
-    { label: "Mixed practice", to: "/act/practice", description: "All four sections in one set" },
+    {
+      label: "Practice by topic",
+      to: "/act/practice",
+      description: "Subject, topic, size, timer and correction",
+    },
     { label: "English", to: "/act/english", description: "Grammar, punctuation and rhetoric" },
     { label: "Math", to: "/act/math", description: "Algebra through trigonometry" },
     { label: "Reading", to: "/act/reading", description: "Passages and evidence" },

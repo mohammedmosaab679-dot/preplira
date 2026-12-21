@@ -28,6 +28,7 @@ type SiteNotification = {
     | "/home"
     | "/act/exams"
     | "/ap/practice"
+    | "/act/practice"
     | "/ap/exams";
 };
 
@@ -36,6 +37,13 @@ type SiteNotification = {
  * to a handful of items in plain words; technical change notes belong in commit messages.
  */
 const updates: SiteNotification[] = [
+  {
+    id: "news-act-practice-section",
+    title: "New ACT Practice section",
+    body: "Practice ACT 1 or ACT 2 one topic at a time. Choose how many questions, a timer or no timer, and correction on or off.",
+    kind: "New",
+    to: "/act/practice",
+  },
   {
     id: "news-ap-practice-section",
     title: "New AP Practice section",
