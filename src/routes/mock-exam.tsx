@@ -7,7 +7,6 @@ import { formatMathNotation } from "@/components/MathNotation";
 import { difficultyAdjustedScore, roundSectionEstimate } from "@/lib/practice-score";
 import { ADAPTIVE_HARD_CUTOFFS, isCorrect } from "@/lib/exam-bank";
 import { textForSavedPacketQuestion } from "@/lib/exact-math-packet";
-import { PRIVATE_FULL_PAPERS, createPrivateExam } from "@/lib/private-question-pack";
 import { ExamCreditReceipt } from "@/components/ExamCreditReceipt";
 import { CreditRules } from "@/components/CreditRules";
 import { PageShell } from "@/components/PageShell";
@@ -511,35 +510,6 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
             </div>
           )}
         {!selectedDated && <ExamScoreHeader />}
-        {!selectedDated && PRIVATE_FULL_PAPERS.length > 0 && (
-          <section className="lab-card mb-6 p-5" aria-labelledby="past-papers">
-            <h2 id="past-papers" className="font-display text-2xl">
-              Past papers
-            </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Full-length SAT practice. Scores stay on this device.
-            </p>
-            <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {PRIVATE_FULL_PAPERS.map((paper) => (
-                <li key={paper.id}>
-                  <button
-                    type="button"
-                    className="lab-button-secondary h-full w-full justify-start text-left"
-                    onClick={() => startSession(createPrivateExam(paper))}
-                  >
-                    <Play size={14} className="shrink-0" aria-hidden="true" />
-                    <span className="min-w-0">
-                      {paper.title}
-                      {paper.assembled && (
-                        <span className="block text-xs text-muted-foreground">Assembled practice</span>
-                      )}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
         {!selectedDated && <ExamLibrary />}
         {!selectedDated && (
           <div id="quick-start" className="scroll-mt-28">
