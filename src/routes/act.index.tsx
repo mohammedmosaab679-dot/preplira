@@ -4,6 +4,7 @@ import { TrackFrame } from "@/components/track/TrackFrame";
 import { Marked, TryQuestion } from "@/components/track/TryQuestion";
 import { ACT_SAMPLE, ACT_SECTIONS } from "@/lib/act-content";
 import { pageMeta } from "@/lib/seo";
+import { REPLAY_EVENT } from "@/lib/welcome-tour";
 
 export const Route = createFileRoute("/act/")({
   head: () => ({
@@ -57,11 +58,18 @@ function ActHome() {
             </Link>
             <Link
               to="/act/exams"
-              search={{ subject: "math2" }}
+              search={{ subject: "math1" }}
               className="rounded-full border border-line px-6 py-3 text-[15px] font-semibold hover:text-tomato"
             >
-              ACT 2 · Math 2
+              ACT 2 subject tests
             </Link>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event(REPLAY_EVENT))}
+              className="px-3 py-3 text-[15px] font-semibold text-muted-foreground hover:text-tomato"
+            >
+              Take the tour
+            </button>
           </div>
         </div>
         <TryQuestion

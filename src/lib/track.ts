@@ -1,3 +1,4 @@
+import type { Act2SubjectId } from "./act2/subjects";
 import { actFormsForSeries } from "./act-meta";
 
 /**
@@ -30,7 +31,7 @@ export type TrackLink = {
   to: string;
   description: string;
   hash?: string;
-  search?: { test?: 1 | 2; subject?: "math2" };
+  search?: { test?: 1 | 2; subject?: Act2SubjectId };
 };
 
 export type TrackNav = {
@@ -60,15 +61,16 @@ export const ACT_NAV: TrackNav = {
       description: `${actFormsForSeries(1) + actFormsForSeries(2)} full tests`,
     },
     {
-      label: "ACT 2 · Math 2",
+      label: "ACT 2",
       to: "/act/exams",
-      search: { subject: "math2" },
-      description: "Advanced algebra and precalculus",
+      search: { subject: "math1" },
+      description: "Math 1, Math 2, Biology and Chemistry",
     },
     { label: "Progress", to: "/act/progress", description: "" },
   ],
   more: [
     { label: "Learn: strategies and format", to: "/act/learn", description: "" },
+    { label: "ACT 2 study notes", to: "/act/study/math1", description: "" },
     { label: "Scoring guide", to: "/act/learn", hash: "scoring", description: "" },
     { label: "Test-day checklist", to: "/act/learn", hash: "test-day", description: "" },
   ],
@@ -112,7 +114,7 @@ export function isTrackLinkCurrent(link: TrackLink, pathname: string, search?: u
   if (path !== link.to) return false;
   if (!link.search) return true;
   const subject = (search as { subject?: unknown } | undefined)?.subject;
-  return subject === link.search.subject;
+  return Boolean(subject) === Boolean(link.search.subject);
 }
 
 /** Which top-bar item of a track a page belongs to: section and subject pages open the menu. */

@@ -1,4 +1,12 @@
-import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import {
+  Fragment,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -24,6 +32,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { markWelcomeSeen } from "@/lib/welcome-tour";
+import type { SectionTour } from "./section-tours";
 
 const tracks = [
   { id: "english", title: "Reading & Writing", to: "/english", icon: BookOpen },
@@ -71,7 +80,7 @@ type SceneId =
   | "hub"
   | "classroom"
   | "focus";
-type Scene = { id: SceneId; kicker: string; title: string; body: string };
+type Scene = { id: SceneId; kicker: string; title: string; body: string; visual?: ReactNode };
 
 const SCENE_MS = 7000;
 const TRANSITION_MS = 950;
@@ -358,13 +367,19 @@ function SceneTitle({ text }: { text: string }) {
 export function WelcomeTour({
   teacher,
   guest = false,
+  section,
   onDone,
 }: {
   teacher: boolean;
   guest?: boolean;
+  /** The ACT or AP tour, shown in place of the SAT one. */
+  section?: SectionTour;
   onDone: () => void;
 }) {
-  const scenes = useMemo(() => scenesFor(teacher), [teacher]);
+  const scenes = useMemo<readonly Scene[]>(
+    () => section?.scenes ?? scenesFor(teacher),
+    [section, teacher],
+  );
   const reducedMotion = useRef(
     typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -398,6 +413,7 @@ export function WelcomeTour({
 
   async function finish(focus?: Track) {
     if (busy) return;
+    if (section) return onDone();
     markWelcomeSeen();
     // A visitor without an account has nowhere to save the choice.
     if (guest) return onDone();
@@ -464,7 +480,7 @@ export function WelcomeTour({
         </div>
         {current.id !== "focus" && (
           <div className="cinema-visual" aria-hidden="true">
-            <SceneVisual id={current.id} />
+            {current.visual ?? <SceneVisual id={current.id} />}
           </div>
         )}
       </section>
@@ -491,9 +507,9 @@ export function WelcomeTour({
           if (event.key === "ArrowLeft") goTo(index - 1);
         }}
       >
-        <DialogTitle className="sr-only">Welcome to Preplira</DialogTitle>
+        <DialogTitle className="sr-only">{section?.name ?? "Welcome to Preplira"}</DialogTitle>
         <DialogDescription className="sr-only">
-          A short guided tour of Preplira. Use Next and Back, or pause it at any time.
+          A short guided tour. Use Next and Back, or pause it at any time.
         </DialogDescription>
 
         <nav className="cinema-progress" aria-label="Tour scenes">
@@ -591,7 +607,9 @@ export function WelcomeTour({
                 else if (leaving === null) void finish(track);
               }}
             >
-              {onLastScene ? (busy ? "Saving…" : "Save and enter Preplira") : "Next"}
+              {!onLastScene
+                ? "Next"
+                : (section?.done ?? (busy ? "Saving…" : "Save and enter Preplira"))}
               <ArrowRight size={17} aria-hidden="true" />
             </button>
           </div>

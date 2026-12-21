@@ -67,6 +67,7 @@ import { Route as ChallengeIdRouteImport } from './routes/challenge.$id'
 import { Route as CompeteTestIdRouteImport } from './routes/compete.$testId'
 import { Route as LessonSlugRouteImport } from './routes/lesson.$slug'
 import { Route as PracticeSkillRouteImport } from './routes/practice.$skill'
+import { Route as ActStudySubjectRouteImport } from './routes/act.study.$subject'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -358,6 +359,11 @@ const PracticeSkillRoute = PracticeSkillRouteImport.update({
   path: '/$skill',
   getParentRoute: () => PracticeRoute,
 } as any)
+const ActStudySubjectRoute = ActStudySubjectRouteImport.update({
+  id: '/act/study/$subject',
+  path: '/act/study/$subject',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -418,6 +424,7 @@ export interface FileRoutesByFullPath {
   '/practice/$skill': typeof PracticeSkillRoute
   '/act/': typeof ActIndexRoute
   '/ap/': typeof ApIndexRoute
+  '/act/study/$subject': typeof ActStudySubjectRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -478,6 +485,7 @@ export interface FileRoutesByTo {
   '/practice/$skill': typeof PracticeSkillRoute
   '/act': typeof ActIndexRoute
   '/ap': typeof ApIndexRoute
+  '/act/study/$subject': typeof ActStudySubjectRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -539,6 +547,7 @@ export interface FileRoutesById {
   '/practice/$skill': typeof PracticeSkillRoute
   '/act/': typeof ActIndexRoute
   '/ap/': typeof ApIndexRoute
+  '/act/study/$subject': typeof ActStudySubjectRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -601,6 +610,7 @@ export interface FileRouteTypes {
     | '/practice/$skill'
     | '/act/'
     | '/ap/'
+    | '/act/study/$subject'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -661,6 +671,7 @@ export interface FileRouteTypes {
     | '/practice/$skill'
     | '/act'
     | '/ap'
+    | '/act/study/$subject'
   id:
     | '__root__'
     | '/'
@@ -721,6 +732,7 @@ export interface FileRouteTypes {
     | '/practice/$skill'
     | '/act/'
     | '/ap/'
+    | '/act/study/$subject'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -781,6 +793,7 @@ export interface RootRouteChildren {
   LessonSlugRoute: typeof LessonSlugRoute
   ActIndexRoute: typeof ActIndexRoute
   ApIndexRoute: typeof ApIndexRoute
+  ActStudySubjectRoute: typeof ActStudySubjectRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1191,6 +1204,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PracticeSkillRouteImport
       parentRoute: typeof PracticeRoute
     }
+    '/act/study/$subject': {
+      id: '/act/study/$subject'
+      path: '/act/study/$subject'
+      fullPath: '/act/study/$subject'
+      preLoaderRoute: typeof ActStudySubjectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1264,6 +1284,7 @@ const rootRouteChildren: RootRouteChildren = {
   LessonSlugRoute: LessonSlugRoute,
   ActIndexRoute: ActIndexRoute,
   ApIndexRoute: ApIndexRoute,
+  ActStudySubjectRoute: ActStudySubjectRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

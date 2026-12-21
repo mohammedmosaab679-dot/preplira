@@ -36,6 +36,13 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
+    id: "news-act2-subjects",
+    title: "Math 1, Biology and Chemistry in ACT 2",
+    body: "Four full timed tests in each subject with no repeated questions, plus study notes for every ACT 2 subject. ACT and AP now have a short tour too.",
+    kind: "New",
+    to: "/act/exams",
+  },
+  {
     id: "news-ap-26-subjects",
     title: "26 AP practice subjects",
     body: "Explore 500 timed practice exams per AP subject, with multiple-choice and free-response questions, scoring guidelines and estimated AP scores.",

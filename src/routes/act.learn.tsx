@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { TrackFrame, TrackPageTitle, TrackSection } from "@/components/track/TrackFrame";
 import { ACT_SCORING, ACT_SECTIONS } from "@/lib/act-content";
+import { ACT2_SUBJECTS } from "@/lib/act2/subjects";
 import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/act/learn")({
@@ -81,6 +82,26 @@ function ActLearn() {
                   ))}
                 </ul>
               </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-14">
+          <h2 className="font-display text-3xl font-semibold tracking-tight">ACT 2 study notes</h2>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {ACT2_SUBJECTS.map((subject) => (
+              <Link
+                key={subject.id}
+                to="/act/study/$subject"
+                params={{ subject: subject.id }}
+                className="track-card p-5"
+              >
+                <h3 className="font-display text-xl font-semibold">{subject.name}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                  {subject.parts * subject.questionsPerPart} questions in{" "}
+                  {subject.parts * subject.minutesPerPart} minutes
+                </p>
+              </Link>
             ))}
           </div>
         </section>

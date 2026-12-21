@@ -2,7 +2,7 @@ import { createFileRoute, useBlocker, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Coffee, LockKeyhole } from "lucide-react";
 import { TrackFrame, TrackPageTitle, TrackSection } from "@/components/track/TrackFrame";
-import { calculate } from "@/components/ExamCalculator";
+import { Act2Exams } from "@/components/track/Act2Exams";
 import { QuestionSet } from "@/components/track/QuestionSet";
 import { ProFeatureGate } from "@/components/ProFeatureGate";
 import { ACT_SECTIONS, ACT_TEST_ORDER, type ActTestSectionId } from "@/lib/act-content";
@@ -14,7 +14,7 @@ import {
   actFormIsFree,
   type ActSeries,
 } from "@/lib/act-meta";
-import type { TrackQuestion } from "@/lib/track-questions";
+import { isAct2SubjectId, type Act2SubjectId } from "@/lib/act2/subjects";
 import type { ActForm } from "@/lib/act-forms";
 import { actCompositeEstimate, actScaleScore } from "@/lib/act-score";
 import { pageMeta } from "@/lib/seo";
@@ -22,11 +22,12 @@ import { pageMeta } from "@/lib/seo";
 export const Route = createFileRoute("/act/exams")({
   validateSearch: (
     search: Record<string, unknown>,
-  ): { test?: 1 | 2; subject?: "math2"; form?: number } => {
+  ): { test?: 1 | 2; subject?: Act2SubjectId; form?: number } => {
     const test = String(search["test"] ?? "");
-    if (search["subject"] === "math2") {
+    const subject = search["subject"];
+    if (isAct2SubjectId(subject)) {
       const n = Math.floor(Number(search["form"]));
-      return { subject: "math2", ...(n >= 1 ? { form: n } : {}) };
+      return { subject, ...(n >= 1 ? { form: n } : {}) };
     }
     const form = Math.floor(Number(search["form"]));
     const limit = actFormsForSeries(test === "2" ? 2 : 1);
@@ -37,8 +38,8 @@ export const Route = createFileRoute("/act/exams")({
   },
   head: () => ({
     meta: pageMeta(
-      "ACT and ACT Math 2 Practice Tests | Preplira",
-      "Full-length ACT practice tests with distinct question sets, English, Math, Reading and optional Science.",
+      "ACT and ACT 2 Subject Practice Tests | Preplira",
+      "Full-length ACT practice tests with distinct question sets, plus ACT 2 subject tests in Math 1, Math 2, Biology and Chemistry.",
     ),
   }),
   component: ActExamPage,
@@ -55,7 +56,17 @@ function discardSection() {
 }
 
 function ActExamPage() {
-  return Route.useSearch().subject === "math2" ? <Math2Exams /> : <ActExams />;
+  const { subject, form } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  if (!subject) return <ActExams />;
+  return (
+    <Act2Exams
+      key={subject}
+      subject={subject}
+      form={form ?? 1}
+      onForm={(n) => void navigate({ search: { subject, form: n }, replace: true })}
+    />
+  );
 }
 
 function ActExams() {
@@ -214,10 +225,10 @@ function ActExams() {
         <div className="mb-4">
           <Link
             to="/act/exams"
-            search={{ subject: "math2" }}
+            search={{ subject: "math1" }}
             className="text-sm font-semibold text-tomato hover:underline"
           >
-            ACT 2 · Math 2 subject test →
+            ACT 2 subject tests: Math 1, Math 2, Biology, Chemistry →
           </Link>
         </div>
         <div className="track-rise mb-6 flex flex-wrap items-center gap-3 [animation-delay:120ms]">
@@ -300,171 +311,6 @@ function ActExams() {
           >
             {exam}
           </ProFeatureGate>
-        )}
-      </TrackSection>
-    </TrackFrame>
-  );
-}
-
-function Math2Exams() {
-  const { form: linked } = Route.useSearch();
-  const navigate = Route.useNavigate();
-  const [library, setLibrary] = useState<typeof import("@/lib/act-math2") | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [questions, setQuestions] = useState<TrackQuestion[] | null>(null);
-  const [active, setActive] = useState(false);
-  const [expression, setExpression] = useState("");
-  const [result, setResult] = useState("");
-  const count = library?.MATH2_FORMS ?? 0;
-  const number = Math.min(linked ?? 1, Math.max(count, 1));
-  useBlocker({
-    disabled: !active,
-    enableBeforeUnload: active,
-    shouldBlockFn: () => !discardSection(),
-  });
-  useEffect(() => {
-    let live = true;
-    void import("@/lib/act-math2")
-      .then((m) => {
-        if (live) setLibrary(m);
-      })
-      .catch(() => {
-        if (live) setFailed(true);
-      });
-    return () => {
-      live = false;
-    };
-  }, []);
-  useEffect(() => {
-    if (!library || !count) return;
-    try {
-      setQuestions(library.math2Form(number));
-      setFailed(false);
-    } catch {
-      setQuestions(null);
-      setFailed(true);
-    }
-  }, [library, count, number]);
-  const go = (n: number) => void navigate({ search: { subject: "math2", form: n }, replace: true });
-  const compute = () => {
-    try {
-      setResult(String(calculate(expression)));
-    } catch {
-      setResult("Check your expression and parentheses.");
-    }
-  };
-  return (
-    <TrackFrame homeTo="/act" tagline="ACT 2 · Math 2 practice">
-      <TrackSection>
-        <TrackPageTitle
-          kicker="ACT international subject test"
-          title="Math 2"
-          intro="Practice advanced algebra and precalculus with 50 multiple-choice questions in 60 minutes."
-        />
-        <Link
-          to="/act/exams"
-          search={{ test: 1 }}
-          className="text-sm font-semibold text-tomato hover:underline"
-        >
-          ← ACT 1 full exams
-        </Link>
-        <div className="my-5 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-card p-4">
-          <button
-            type="button"
-            disabled={number <= 1}
-            aria-label="Previous test"
-            onClick={() => go(number - 1)}
-            className="rounded-full border border-line p-2 disabled:opacity-40"
-          >
-            <ChevronLeft size={16} />
-          </button>
-          <label className="flex items-center gap-2 text-sm font-semibold">
-            Test
-            <select
-              disabled={!count}
-              value={number}
-              onChange={(e) => go(Number(e.target.value))}
-              className="rounded-md border border-line bg-paper px-3 py-2"
-            >
-              {Array.from({ length: Math.max(count, 1) }, (_, i) => (
-                <option key={i + 1} value={i + 1}>
-                  {i + 1}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            type="button"
-            disabled={!count || number >= count}
-            aria-label="Next test"
-            onClick={() => go(number + 1)}
-            className="rounded-full border border-line p-2 disabled:opacity-40"
-          >
-            <ChevronRight size={16} />
-          </button>
-          <span className="text-sm text-muted-foreground">
-            {count || "Loading"} available tests · 25 Algebra II + 25 Precalculus
-          </span>
-        </div>
-        <details className="mb-4 rounded-xl border border-line bg-card p-4">
-          <summary className="cursor-pointer font-semibold">
-            Scientific calculator and formula reference
-          </summary>
-          <form
-            className="mt-3 flex flex-wrap gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              compute();
-            }}
-          >
-            <label className="sr-only" htmlFor="math2-expression">
-              Calculation in radians
-            </label>
-            <input
-              id="math2-expression"
-              value={expression}
-              onChange={(e) => setExpression(e.target.value)}
-              placeholder="sin(pi/6) + sqrt(9)"
-              className="min-w-0 flex-1 rounded-md border border-line bg-paper px-3 py-2"
-            />
-            <button type="submit" className="rounded-md bg-tomato px-4 py-2 text-tomato-ink">
-              Calculate
-            </button>
-          </form>
-          <p className="mt-2 text-sm">
-            Use radians, parentheses, sin, cos, tan, sqrt, abs, ln, log and ^ for powers.
-          </p>
-          <output className="mt-2 block break-all font-mono" aria-live="polite">
-            {result}
-          </output>
-          <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
-            <li>Quadratic formula: x = (−b ± √(b² − 4ac))/(2a)</li>
-            <li>Law of cosines: c² = a² + b² − 2ab cos C</li>
-            <li>Law of sines: a/sin A = b/sin B = c/sin C</li>
-            <li>Circle: (x − h)² + (y − k)² = r²</li>
-            <li>Geometric sum: S = a/(1 − r), for |r| &lt; 1</li>
-            <li>Polar conversion: x = r cos θ, y = r sin θ</li>
-            <li>Unit circle: sin² θ + cos² θ = 1</li>
-            <li>Standard score: z = (x − μ)/σ</li>
-            <li>Dot product: u · v = |u||v| cos θ</li>
-            <li>Determinant of a 2 × 2 matrix: ad − bc</li>
-          </ul>
-        </details>
-        {failed ? (
-          <p role="alert">Math 2 could not load. Refresh to try again.</p>
-        ) : questions ? (
-          <QuestionSet
-            key={number}
-            questions={questions}
-            track="act"
-            area={`act-math2-${number}`}
-            areaLabel={`ACT Math 2 · Test ${number}`}
-            timeLimitSeconds={60 * 60}
-            startLabel="Start Math 2"
-            onTimedActive={setActive}
-          />
-        ) : (
-          <p role="status">Loading Math 2…</p>
         )}
       </TrackSection>
     </TrackFrame>

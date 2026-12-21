@@ -4,6 +4,7 @@ import { TrackFrame } from "@/components/track/TrackFrame";
 import { TryQuestion } from "@/components/track/TryQuestion";
 import { AP_SAMPLE, AP_SUBJECTS, apTone, getApSubject, POPULAR_AP } from "@/lib/ap-content";
 import { pageMeta } from "@/lib/seo";
+import { REPLAY_EVENT } from "@/lib/welcome-tour";
 
 export const Route = createFileRoute("/ap/")({
   head: () => ({
@@ -44,6 +45,13 @@ function ApHome() {
             >
               Practice questions
             </Link>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event(REPLAY_EVENT))}
+              className="px-3 py-3 text-[15px] font-semibold text-muted-foreground hover:text-tomato"
+            >
+              Take the tour
+            </button>
           </div>
         </div>
         <TryQuestion
