@@ -27,6 +27,7 @@ type SiteNotification = {
     | "/dashboard"
     | "/home"
     | "/act/exams"
+    | "/ap/practice"
     | "/ap/exams";
 };
 
@@ -35,6 +36,13 @@ type SiteNotification = {
  * to a handful of items in plain words; technical change notes belong in commit messages.
  */
 const updates: SiteNotification[] = [
+  {
+    id: "news-ap-practice-by-unit",
+    title: "Practice AP one unit at a time",
+    body: "Pick an AP subject, pick a unit and practice with no timer. You see an explanation after every question.",
+    kind: "New",
+    to: "/ap/practice",
+  },
   {
     id: "news-act2-science-experiments",
     title: "Tougher Biology and Chemistry tests",

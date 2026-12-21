@@ -35,9 +35,9 @@ export function apRandom(seed: number): ApRandom {
   return { int, pick: (items) => items[int(0, items.length - 1)]!, shuffle };
 }
 
-const seedOf = (...parts: number[]) =>
+export const seedOf = (...parts: number[]) =>
   parts.reduce((h, p) => Math.imul(h ^ (p + 0x9e3779b9), 0x85ebca6b) >>> 0, 2166136261);
-const hashText = (text: string) =>
+export const hashText = (text: string) =>
   [...text].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
 
 /** A multiple-choice template: the key first, then three wrong answers. */
@@ -221,6 +221,28 @@ export type ApForm = {
   plan: ReturnType<typeof apPlan>;
 };
 
+/** One question from a template, with its choices shuffled. */
+export function fromTemplate(t: ApMcqTemplate, seed: number, id: string): TrackQuestion {
+  const r = apRandom(seed);
+  for (let tries = 0; ; tries++) {
+    try {
+      const d = t.make(r);
+      const { choices, answer } = choicesFrom(d, r, t.id);
+      return {
+        id,
+        skill: t.skill,
+        prompt: d.prompt,
+        choices,
+        answer,
+        explanation: d.explanation,
+        ...(d.passage ? { passage: d.passage } : {}),
+      };
+    } catch (error) {
+      if (tries > 20) throw error;
+    }
+  }
+}
+
 export function buildApForm(bank: ApBank, form: number): ApForm {
   const plan = apPlan(bank.slug);
   const salt = hashText(bank.slug);
@@ -234,35 +256,15 @@ export function buildApForm(bank: ApBank, form: number): ApForm {
   const templated = bank.mcqTemplates.length
     ? rotateWithCycle(bank.mcqTemplates, salt + 1, form, plan.mcq.count - written.length)
     : [];
-  const build = (t: ApMcqTemplate, seed: number, id: string): TrackQuestion => {
-    const r = apRandom(seed);
-    for (let tries = 0; ; tries++) {
-      try {
-        const d = t.make(r);
-        const { choices, answer } = choicesFrom(d, r, t.id);
-        return {
-          id,
-          skill: t.skill,
-          prompt: d.prompt,
-          choices,
-          answer,
-          explanation: d.explanation,
-          ...(d.passage ? { passage: d.passage } : {}),
-        };
-      } catch (error) {
-        if (tries > 20) throw error;
-      }
-    }
-  };
   const made: TrackQuestion[] = templated.map(({ item: t, cycle }, k) => {
     const seed = templateSeed(`${bank.slug}:${t.id}`, cycle, (sd) => {
       try {
-        return build(t, sd, "").prompt;
+        return fromTemplate(t, sd, "").prompt;
       } catch {
         return null;
       }
     });
-    return build(t, seed, `ap-${bank.slug}-f${form}-${t.id}-${k}`);
+    return fromTemplate(t, seed, `ap-${bank.slug}-f${form}-${t.id}-${k}`);
   });
   const fixed: TrackQuestion[] = written.map((q) => {
     const order = apRandom(seedOf(salt, form, hashText(q.id), 53)).shuffle([0, 1, 2, 3]);

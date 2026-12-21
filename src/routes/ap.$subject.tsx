@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { TrackFrame, TrackPageTitle, TrackSection } from "@/components/track/TrackFrame";
+import { AP_READY_SUBJECTS } from "@/lib/ap-banks";
 import { QuestionSet } from "@/components/track/QuestionSet";
 import { UnitChecklist } from "@/components/track/UnitChecklist";
 import { AP_QUESTIONS, AP_SUBJECTS, getApSubject } from "@/lib/ap-content";
@@ -95,6 +96,15 @@ function ApSubjectPage() {
 
         <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
           <div className="grid min-w-0 content-start gap-6">
+            {AP_READY_SUBJECTS.some((slug) => slug === subject.slug) && (
+              <Link
+                to="/ap/practice"
+                search={{ subject: subject.slug, unit: 1 }}
+                className="track-card block p-5 font-semibold transition-colors hover:text-tomato"
+              >
+                Practice one unit at a time, no timer →
+              </Link>
+            )}
             <UnitChecklist
               subject={subject.slug}
               units={subject.units}
