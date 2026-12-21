@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { math2Form, MATH2_FORMS } from "@/lib/act-math2";
+import { math2Form, MATH2_FORMS, MATH2_WRITTEN } from "@/lib/act-math2";
 import { ACT2_FORMS, act2Form, act2Topics, type Act2WrittenSubject } from "@/lib/act2/forms";
 import { describeFigure } from "@/lib/track-figure";
+import { ACT_MATH_FIGURE_QUESTIONS, ACT_MATH_FIGURES } from "@/lib/act-figures-math";
+import { ACT_SCIENCE_FIGURE_IDS } from "@/lib/act-figures-science";
+import { actForm } from "@/lib/act-forms";
 import { act2Subject } from "@/lib/act2/subjects";
 
 const SUBJECTS: Act2WrittenSubject[] = ["math1", "biology", "chemistry"];
@@ -30,7 +33,72 @@ function value(text: string): number {
   return Number(new Function(`return (${js || "NaN"})`)());
 }
 
+describe("ACT 1 figures", () => {
+  it("figure questions have matching answers and a figure each", () => {
+    const bad: string[] = [];
+    for (const row of ACT_MATH_FIGURE_QUESTIONS) {
+      if (!ACT_MATH_FIGURES[row.id] || new Set(row.choices).size !== 4) bad.push(row.id);
+      if (!row.check) continue;
+      const expected = Number(new Function(`return (${row.check.slice(1)})`)());
+      row.choices.forEach((choice, i) => {
+        const same = Math.abs(value(choice) - expected) < 1e-6;
+        if (same !== (i === 0) && (i === 0 || /^[−$\d.,/%°]+$/.test(choice)))
+          bad.push(`${row.prompt} → ${choice} (${expected})`);
+      });
+    }
+    expect(bad).toEqual([]);
+    expect(ACT_MATH_FIGURE_QUESTIONS.length).toBe(Object.keys(ACT_MATH_FIGURES).length);
+  });
+
+  it("every ACT 1 test uses them, and no question or figure repeats", () => {
+    const figures = new Set<string>();
+    const studies = new Set<string>();
+    for (const series of [1, 2] as const)
+      for (let form = 1; form <= 3; form++) {
+        const { math, science } = actForm(series, form).sections;
+        const shown = math.filter((q) => q.passage?.figure);
+        expect(shown.length, `math ${series}.${form}`).toBeGreaterThanOrEqual(6);
+        for (const q of shown) {
+          expect(figures.has(q.passage!.id)).toBe(false);
+          figures.add(q.passage!.id);
+        }
+        const graphs = new Set(science.filter((q) => q.passage?.figure).map((q) => q.passage!.id));
+        expect(graphs.size, `science ${series}.${form}`).toBeGreaterThanOrEqual(2);
+        graphs.forEach((id) => studies.add(id.split("-sc-")[1]!));
+        expect(science.some((q) => q.passage!.id.includes("-lab-"))).toBe(false);
+      }
+    expect(figures.size).toBe(ACT_MATH_FIGURE_QUESTIONS.length);
+    expect(studies.size).toBe(ACT_SCIENCE_FIGURE_IDS.length);
+  });
+});
+
 describe("ACT 2 subject tests", () => {
+  it("math2: written answers match, and every test is full with figures", () => {
+    const bad: string[] = [];
+    for (const row of Object.values(MATH2_WRITTEN).flat()) {
+      if (new Set(row.choices).size !== 4 || !row.explanation) bad.push(row.prompt);
+      if (!row.check) continue;
+      const expected = Number(new Function(`return (${row.check.slice(1)})`)());
+      row.choices.forEach((choice, i) => {
+        const same = Math.abs(value(choice) - expected) < 1e-6;
+        if (same !== (i === 0) && (i === 0 || /^[−$\d.,/%°]+$/.test(choice)))
+          bad.push(`${row.prompt} → ${choice} (${expected})`);
+      });
+    }
+    expect(bad).toEqual([]);
+    const seen = new Set<string>();
+    for (let form = 1; form <= MATH2_FORMS; form++) {
+      const test = math2Form(form);
+      expect(test.length).toBe(50);
+      expect(test.filter((q) => q.passage?.figure).length).toBeGreaterThanOrEqual(6);
+      for (const q of test) {
+        const key = `${q.passage?.id ?? ""} ${plain(q.prompt)}`;
+        expect(seen.has(key), q.prompt).toBe(false);
+        seen.add(key);
+      }
+    }
+  });
+
   for (const subject of SUBJECTS) {
     const topics = act2Topics(subject);
     const { parts, questionsPerPart } = act2Subject(subject);

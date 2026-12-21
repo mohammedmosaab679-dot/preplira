@@ -40,3 +40,5 @@ The five full AP banks now support two complete tests each. The AP selector deri
 Add questions or free-response templates to the relevant AP bank, run the AP content tests, and the available form count grows automatically when there is enough material for another complete test.
 
 **ACT 2 science update (2026-12-21):** In each Biology and Chemistry test, 26 or 27 of the 76 questions use an experiment, data table or diagram (`src/lib/act2/studies.ts`, `figures.ts`). Before, it was 3. Questions about one set stay together, and no set appears in two tests.
+
+**ACT figures update (2026-12-21):** ACT 1 Math has 43 figure questions (`src/lib/act-figures-math.ts`), each in the place and at the level of an older family. ACT 1 Science has 19 written investigations with a graph and a table (`src/lib/act-figures-science.ts`) in place of the simulated `lab-*` studies. ACT 2 Math 1 has 84 new multistep or figure questions, Math 2 now has four tests (`src/lib/act2/math2-tests.ts`), and 31 Biology recall questions were replaced. `act2.test.ts` recomputes the numeric Math answers and checks that no figure repeats.

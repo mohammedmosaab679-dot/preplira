@@ -2,10 +2,10 @@
 // Row: prompt | key | three wrong choices | explanation | = formula that recomputes the key (checked in act2.test.ts).
 export const MATH1_ALGEBRA = `
 # Linear equations
-If 5(x − 2) = 3x + 8, what is the value of x? | 9 | −1 | 5 | 18 | Expand to 5x − 10 = 3x + 8. Then 2x = 18, so x = 9. | =18/2
-What value of k makes the equation 4(x + k) = 4x + 20 true for every value of x? | 5 | 20 | 16 | 4 | Expanding gives 4x + 4k = 4x + 20, so 4k = 20 and k = 5. | =20/4
-If (2/3)n + 7 = 1, what is the value of 2n? | −18 | −9 | −8 | 12 | Subtract 7: (2/3)n = −6, so n = −9. The question asks for 2n, which is −18. | =2*(1-7)*3/2
-The solution of ax − 6 = 2x + 9 is x = 3. What is the value of a? | 7 | 3 | 5 | 15 | Put x = 3 into the equation: 3a − 6 = 15, so 3a = 21 and a = 7. | =(2*3+9+6)/3
+If 3(2x − 1) − 4(x + 2) = 7, what is the value of x/3 + 1? | 4 | 9 | 3 | 10 | The equation becomes 2x − 11 = 7, so x = 9. Then 9/3 + 1 = 4. | =9/3+1
+For what value of a does the equation (a − 2)x + 5 = 3x + 9 have no solution? | 5 | 2 | 3 | 1 | There is no solution when the coefficients of x match and the constants differ: a − 2 = 3, so a = 5. | =3+2
+What is the solution of (x + 4)/3 − (x − 2)/5 = 4? | 17 | 7 | 15 | 23 | Multiply by 15: 5x + 20 − 3x + 6 = 60. Then 2x = 34 and x = 17. | =(60-26)/2
+If 4a + 3b = 26 and b = 2a − 3, what is the value of a + b? | 7.5 | 3.5 | 4 | 6.5 | Substitute: 4a + 6a − 9 = 26, so a = 3.5 and b = 4. The sum is 7.5. | =3.5+4
 # Linear equations in context
 A taxi charges a $4 starting fee plus $1.50 per kilometer. A ride costs $19. How many kilometers was the ride? | 10 | 12.7 | 15.3 | 8 | Subtract the fee: 19 − 4 = 15. Then 15 ÷ 1.50 = 10 kilometers. | =(19-4)/1.5
 Mona has 60 stickers and gives away 4 each day. Omar has 12 stickers and collects 2 each day. After how many days do they have the same number? | 8 | 6 | 24 | 12 | Solve 60 − 4d = 12 + 2d. Then 48 = 6d, so d = 8. | =(60-12)/(4+2)
@@ -37,10 +37,10 @@ If 3x + 5y = 41 and 5x + 3y = 39, what is the value of x + y? | 10 | 80 | 8 | 20
 For which value of c does the system 2x − 3y = 4 and 6x − 9y = c have infinitely many solutions? | 12 | 4 | −12 | 0 | The second left side is 3 times the first, so c must be 3 × 4 = 12. | =3*4
 The lines y = 2x + 1 and y = −x + 10 meet at (a, b). What is ab? | 21 | 10 | 3 | 7 | 2x + 1 = −x + 10 gives x = 3 and y = 7. The product is 21. | =3*7
 # Systems in context
-Tickets cost $8 for adults and $5 for children. A group of 20 people pays $124. How many adults are in the group? | 8 | 12 | 10 | 6 | If all 20 were children the cost would be $100. The extra $24 comes from adults at $3 more each, so there are 8 adults. | =(124-100)/3
-Two pens and three notebooks cost $19. Two pens and five notebooks cost $29. What does one pen cost? | $2 | $5 | $4 | $7 | The two extra notebooks cost $10, so a notebook is $5. Then 2 pens cost 19 − 15 = $4, so one pen is $2. | =(19-15)/2
-A boat travels 24 km downstream in 2 hours and returns upstream in 3 hours. What is the speed of the current, in km per hour? | 2 | 10 | 4 | 1 | The speeds are 12 and 8 km per hour. The current is half the difference: (12 − 8)/2 = 2. | =(24/2-24/3)/2
-How many liters of a 40% juice drink must be mixed with 10 liters of a 10% juice drink to make a 20% drink? | 5 | 10 | 3 | 20 | 0.40x + 1 = 0.20(x + 10) gives 0.20x = 1, so x = 5. | =(2-1)/0.2
+Three pens and two notebooks cost $13. Five pens and four notebooks cost $24. What is the cost of one pen and one notebook together? | $5.50 | $2.00 | $3.50 | $6.50 | Doubling the first gives 6p + 4n = 26. Subtracting the second gives p = 2, so n = 3.50. Together they cost $5.50. | =2+3.5
+A boat travels 48 km downstream in 3 hours and returns upstream in 4 hours. What is the speed of the current, in km per hour? | 2 | 4 | 14 | 1 | The speeds are 16 and 12 km per hour. The current is half of the difference: (16 − 12)/2 = 2. | =(48/3-48/4)/2
+A chemist mixes a 20% salt solution with a 45% salt solution to make 20 liters of a 30% solution. How many liters of the 45% solution are needed? | 8 | 12 | 10 | 6 | 0.45x + 0.20(20 − x) = 6 gives 0.25x = 2, so x = 8. | =(0.3*20-0.2*20)/0.25
+The digits of a two-digit number add to 11. Reversing the digits increases the number by 27. What is the original number? | 47 | 74 | 38 | 56 | The ones digit is 27/9 = 3 more than the tens digit, and the digits add to 11, so they are 4 and 7. | =47
 # Exponents
 Which expression is equal to (3x²y)³? | 27x⁶y³ | 9x⁶y³ | 27x⁵y³ | 3x⁶y³ | Cube every factor: 3³ = 27, (x²)³ = x⁶ and y³.
 If 2ᵃ · 8 = 2¹¹, what is the value of a? | 8 | 3 | 14 | 10 | Since 8 = 2³, a + 3 = 11 and a = 8. | =11-3
@@ -72,30 +72,30 @@ What is the positive solution of 3x² − 48 = 0? | 4 | 16 | 8 | √48 | x² = 1
 What is the product of the solutions of 2x² − 9x + 4 = 0? | 2 | 9/2 | 4 | −2 | The product of the solutions is c/a = 4/2 = 2. | =4/2
 For what value of k does x² − 10x + k = 0 have exactly one real solution? | 25 | 100 | 10 | 5 | The discriminant 100 − 4k must equal 0, so k = 25. | =100/4
 # Quadratic functions and graphs
-What is the vertex of the graph of y = (x − 3)² + 4? | (3, 4) | (−3, 4) | (3, −4) | (4, 3) | In y = (x − h)² + k the vertex is (h, k), here (3, 4).
-The graph of y = x² − 8x + 7 crosses the x-axis at two points. How far apart are they? | 6 | 8 | 7 | 4 | The zeros are 1 and 7, which are 6 units apart. | =7-1
-What is the x-coordinate of the lowest point of y = 2x² − 12x + 5? | 3 | 6 | −3 | −13 | The axis of symmetry is x = −b/(2a) = 12/4 = 3. | =12/4
-A parabola passes through (−1, 0) and (5, 0). What is the equation of its axis of symmetry? | x = 2 | x = 3 | x = −2 | x = 4 | The axis is halfway between the zeros: (−1 + 5)/2 = 2. | =(-1+5)/2
+@p1 What is f(5)? | 12 | 10 | 16 | 8 | The vertex is (1, −4) and the zeros are −1 and 3, so f(x) = (x + 1)(x − 3). Then f(5) = 6 × 2 = 12. | =(5+1)*(5-3)
+The minimum value of f(x) = x² − 6x + c is 4. What is the value of c? | 13 | 4 | 9 | −5 | Completing the square gives (x − 3)² + c − 9. The minimum is c − 9 = 4, so c = 13. | =4+9
+@p2 For how many integers x is f(x) > 5? | 3 | 5 | 4 | 2 | The graph passes through (−1, 5) and (3, 5) and is above 5 only between them, so x can be 0, 1 or 2. | =3
+For which value of k does 2x² − 12x + 7 = k have exactly one solution? | −11 | 7 | 3 | −18 | There is one solution when k is the minimum. At x = 3 the value is 18 − 36 + 7 = −11. | =2*9-36+7
 # Quadratics in context
 A ball's height in meters after t seconds is h = −5t² + 20t. After how many seconds does it hit the ground? | 4 | 2 | 20 | 5 | Set −5t(t − 4) = 0. The ball leaves the ground at t = 0 and lands at t = 4. | =20/5
 A rectangle's length is 5 cm more than its width, and its area is 84 cm². What is its width, in cm? | 7 | 12 | 6 | 9 | w(w + 5) = 84 gives (w − 7)(w + 12) = 0, so the width is 7. | =(-5+Math.sqrt(25+336))/2
 The profit from selling an item at p dollars is P = −2p² + 80p. Which price gives the greatest profit? | $20 | $40 | $80 | $10 | The maximum is at p = −80/(2 · −2) = 20. | =80/4
 The product of two consecutive positive integers is 132. What is their sum? | 23 | 22 | 25 | 11 | n(n + 1) = 132 gives n = 11, so the integers are 11 and 12. Their sum is 23. | =11+12
 # Function notation
-If f(x) = 3x² − x, what is f(−2)? | 14 | 10 | −10 | −14 | 3(4) − (−2) = 12 + 2 = 14. | =3*4+2
-If g(x) = 4x − 9 and g(a) = 15, what is a? | 6 | 51 | 1.5 | 24 | 4a − 9 = 15 gives 4a = 24 and a = 6. | =24/4
-If f(x) = 2x + 1 and h(x) = x² − 3, what is f(h(4))? | 27 | 78 | 13 | 117 | h(4) = 13, and f(13) = 27. | =2*(16-3)+1
-If f(x) = x² + 5x, which expression is equal to f(x + 1)? | x² + 7x + 6 | x² + 5x + 1 | x² + 6x + 6 | x² + 5x + 6 | (x + 1)² + 5(x + 1) = x² + 2x + 1 + 5x + 5 = x² + 7x + 6.
+@h1 What is f(f(−1))? | 0 | 4 | −2 | 1 | From the graph, f(−1) = 4. The last segment rises from (2, −2) to (5, 1) with slope 1, so f(4) = 0. | =0
+If f(x) = x² − 3x, which expression is equal to f(a + 1) − f(a)? | 2a − 2 | 2a + 1 | 1 | 2a − 3 | f(a + 1) = a² + 2a + 1 − 3a − 3 = a² − a − 2. Subtracting a² − 3a leaves 2a − 2.
+@h2 For how many values of x is f(x) = 3? | 3 | 1 | 2 | 4 | The horizontal line y = 3 crosses the graph once on each of the three segments. | =3
+If f(x) = 2x + k and f(f(1)) = 13, what is the value of k? | 3 | 9 | 5 | 4 | f(1) = 2 + k, so f(f(1)) = 2(2 + k) + k = 4 + 3k = 13 and k = 3. | =(13-4)/3
 # Domain, range and graphs
-What is the domain of f(x) = √(2x − 10)? | x ≥ 5 | x ≥ 10 | x > 0 | x ≤ 5 | The expression under the root must be at least 0: 2x − 10 ≥ 0, so x ≥ 5.
-Which set of points is NOT the graph of a function? | (1, 2), (3, 4), (1, 5) | (1, 2), (2, 2), (3, 2) | (0, 1), (1, 0), (2, 5) | (−1, 1), (1, 1), (4, 0) | In a function each x has only one y. Here x = 1 is paired with both 2 and 5.
-What is the range of y = −x² + 6? | y ≤ 6 | y ≥ 6 | y ≤ −6 | all real numbers | −x² is at most 0, so y is at most 6 and takes every smaller value.
-The graph of y = f(x) is moved 4 units left and 1 unit up. Which equation gives the new graph? | y = f(x + 4) + 1 | y = f(x − 4) + 1 | y = f(x + 1) + 4 | y = f(x + 4) − 1 | Moving left 4 replaces x with x + 4. Moving up 1 adds 1 to the output.
+How many positive integers are in the domain of f(x) = √(12 − 3x)? | 4 | 3 | 5 | 12 | The domain needs 12 − 3x ≥ 0, so x ≤ 4. The positive integers are 1, 2, 3 and 4. | =12/3
+@j1 What is the range of f? | −1 ≤ y ≤ 5 | −3 ≤ y ≤ 4 | −1 ≤ y ≤ 1 | 1 ≤ y ≤ 5 | The lowest point is (−3, −1) and the highest is (0, 5), so the outputs go from −1 to 5.
+What is the sum of the two numbers that are not in the domain of f(x) = (x + 1)/(x² − x − 12)? | 1 | −12 | 7 | −1 | The denominator is (x − 4)(x + 3), which is 0 at 4 and −3. Their sum is 1. | =4-3
+@j2 On which interval is f decreasing? | −2 < x < 3 | −4 < x < −2 | 3 < x < 5 | −2 < x < 5 | The graph falls from the point (−2, 3) to the point (3, −2), so f decreases for −2 < x < 3.
 # Exponential change
-A town of 8,000 people grows 5% each year. Which expression gives its population after t years? | 8,000(1.05)ᵗ | 8,000 + 0.05t | 8,000(0.05)ᵗ | 8,000(1.5)ᵗ | Growing by 5% multiplies the population by 1.05 every year.
-A sample of 640 bacteria halves every 3 hours. How many remain after 12 hours? | 40 | 160 | 80 | 53 | There are 12 ÷ 3 = 4 halvings: 640 ÷ 16 = 40. | =640/16
-A laptop bought for $1,200 loses 25% of its value each year. What is it worth after 2 years? | $675 | $600 | $900 | $750 | Multiply by 0.75 twice: 1,200 × 0.5625 = 675. | =1200*0.75*0.75
-In the table of an exponential function, y is 6 when x = 0 and 54 when x = 2. What is y when x = 3? | 162 | 78 | 108 | 81 | The y-values multiply by 9 over two steps, so by 3 each step. 54 × 3 = 162. | =54*3
+A car worth $20,000 loses 10% of its value each year. After 2 years, the owner sells it for $1,000 less than its value. What is the selling price? | $15,200 | $16,200 | $15,000 | $17,000 | The value after 2 years is 20,000 × 0.9² = $16,200. Subtract $1,000 to get $15,200. | =20000*0.81-1000
+A colony of bacteria doubles every 3 hours. There are 640 bacteria at noon. How many were there at 3 a.m. the same day? | 80 | 160 | 213 | 40 | From 3 a.m. to noon is 9 hours, or 3 doublings. Then 640 ÷ 2³ = 80. | =640/8
+If 5(2ᵗ) = 160, what is the value of 5(2ᵗ⁻²)? | 40 | 158 | 80 | 20 | Lowering the exponent by 2 divides the value by 2² = 4, and 160 ÷ 4 = 40. | =160/4
+One account pays 5% simple interest per year. Another pays 5% compounded once a year. Each starts with $1,000. How much more is in the second account after 2 years? | $2.50 | $5.00 | $25.00 | $102.50 | Simple interest gives $1,100. Compounding gives 1,000 × 1.05² = $1,102.50. The difference is $2.50. | =1000*1.05**2-1100
 # Sequences
 The first three terms of an arithmetic sequence are 7, 11 and 15. What is the 20th term? | 83 | 87 | 80 | 79 | The 20th term is 7 + 19 × 4 = 83. | =7+19*4
 A geometric sequence starts 3, 6, 12. What is the 7th term? | 192 | 96 | 384 | 36 | The 7th term is 3 × 2⁶ = 192. | =3*64
@@ -107,20 +107,20 @@ On a map, 4 cm represents 25 km. Two towns are 14 cm apart on the map. How far a
 y varies inversely with x, and y = 12 when x = 5. What is y when x = 15? | 4 | 36 | 60 | 2 | The product xy is always 60, so y = 60 ÷ 15 = 4. | =60/15
 If a : b = 2 : 3 and b : c = 6 : 7, what is a : c? | 4 : 7 | 2 : 7 | 1 : 2 | 6 : 7 | Write a : b as 4 : 6. Then a : b : c = 4 : 6 : 7, so a : c = 4 : 7.
 # Percent
-A jacket costs $80 after a 20% discount. What was the original price? | $100 | $96 | $64 | $120 | $80 is 80% of the original price, so the original is 80 ÷ 0.8 = $100. | =80/0.8
-A price rises 10% and then falls 10%. What is the overall change? | 1% decrease | No change | 1% increase | 2% decrease | 1.10 × 0.90 = 0.99, so the final price is 1% below the original.
-45 is what percent of 36? | 125% | 80% | 109% | 81% | 45 ÷ 36 = 1.25, which is 125%. | =45/36*100
-A student answered 34 of 40 questions correctly. By how many percentage points is that score above 70%? | 15 | 85 | 6 | 21 | 34 ÷ 40 = 85%, which is 15 points above 70%. | =34/40*100-70
+A shop raises a price by 25% and later takes 20% off the new price. The final price is $80. What was the original price? | $80 | $76 | $84 | $100 | The price is multiplied by 1.25 × 0.80 = 1, so it ends where it started. | =80/(1.25*0.8)
+In a class, 60% of the students play a sport, and one third of those play soccer. What percent of the class plays soccer? | 20% | 27% | 33% | 40% | One third of 60% is 20%. | =60/3
+If a is 150% of b and b is 40% of c, then a is what percent of c? | 60% | 190% | 110% | 37.5% | a = 1.5 × 0.4c = 0.6c, which is 60% of c. | =1.5*0.4*100
+A club has 200 members, and 45% are girls. Then 20 more girls join and nobody leaves. What percent of the members are now girls? | 50% | 55% | 65% | 47.5% | There were 90 girls. Now there are 110 girls among 220 members, which is 50%. | =110/220*100
 # Mean, median and spread
-The mean of five numbers is 14. Four of them are 10, 12, 15 and 18. What is the fifth? | 15 | 14 | 13 | 11 | The total is 5 × 14 = 70. The four known numbers add to 55, so the fifth is 15. | =70-55
-What is the median of 8, 3, 11, 6, 9 and 2? | 7 | 6 | 8 | 6.5 | In order: 2, 3, 6, 8, 9, 11. The median is (6 + 8)/2 = 7. | =(6+8)/2
-Every score in a class is raised by 5 points. What happens to the mean and the range? | The mean rises by 5 and the range is unchanged. | Both rise by 5. | The mean is unchanged and the range rises by 5. | Neither one changes. | Adding 5 to every score shifts the center by 5. The highest and lowest scores move together, so the range stays the same.
-A class of 10 has a mean score of 70 and a class of 30 has a mean score of 78. What is the mean of all 40 scores? | 76 | 74 | 75 | 77 | The total is 700 + 2,340 = 3,040. Dividing by 40 gives 76. | =(700+2340)/40
+The mean of six numbers is 14. When one number is removed, the mean of the other five is 12. What number was removed? | 24 | 2 | 12 | 26 | The sums are 84 and 60, so the removed number is 24. | =6*14-5*12
+The numbers 3, 7, x, 12 and 16 are in increasing order, and their mean equals their median. What is x? | 9.5 | 10 | 9 | 7.6 | The median is x, so (38 + x)/5 = x. Then 38 = 4x and x = 9.5. | =38/4
+A class of 20 students has a mean score of 75. A class of 30 students has a mean score of 85. What is the mean score of all 50 students? | 81 | 80 | 82 | 83 | The total is 20 × 75 + 30 × 85 = 4,050, and 4,050 ÷ 50 = 81. | =(1500+2550)/50
+A data set has mean 12 and range 8. Every value is multiplied by 2, and then 5 is added. What are the new mean and range? | Mean 29, range 16 | Mean 29, range 21 | Mean 34, range 16 | Mean 24, range 8 | The mean becomes 2 × 12 + 5 = 29. Adding 5 does not affect the spread, so the range becomes 2 × 8 = 16.
 # Probability and counting
-A bag has 4 red, 6 blue and 5 green marbles. One marble is drawn. What is the probability that it is not blue? | 3/5 | 2/5 | 9/10 | 1/3 | 9 of the 15 marbles are not blue, and 9/15 = 3/5. | =9/15
-Two fair coins and one fair six-sided die are thrown. What is the probability of two heads and a 6? | 1/24 | 1/12 | 5/12 | 1/8 | Multiply the independent probabilities: 1/2 · 1/2 · 1/6 = 1/24. | =1/24
-A menu has 3 starters, 5 mains and 2 desserts. How many different three-course meals are possible? | 30 | 10 | 25 | 60 | Multiply the choices: 3 × 5 × 2 = 30. | =30
-Two cards are drawn without replacement from cards numbered 1 to 5. What is the probability that both numbers are odd? | 3/10 | 9/25 | 6/25 | 3/5 | The probability is 3/5 · 2/4 = 3/10. | =3/5*2/4
+A bag has 5 red and 3 blue marbles. Two marbles are drawn without putting the first one back. What is the probability that they have different colors? | 15/28 | 15/64 | 15/56 | 15/32 | Red then blue has probability 5/8 × 3/7 = 15/56, and blue then red is the same. The total is 30/56 = 15/28. | =2*15/56
+How many even four-digit codes can be made from the digits 1 to 6 if no digit is repeated? | 180 | 360 | 648 | 60 | The last digit can be 2, 4 or 6. The other three places can be filled in 5 × 4 × 3 = 60 ways. The total is 180. | =3*5*4*3
+The chance of rain is 0.3 on Saturday and 0.3 on Sunday, and the days are independent. What is the probability that it rains on at least one of the days? | 0.51 | 0.6 | 0.09 | 0.49 | The probability of no rain on both days is 0.7² = 0.49, so the answer is 1 − 0.49 = 0.51. | =1-0.49
+A team of 2 girls and 1 boy is chosen from 6 girls and 4 boys. How many teams are possible? | 60 | 120 | 24 | 19 | There are 15 ways to choose 2 of 6 girls and 4 ways to choose the boy: 15 × 4 = 60. | =15*4
 # Data and lines of fit
 A line of best fit for plant height h (cm) after d days is h = 1.8d + 4. What does 1.8 represent? | The predicted growth in cm per day | The height at the start | The number of days to grow 1 cm | The final height in cm | The slope of the line is the predicted change in height for each extra day.
 A line of fit is y = 2.5x + 10. The actual point at x = 8 is (8, 27). What is the residual, actual minus predicted? | −3 | 3 | 30 | −17 | The predicted value is 2.5(8) + 10 = 30, and 27 − 30 = −3. | =27-(2.5*8+10)
@@ -147,8 +147,8 @@ Which property says that 3(x + 7) = 3x + 21? | Distributive property | Associati
 If n is an odd integer, which expression is always even? | n² + n | n² + 2 | 2n + 1 | n² | n² + n = n(n + 1) is the product of an odd and an even integer, so it is even.
 A new operation is defined by a ★ b = a² − 2b. What is 5 ★ (3 ★ 1)? | 11 | 23 | 7 | 39 | 3 ★ 1 = 9 − 2 = 7. Then 5 ★ 7 = 25 − 14 = 11. | =25-2*7
 # Linear models
-A candle is 30 cm tall and burns down 2.5 cm each hour. Which equation gives its height h after t hours? | h = 30 − 2.5t | h = 30t − 2.5 | h = 2.5t − 30 | h = 27.5t | The height starts at 30 and falls by 2.5 for each hour, so h = 30 − 2.5t.
-Water in a tank is 40 liters at minute 0 and 76 liters at minute 9. If it fills at a steady rate, how many liters are in the tank at minute 15? | 100 | 112 | 96 | 124 | The rate is 36 ÷ 9 = 4 liters per minute. After 15 minutes there are 40 + 60 = 100 liters. | =40+15*(76-40)/9
-A phone plan costs C = 12 + 0.05m dollars for m minutes. By how much does the cost rise when m increases by 60? | $3.00 | $15.00 | $0.05 | $12.05 | Only the change matters: 0.05 × 60 = 3. | =0.05*60
-In a linear function, f(2) = 9 and f(6) = 1. What is f(0)? | 13 | 11 | 5 | 17 | The slope is (1 − 9)/(6 − 2) = −2. Going back 2 units adds 4, so f(0) = 13. | =9+4
+@l1 If the tank keeps draining at the same rate, how many minutes after the start will it be empty? | 15 | 12 | 20 | 7 | The volume falls from 60 to 28 liters in 8 minutes, which is 4 liters per minute. Then 60 ÷ 4 = 15 minutes. | =60/((60-28)/8)
+The cost of an order is a fixed fee plus a price per item. Five items cost $47 and nine items cost $75. What is the cost of 15 items? | $117 | $105 | $141 | $125 | Each item costs (75 − 47)/4 = $7, so the fee is $12. Then 12 + 15 × 7 = $117. | =12+15*7
+@l2 How much more does Plan B cost than Plan A when 9 GB of data are used? | $25 | $20 | $45 | $5 | Plan A costs 20 + 5x and Plan B costs 10x. At 9 GB they cost $65 and $90. | =10*9-(20+5*9)
+Air temperature drops 6.5°C for each kilometer gained in height. It is 22°C at a height of 400 m. What is the temperature, in °C, at a height of 2.4 km? | 9 | 6.4 | 13 | 15.5 | The height gained is 2 km, so the temperature drops 13°C, from 22°C to 9°C. | =22-6.5*2
 `;

@@ -3,6 +3,7 @@ import { actForm, actFormsForSeries, actRandom } from "./act-forms";
 import type { ActMathFamily } from "./act-forms";
 import type { ApMcqTemplate } from "./ap-forms";
 import { ACT_MATH_FAMILIES } from "./act-math-families";
+import { MATH2_FIGURES, MATH2_ROWS } from "./act2/math2-tests";
 import { PRECALCULUS_MCQ } from "./ap-banks/precalculus-mcq";
 
 // Original subject-test items and compatible original Preplira generators.
@@ -432,12 +433,49 @@ const shapePlans = [
   { written: algebraRows, generated: algebraPool },
   { written: precalculusRows, generated: precalculusPool },
 ] as const;
-export const MATH2_FORMS = Math.min(
+/** Written rows by "test half", such as "3 algebra". Tests 1 and 2 have three figure questions here. */
+export type Math2Row = {
+  skill: string;
+  prompt: string;
+  choices: [string, string, string, string];
+  explanation: string;
+  /** Arithmetic that recomputes a numeric key; only the tests read it. */
+  check?: string;
+  figureId?: keyof typeof MATH2_FIGURES;
+};
+export const MATH2_WRITTEN: Record<string, Math2Row[]> = {};
+{
+  let rows: Math2Row[] = [];
+  for (const line of MATH2_ROWS.split("\n").filter(Boolean)) {
+    if (line.startsWith("# ")) {
+      rows = MATH2_WRITTEN[line.slice(2)] = [];
+      continue;
+    }
+    const [skill = "", head = "", a = "", b = "", c = "", d = "", explanation = "", check] =
+      line.split(" | ");
+    const figure = /^@(\w+) /.exec(head);
+    rows.push({
+      skill,
+      prompt: figure ? head.slice(figure[0].length) : head,
+      choices: [a, b, c, d],
+      explanation,
+      ...(check ? { check } : {}),
+      ...(figure ? { figureId: figure[1] as keyof typeof MATH2_FIGURES } : {}),
+    });
+  }
+}
+const HALVES = ["algebra", "precalculus"] as const;
+
+/** Tests 1 and 2 are mostly generated; the later tests are written in full. */
+const GENERATED_FORMS = Math.min(
   ...shapePlans.flatMap((p) => [
     Math.floor(p.written.length / 10),
     Math.floor(p.generated.length / 15),
   ]),
 );
+export const MATH2_FORMS =
+  GENERATED_FORMS +
+  Object.keys(MATH2_WRITTEN).filter((key) => Number(key[0]) > GENERATED_FORMS).length / 2;
 export const MATH2_MINUTES = 60;
 
 function asQuestion(
@@ -468,7 +506,31 @@ export function math2Form(form: number): TrackQuestion[] {
   if (!Number.isInteger(form) || form < 1 || form > MATH2_FORMS)
     throw new RangeError("Math 2 test is outside the available catalog.");
   const rng = actRandom(form * 7919 + 81);
+  const written = (half: string) =>
+    (MATH2_WRITTEN[`${form} ${half}`] ?? []).map((row, i) => {
+      const [key, ...wrong] = row.choices;
+      const figure = row.figureId ? MATH2_FIGURES[row.figureId] : undefined;
+      return asQuestion(
+        `m2-${form}-${half}-${i + 1}`,
+        row.skill,
+        row.prompt,
+        key,
+        wrong,
+        row.explanation,
+        rng,
+        figure
+          ? {
+              id: `m2-${row.figureId}`,
+              title: "Figure",
+              paragraphs: [figure.text],
+              figure: figure.figure,
+            }
+          : undefined,
+      );
+    });
+  if (form > GENERATED_FORMS) return rng.shuffle(HALVES.flatMap(written));
   const questions = shapePlans.flatMap((plan, section) => {
+    const figures = written(HALVES[section]!);
     // One stable deck across forms, with each form consuming its own slice.
     const deck = actRandom(section + 927).shuffle(
       plan.written.map((row, i) => ({ row, id: "m2-written-" + section + "-" + i })),
@@ -477,7 +539,7 @@ export function math2Form(form: number): TrackQuestion[] {
       plan.generated,
     );
     const fixed = deck
-      .slice((form - 1) * 10, form * 10)
+      .slice((form - 1) * 10, form * 10 - figures.length)
       .map(({ row: [skill, prompt, key, a, b, c, explanation], id }) =>
         asQuestion(id, skill, prompt, key, [a, b, c], explanation, rng),
       );
@@ -507,7 +569,7 @@ export function math2Form(form: number): TrackQuestion[] {
       }
       throw Error(t.id);
     });
-    return [...fixed, ...generated];
+    return [...figures, ...fixed, ...generated];
   });
   return rng.shuffle(questions);
 }

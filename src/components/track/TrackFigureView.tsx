@@ -54,6 +54,8 @@ function Lines({ figure }: { figure: Extract<TrackFigure, { kind: "lines" }> }) 
           </g>
         ))}
       <path d={`M${box.left},${box.top}V${box.bottom}H${box.right}`} fill="none" />
+      {x.min < 0 && x.max > 0 && <path d={`M${px(0)},${box.top}V${box.bottom}`} />}
+      {y.min < 0 && y.max > 0 && <path d={`M${box.left},${py(0)}H${box.right}`} />}
       {figure.series.map((s) => {
         const points = s.points.map(([a, b]) => [px(a), py(b)] as [number, number]);
         return (
@@ -64,6 +66,10 @@ function Lines({ figure }: { figure: Extract<TrackFigure, { kind: "lines" }> }) 
               strokeWidth={2.4}
               strokeDasharray={s.dash ? "7 5" : undefined}
             />
+            {figure.dots &&
+              points.map(([a, b]) => (
+                <circle key={`${a},${b}`} cx={a} cy={b} r={3.6} fill="currentColor" />
+              ))}
             <text x={px(s.at[0])} y={py(s.at[1])} fontWeight={600}>
               {s.label}
             </text>
@@ -76,6 +82,102 @@ function Lines({ figure }: { figure: Extract<TrackFigure, { kind: "lines" }> }) 
       <text x={14} y={middle} textAnchor="middle" transform={`rotate(-90 14 ${middle})`}>
         {y.label}
       </text>
+    </>
+  );
+}
+
+function Shapes({ figure }: { figure: Extract<TrackFigure, { kind: "shapes" }> }) {
+  const circles = figure.circles ?? [];
+  const named = Object.entries(figure.points);
+  const xs = named.map(([, p]) => p[0]);
+  const ys = named.map(([, p]) => p[1]);
+  for (const [center, r] of circles) {
+    const [x, y] = figure.points[center]!;
+    xs.push(x - r, x + r);
+    ys.push(y - r, y + r);
+  }
+  const [left, right, low, high] = [
+    Math.min(...xs),
+    Math.max(...xs),
+    Math.min(...ys),
+    Math.max(...ys),
+  ];
+  const scale = Math.min((W - 110) / (right - left || 1), (H - 70) / (high - low || 1));
+  const at = ([x, y]: [number, number]): [number, number] => [
+    W / 2 + (x - (left + right) / 2) * scale,
+    H / 2 - (y - (low + high) / 2) * scale,
+  ];
+  const point = (name: string) => at(figure.points[name]!);
+  const middle = at([
+    named.reduce((sum, [, p]) => sum + p[0], 0) / named.length,
+    named.reduce((sum, [, p]) => sum + p[1], 0) / named.length,
+  ]);
+  return (
+    <>
+      {circles.map(([center, r]) => {
+        const [cx, cy] = point(center);
+        return (
+          <g key={`${center}${r}`}>
+            <circle cx={cx} cy={cy} r={r * scale} fill="none" />
+            <circle cx={cx} cy={cy} r={2.5} fill="currentColor" />
+          </g>
+        );
+      })}
+      {figure.lines.map((line) => {
+        const [a, b] = line.split(/[-~]/).map((name) => point(name)) as [number, number][];
+        return (
+          <path
+            key={line}
+            d={`M${a!.join()}L${b!.join()}`}
+            strokeDasharray={line.includes("~") ? "6 5" : undefined}
+          />
+        );
+      })}
+      {(figure.right ?? []).map((name) => {
+        const [a, corner, b] = name.split(" ").map((p) => point(p)) as [number, number][];
+        const step = (to: [number, number]) => {
+          const [dx, dy] = [to[0] - corner![0], to[1] - corner![1]];
+          const size = Math.hypot(dx, dy);
+          return [(dx / size) * 13, (dy / size) * 13] as const;
+        };
+        const [u, v] = [step(a!), step(b!)];
+        const [x, y] = corner!;
+        return (
+          <path
+            key={name}
+            fill="none"
+            d={`M${x + u[0]},${y + u[1]}L${x + u[0] + v[0]},${y + u[1] + v[1]}L${x + v[0]},${y + v[1]}`}
+          />
+        );
+      })}
+      {named
+        .filter(([name]) => !name.startsWith("_"))
+        .map(([name, p]) => {
+          const [x, y] = at(p);
+          const [dx, dy] = [x - middle[0], y - middle[1]];
+          const size = Math.hypot(dx, dy);
+          const [ux, uy] = size < 1 ? [0.7, 0.7] : [dx / size, dy / size];
+          return (
+            <text key={name} x={x + ux * 17} y={y + uy * 17 + 5} textAnchor="middle" fontSize={15}>
+              {name}
+            </text>
+          );
+        })}
+      {(figure.labels ?? []).map(([x, y, label]) => {
+        const [a, b] = at([x, y]);
+        return (
+          <text
+            key={`${x},${y},${label}`}
+            x={a}
+            y={b + 5}
+            textAnchor="middle"
+            fontSize={15}
+            fontWeight={600}
+          >
+            {label}
+          </text>
+        );
+      })}
     </>
   );
 }
@@ -183,6 +285,7 @@ export function TrackFigureView({ figure }: { figure: TrackFigure }) {
       >
         <g className="[&_text]:fill-current [&_text]:stroke-none" fontSize={13}>
           {figure.kind === "lines" && <Lines figure={figure} />}
+          {figure.kind === "shapes" && <Shapes figure={figure} />}
           {figure.kind === "pedigree" && <Pedigree figure={figure} />}
           {figure.kind === "tree" && <Tree figure={figure} />}
         </g>

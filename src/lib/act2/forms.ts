@@ -6,6 +6,7 @@ import { BIOLOGY_C } from "./biology-c";
 import { CHEMISTRY_A, CHEMISTRY_TABLES } from "./chemistry-a";
 import { CHEMISTRY_B, CHEMISTRY_C } from "./chemistry-b";
 import { BIOLOGY_FIGURES, CHEMISTRY_FIGURES } from "./figures";
+import { MATH1_FIGURES } from "./math-figures";
 import { MATH1_ALGEBRA } from "./math1-algebra";
 import { MATH1_GEOMETRY } from "./math1-geometry";
 import { BIOLOGY_STUDIES, CHEMISTRY_STUDIES } from "./studies";
@@ -56,7 +57,7 @@ const SOURCES: Record<
   Act2WrittenSubject,
   { text: string; tables?: string; studies?: string; figures?: typeof BIOLOGY_FIGURES }
 > = {
-  math1: { text: MATH1_ALGEBRA + MATH1_GEOMETRY },
+  math1: { text: MATH1_ALGEBRA + MATH1_GEOMETRY, figures: MATH1_FIGURES },
   biology: {
     text: BIOLOGY_A + BIOLOGY_B + BIOLOGY_C,
     tables: BIOLOGY_TABLES,

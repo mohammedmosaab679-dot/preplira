@@ -39,6 +39,7 @@ export type ActRandom = {
 /** What a Math template or a Science question returns: the key first, then three wrong answers. */
 export type ActDraft = {
   table?: TrackPassage["table"];
+  figure?: TrackPassage["figure"];
   prompt: string;
   answer: string;
   wrong: [string, string, string];
@@ -183,7 +184,9 @@ export function mathSection(series: ActSeries, form: number, draw = 0): TrackQue
             skill: family.skill,
             ...(draft.table
               ? { passage: { id: family.id, title: draft.table.caption, table: draft.table } }
-              : {}),
+              : draft.figure
+                ? { passage: { id: family.id, title: "Figure", figure: draft.figure } }
+                : {}),
             prompt: draft.prompt,
             choices,
             answer,

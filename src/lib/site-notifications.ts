@@ -44,9 +44,9 @@ const updates: SiteNotification[] = [
     to: "/ap/practice",
   },
   {
-    id: "news-act2-science-experiments",
-    title: "Tougher Biology and Chemistry tests",
-    body: "ACT 2 Biology and Chemistry now have experiments, data tables, graphs and family trees to interpret, plus harder multistep problems.",
+    id: "news-act-figures",
+    title: "ACT tests closer to the real exam",
+    body: "ACT 1 and ACT 2 now have many more graphs, diagrams and experiments, with more multistep questions. Math 2 has two new full tests.",
     kind: "New",
     to: "/act/exams",
   },

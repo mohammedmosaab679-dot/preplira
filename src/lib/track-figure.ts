@@ -1,4 +1,4 @@
-/** Diagrams that a practice passage can show: line graphs, family trees and evolutionary trees. */
+/** Diagrams that a practice passage can show: graphs, geometry figures, family trees and evolutionary trees. */
 export type TrackFigure =
   | {
       kind: "lines";
@@ -10,6 +10,24 @@ export type TrackFigure =
       smooth?: boolean;
       /** Leave out the scale numbers on the x axis, as on an energy diagram. */
       hideXTicks?: boolean;
+      /** Mark each measured point. */
+      dots?: boolean;
+    }
+  | {
+      kind: "shapes";
+      caption: string;
+      /** Corners in drawing units, y upward. A name that starts with "_" is not written. */
+      points: Record<string, [number, number]>;
+      /** "A-B" is a solid segment and "A~B" a dashed one. */
+      lines: string[];
+      /** Center point and radius. */
+      circles?: [string, number][];
+      /** Right angles, named with the corner in the middle: "ABC". Points are joined by spaces. */
+      right?: string[];
+      /** Lengths and angles, written with their middle at x, y. */
+      labels?: [number, number, string][];
+      /** The figure in words, with everything a student can read from it. */
+      alt: string;
     }
   | {
       kind: "pedigree";
@@ -34,6 +52,7 @@ export function describeFigure(figure: TrackFigure): string {
     return `${figure.caption}. Line graph of ${figure.y.label} against ${figure.x.label}. ${figure.series
       .map((s) => `${s.label}: ${s.points.map(([x, y]) => `(${x}, ${y})`).join(", ")}`)
       .join(". ")}.`;
+  if (figure.kind === "shapes") return `${figure.caption}. ${figure.alt}`;
   if (figure.kind === "pedigree") {
     const who = (id: string) => {
       const person = figure.people.find((p) => p.id === id)!;

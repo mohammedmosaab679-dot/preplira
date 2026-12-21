@@ -19,7 +19,7 @@ describe("ACT Math 2 subject tests", () => {
       for (const q of form) {
         expect(seen.has(q.id), q.id).toBe(false);
         expect(generalSources.has(q.id.replace(/^m2-/, "")), q.id).toBe(false);
-        const prompt = q.prompt + JSON.stringify(q.passage?.table ?? "");
+        const prompt = q.prompt + JSON.stringify(q.passage?.table ?? q.passage?.figure ?? "");
         expect(prompts.has(prompt), q.id).toBe(false);
         expect(q.choices.length, q.id).toBe(4);
         expect(new Set(q.choices).size, q.id).toBe(4);
