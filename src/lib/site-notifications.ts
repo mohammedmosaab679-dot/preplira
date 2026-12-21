@@ -36,6 +36,13 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
+    id: "news-act2-science-experiments",
+    title: "Tougher Biology and Chemistry tests",
+    body: "ACT 2 Biology and Chemistry now have experiments, data tables, graphs and family trees to interpret, plus harder multistep problems.",
+    kind: "New",
+    to: "/act/exams",
+  },
+  {
     id: "news-act2-subjects",
     title: "Math 1, Biology and Chemistry in ACT 2",
     body: "Four full timed tests in each subject with no repeated questions, plus study notes for every ACT 2 subject. ACT and AP now have a short tour too.",

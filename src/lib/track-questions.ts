@@ -1,3 +1,5 @@
+import type { TrackFigure } from "./track-figure";
+
 /**
  * Shared shapes for ACT and AP practice sets. Passages and items are original Preplira content,
  * except short public-domain primary sources, which are credited in the passage title.
@@ -13,6 +15,7 @@ export type TrackPassage = {
   paragraphs?: string[];
   table?: { caption: string; headers: string[]; rows: string[][] };
   tables?: { caption: string; headers: string[]; rows: string[][] }[];
+  figure?: TrackFigure;
 };
 
 export type TrackQuestion = {

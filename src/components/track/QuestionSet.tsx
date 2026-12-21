@@ -7,6 +7,7 @@ import {
   type TrackQuestion,
 } from "@/lib/track-questions";
 import { TrackAiExplain } from "./TrackAiExplain";
+import { TrackFigureView } from "./TrackFigureView";
 import { saveAttempt } from "@/lib/track";
 
 type Table = NonNullable<TrackPassage["table"]>;
@@ -87,6 +88,7 @@ export function PassageView({
       {tables.map((table, i) => (
         <DataTable key={i} table={table} />
       ))}
+      {passage.figure && <TrackFigureView figure={passage.figure} />}
     </div>
   );
 }

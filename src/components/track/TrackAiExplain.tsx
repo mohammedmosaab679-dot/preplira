@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { Sparkles } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { explainTrackQuestion, type TrackExplainReply } from "@/lib/ai-coach.functions";
+import { describeFigure } from "@/lib/track-figure";
 import type { TrackQuestion } from "@/lib/track-questions";
 
 /** One button under a missed ACT or AP question: the AI tutor explains the mistake (Pro allowance). */
@@ -62,6 +63,7 @@ export function TrackAiExplain({
         (t) =>
           `${t.caption}: ${t.headers.join(" | ")} / ${t.rows.map((r) => r.join(" | ")).join(" / ")}`,
       ),
+      question.passage?.figure && describeFigure(question.passage.figure),
     ]
       .filter(Boolean)
       .join("\n")

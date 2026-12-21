@@ -5,8 +5,10 @@ import { BIOLOGY_B } from "./biology-b";
 import { BIOLOGY_C } from "./biology-c";
 import { CHEMISTRY_A, CHEMISTRY_TABLES } from "./chemistry-a";
 import { CHEMISTRY_B, CHEMISTRY_C } from "./chemistry-b";
+import { BIOLOGY_FIGURES, CHEMISTRY_FIGURES } from "./figures";
 import { MATH1_ALGEBRA } from "./math1-algebra";
 import { MATH1_GEOMETRY } from "./math1-geometry";
+import { BIOLOGY_STUDIES, CHEMISTRY_STUDIES } from "./studies";
 import { act2Subject, type Act2SubjectId } from "./subjects";
 
 /**
@@ -50,10 +52,23 @@ export function parseAct2(source: string): { topic: string; rows: Act2Row[] }[] 
   return topics;
 }
 
-const SOURCES: Record<Act2WrittenSubject, { text: string; tables?: string }> = {
+const SOURCES: Record<
+  Act2WrittenSubject,
+  { text: string; tables?: string; studies?: string; figures?: typeof BIOLOGY_FIGURES }
+> = {
   math1: { text: MATH1_ALGEBRA + MATH1_GEOMETRY },
-  biology: { text: BIOLOGY_A + BIOLOGY_B + BIOLOGY_C, tables: BIOLOGY_TABLES },
-  chemistry: { text: CHEMISTRY_A + CHEMISTRY_B + CHEMISTRY_C, tables: CHEMISTRY_TABLES },
+  biology: {
+    text: BIOLOGY_A + BIOLOGY_B + BIOLOGY_C,
+    tables: BIOLOGY_TABLES,
+    studies: BIOLOGY_STUDIES,
+    figures: BIOLOGY_FIGURES,
+  },
+  chemistry: {
+    text: CHEMISTRY_A + CHEMISTRY_B + CHEMISTRY_C,
+    tables: CHEMISTRY_TABLES,
+    studies: CHEMISTRY_STUDIES,
+    figures: CHEMISTRY_FIGURES,
+  },
 };
 
 export const act2Topics = (subject: Act2WrittenSubject) => parseAct2(SOURCES[subject].text);
@@ -68,6 +83,17 @@ function passages(subject: Act2WrittenSubject): Map<string, TrackPassage> {
       table: { caption, headers: headers.split("~"), rows: rows.map((row) => row.split("~")) },
     });
   }
+  for (const line of (SOURCES[subject].studies ?? "").trim().split("\n").filter(Boolean)) {
+    const [id = "", text = "", caption = "", headers = "", ...rows] = line.trim().split(";");
+    found.set(id, {
+      id: `act2-${subject}-${id}`,
+      title: "Experiment",
+      paragraphs: [text],
+      table: { caption, headers: headers.split("~"), rows: rows.map((row) => row.split("~")) },
+    });
+  }
+  for (const [id, { text, figure }] of Object.entries(SOURCES[subject].figures ?? {}))
+    found.set(id, { id: `act2-${subject}-${id}`, title: "Diagram", paragraphs: [text], figure });
   return found;
 }
 
@@ -86,20 +112,23 @@ export function act2Form(subject: Act2WrittenSubject, form: number): TrackQuesti
   const random = actRandom(seedOf(`act2|${subject}|${form}`));
   const tables = passages(subject);
   const items = act2Topics(subject).map((topic, index) => ({ index, row: topic.rows[form - 1]! }));
-  // Questions about the same table stay together at the start of part 1.
-  const data = items.filter((item) => item.row.tableId);
-  const rest = items.filter((item) => !item.row.tableId);
-  // Dealing topics in turn gives both parts the same mix of content.
-  const dealt = Array.from({ length: parts }, () => [] as typeof items);
+  // Questions about the same table, experiment or diagram stay together. Dealing those sets
+  // in turn, and then the topics in turn, gives both parts the same mix.
+  const sets = new Map<string, typeof items>();
+  for (const item of items)
+    if (item.row.tableId) sets.set(item.row.tableId, [...(sets.get(item.row.tableId) ?? []), item]);
+  const dealt = Array.from({ length: parts }, () => [] as (typeof items)[]);
+  const size = (n: number) => dealt[n]!.reduce((sum, block) => sum + block.length, 0);
+  const smallest = () => dealt.reduce((best, _, n) => (size(n) < size(best) ? n : best), 0);
+  for (const block of sets.values()) dealt[smallest()]!.push(block);
   let turn = 0;
-  for (const item of rest) {
-    const room = (n: number) => questionsPerPart - (n === 0 ? data.length : 0) - dealt[n]!.length;
-    if (room(turn % parts) <= 0) turn += 1;
-    dealt[turn % parts]!.push(item);
+  for (const item of items.filter(({ row }) => !row.tableId)) {
+    while (size(turn % parts) >= questionsPerPart) turn += 1;
+    dealt[turn % parts]!.push([item]);
     turn += 1;
   }
-  return dealt.map((part, partIndex) => {
-    const ordered = [...(partIndex === 0 ? data : []), ...random.shuffle(part)];
+  return dealt.map((blocks) => {
+    const ordered = random.shuffle(blocks).flat();
     // Each letter is the answer about equally often.
     const letters = random.shuffle(ordered.map((_, i) => i % 4));
     return ordered.map(({ index, row }, i) => {

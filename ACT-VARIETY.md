@@ -38,3 +38,5 @@ The next priority is original written content. A lifetime cap of 5% previously s
 The five full AP banks now support two complete tests each. The AP selector derives its count from the available multiple-choice and free-response pools. Stimulus groups stay intact, and selection stops when another complete form cannot be assembled. Precalculus includes one of each of the four free-response task types in each test. The AP tests check content and source IDs across every available form. Similar underlying mathematical skills can still occur in different question families.
 
 Add questions or free-response templates to the relevant AP bank, run the AP content tests, and the available form count grows automatically when there is enough material for another complete test.
+
+**ACT 2 science update (2026-12-21):** In each Biology and Chemistry test, 26 or 27 of the 76 questions use an experiment, data table or diagram (`src/lib/act2/studies.ts`, `figures.ts`). Before, it was 3. Questions about one set stay together, and no set appears in two tests.

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { math2Form, MATH2_FORMS } from "@/lib/act-math2";
 import { ACT2_FORMS, act2Form, act2Topics, type Act2WrittenSubject } from "@/lib/act2/forms";
+import { describeFigure } from "@/lib/track-figure";
 import { act2Subject } from "@/lib/act2/subjects";
 
 const SUBJECTS: Act2WrittenSubject[] = ["math1", "biology", "chemistry"];
@@ -127,6 +128,38 @@ describe("ACT 2 subject tests", () => {
               expect(row.length).toBe(q.passage.table.headers.length);
     });
   }
+
+  for (const subject of ["biology", "chemistry"] as const)
+    it(`${subject}: experiments and diagrams are complete and their questions stay together`, () => {
+      for (const { rows } of act2Topics(subject))
+        for (const row of rows) expect(row.prompt.startsWith("@"), row.prompt).toBe(false);
+      for (let form = 1; form <= ACT2_FORMS; form++) {
+        const wanted = act2Topics(subject).filter((t) => t.rows[form - 1]!.tableId).length;
+        const test = act2Form(subject, form);
+        const withPassage = test.flat().filter((q) => q.passage);
+        expect(withPassage.length).toBe(wanted);
+        expect(withPassage.length).toBeGreaterThanOrEqual(21);
+        expect(withPassage.filter((q) => q.passage!.figure).length).toBeGreaterThanOrEqual(3);
+        for (const part of test) {
+          const order = part
+            .map((q) => q.passage?.id)
+            .filter((id, i, all) => id && id !== all[i - 1]);
+          expect(new Set(order).size).toBe(order.length);
+          expect(part.filter((q) => q.passage).length).toBeGreaterThanOrEqual(8);
+        }
+        for (const { passage } of withPassage) {
+          if (!passage!.figure) continue;
+          expect(describeFigure(passage!.figure)).not.toMatch(/undefined|NaN/);
+          if (passage!.figure.kind === "lines")
+            for (const { points } of passage!.figure.series)
+              for (const [i, [x, y]] of points.entries()) {
+                expect(x >= passage!.figure.x.min && x <= passage!.figure.x.max).toBe(true);
+                expect(y >= passage!.figure.y.min && y <= passage!.figure.y.max).toBe(true);
+                if (i) expect(x).toBeGreaterThan(points[i - 1]![0]);
+              }
+        }
+      }
+    });
 
   it("shares no question between subjects", () => {
     const seen = new Set<string>();
