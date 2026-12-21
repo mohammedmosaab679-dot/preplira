@@ -18,5 +18,8 @@ describe("printable exams", () => {
     expect(doc.querySelector("h1")?.textContent).toContain("<script>");
     expect(doc.body.textContent).not.toContain("Correct answer");
     expect(doc.querySelector("button")?.textContent).toContain("Save as PDF");
+    expect(doc.querySelector(".print-watermark")?.textContent).toBe("Preplira");
+    expect(doc.querySelector(".print-watermark")?.getAttribute("aria-hidden")).toBe("true");
+    expect(doc.querySelector("style")?.textContent).toContain("position:fixed");
   });
 });
