@@ -18,7 +18,7 @@ c-composite-semicircle | Area | In the figure, two circles of the same size touc
 e-l-shape | Perimeter | In the figure, sides that meet are perpendicular. What is the perimeter of the figure, in units? | 42 | 72 | 54 | 108 | The horizontal steps add up to 12 and the vertical steps add up to 9. The perimeter equals that of a 12 by 9 rectangle: 2(12 + 9) = 42. | =2*(12+9)
 f-chord-length | Circles | In the figure, OA is 10 and M is the midpoint of chord AB, with OM = 6. What is the area of triangle OAB, in square units? | 48 | 96 | 60 | 30 | OM is perpendicular to the chord, so AM = √(10² − 6²) = 8 and AB = 16. The area is ½ × 16 × 6 = 48. | =16*6/2
 g-trig-3060 | Special right triangles | In the figure, BD is perpendicular to AC. What is the length of BC? | 4√2 | 4 | 8√2 | 4√3 | In the 30-60-90 triangle ABD, BD is half of 8, or 4. Triangle BDC is a 45-45-90 triangle, so BC = 4√2. | =4*Math.SQRT2
-c-pythagorean-triple | Pythagorean theorem | In rectangle ABCD, what is the perimeter, in units? | 68 | 50 | 100 | 34 | The other side is √(26² − 24²) = √100 = 10. The perimeter is 2(24 + 10) = 68. | =2*(24+10)
+c-pythagorean-triple | Pythagorean theorem | What is the perimeter of rectangle ABCD, whose diagonal is AC, in units? | 68 | 50 | 100 | 34 | The other side is √(26² − 24²) = √100 = 10. The perimeter is 2(24 + 10) = 68. | =2*(24+10)
 e-complement-multiple | Angles | In the figure, A, C and D lie on a line. What is the measure of angle B? | 70° | 35° | 50° | 60° | The exterior angle equals the sum of the two remote angles: (x + 15) + 2x = 120, so x = 35. Angle B is 2 × 35° = 70°. | =2*(120-15)/3
 e-square-diagonal | Area | In the figure, the corners of square EFGH are the midpoints of the sides of square ABCD, and AB = 10. What is the area of EFGH, in square units? | 50 | 25 | 75 | 100 | Each corner triangle has legs of 5 and area 12.5. The four of them cover 50 of the 100 square units, which leaves 50. | =100-4*12.5
 f-abs-intercepts | Graphs of functions | The graph of y = −|x − 2| + 3 is shown. What is the area of the triangle enclosed by the graph and the x-axis, in square units? | 9 | 18 | 6 | 12 | The graph meets the x-axis at −1 and 5, so the base is 6. The highest point is 3 above the axis. The area is ½ × 6 × 3 = 9. | =6*3/2
@@ -48,6 +48,30 @@ c-box-surface-area | Area | In the figure, two circles have the same center O. T
 e-diagonals-to-angle-sum | Angles | In the figure, ABCD is a square and triangle ABE is equilateral. What is the measure of angle ADE? | 75° | 60° | 30° | 45° | Angle DAE is 90° − 60° = 30°. Since AD = AB = AE, triangle ADE is isosceles, and angle ADE is (180° − 30°)/2 = 75°. | =(180-30)/2
 f-exp-two-points | Systems of equations | The graphs of y = ½x + 1 and y = −x + 6 are shown. What are the coordinates of the point where the lines meet? | (10/3, 8/3) | (3, 3) | (10/3, 5/2) | (4, 2) | Setting ½x + 1 = −x + 6 gives 1.5x = 5, so x = 10/3. Then y = 6 − 10/3 = 8/3.
 b-projectile | Quadratic functions | The graph shows the height of a water balloon that follows a parabola. What is its height, in feet, 1 second after launch? | 60 | 48 | 66 | 56 | The vertex is (2, 76) and the graph passes through (0, 12), so h = −16(t − 2)² + 76. At t = 1, h = −16 + 76 = 60. | =76-16
+b-comp-value | Functions | The graphs of the functions f and g are shown. What is the value of f(g(1))? | 0 | 2 | 3 | −2 | The graph of g gives g(1) = −2. The graph of f then gives f(−2) = 0. | =0
+a-sqrt-simplify | Radicals | In rectangle ABCD, what is the perimeter, in units? | 14√2 | 7√2 | 2√58 | 20 | The sides are √50 = 5√2 and √8 = 2√2. The perimeter is 2(5√2 + 2√2) = 14√2. | =14*Math.SQRT2
+g-trig-quadrant | Trigonometry | In the figure, point P lies on the terminal side of angle θ. What is cos θ? | −3/5 | 4/5 | 3/5 | −4/5 | The distance from the origin to P is √(3² + 4²) = 5. Cosine is x divided by that distance, so cos θ = −3/5. | =-3/5
+e-square-tiles | Quadratic equations | In the figure, a rectangular garden is surrounded by a walkway with the same width, x meters, on every side. The garden and walkway together cover 192 square meters. What is x? | 2 | 4 | 3 | 1.5 | The outer rectangle is (12 + 2x) by (8 + 2x). Setting the product equal to 192 gives x = 2, since 16 × 12 = 192. | =2
+b-piecewise | Graphs of functions | The complete graph of the function f is shown. For how many integer values of x is f(x) > 0? | 5 | 6 | 4 | 7 | The graph is above the x-axis at x = −4, −3, −2, −1 and 0. At x = 1 it is on the axis, and after that it is below it. | =5
+f-parabola-focus | Parabolas | Which equation describes the parabola shown? | y = ½(x − 1)² − 2 | y = ½(x + 1)² − 2 | y = 2(x − 1)² − 2 | y = (x − 1)² − 2 | The vertex is (1, −2), so y = a(x − 1)² − 2. The graph passes through (3, 0), so 0 = 4a − 2 and a = ½.
+c-law-of-cosines | Law of cosines | In the figure, what is the length of side AB? | 13 | √57 | 15 | √113 | By the law of cosines, AB² = 7² + 8² − 2(7)(8)cos 120° = 49 + 64 + 56 = 169, so AB = 13. | =Math.sqrt(49+64+56)
+a-exponent-rules | Exponents | Which expression gives the area of the rectangle shown? | 12x⁵ | 12x⁶ | 7x⁵ | 14x⁵ | Multiply the coefficients and add the exponents: (4x³)(3x²) = 12x⁵.
+f-circle-general | Equations of circles | In the figure, point P lies on the circle with center C. Which equation describes the circle? | (x − 3)² + (y − 2)² = 25 | (x + 3)² + (y + 2)² = 25 | (x − 3)² + (y − 2)² = 5 | (x − 6)² + (y − 6)² = 25 | The radius is the distance from (3, 2) to (6, 6): √(3² + 4²) = 5. The equation is (x − 3)² + (y − 2)² = 5² = 25.
+b-inequality-plane | Linear inequalities | The line shown is the graph of y = mx + b. Which point is a solution of y > mx + b? | (2, 3) | (0, 0) | (4, 2) | (−2, −1) | The solutions lie above the line. At x = 2 the line is at y = 2, so (2, 3) is above it. The other points are below the line.
+d-vector | Vectors | The vectors u and v start at the origin, as shown. What is u + v? | ⟨2, 4⟩ | ⟨4, −2⟩ | ⟨−3, 3⟩ | ⟨4, 4⟩ | From the graph, u = ⟨3, 1⟩ and v = ⟨−1, 3⟩. Adding the components gives ⟨2, 4⟩.
+f-inverse-linear | Inverse functions | The graph of the function f is shown. What is f⁻¹(1)? | 2 | −1 | 1 | −3 | f⁻¹(1) is the value of x for which f(x) = 1. The line passes through (2, 1), so f⁻¹(1) = 2. | =2
+a-evaluate | Graphs of functions | The graph of the function f is shown. What is f(−2) + f(3)? | 7 | 1 | 4 | 5 | The graph passes through (−2, 3) and (3, 4), so the sum is 3 + 4 = 7. | =3+4
+b-midpoint | Coordinate geometry | What are the coordinates of the midpoint of segment AB? | (1, 1) | (2, 2) | (4, −3) | (1, 3) | A is (−3, 4) and B is (5, −2). Averaging gives ((−3 + 5)/2, (4 − 2)/2) = (1, 1).
+f-circle-center | Circles | The circle shown touches both axes, and its center is C. What is its circumference, in units? | 8π | 16π | 4π | 64π | The distance from the center (4, 4) to each axis is 4, so the radius is 4 and the circumference is 2π(4) = 8π. | =8*Math.PI
+b-quad-roots | Quadratic functions | The graph of f(x) = −x² + bx + c is shown. What is b + c? | 5 | 1 | 6 | −5 | The zeros are −1 and 3, so f(x) = −(x + 1)(x − 3) = −x² + 2x + 3. Then b + c = 2 + 3 = 5. | =2+3
+b-distance | Coordinate geometry | What is the perimeter of triangle ABC, in units? | 24 | 14 | 48 | 28 | AB = 6 and BC = 8. By the Pythagorean theorem AC = 10, so the perimeter is 6 + 8 + 10 = 24. | =6+8+10
+b-perp-line | Lines | What is the slope of a line perpendicular to the line shown? | 3/2 | −2/3 | 2/3 | −3/2 | The line falls 2 units for every 3 units to the right, so its slope is −2/3. The negative reciprocal is 3/2. | =3/2
+c-right-triangle-ratio | Pythagorean theorem | What is the area of the right triangle shown, in square units? | 216 | 432 | 108 | 360 | (3x)² + (4x)² = 30² gives 5x = 30 and x = 6. The legs are 18 and 24, so the area is ½ × 18 × 24 = 216. | =18*24/2
+f-table-composite | Functions | The graph of the function g is shown, and f(x) = x² − 1. What is f(g(2))? | 8 | 2 | 3 | 9 | The graph gives g(2) = 3, and f(3) = 3² − 1 = 8. | =9-1
+a-linear-1 | Linear equations | In the figure, B lies on segment AC, and AC = 29. What is the length of AB? | 17 | 7 | 12 | 14 | (2x + 3) + (x + 5) = 29 gives 3x = 21 and x = 7. Then AB = 2(7) + 3 = 17. | =2*7+3
+f-endpoint-midpoint | Coordinate geometry | Point M is the midpoint of segment AB. Only the part from A to M is shown. What are the coordinates of B? | (5, 4) | (4, 3) | (−1, −1/2) | (5, 3) | A is (−3, −2) and M is (1, 1). From A to M is 4 right and 3 up. The same step from M reaches (5, 4).
+b-domain-radical | Domain and range | The complete graph of the function f is shown. What is the range of f? | −2 ≤ y ≤ 3 | −5 ≤ y ≤ 5 | −2 ≤ y ≤ 1 | −1 ≤ y ≤ 3 | The range is the set of y-values. The lowest point is at y = −2 and the highest is at y = 3.
+b-transform-point | Transformations | The graph of the function f is shown. What is the lowest point of the graph of y = f(x + 3) + 2? | (−1, −1) | (5, −1) | (−1, −5) | (5, −5) | The lowest point of f is (2, −3). The change moves it 3 units left and 2 units up, to (−1, −1).
 `;
 
 const plot = (f: (x: number) => number, from: number, to: number) =>
@@ -574,6 +598,403 @@ export const ACT_MATH_FIGURES = {
       yLabel: "Height (ft)",
       caption: "Height of a water balloon",
     },
+  ),
+  "b-comp-value": graph(
+    "",
+    [-4, 4, 1],
+    [-4, 4, 1],
+    [
+      [
+        "f",
+        [2.2, 2.4],
+        [
+          [-4, -4],
+          [0, 4],
+          [4, 0],
+        ],
+      ],
+      [
+        "g",
+        [-3.6, 3.2],
+        [
+          [-4, 3],
+          [1, -2],
+          [4, 4],
+        ],
+      ],
+    ],
+  ),
+  "a-sqrt-simplify": shape(
+    { A: [0, 0], B: [7.07, 0], C: [7.07, 2.83], D: [0, 2.83] },
+    "A-B B-C C-D D-A",
+    "Rectangle ABCD with AB = √50 and BC = √8.",
+    {
+      labels: [
+        [3.5, -0.4, "√50"],
+        [7.5, 1.4, "√8"],
+      ],
+    },
+  ),
+  "g-trig-quadrant": shape(
+    { O: [0, 0], P: [-3, 4], _a: [-5, 0], _b: [4, 0], _c: [0, -1.5], _d: [0, 5] },
+    "_a-_b _c-_d O-P",
+    "The x-axis and y-axis meet at O. The terminal side of angle θ passes through P(−3, 4) in the second quadrant.",
+    {
+      labels: [
+        [-1.7, 4.2, "(−3, 4)"],
+        [0.55, 0.55, "θ"],
+        [4.2, 0.35, "x"],
+        [0.35, 5, "y"],
+      ],
+    },
+  ),
+  "e-square-tiles": shape(
+    {
+      _a: [0, 0],
+      _b: [16, 0],
+      _c: [16, 12],
+      _d: [0, 12],
+      _e: [2, 2],
+      _f: [14, 2],
+      _g: [14, 10],
+      _h: [2, 10],
+    },
+    "_a-_b _b-_c _c-_d _d-_a _e-_f _f-_g _g-_h _h-_e",
+    "A 12 m by 8 m garden inside a larger rectangle. The walkway between them is x meters wide on every side.",
+    {
+      labels: [
+        [8, 2.7, "12 m"],
+        [12.9, 6, "8 m"],
+        [1, 6, "x"],
+        [8, 1, "x"],
+        [8, 6, "Garden"],
+      ],
+    },
+  ),
+  "b-piecewise": graph(
+    "",
+    [-5, 6, 1],
+    [-3, 5, 1],
+    [
+      [
+        "f",
+        [0.2, 2.6],
+        [
+          [-4, 1],
+          [-1, 4],
+          [2, -2],
+          [5, -2],
+        ],
+      ],
+    ],
+  ),
+  "f-parabola-focus": graph(
+    "",
+    [-4, 6, 1],
+    [-3, 7, 1],
+    [["y", [4.9, 4.4], plot((x) => 0.5 * (x - 1) ** 2 - 2, -3, 5)]],
+  ),
+  "c-law-of-cosines": shape(
+    { C: [0, 0], A: [8, 0], B: [-3.5, 6.062] },
+    "C-A C-B A-B",
+    "Triangle ABC with CA = 8, CB = 7 and angle C = 120°.",
+    {
+      labels: [
+        [4, -0.7, "8"],
+        [-2.5, 2.7, "7"],
+        [0.9, 0.8, "120°"],
+      ],
+    },
+  ),
+  "a-exponent-rules": shape(
+    { _a: [0, 0], _b: [8, 0], _c: [8, 4], _d: [0, 4] },
+    "_a-_b _b-_c _c-_d _d-_a",
+    "A rectangle with sides 4x³ and 3x².",
+    {
+      labels: [
+        [4, -0.5, "4x³"],
+        [8.6, 2, "3x²"],
+      ],
+    },
+  ),
+  "f-circle-general": shape(
+    { _k: [3, 2], _p: [6, 6], _a: [-3, 0], _b: [9, 0], _c: [0, -4], _d: [0, 8] },
+    "_a-_b _c-_d _k-_p",
+    "A circle in the coordinate plane with center C(3, 2). P(6, 6) is on the circle.",
+    {
+      circles: [["_k", 5]],
+      labels: [
+        [4.6, 1.3, "C(3, 2)"],
+        [7.8, 6.5, "P(6, 6)"],
+        [9.3, 0.4, "x"],
+        [0.4, 8, "y"],
+      ],
+    },
+  ),
+  "b-inequality-plane": graph(
+    "",
+    [-5, 5, 1],
+    [-3, 5, 1],
+    [
+      [
+        "",
+        [0, 0],
+        [
+          [-5, -1.5],
+          [5, 3.5],
+        ],
+      ],
+    ],
+  ),
+  "d-vector": graph(
+    "Each vector starts at (0, 0).",
+    [-3, 5, 1],
+    [-1, 5, 1],
+    [
+      [
+        "u",
+        [3.1, 1.1],
+        [
+          [0, 0],
+          [3, 1],
+        ],
+      ],
+      [
+        "v",
+        [-1.3, 3.2],
+        [
+          [0, 0],
+          [-1, 3],
+        ],
+      ],
+    ],
+  ),
+  "f-inverse-linear": graph(
+    "",
+    [-2, 5, 1],
+    [-5, 5, 1],
+    [
+      [
+        "f",
+        [3.2, 2.6],
+        [
+          [-1, -5],
+          [4, 5],
+        ],
+      ],
+    ],
+  ),
+  "a-evaluate": graph(
+    "",
+    [-5, 6, 1],
+    [-3, 5, 1],
+    [
+      [
+        "f",
+        [3.4, 4.1],
+        [
+          [-4, -2],
+          [-2, 3],
+          [1, 0],
+          [3, 4],
+          [5, 2],
+        ],
+      ],
+    ],
+  ),
+  "b-midpoint": graph(
+    "",
+    [-5, 6, 1],
+    [-4, 5, 1],
+    [
+      [
+        "A",
+        [-3.5, 4.2],
+        [
+          [-3, 4],
+          [5, -2],
+        ],
+      ],
+      [
+        "B",
+        [5.1, -2.7],
+        [
+          [5, -2],
+          [5, -2],
+        ],
+      ],
+    ],
+  ),
+  "f-circle-center": shape(
+    { C: [4, 4], _a: [-1, 0], _b: [9, 0], _c: [0, -1], _d: [0, 9] },
+    "_a-_b _c-_d",
+    "A circle with center C(4, 4) that touches the x-axis and the y-axis.",
+    {
+      circles: [["C", 4]],
+      labels: [
+        [5.3, 3.7, "(4, 4)"],
+        [9.3, 0.3, "x"],
+        [0.3, 9.2, "y"],
+      ],
+    },
+  ),
+  "b-quad-roots": graph(
+    "",
+    [-3, 5, 1],
+    [-5, 5, 1],
+    [["f", [2.3, 3.3], plot((x) => -(x + 1) * (x - 3), -2, 4)]],
+  ),
+  "b-distance": graph(
+    "",
+    [-3, 6, 1],
+    [-2, 8, 1],
+    [
+      [
+        "A",
+        [-2.4, -1.6],
+        [
+          [-2, -1],
+          [4, -1],
+        ],
+      ],
+      [
+        "B",
+        [4.2, -1.4],
+        [
+          [4, -1],
+          [4, 7],
+        ],
+      ],
+      [
+        "C",
+        [4.2, 7.1],
+        [
+          [4, 7],
+          [-2, -1],
+        ],
+      ],
+    ],
+  ),
+  "b-perp-line": graph(
+    "",
+    [-5, 5, 1],
+    [-3, 5, 1],
+    [
+      [
+        "",
+        [0, 0],
+        [
+          [-5, 4.333],
+          [5, -2.333],
+        ],
+      ],
+    ],
+  ),
+  "c-right-triangle-ratio": shape(
+    { _a: [0, 0], _b: [24, 0], _c: [0, 18] },
+    "_a-_b _b-_c _c-_a",
+    "A right triangle with legs 3x and 4x and hypotenuse 30.",
+    {
+      right: ["_b _a _c"],
+      labels: [
+        [12, -1.6, "4x"],
+        [-1.6, 9, "3x"],
+        [13.6, 10.4, "30"],
+      ],
+    },
+  ),
+  "f-table-composite": graph(
+    "",
+    [-5, 6, 1],
+    [-4, 5, 1],
+    [
+      [
+        "g",
+        [2.3, 3.2],
+        [
+          [-4, -3],
+          [2, 3],
+          [5, 0],
+        ],
+      ],
+    ],
+  ),
+  "a-linear-1": shape(
+    {
+      A: [0, 0],
+      C: [29, 0],
+      _a: [0, -0.6],
+      _b: [0, 0.6],
+      _c: [17, -0.6],
+      _d: [17, 0.6],
+      _e: [29, -0.6],
+      _f: [29, 0.6],
+    },
+    "A-C _a-_b _c-_d _e-_f",
+    "Segment AC with point B on it. AB is 2x + 3 and BC is x + 5.",
+    {
+      labels: [
+        [17, -1.8, "B"],
+        [8.5, 1.4, "2x + 3"],
+        [23, 1.4, "x + 5"],
+      ],
+    },
+  ),
+  "f-endpoint-midpoint": graph(
+    "",
+    [-5, 6, 1],
+    [-4, 5, 1],
+    [
+      [
+        "A",
+        [-3.5, -2.8],
+        [
+          [-3, -2],
+          [1, 1],
+        ],
+      ],
+      [
+        "M",
+        [1.1, 1.2],
+        [
+          [1, 1],
+          [1, 1],
+        ],
+      ],
+    ],
+  ),
+  "b-domain-radical": graph(
+    "",
+    [-6, 6, 1],
+    [-3, 4, 1],
+    [
+      [
+        "f",
+        [-1.4, 2.8],
+        [
+          [-5, -2],
+          [-2, 3],
+          [3, -1],
+          [5, 1],
+        ],
+      ],
+    ],
+  ),
+  "b-transform-point": graph(
+    "",
+    [-3, 7, 1],
+    [-5, 5, 1],
+    [
+      [
+        "f",
+        [5.1, 2.9],
+        [
+          [-1, 3],
+          [2, -3],
+          [5, 3],
+        ],
+      ],
+    ],
   ),
 };
 

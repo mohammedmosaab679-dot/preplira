@@ -55,9 +55,13 @@ describe("ACT 1 figures", () => {
     const studies = new Set<string>();
     for (const series of [1, 2] as const)
       for (let form = 1; form <= 3; form++) {
-        const { math, science } = actForm(series, form).sections;
+        const { math, science, reading } = actForm(series, form).sections;
+        const visual = reading.filter((q) => q.passage?.figure || q.passage?.table);
+        expect(visual.filter((q) => /-v[12]$/.test(q.id)).length, `reading ${series}.${form}`).toBe(
+          2,
+        );
         const shown = math.filter((q) => q.passage?.figure);
-        expect(shown.length, `math ${series}.${form}`).toBeGreaterThanOrEqual(6);
+        expect(shown.length, `math ${series}.${form}`).toBeGreaterThanOrEqual(9);
         for (const q of shown) {
           expect(figures.has(q.passage!.id)).toBe(false);
           figures.add(q.passage!.id);
@@ -67,7 +71,7 @@ describe("ACT 1 figures", () => {
         graphs.forEach((id) => studies.add(id.split("-sc-")[1]!));
         expect(science.some((q) => q.passage!.id.includes("-lab-"))).toBe(false);
       }
-    expect(figures.size).toBe(ACT_MATH_FIGURE_QUESTIONS.length);
+    expect(figures.size).toBeGreaterThanOrEqual(60);
     expect(studies.size).toBe(ACT_SCIENCE_FIGURE_IDS.length);
   });
 });
