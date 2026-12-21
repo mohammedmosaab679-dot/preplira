@@ -294,7 +294,10 @@ export function buildApForm(bank: ApBank, form: number): ApForm {
       ? (() => {
           // Long questions are those worth 8 points or more, as on the real exam.
           const isLong = (q: ApFrq | ApFrqTemplate) =>
-            ("parts" in q ? q : q.make(apRandom(1))).parts.reduce((t, x) => t + x.guide.length, 0) >= 8;
+            ("parts" in q ? q : q.make(apRandom(1))).parts.reduce(
+              (t, x) => t + x.guide.length,
+              0,
+            ) >= 8;
           const long = plan.frqParts[0]!.long;
           return [
             ...rotateWithCycle(frqPool.filter(isLong), salt + 2, form, long),
@@ -338,4 +341,10 @@ export function apScore(mcqShare: number, frqShare: number, mcqWeight: number): 
   if (composite >= 0.43) return 3;
   if (composite >= 0.28) return 2;
   return 1;
+}
+
+/** Pace of the real multiple-choice section; 90 seconds when a subject lists no such section. */
+export function apSecondsPerQuestion(slug: string) {
+  const { count, minutes } = apPlan(slug).mcq;
+  return count && minutes ? (minutes * 60) / count : 90;
 }

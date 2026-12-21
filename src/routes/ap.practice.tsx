@@ -4,8 +4,11 @@ import { TrackFrame, TrackPageTitle, TrackSection } from "@/components/track/Tra
 import { QuestionSet } from "@/components/track/QuestionSet";
 import { AP_BANKS, AP_READY_SUBJECTS } from "@/lib/ap-banks";
 import { AP_PRACTICE_SLUGS, AP_QUESTIONS, getApSubject } from "@/lib/ap-content";
-import { apUnits, apUnitSetCount, buildApUnitSet, type ApUnit } from "@/lib/ap-units";
+import { apUnitTotal, buildApUnitSet, type ApUnit } from "@/lib/ap-units";
+import { apSecondsPerQuestion } from "@/lib/ap-forms";
 import { pageMeta } from "@/lib/seo";
+
+const SIZES = [5, 10, 15, 20];
 
 type ApSlug = keyof typeof AP_BANKS;
 
@@ -44,20 +47,24 @@ function ApPractice() {
   const [loaded, setLoaded] = useState<{ slug: string; units: ApUnit[] } | null>(null);
   const [failed, setFailed] = useState(false);
   const [set, setSet] = useState(0);
+  // null means every question in the unit.
+  const [size, setSize] = useState<number | null>(SIZES[0]!);
+  const [timed, setTimed] = useState(false);
 
   useEffect(() => {
     let live = true;
     setFailed(false);
     if (!hasUnits(slug)) return;
-    AP_BANKS[slug]()
-      .then((bank) => live && setLoaded({ slug, units: apUnits(bank) }))
+    import("@/lib/ap-unit-extra")
+      .then((m) => m.apPracticeUnits(slug))
+      .then((units) => live && setLoaded({ slug, units }))
       .catch(() => live && setFailed(true));
     return () => {
       live = false;
     };
   }, [slug]);
 
-  useEffect(() => setSet(0), [slug, unitNumber]);
+  useEffect(() => setSet(0), [slug, unitNumber, size]);
 
   const units = loaded?.slug === slug ? loaded.units : null;
   const quick = AP_QUESTIONS[slug];
@@ -65,10 +72,15 @@ function ApPractice() {
   const unit =
     units?.find((u) => u.number === unitNumber) ?? (quick ? undefined : units?.[0]) ?? undefined;
   const questions = useMemo(
-    () => (unit ? buildApUnitSet(slug, unit, set) : (quick ?? [])),
-    [slug, unit, set, quick],
+    () => (unit ? buildApUnitSet(slug, unit, set, size ?? Infinity) : (quick ?? [])),
+    [slug, unit, set, size, quick],
   );
-  const sets = unit ? apUnitSetCount(slug, unit) : 0;
+  const total = unit ? apUnitTotal(unit) : 0;
+  const sizes = SIZES.filter((n) => n < total);
+  const chosen = size && size < total ? size : null;
+  const seconds = apSecondsPerQuestion(slug);
+  // Rounded to half a minute, at the pace of the real multiple-choice section.
+  const limit = Math.max(1, Math.round((questions.length * seconds) / 30)) * 30;
   const waiting = !unit && hasUnits(slug) && !units && !failed && Boolean(unitNumber || !quick);
 
   const go = (next: { subject: string; unit?: number }) =>
@@ -79,8 +91,8 @@ function ApPractice() {
       <TrackSection>
         <TrackPageTitle
           kicker="AP practice"
-          title="Pick a subject. Pick a unit. No timer."
-          intro="Each question is checked as you go with a short explanation. Finished sets are saved to Progress."
+          title="Pick a subject. Pick a unit."
+          intro="Choose how many questions you want, with or without a timer. Finished sets are saved to Progress."
         />
         <div className="track-card mb-6 grid max-w-3xl gap-4 p-4 sm:grid-cols-2">
           <label className="min-w-0 text-sm font-semibold">
@@ -122,13 +134,41 @@ function ApPractice() {
             </label>
           )}
           {unit && (
+            <label className="min-w-0 text-sm font-semibold">
+              Questions
+              <select
+                value={chosen ?? ""}
+                onChange={(event) => setSize(Number(event.target.value) || null)}
+                className={FIELD}
+              >
+                {sizes.map((n) => (
+                  <option key={n} value={n}>
+                    {n} questions
+                  </option>
+                ))}
+                <option value="">All {total} questions</option>
+              </select>
+            </label>
+          )}
+          <label className="min-w-0 text-sm font-semibold">
+            Timer
+            <select
+              value={timed ? "on" : "off"}
+              onChange={(event) => setTimed(event.target.value === "on")}
+              className={FIELD}
+            >
+              <option value="off">No timer, explanation after each question</option>
+              <option value="on">Timer, answers at the end</option>
+            </select>
+          </label>
+          {unit && (
             <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
               <p className="text-sm text-muted-foreground" aria-live="polite">
-                Set {(set % sets) + 1} of {sets}
-                {set >= sets &&
+                Set {set + 1}
+                {(set + 1) * questions.length > total &&
                   (unit.templates.length
-                    ? " · repeat round, with new numbers in the calculation questions"
-                    : " · repeat round")}
+                    ? " · includes repeats, with new numbers in the calculation questions"
+                    : " · includes repeats")}
               </p>
               <button
                 type="button"
@@ -150,7 +190,8 @@ function ApPractice() {
             <p className="text-sm text-muted-foreground">Loading questions…</p>
           ) : questions.length > 0 ? (
             <QuestionSet
-              key={`${slug}-${unit?.number ?? "all"}-${set}`}
+              key={`${slug}-${unit?.number ?? "all"}-${set}-${questions.length}-${timed}`}
+              timeLimitSeconds={timed ? limit : undefined}
               questions={questions}
               track="ap"
               area={slug}

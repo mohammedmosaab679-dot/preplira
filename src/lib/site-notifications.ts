@@ -37,9 +37,9 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
-    id: "news-ap-practice-by-unit",
+    id: "news-ap-practice-choices",
     title: "Practice AP one unit at a time",
-    body: "Pick an AP subject, pick a unit and practice with no timer. You see an explanation after every question.",
+    body: "Pick an AP subject and a unit, then choose how many questions you want and whether to use a timer. Several short units have more questions too.",
     kind: "New",
     to: "/ap/practice",
   },

@@ -2347,6 +2347,12 @@ summary {
     padding-inline: 7px;
   }
 }
+/* ACT and AP pages also show a badge, so phones drop the wordmark to keep the menu button on screen. */
+@media (max-width: 419px) {
+  .lab-site-header a:has(> .track-badge) > span:not(.track-badge) {
+    display: none;
+  }
+}
 /* Narrow phones: keep the logo, drop the wordmark, so the header never scrolls sideways. */
 @media (max-width: 360px) {
   .lab-site-header a[href="/home"] > span {

@@ -172,44 +172,40 @@ export function apUnits(bank: ApBank): ApUnit[] {
     .filter((unit) => unit.written.length + unit.templates.length > 0);
 }
 
-const SET_SIZE = 8;
+export const apUnitTotal = (unit: ApUnit) => unit.written.length + unit.templates.length;
 
-/** Groups a unit's questions into short sets. Questions on one source always stay together. */
-function plan(unit: ApUnit, seed: number) {
+/** A unit's questions in a fixed mixed order. Questions on one source stay next to each other. */
+function ordered(unit: ApUnit, seed: number) {
   const groups = new Map<string, (TrackQuestion | ApMcqTemplate)[]>();
   for (const q of unit.written) {
     const key = q.passage?.id ?? q.id;
     groups.set(key, [...(groups.get(key) ?? []), q]);
   }
   for (const t of unit.templates) groups.set(`t:${t.id}`, [t]);
-  const sets: (TrackQuestion | ApMcqTemplate)[][] = [[]];
-  for (const group of apRandom(seed).shuffle([...groups.values()])) {
-    if (sets[sets.length - 1]!.length >= SET_SIZE) sets.push([]);
-    sets[sets.length - 1]!.push(...group);
-  }
-  // A few leftovers join the set before them instead of making a tiny set.
-  if (sets.length > 1 && sets[sets.length - 1]!.length < 4) {
-    const rest = sets.pop()!;
-    sets[sets.length - 1]!.push(...rest);
-  }
-  return sets;
-}
-
-export function apUnitSetCount(slug: string, unit: ApUnit) {
-  return plan(unit, seedOf(hashText(slug), unit.number, 71)).length;
+  return apRandom(seed)
+    .shuffle([...groups.values()])
+    .flat();
 }
 
 /**
- * Set `index` (from 0) of a unit. Every question appears once before any returns; after that the
- * calculation questions come back with new numbers.
+ * Set `index` (from 0) of a unit, with exactly `size` questions (at most the whole unit). Every
+ * question appears once before any returns; after that the calculation questions come back with
+ * new numbers.
  */
-export function buildApUnitSet(slug: string, unit: ApUnit, index: number): TrackQuestion[] {
+export function buildApUnitSet(
+  slug: string,
+  unit: ApUnit,
+  index: number,
+  size: number,
+): TrackQuestion[] {
   const salt = seedOf(hashText(slug), unit.number, 71);
-  const sets = plan(unit, salt);
-  const round = Math.floor(index / sets.length);
-  return sets[index % sets.length]!.map((item, at) => {
-    const seed = seedOf(salt, round, hashText(item.id), 73);
-    const id = `ap-unit-${slug}-${unit.number}-s${index}-${at}-${item.id}`;
+  const items = ordered(unit, salt);
+  const length = Math.min(size, items.length);
+  return Array.from({ length }, (_, i) => {
+    const at = index * length + i;
+    const item = items[at % items.length]!;
+    const seed = seedOf(salt, Math.floor(at / items.length), hashText(item.id), 73);
+    const id = `ap-unit-${slug}-${unit.number}-q${at}-${item.id}`;
     if ("make" in item) return fromTemplate(item, seed, id);
     const order = apRandom(seed).shuffle([0, 1, 2, 3]);
     return {
