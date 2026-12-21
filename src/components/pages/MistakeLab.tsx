@@ -433,6 +433,7 @@ export function MistakeLab({
                     </div>
                   ) : (
                     <QuizRunner
+                      allowPause
                       questions={drill.questions}
                       feedback="instant"
                       title="Targeted drill"

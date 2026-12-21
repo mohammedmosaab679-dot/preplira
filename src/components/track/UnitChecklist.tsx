@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { Check } from "lucide-react";
+import { apPracticeUnitOf } from "@/lib/ap-units";
 
 const KEY = "preplira:ap-units";
 
@@ -19,10 +21,12 @@ export function UnitChecklist({
   subject,
   units,
   label,
+  canPractice = false,
 }: {
   subject: string;
   units: string[];
   label: string;
+  canPractice?: boolean;
 }) {
   const [done, setDone] = useState<number[]>([]);
   useEffect(() => {
@@ -60,16 +64,21 @@ export function UnitChecklist({
       <ol className="mt-5 grid gap-2">
         {units.map((unit, i) => {
           const checked = done.includes(i);
+          const open = canPractice && !unit.includes("(not on the exam)");
           return (
-            <li key={unit}>
+            <li
+              key={unit}
+              className={`flex items-stretch overflow-hidden rounded-xl border text-sm transition-colors ${
+                checked ? "border-tomato/50 bg-accent" : "border-line hover:border-tomato/60"
+              }`}
+            >
               <button
                 type="button"
                 role="checkbox"
                 aria-checked={checked}
+                aria-label={`Covered: ${unit}`}
                 onClick={() => toggle(i)}
-                className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm transition-colors ${
-                  checked ? "border-tomato/50 bg-accent" : "border-line hover:border-tomato/60"
-                }`}
+                className={`flex items-center gap-3 py-3 pl-4 text-left ${open ? "pr-3" : "w-full pr-4"}`}
               >
                 <span
                   className={`grid size-6 flex-none place-items-center rounded-full border font-mono text-[11px] transition-colors ${
@@ -78,10 +87,20 @@ export function UnitChecklist({
                 >
                   {checked ? <Check size={13} aria-hidden="true" /> : i + 1}
                 </span>
-                <span className={checked ? "text-muted-foreground line-through decoration-1" : ""}>
-                  {unit}
-                </span>
+                {!open && <span>{unit}</span>}
               </button>
+              {open && (
+                <Link
+                  to="/ap/practice"
+                  search={{ subject, unit: apPracticeUnitOf(subject, i) }}
+                  className="group flex min-w-0 flex-1 items-center justify-between gap-3 py-3 pr-4"
+                >
+                  <span className="min-w-0">{unit}</span>
+                  <span className="flex-none text-xs font-semibold text-tomato group-hover:underline">
+                    Practice →
+                  </span>
+                </Link>
+              )}
             </li>
           );
         })}

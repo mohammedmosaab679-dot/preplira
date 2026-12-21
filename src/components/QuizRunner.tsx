@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { ExamWorkspace, type WorkspaceState } from "./ExamWorkspace";
 import { englishQuestionOrder } from "@/lib/exam-bank";
 import type { Question } from "@/lib/question-bank";
+import { PauseButton, PausedNotice } from "@/components/PracticePause";
 
 export type QuizResult = {
   answers: (number | null)[];
@@ -20,6 +21,8 @@ type Props = {
   title?: string;
   module?: string;
   onExit?: () => void;
+  /** Practice only: lets the student stop the clock. */
+  allowPause?: boolean;
 };
 
 export function fmt(sec: number) {
@@ -32,7 +35,7 @@ export function QuizRunner(props: Props) {
   return props.feedback === "none" ? <ExamQuiz {...props} /> : <LearningQuiz {...props} />;
 }
 
-function ExamQuiz({ questions, onFinish, timeLimit, title, module, onExit }: Props) {
+function ExamQuiz({ questions, onFinish, timeLimit, title, module, onExit, allowPause }: Props) {
   // Keep original indices for grading, even when the display groups skills.
   const [exam, setExam] = useState<WorkspaceState>(() => {
     const ordered = questions
@@ -60,6 +63,8 @@ function ExamQuiz({ questions, onFinish, timeLimit, title, module, onExit }: Pro
   });
   const [index, setIndex] = useState(0);
   const [remaining, setRemaining] = useState(timeLimit ?? null);
+  const [paused, setPaused] = useState(false);
+  const pausedAt = useRef(0);
   const finished = useRef(false);
   const deadline = useRef(timeLimit === undefined ? null : Date.now() + timeLimit * 1000);
   const entered = useRef(Date.now());
@@ -96,9 +101,9 @@ function ExamQuiz({ questions, onFinish, timeLimit, title, module, onExit }: Pro
   }
 
   useEffect(() => {
-    const end = deadline.current;
-    if (end === null) return;
+    if (deadline.current === null || paused) return;
     const timer = setInterval(() => {
+      const end = deadline.current ?? Infinity;
       const seconds = Math.max(0, Math.ceil((end - Date.now()) / 1000));
       setRemaining(seconds);
       if (seconds === 0) finish();
@@ -106,38 +111,59 @@ function ExamQuiz({ questions, onFinish, timeLimit, title, module, onExit }: Pro
     return () => clearInterval(timer);
     // The finish handler uses the latest answers through the active ref.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [paused]);
+
+  function pause() {
+    recordTime();
+    pausedAt.current = Date.now();
+    setPaused(true);
+  }
+
+  function resume() {
+    if (deadline.current !== null) deadline.current += Date.now() - pausedAt.current;
+    entered.current = Date.now();
+    setPaused(false);
+  }
 
   if (!question || typeof document === "undefined") return null;
   // The animated page shell would otherwise constrain the fixed workspace to its own bounds.
   return createPortal(
-    <ExamWorkspace
-      exam={exam}
-      index={index}
-      remaining={remaining}
-      session={{
-        name: title ?? "Reading & Writing",
-        module: module ?? "",
-        single: module === undefined,
-      }}
-      onChange={setExam}
-      onNavigate={(next) => {
-        if (next !== index) recordTime();
-        setIndex(next);
-      }}
-      onSubmit={finish}
-      onExit={() => (onExit ? onExit() : window.history.back())}
-    />,
+    <>
+      <ExamWorkspace
+        {...(allowPause ? { onPause: pause, paused } : {})}
+        exam={exam}
+        index={index}
+        remaining={remaining}
+        session={{
+          name: title ?? "Reading & Writing",
+          module: module ?? "",
+          single: module === undefined,
+        }}
+        onChange={setExam}
+        onNavigate={(next) => {
+          if (next !== index) recordTime();
+          setIndex(next);
+        }}
+        onSubmit={finish}
+        onExit={() => (onExit ? onExit() : window.history.back())}
+      />
+      {paused && (
+        <div className="fixed inset-0 z-[70] grid place-items-center bg-paper">
+          <PausedNotice onResume={resume} />
+        </div>
+      )}
+    </>,
     document.body,
   );
 }
 
-function LearningQuiz({ questions, onFinish, timeLimit, title }: Props) {
+function LearningQuiz({ questions, onFinish, timeLimit, title, allowPause }: Props) {
   const [i, setI] = useState(0);
   const [answers, setAnswers] = useState<(number | null)[]>(() => questions.map(() => null));
   const [seconds, setSeconds] = useState<number[]>(() => questions.map(() => 0));
   const [revealed, setRevealed] = useState(false);
   const [elapsed, setElapsed] = useState(0);
+  const [paused, setPaused] = useState(false);
   const finished = useRef(false);
   const state = useRef({ answers, seconds });
   state.current = { answers, seconds };
@@ -153,13 +179,14 @@ function LearningQuiz({ questions, onFinish, timeLimit, title }: Props) {
   }
 
   useEffect(() => {
+    if (paused) return;
     const t = setInterval(() => {
       if (finished.current) return;
       setElapsed((e) => e + 1);
       setSeconds((s) => s.map((v, k) => (k === i ? v + 1 : v)));
     }, 1000);
     return () => clearInterval(t);
-  }, [i]);
+  }, [i, paused]);
 
   useEffect(() => {
     if (timeLimit && elapsed >= timeLimit) finish();
@@ -189,6 +216,7 @@ function LearningQuiz({ questions, onFinish, timeLimit, title }: Props) {
           {title ? `${title} · ` : ""}Q{i + 1} / {questions.length} · {q.skill}
         </span>
         <span className="flex items-center gap-3">
+          {allowPause && !paused && <PauseButton onClick={() => setPaused(true)} />}
           <span className={seconds[i]! > target ? "text-tomato" : ""}>
             this q {fmt(seconds[i]!)}
           </span>
@@ -207,46 +235,51 @@ function LearningQuiz({ questions, onFinish, timeLimit, title }: Props) {
         />
       </div>
 
-      <p className="mb-4 rounded-xl bg-paper p-4 text-pretty leading-relaxed">{q.passage}</p>
-      <p className="mb-4 font-semibold text-pretty">{q.question}</p>
+      {paused && <PausedNotice onResume={() => setPaused(false)} />}
+      <div hidden={paused}>
+        <p className="mb-4 rounded-xl bg-paper p-4 text-pretty leading-relaxed">{q.passage}</p>
+        <p className="mb-4 font-semibold text-pretty">{q.question}</p>
 
-      <div className="grid gap-2">
-        {q.options.map((o, k) => {
-          const isPick = picked === k;
-          const isRight = k === q.answer;
-          let cls = "border-line hover:border-ink";
-          if (revealed && isRight) cls = "border-moss bg-moss/10";
-          else if (revealed && isPick) cls = "border-tomato bg-tomato/10";
-          else if (isPick) cls = "border-ink bg-butter/20";
-          return (
-            <button
-              key={k}
-              onClick={() => choose(k)}
-              aria-pressed={isPick}
-              disabled={picked !== null}
-              className={`rounded-xl border-2 p-4 text-left transition-all ${cls}`}
-            >
-              <span className="mr-2 font-mono text-xs font-bold">
-                {String.fromCharCode(65 + k)}
-              </span>
-              {o.text}
-              {revealed && (
-                <span className="mt-2 block text-sm leading-6 text-muted-foreground">{o.why}</span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+        <div className="grid gap-2">
+          {q.options.map((o, k) => {
+            const isPick = picked === k;
+            const isRight = k === q.answer;
+            let cls = "border-line hover:border-ink";
+            if (revealed && isRight) cls = "border-moss bg-moss/10";
+            else if (revealed && isPick) cls = "border-tomato bg-tomato/10";
+            else if (isPick) cls = "border-ink bg-butter/20";
+            return (
+              <button
+                key={k}
+                onClick={() => choose(k)}
+                aria-pressed={isPick}
+                disabled={picked !== null}
+                className={`rounded-xl border-2 p-4 text-left transition-all ${cls}`}
+              >
+                <span className="mr-2 font-mono text-xs font-bold">
+                  {String.fromCharCode(65 + k)}
+                </span>
+                {o.text}
+                {revealed && (
+                  <span className="mt-2 block text-sm leading-6 text-muted-foreground">
+                    {o.why}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
 
-      <div className="mt-6 flex justify-between gap-3">
-        <span />
-        <button
-          onClick={() => go(i + 1)}
-          disabled={picked === null}
-          className="rounded-full bg-ink px-6 py-2 font-semibold text-paper disabled:opacity-30"
-        >
-          {i + 1 >= questions.length ? "Finish" : "Next →"}
-        </button>
+        <div className="mt-6 flex justify-between gap-3">
+          <span />
+          <button
+            onClick={() => go(i + 1)}
+            disabled={picked === null}
+            className="rounded-full bg-ink px-6 py-2 font-semibold text-paper disabled:opacity-30"
+          >
+            {i + 1 >= questions.length ? "Finish" : "Next →"}
+          </button>
+        </div>
       </div>
     </div>
   );

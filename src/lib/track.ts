@@ -81,7 +81,6 @@ export const AP_NAV: TrackNav = {
   practiceLabel: "Subjects",
   practice: [
     { label: "All subjects", to: "/ap/subjects", description: "Every AP course in one place" },
-    { label: "Practice questions", to: "/ap/practice", description: "Sets with explanations" },
     { label: "Calculus AB", to: "/ap/calculus-ab", description: "" },
     { label: "Biology", to: "/ap/biology", description: "" },
     { label: "Chemistry", to: "/ap/chemistry", description: "" },
@@ -90,11 +89,12 @@ export const AP_NAV: TrackNav = {
     { label: "Psychology", to: "/ap/psychology", description: "" },
   ],
   links: [
+    { label: "Practice", to: "/ap/practice", description: "" },
     { label: "Exams", to: "/ap/exams", description: "" },
-    { label: "Learn", to: "/ap/learn", description: "" },
     { label: "Progress", to: "/ap/progress", description: "" },
   ],
   more: [
+    { label: "Learn", to: "/ap/learn", description: "" },
     { label: "How AP scores work", to: "/ap/learn", hash: "scoring", description: "" },
     { label: "Study plan by month", to: "/ap/learn", hash: "plan", description: "" },
     { label: "Exam formats", to: "/ap/exams", description: "" },

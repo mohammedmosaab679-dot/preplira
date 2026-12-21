@@ -9,6 +9,7 @@ import {
 import { TrackAiExplain } from "./TrackAiExplain";
 import { TrackFigureView } from "./TrackFigureView";
 import { saveAttempt } from "@/lib/track";
+import { PauseButton, PausedNotice } from "@/components/PracticePause";
 
 type Table = NonNullable<TrackPassage["table"]>;
 
@@ -118,6 +119,7 @@ export function QuestionSet({
   onFinish,
   onTimedActive,
   startLabel,
+  practice = false,
 }: {
   questions: TrackQuestion[];
   track: "act" | "ap";
@@ -127,14 +129,17 @@ export function QuestionSet({
   onFinish?: ((correct: number, total: number) => void) | undefined;
   onTimedActive?: (active: boolean) => void;
   startLabel?: string | undefined;
+  /** Practice, not an exam: a timed set starts at once and can be paused. */
+  practice?: boolean;
 }) {
   const timed = Boolean(timeLimitSeconds);
   const [order, setOrder] = useState(questions);
   const [index, setIndex] = useState(0);
   const [picks, setPicks] = useState<Record<string, number>>({});
-  const [started, setStarted] = useState(!timed);
+  const [started, setStarted] = useState(!timed || practice);
   const [done, setDone] = useState(false);
   const [elapsed, setElapsed] = useState(0);
+  const [paused, setPaused] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -147,16 +152,17 @@ export function QuestionSet({
     setOrder(questions);
     setIndex(0);
     setPicks({});
-    setStarted(!timed);
+    setStarted(!timed || practice);
     setDone(false);
     setElapsed(0);
-  }, [questions, timed]);
+    setPaused(false);
+  }, [questions, timed, practice]);
 
   useEffect(() => {
-    if (!started || done) return;
+    if (!started || done || paused) return;
     const timer = window.setInterval(() => setElapsed((value) => value + 1), 1000);
     return () => window.clearInterval(timer);
-  }, [started, done]);
+  }, [started, done, paused]);
 
   const correct = useMemo(
     () => order.filter((question) => picks[question.id] === question.answer).length,
@@ -382,45 +388,51 @@ export function QuestionSet({
           {index + 1} <span className="text-muted-foreground">of {order.length}</span>
         </p>
         {timed && (
-          <p
-            className={`inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 font-mono text-sm ${remaining <= 60 ? "text-track-wrong" : ""}`}
-            role="timer"
-            aria-live={remaining <= 60 ? "polite" : "off"}
-          >
-            <Clock size={14} aria-hidden="true" /> {formatTime(remaining)}
-          </p>
+          <div className="flex items-center gap-2">
+            {practice && !paused && <PauseButton onClick={() => setPaused(true)} />}
+            <p
+              className={`inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 font-mono text-sm ${remaining <= 60 ? "text-track-wrong" : ""}`}
+              role="timer"
+              aria-live={remaining <= 60 ? "polite" : "off"}
+            >
+              <Clock size={14} aria-hidden="true" /> {formatTime(remaining)}
+            </p>
+          </div>
         )}
       </div>
       <div className="track-progress-bar mt-3" aria-hidden="true">
         <span style={{ width: `${(answeredCount / order.length) * 100}%` }} />
       </div>
-      {question.passage ? (
-        <div className="mt-6 grid gap-6 lg:grid-cols-2 lg:gap-8">
-          <div className="max-h-[70vh] overflow-y-auto rounded-xl border border-line bg-paper/60 p-5 lg:sticky lg:top-24">
-            <PassageView passage={question.passage} current={question.ref} />
+      {paused && <PausedNotice onResume={() => setPaused(false)} />}
+      <div hidden={paused}>
+        {question.passage ? (
+          <div className="mt-6 grid gap-6 lg:grid-cols-2 lg:gap-8">
+            <div className="max-h-[70vh] overflow-y-auto rounded-xl border border-line bg-paper/60 p-5 lg:sticky lg:top-24">
+              <PassageView passage={question.passage} current={question.ref} />
+            </div>
+            {questionPanel}
           </div>
-          {questionPanel}
+        ) : (
+          <div className="mt-6 max-w-3xl">{questionPanel}</div>
+        )}
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+          <button
+            type="button"
+            onClick={() => go(Math.max(0, index - 1))}
+            disabled={index === 0}
+            className="rounded-full px-4 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-ink disabled:opacity-40"
+          >
+            ← Back
+          </button>
+          <button
+            type="button"
+            onClick={last ? finish : () => go(index + 1)}
+            disabled={!timed && !answered}
+            className="rounded-full bg-tomato px-6 py-2.5 text-sm font-semibold text-tomato-ink transition-opacity hover:opacity-90 disabled:opacity-40"
+          >
+            {last ? (timed ? "Submit" : "See results") : "Next →"}
+          </button>
         </div>
-      ) : (
-        <div className="mt-6 max-w-3xl">{questionPanel}</div>
-      )}
-      <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
-        <button
-          type="button"
-          onClick={() => go(Math.max(0, index - 1))}
-          disabled={index === 0}
-          className="rounded-full px-4 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-ink disabled:opacity-40"
-        >
-          ← Back
-        </button>
-        <button
-          type="button"
-          onClick={last ? finish : () => go(index + 1)}
-          disabled={!timed && !answered}
-          className="rounded-full bg-tomato px-6 py-2.5 text-sm font-semibold text-tomato-ink transition-opacity hover:opacity-90 disabled:opacity-40"
-        >
-          {last ? (timed ? "Submit" : "See results") : "Next →"}
-        </button>
       </div>
     </div>
   );

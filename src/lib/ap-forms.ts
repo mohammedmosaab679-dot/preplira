@@ -348,3 +348,7 @@ export function apSecondsPerQuestion(slug: string) {
   const { count, minutes } = apPlan(slug).mcq;
   return count && minutes ? (minutes * 60) / count : 90;
 }
+
+/** Time for a practice set at that pace, rounded to half a minute. */
+export const apPracticeSeconds = (slug: string, questions: number) =>
+  Math.max(1, Math.round((questions * apSecondsPerQuestion(slug)) / 30)) * 30;

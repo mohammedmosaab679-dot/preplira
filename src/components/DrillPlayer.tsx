@@ -11,6 +11,7 @@ import { GeometryDiagram } from "./GeometryDiagram";
 import { formatMathNotation } from "./MathNotation";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
 import { answerIsValid, type DrillAnswer } from "@/lib/training";
+import { PauseButton, PausedNotice } from "@/components/PracticePause";
 
 function BankPassage({
   passage,
@@ -30,7 +31,12 @@ function BankPassage({
       </Fragment>
     );
   });
-  return <>{parts}{passage.slice(offset)}</>;
+  return (
+    <>
+      {parts}
+      {passage.slice(offset)}
+    </>
+  );
 }
 
 export function QuestionAttempt({
@@ -233,10 +239,13 @@ export function DrillPlayer({
     [revealed, setRevealed] = useState(false),
     [remaining, setRemaining] = useState(questions.length * 75),
     [confirm, setConfirm] = useState(false),
-    [elapsed, setElapsed] = useState(0);
+    [elapsed, setElapsed] = useState(0),
+    [paused, setPaused] = useState(false);
   const finished = useRef(false),
     enteredAt = useRef(Date.now()),
-    startedAt = useRef(Date.now());
+    startedAt = useRef(Date.now()),
+    pausedAt = useRef(0),
+    pausedMs = useRef(0);
   const answersRef = useRef(answers),
     indexRef = useRef(index),
     finishRef = useRef(onFinish);
@@ -265,14 +274,25 @@ export function DrillPlayer({
     finishRef.current(commitTime());
   }, [commitTime]);
   useEffect(() => {
+    if (paused) return;
     const interval = setInterval(() => {
-      const spent = Math.floor((Date.now() - startedAt.current) / 1000);
+      const spent = Math.floor((Date.now() - startedAt.current - pausedMs.current) / 1000);
       setElapsed(spent);
       setRemaining(Math.max(0, questions.length * 75 - spent));
       if (timed && spent >= questions.length * 75) finish();
     }, 250);
     return () => clearInterval(interval);
-  }, [timed, questions.length, finish]);
+  }, [timed, questions.length, finish, paused]);
+  const pause = () => {
+    commitTime();
+    pausedAt.current = Date.now();
+    setPaused(true);
+  };
+  const resume = () => {
+    pausedMs.current += Date.now() - pausedAt.current;
+    enteredAt.current = Date.now();
+    setPaused(false);
+  };
   const edit = (change: Partial<DrillAnswer>) =>
     setAnswers((old) => old.map((a, i) => (i === index ? { ...a, ...change } : a)));
   const go = (next: number) => {
@@ -300,6 +320,7 @@ export function DrillPlayer({
             {examTime(timed ? remaining : elapsed)}
             {timed ? " left" : ""}
           </span>
+          {!paused && <PauseButton onClick={pause} />}
           <button onClick={onExit} className="text-xs text-paper/70 underline">
             Leave drill
           </button>
@@ -311,7 +332,8 @@ export function DrillPlayer({
           style={{ width: `${((index + 1) / questions.length) * 100}%` }}
         />
       </div>
-      <div className="px-5 py-6 md:px-8">
+      {paused && <PausedNotice onResume={resume} />}
+      <div hidden={paused} className="px-5 py-6 md:px-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <span className="rounded-full bg-lilac/15 px-3 py-1.5 text-xs font-semibold">
             {q.skill}

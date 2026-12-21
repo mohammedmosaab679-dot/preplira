@@ -127,6 +127,7 @@ function SkillPracticePage() {
         </div>
       ) : !result ? (
         <QuizRunner
+          allowPause
           key={run}
           questions={questions}
           onFinish={finish}

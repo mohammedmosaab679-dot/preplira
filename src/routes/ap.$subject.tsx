@@ -28,6 +28,7 @@ function ApSubjectPage() {
   const { subject: slug } = Route.useParams();
   const subject = getApSubject(slug)!;
   const questions = AP_QUESTIONS[subject.slug];
+  const ready = AP_READY_SUBJECTS.some((item) => item === subject.slug);
   const related = AP_SUBJECTS.filter(
     (item) => item.category === subject.category && item.slug !== subject.slug,
   );
@@ -41,6 +42,24 @@ function ApSubjectPage() {
           intro={subject.summary}
           back={{ to: "/ap/subjects", label: "All AP subjects" }}
         />
+
+        {ready && (
+          <section className="track-card mb-6 flex flex-wrap items-center justify-between gap-4 p-6">
+            <div>
+              <h2 className="font-display text-2xl font-semibold">Practice by unit</h2>
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                Pick a unit, how many questions, and a timer or no timer.
+              </p>
+            </div>
+            <Link
+              to="/ap/practice"
+              search={{ subject: subject.slug, unit: 1 }}
+              className="rounded-full bg-tomato px-6 py-3 text-sm font-semibold text-tomato-ink transition-opacity hover:opacity-90"
+            >
+              Choose a unit
+            </Link>
+          </section>
+        )}
 
         <section
           key={`${subject.slug}-exam`}
@@ -96,18 +115,10 @@ function ApSubjectPage() {
 
         <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
           <div className="grid min-w-0 content-start gap-6">
-            {AP_READY_SUBJECTS.some((slug) => slug === subject.slug) && (
-              <Link
-                to="/ap/practice"
-                search={{ subject: subject.slug, unit: 1 }}
-                className="track-card block p-5 font-semibold transition-colors hover:text-tomato"
-              >
-                Practice one unit at a time, no timer →
-              </Link>
-            )}
             <UnitChecklist
               subject={subject.slug}
               units={subject.units}
+              canPractice={ready}
               label={subject.unitLabel ?? "Units"}
             />
             {!questions && (

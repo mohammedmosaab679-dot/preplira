@@ -58,6 +58,8 @@ type Props<T extends WorkspaceState> = {
   onNavigate: (index: number) => void;
   onSubmit: () => void;
   onExit: () => void;
+  onPause?: () => void;
+  paused?: boolean;
   onConfidence?: (id: string, value: Confidence | undefined) => void;
   session?: {
     name: string;
@@ -201,6 +203,8 @@ export function ExamWorkspace<T extends WorkspaceState>({
   onNavigate,
   onSubmit,
   onExit,
+  onPause,
+  paused = false,
   onConfidence,
   session,
   onCheckpoint,
@@ -223,7 +227,8 @@ export function ExamWorkspace<T extends WorkspaceState>({
   // Optional Test day mode: fullscreen is required, right-click is off and leaving the tab is counted.
   const [testDay, setTestDay] = useState(false);
   const [awayCount, setAwayCount] = useState(0);
-  const canFullscreen = typeof document !== "undefined" && Boolean(document.documentElement?.requestFullscreen);
+  const canFullscreen =
+    typeof document !== "undefined" && Boolean(document.documentElement?.requestFullscreen);
   const [hint, setHint] = useState("");
   const [reader, setReader] = useState(false);
   const [readerY, setReaderY] = useState(0);
@@ -435,6 +440,7 @@ export function ExamWorkspace<T extends WorkspaceState>({
 
   return (
     <div
+      inert={paused}
       className={`exam-workspace ${largeText ? "exam-large-text" : ""}`}
       data-testid="exam-workspace"
     >
@@ -447,8 +453,10 @@ export function ExamWorkspace<T extends WorkspaceState>({
           <Lock size={32} />
           <h2 className="text-2xl font-semibold">Test day mode is on</h2>
           <p className="max-w-md">
-            The exam needs the whole screen. Go back to fullscreen to see your questions. The timer keeps running.
-            {awayCount > 0 && ` You left the exam tab ${awayCount} ${awayCount === 1 ? "time" : "times"}.`}
+            The exam needs the whole screen. Go back to fullscreen to see your questions. The timer
+            keeps running.
+            {awayCount > 0 &&
+              ` You left the exam tab ${awayCount} ${awayCount === 1 ? "time" : "times"}.`}
           </p>
           <button className="exam-tool-button" onClick={toggleFullscreen}>
             <Maximize2 size={18} />
@@ -485,6 +493,11 @@ export function ExamWorkspace<T extends WorkspaceState>({
             >
               {timerVisible ? examTime(remaining) : "Time remaining"}
             </span>
+            {onPause && (
+              <button className="exam-text-button" onClick={onPause}>
+                Pause
+              </button>
+            )}
             <button
               className="exam-text-button"
               disabled={hasFiveMinuteWarning}

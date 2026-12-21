@@ -43,7 +43,7 @@ function ApHome() {
               to="/ap/practice"
               className="rounded-full border border-line px-6 py-3 text-[15px] font-semibold transition-colors hover:border-tomato hover:text-tomato"
             >
-              Practice questions
+              Practice by unit
             </Link>
             <button
               type="button"

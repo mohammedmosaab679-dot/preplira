@@ -172,6 +172,18 @@ export function apUnits(bank: ApBank): ApUnit[] {
     .filter((unit) => unit.written.length + unit.templates.length > 0);
 }
 
+/** Every unit of a subject together, as unit 0, for mixed practice. */
+export const apAllUnits = (units: ApUnit[]): ApUnit => ({
+  number: 0,
+  name: "All units, mixed",
+  written: units.flatMap((unit) => unit.written),
+  templates: units.flatMap((unit) => unit.templates),
+});
+
+/** Practice unit for item `index` of a subject's listed units (Literature groups its nine). */
+export const apPracticeUnitOf = (slug: string, index: number) =>
+  slug === "english-literature" ? (index % LITERATURE.length) + 1 : index + 1;
+
 export const apUnitTotal = (unit: ApUnit) => unit.written.length + unit.templates.length;
 
 /** A unit's questions in a fixed mixed order. Questions on one source stay next to each other. */
