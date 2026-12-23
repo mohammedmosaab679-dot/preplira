@@ -121,6 +121,7 @@ export function QuestionSet({
   startLabel,
   practice = false,
   correction,
+  onAnswered,
 }: {
   questions: TrackQuestion[];
   track: "act" | "ap";
@@ -134,6 +135,8 @@ export function QuestionSet({
   practice?: boolean;
   /** Mark and explain each answer right away. Defaults to on without a timer, off with one. */
   correction?: boolean;
+  /** Each marked answer: at once with correction on, otherwise when the set is submitted. */
+  onAnswered?: ((questionId: string, right: boolean) => void) | undefined;
 }) {
   const timed = Boolean(timeLimitSeconds);
   const instant = correction ?? !timed;
@@ -193,6 +196,10 @@ export function QuestionSet({
       at: new Date().toISOString(),
     });
     onFinish?.(score, order.length);
+    if (!instant)
+      for (const question of order)
+        if (picks[question.id] !== undefined)
+          onAnswered?.(question.id, picks[question.id] === question.answer);
     scrollTop();
   };
 
@@ -358,7 +365,10 @@ export function QuestionSet({
               aria-checked={pick === i}
               disabled={reveal}
               data-state={state}
-              onClick={() => setPicks((current) => ({ ...current, [question.id]: i }))}
+              onClick={() => {
+                setPicks((current) => ({ ...current, [question.id]: i }));
+                if (instant) onAnswered?.(question.id, i === question.answer);
+              }}
               className="track-choice"
             >
               <span className="track-choice-letter">{letters[i]}</span>

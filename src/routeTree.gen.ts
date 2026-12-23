@@ -52,12 +52,14 @@ import { Route as VideosRouteImport } from './routes/videos'
 import { Route as VocabRouteImport } from './routes/vocab'
 import { Route as ActIndexRouteImport } from './routes/act.index'
 import { Route as ActSectionRouteImport } from './routes/act.$section'
+import { Route as ActBankRouteImport } from './routes/act.bank'
 import { Route as ActExamsRouteImport } from './routes/act.exams'
 import { Route as ActLearnRouteImport } from './routes/act.learn'
 import { Route as ActPracticeRouteImport } from './routes/act.practice'
 import { Route as ActProgressRouteImport } from './routes/act.progress'
 import { Route as ApIndexRouteImport } from './routes/ap.index'
 import { Route as ApSubjectRouteImport } from './routes/ap.$subject'
+import { Route as ApBankRouteImport } from './routes/ap.bank'
 import { Route as ApExamsRouteImport } from './routes/ap.exams'
 import { Route as ApLearnRouteImport } from './routes/ap.learn'
 import { Route as ApPracticeRouteImport } from './routes/ap.practice'
@@ -284,6 +286,11 @@ const ActSectionRoute = ActSectionRouteImport.update({
   path: '/act/$section',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ActBankRoute = ActBankRouteImport.update({
+  id: '/act/bank',
+  path: '/act/bank',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ActExamsRoute = ActExamsRouteImport.update({
   id: '/act/exams',
   path: '/act/exams',
@@ -312,6 +319,11 @@ const ApIndexRoute = ApIndexRouteImport.update({
 const ApSubjectRoute = ApSubjectRouteImport.update({
   id: '/ap/$subject',
   path: '/ap/$subject',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApBankRoute = ApBankRouteImport.update({
+  id: '/ap/bank',
+  path: '/ap/bank',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApExamsRoute = ApExamsRouteImport.update({
@@ -408,11 +420,13 @@ export interface FileRoutesByFullPath {
   '/videos': typeof VideosRoute
   '/vocab': typeof VocabRoute
   '/act/$section': typeof ActSectionRoute
+  '/act/bank': typeof ActBankRoute
   '/act/exams': typeof ActExamsRoute
   '/act/learn': typeof ActLearnRoute
   '/act/practice': typeof ActPracticeRoute
   '/act/progress': typeof ActProgressRoute
   '/ap/$subject': typeof ApSubjectRoute
+  '/ap/bank': typeof ApBankRoute
   '/ap/exams': typeof ApExamsRoute
   '/ap/learn': typeof ApLearnRoute
   '/ap/practice': typeof ApPracticeRoute
@@ -469,11 +483,13 @@ export interface FileRoutesByTo {
   '/videos': typeof VideosRoute
   '/vocab': typeof VocabRoute
   '/act/$section': typeof ActSectionRoute
+  '/act/bank': typeof ActBankRoute
   '/act/exams': typeof ActExamsRoute
   '/act/learn': typeof ActLearnRoute
   '/act/practice': typeof ActPracticeRoute
   '/act/progress': typeof ActProgressRoute
   '/ap/$subject': typeof ApSubjectRoute
+  '/ap/bank': typeof ApBankRoute
   '/ap/exams': typeof ApExamsRoute
   '/ap/learn': typeof ApLearnRoute
   '/ap/practice': typeof ApPracticeRoute
@@ -531,11 +547,13 @@ export interface FileRoutesById {
   '/videos': typeof VideosRoute
   '/vocab': typeof VocabRoute
   '/act/$section': typeof ActSectionRoute
+  '/act/bank': typeof ActBankRoute
   '/act/exams': typeof ActExamsRoute
   '/act/learn': typeof ActLearnRoute
   '/act/practice': typeof ActPracticeRoute
   '/act/progress': typeof ActProgressRoute
   '/ap/$subject': typeof ApSubjectRoute
+  '/ap/bank': typeof ApBankRoute
   '/ap/exams': typeof ApExamsRoute
   '/ap/learn': typeof ApLearnRoute
   '/ap/practice': typeof ApPracticeRoute
@@ -594,11 +612,13 @@ export interface FileRouteTypes {
     | '/videos'
     | '/vocab'
     | '/act/$section'
+    | '/act/bank'
     | '/act/exams'
     | '/act/learn'
     | '/act/practice'
     | '/act/progress'
     | '/ap/$subject'
+    | '/ap/bank'
     | '/ap/exams'
     | '/ap/learn'
     | '/ap/practice'
@@ -655,11 +675,13 @@ export interface FileRouteTypes {
     | '/videos'
     | '/vocab'
     | '/act/$section'
+    | '/act/bank'
     | '/act/exams'
     | '/act/learn'
     | '/act/practice'
     | '/act/progress'
     | '/ap/$subject'
+    | '/ap/bank'
     | '/ap/exams'
     | '/ap/learn'
     | '/ap/practice'
@@ -716,11 +738,13 @@ export interface FileRouteTypes {
     | '/videos'
     | '/vocab'
     | '/act/$section'
+    | '/act/bank'
     | '/act/exams'
     | '/act/learn'
     | '/act/practice'
     | '/act/progress'
     | '/ap/$subject'
+    | '/ap/bank'
     | '/ap/exams'
     | '/ap/learn'
     | '/ap/practice'
@@ -778,11 +802,13 @@ export interface RootRouteChildren {
   VideosRoute: typeof VideosRoute
   VocabRoute: typeof VocabRoute
   ActSectionRoute: typeof ActSectionRoute
+  ActBankRoute: typeof ActBankRoute
   ActExamsRoute: typeof ActExamsRoute
   ActLearnRoute: typeof ActLearnRoute
   ActPracticeRoute: typeof ActPracticeRoute
   ActProgressRoute: typeof ActProgressRoute
   ApSubjectRoute: typeof ApSubjectRoute
+  ApBankRoute: typeof ApBankRoute
   ApExamsRoute: typeof ApExamsRoute
   ApLearnRoute: typeof ApLearnRoute
   ApPracticeRoute: typeof ApPracticeRoute
@@ -1099,6 +1125,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ActSectionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/act/bank': {
+      id: '/act/bank'
+      path: '/act/bank'
+      fullPath: '/act/bank'
+      preLoaderRoute: typeof ActBankRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/act/exams': {
       id: '/act/exams'
       path: '/act/exams'
@@ -1139,6 +1172,13 @@ declare module '@tanstack/react-router' {
       path: '/ap/$subject'
       fullPath: '/ap/$subject'
       preLoaderRoute: typeof ApSubjectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ap/bank': {
+      id: '/ap/bank'
+      path: '/ap/bank'
+      fullPath: '/ap/bank'
+      preLoaderRoute: typeof ApBankRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ap/exams': {
@@ -1269,11 +1309,13 @@ const rootRouteChildren: RootRouteChildren = {
   VideosRoute: VideosRoute,
   VocabRoute: VocabRoute,
   ActSectionRoute: ActSectionRoute,
+  ActBankRoute: ActBankRoute,
   ActExamsRoute: ActExamsRoute,
   ActLearnRoute: ActLearnRoute,
   ActPracticeRoute: ActPracticeRoute,
   ActProgressRoute: ActProgressRoute,
   ApSubjectRoute: ApSubjectRoute,
+  ApBankRoute: ApBankRoute,
   ApExamsRoute: ApExamsRoute,
   ApLearnRoute: ApLearnRoute,
   ApPracticeRoute: ApPracticeRoute,

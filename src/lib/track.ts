@@ -51,6 +51,11 @@ export const ACT_NAV: TrackNav = {
       to: "/act/practice",
       description: "Subject, topic, size, timer and correction",
     },
+    {
+      label: "Question bank",
+      to: "/act/bank",
+      description: "Every question by subject and difficulty",
+    },
     { label: "English", to: "/act/english", description: "Grammar, punctuation and rhetoric" },
     { label: "Math", to: "/act/math", description: "Algebra through trigonometry" },
     { label: "Reading", to: "/act/reading", description: "Passages and evidence" },
@@ -85,6 +90,7 @@ export const AP_NAV: TrackNav = {
   practiceLabel: "Subjects",
   practice: [
     { label: "All subjects", to: "/ap/subjects", description: "Every AP course in one place" },
+    { label: "Question bank", to: "/ap/bank", description: "Every question by subject and unit" },
     { label: "Calculus AB", to: "/ap/calculus-ab", description: "" },
     { label: "Biology", to: "/ap/biology", description: "" },
     { label: "Chemistry", to: "/ap/chemistry", description: "" },

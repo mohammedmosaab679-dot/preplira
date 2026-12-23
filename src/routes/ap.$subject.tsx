@@ -51,13 +51,22 @@ function ApSubjectPage() {
                 Pick a unit, how many questions, and a timer or no timer.
               </p>
             </div>
-            <Link
-              to="/ap/practice"
-              search={{ subject: subject.slug, unit: 1 }}
-              className="rounded-full bg-tomato px-6 py-3 text-sm font-semibold text-tomato-ink transition-opacity hover:opacity-90"
-            >
-              Choose a unit
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                to="/ap/practice"
+                search={{ subject: subject.slug, unit: 1 }}
+                className="rounded-full bg-tomato px-6 py-3 text-sm font-semibold text-tomato-ink transition-opacity hover:opacity-90"
+              >
+                Choose a unit
+              </Link>
+              <Link
+                to="/ap/bank"
+                search={{ subject: subject.slug }}
+                className="rounded-full border border-line px-6 py-3 text-sm font-semibold transition-colors hover:border-tomato hover:text-tomato"
+              >
+                Question bank
+              </Link>
+            </div>
           </section>
         )}
 

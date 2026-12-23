@@ -22,6 +22,7 @@ function formsOf(area: ActPracticeArea): TrackQuestion[][] {
 
 /** The same question or passage appears in many tests; the test number is part of its id. */
 const family = (id: string) => id.replace(/^act\d?-f\d+-/, "");
+export { family as actQuestionKey };
 
 const pools = new Map<ActPracticeArea, TrackQuestion[]>();
 

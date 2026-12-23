@@ -29,6 +29,7 @@ type SiteNotification = {
     | "/act/exams"
     | "/ap/practice"
     | "/act/practice"
+    | "/act/bank"
     | "/ap/exams";
 };
 
@@ -37,6 +38,13 @@ type SiteNotification = {
  * to a handful of items in plain words; technical change notes belong in commit messages.
  */
 const updates: SiteNotification[] = [
+  {
+    id: "news-act-ap-question-bank",
+    title: "Question banks for ACT and AP",
+    body: "Browse every ACT question by subject, topic and difficulty. Each AP subject with practice questions has its own bank, sorted by unit.",
+    kind: "New",
+    to: "/act/bank",
+  },
   {
     id: "news-act-practice-section",
     title: "New ACT Practice section",
