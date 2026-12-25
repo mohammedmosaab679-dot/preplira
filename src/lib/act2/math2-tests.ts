@@ -273,7 +273,7 @@ export const MATH2_FIGURES = {
     { xLabel: "x (degrees)" },
   ),
   n4: graph(
-    "The graph of the function f is shown. It is made of two line segments with a break at x = 1.",
+    "The graph of the function f is shown. It is made of two line segments with a break at x = 1, where f(1) = 3.",
     [-4, 5, 1],
     [-3, 4, 1],
     [

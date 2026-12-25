@@ -251,7 +251,7 @@ export const MATH1_FIGURES: Record<string, Entry> = {
   e2: shape(
     { A: [0, 0], B: [12, 0], C: [12, 4], D: [5, 4], E: [5, 9], F: [0, 9] },
     "A-B B-C C-D D-E E-F F-A",
-    "Six-sided figure ABCDEF in which every angle is a right angle. AB is 12, BC is 4, EF is 5 and FA is 9.",
+    "Six-sided figure ABCDEF, an L shape in which every pair of sides that meet is perpendicular. AB is 12, BC is 4, EF is 5 and FA is 9.",
     {
       labels: [
         [6, -0.8, "12"],

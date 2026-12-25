@@ -39,6 +39,13 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
+    id: "news-act-bank-difficulty-review",
+    title: "Better difficulty labels for ACT",
+    body: "We reviewed the Easy, Medium and Hard labels in the ACT question bank and corrected some questions and explanations.",
+    kind: "New",
+    to: "/act/bank",
+  },
+  {
     id: "news-act-ap-question-bank",
     title: "Question banks for ACT and AP",
     body: "Browse every ACT question by subject, topic and difficulty. Each AP subject with practice questions has its own bank, sorted by unit.",

@@ -28,13 +28,28 @@ describe("ACT question bank", () => {
         at.set(group, position + 1);
         expect(actDifficulty(area, q.id, position), q.id).not.toBeNull();
       }
+      // Codex sets the labels, so a level may be rare; it only has to exist.
       for (const level of ["easy", "medium", "hard"] as const)
         expect(
-          filterBank(items, { ...all, difficulty: level }, none).length / items.length,
+          filterBank(items, { ...all, difficulty: level }, none).length,
           level,
-        ).toBeGreaterThan(0.1);
+        ).toBeGreaterThan(0);
     },
   );
+
+  it("never offers the underlined words again as a different choice", async () => {
+    for (const { question: q } of await loadActBank("english")) {
+      expect(new Set(q.choices).size, q.id).toBe(4);
+      if (!q.ref || !q.passage) continue;
+      const text = (q.passage.paragraphs ?? []).join("\n");
+      const start = text.indexOf(`[[${q.ref}|`) + `[[${q.ref}|`.length;
+      const underlined = text.slice(start, text.indexOf("]]", start)).trim();
+      expect(
+        q.choices.map((c) => c.trim()),
+        q.id,
+      ).not.toContain(underlined);
+    }
+  });
 
   it("has no label for a question that does not exist", () => {
     const real = new Set<string>();

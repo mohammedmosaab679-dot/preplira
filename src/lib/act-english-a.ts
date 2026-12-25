@@ -253,7 +253,7 @@ const THORNE: ActWrittenSet = build(
   "thorne-reaper",
   "The Reaper That Never Reached Market",
   [
-    "In the spring of 1841, Elias Thorne, a blacksmith from [[1|Dunmore Vermont]], built a machine that cut wheat [[2|at a rate that was four times faster in speed than]] a worker with a scythe. Neighbors had called the idea foolish when he first described it at the general store. He had spent two winters on the design[[3|, he tested every gear and blade]] in his own forge and discarding more than thirty versions.",
+    "In the spring of 1841, Elias Thorne, a blacksmith from [[1|Dunmore Vermont,]] built a machine that cut wheat [[2|at a rate that was four times faster in speed than]] a worker with a scythe. Neighbors had called the idea foolish when he first described it at the general store. He had spent two winters on the design[[3|, he tested every gear and blade]] in his own forge and discarding more than thirty versions.",
     "[[4|The demonstration was in July.]] Neighbors gathered along the edge of the Hollis farm, shading their eyes against the sun, and children climbed the fence rails for a better view. Thorne’s horse leaned into its harness, the blades began to rattle, and the machine cut an acre in under an hour, a task that [[5|usually take]] a crew of six a full day.",
     "The crowd was delighted, and several farmers asked Thorne to build one for them. But Thorne, [[6|who was a better mechanic than a businessman,]] never applied for a patent. He believed that a good machine would speak for itself and that fair-minded people would pay him a fair price. It was a common view in small towns, where a handshake counted for more than a signed paper.",
     "He was mistaken. Within three years a manufacturer in Ohio was selling [[7|reapers, that closely resembled his design]], and Thorne received nothing. [[8|Vermont is well known for its maple syrup and its granite quarries.]] Thorne went back to shoeing horses and mending plows, and he rarely spoke of the machine again. Years later, a visiting inspector asked whether he regretted it, and Thorne answered only that the horses had needed shoes.",
@@ -284,7 +284,7 @@ const THORNE: ActWrittenSet = build(
     {
       skill: "Introductions",
       prompt: "Which choice most effectively introduces the paragraph and sets up the events that follow?",
-      choices: [NC, "On a bright July morning in 1843, a crowd of neighbors gathered to watch the machine work in a wheat field.", "In July of that year, there was a public demonstration of the new machine that Thorne had built.", "Thorne’s machine was shown to a number of people who lived near his forge, in the summer."],
+      choices: [NC, "On a bright July morning that same year, Thorne hauled the machine to a wheat field to prove to his neighbors that it worked.", "In July of that year, there was a public demonstration of the new machine that Thorne had built.", "Thorne’s machine was shown to a number of people who lived near his forge, in the summer."],
       answer: 1,
       explanation:
         "The best opening gives a specific time, place, and audience, which prepares readers for the description that follows. The other choices are vague and do not set the scene.",
@@ -749,7 +749,7 @@ const HARLAN: ActWrittenSet = build(
   [
     "Harlan Junction was a railroad town [[1|of nine hundred people, it had]] three telegraph offices and one bakery. Trains from four directions stopped there to take on water and coal, and every one of them depended on the wires. Most of the operators who worked the [[2|night shift, were]] women, who sat at long oak desks and tapped out messages that kept the trains on time. At midnight the waiting room smelled of coal smoke and cold coffee.",
     "Each operator was expected to send and receive about a hundred messages an hour, and a single mistake could [[3|effect]] a train’s schedule for the whole line. Operators therefore checked each word twice before sending it. Clara Voss, the head operator[[4|, once copied]] a 400-word message without a single error. Their pay was lower than the men’s for the same work. When the day shift complained that the night operators were careless, the stationmaster checked the logs and found fewer errors at night than by day.",
-    "[[5|Lightning, however, was a hazard.]] Sparks could jump from the wires to the keys, so operators learned to [[6|disconnecting]] the lines at the first rumble of thunder. A bolt once struck the roof, [[7|burning the sleeve of Voss’s dress and stunned]] two clerks, though no one was seriously hurt. The next morning the clerks swept the scorched floorboards and went back to work as if nothing had happened. Voss said later that she had been more worried about the lost sleep than the lightning.",
+    "[[5|There was, however, another hazard.]] Sparks could jump from the wires to the keys, so operators learned to [[6|disconnecting]] the lines at the first rumble of thunder. A bolt once struck the roof, [[7|burning the sleeve of Voss’s dress and stunned]] two clerks, though no one was seriously hurt. The next morning the clerks swept the scorched floorboards and went back to work as if nothing had happened. Voss said later that she had been more worried about the lost sleep than the lightning.",
     "[[8|A male operator earned about fifty dollars a month, while a woman earned about thirty-five.]] Despite the difference, many women stayed at their desks for decades, and some saved enough from their wages to buy houses on Maple Street. Voss herself retired in 1908 [[9|and moved]] to Ohio, where she taught telegraphy to a new generation of students, who sent her postcards from depots across the country.",
   ],
   [
@@ -883,10 +883,10 @@ const SPARROWHAWK: ActWrittenSet = build(
     {
       skill: "Specific detail",
       prompt: "Which choice most effectively conveys the crew’s growing worry?",
-      choices: [NC, "Each morning the men searched the white horizon for the first dark water of a crack in the ice.", "The crew felt a great deal of worry about what the long winter might bring to the ship.", "The ice made the men concerned about their situation, and they spoke of little else."],
+      choices: [NC, "The men slept in their boots, ready to run for the deck at the first sound of cracking ice.", "The crew felt a great deal of worry about what the long winter might bring to the ship.", "The ice made the men concerned about their situation, and they spoke of little else."],
       answer: 1,
       explanation:
-        "The best choice shows the worry through a specific repeated action, which matches the sentences that follow. The others only state the feeling in general terms.",
+        "Sleeping in boots, ready to run, shows the worry through what the men did. The other choices state the feeling or only report that the men talked about it.",
     },
     {
       skill: "Parallelism and structure",
@@ -897,7 +897,7 @@ const SPARROWHAWK: ActWrittenSet = build(
     },
     {
       skill: "Colons",
-      choices: [NC, "they could: they", "they could they", "they could, so, they"],
+      choices: [NC, "they could: they", "they could, they", "they could, so, they"],
       answer: 1,
       explanation:
         "A colon correctly introduces the list that explains “the only way they could.” The original runs two clauses together, and the other choices add stray punctuation.",

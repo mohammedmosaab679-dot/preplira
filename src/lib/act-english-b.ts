@@ -959,7 +959,7 @@ export const ACT_ENGLISH_B: ActWrittenSet[] = [
     [
       "At the end of a long pier in Port Harlan stands a small steel pipe topped by a white box. Hydrographer Jamal Reyes checks it every month. The pipe holds a sensor that sends sound pulses down toward the water. [[1|Timing how long each pulse takes to return, the distance to the surface is calculated by the sensor]] within a fraction of an inch. A reading is logged every six minutes, [[2|day and night, throughout the entire year round]].",
       "Most of what the gauge shows is the rhythm of the tides, which are caused mainly by the moon’s gravity pulling on the ocean. Twice a month, when the sun, moon, and Earth line up, the oceans bulge unusually high in what are called spring tides, [[3|although]] they have nothing to do with the season. Port Harlan’s harbor is narrow, so [[4|its]] tides rise higher here than they do along the open coast.",
-      "Records from the gauge go back to 1893, and they show that sea level at Port Harlan has [[5|rose]] about eight inches since then. To see the trend, Reyes averages many readings together. A single unusually high reading might record a storm surge or a spring tide. Comparing averages over decades helps him distinguish a lasting rise from a temporary one. Reyes’s truck is blue and older than the sensor on the pier. [[7|Meanwhile]], the records help engineers decide how high to build new seawalls and where to raise roads.",
+      "Records from the gauge go back to 1893, and they show that sea level at Port Harlan has [[5|rose]] about eight inches since then. To see the trend, Reyes averages many readings together. A single unusually high reading might record a storm surge or a spring tide. Comparing averages over decades helps him distinguish a lasting rise from a temporary one. Reyes’s truck is blue and older than the sensor on the pier. [[7|Nevertheless]], the records help engineers decide how high to build new seawalls and where to raise roads.",
       "Pilots also depend on the gauge, because a loaded cargo ship can sit forty feet deep in the water and must never scrape the bottom. Last spring, Reyes [[8|has compared]] the handwritten pages from 1893 with the digital record and found that the two agreed closely.",
     ],
     [
@@ -1019,7 +1019,7 @@ export const ACT_ENGLISH_B: ActWrittenSet[] = [
         "Transitions",
         [NC, "Consequently", "Otherwise", "Likewise"],
         1,
-        "Rising sea level makes the records valuable to engineers, so a transition showing result or consequence is needed. “Meanwhile,” “otherwise,” and “likewise” do not show that link.",
+        "Rising sea level makes the records valuable to engineers, so a transition showing result or consequence is needed. “Nevertheless,” “otherwise,” and “likewise” do not show that link.",
       ],
       [
         "Verb tense",

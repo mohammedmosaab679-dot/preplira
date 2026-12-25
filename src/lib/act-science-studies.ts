@@ -846,7 +846,7 @@ function debate([
               ".",
             "Student 1: " + a + " I would test my explanation by " + ta + ". " + wa,
             "Student 2: " + b + " My test would involve " + tb + ". " + wb,
-            `A class ran each proposed test ${n} times using independent setups. The original effect appeared in ${hits} runs of the first test and ${other} runs of the second. The investigators recorded the ${control} in every trial.`,
+            `A class ran each proposed test ${n} times using independent setups. The original effect appeared in ${hits} runs of the first test and ${other} ${other === 1 ? "run" : "runs"} of the second. The investigators recorded the ${control} in every trial.`,
           ],
         },
         questions: [
@@ -865,7 +865,7 @@ function debate([
               `First, by ${hits + other}`,
               `Second, by ${hits + other}`,
             ],
-            `The first test produced the effect ${hits} times and the second ${other} times. Subtract to compare their counts.`,
+            `The first test produced the effect ${hits} times and the second ${other} ${other === 1 ? "time" : "times"}. Subtract to compare their counts.`,
           ),
           question(
             "Prediction",

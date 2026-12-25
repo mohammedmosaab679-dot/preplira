@@ -192,7 +192,7 @@ export const ACT_MATH_B: ActMathFamily[] = [
         `If ${co(p, "x")} + y = ${n(s)} and ${co(q, "x")} − y = ${n(t)}, what is the value of ${askX ? "x" : "y"}?`,
         n(ans),
         [n(other), n(x0 + y0), n(s + t), n(x0 - y0)],
-        `Adding the two equations cancels y and leaves ${p + q}x = ${n(s + t)}, so x = ${n(x0)}. Substituting into the first equation gives y = ${n(y0)}. The question asks for ${askX ? "x" : "y"}, so the other variable is a trap.`,
+        `Adding the two equations cancels y and leaves ${p + q}x = ${n(s + t)}, so x = ${n(x0)}. Substituting into the first equation gives y = ${n(y0)}. The question asks for ${askX ? "x" : "y"}.`,
       );
     },
   },
