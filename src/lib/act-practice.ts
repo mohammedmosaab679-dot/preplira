@@ -1,4 +1,5 @@
 import { actForm, actFormsForSeries } from "./act-forms";
+import { ACT_HARD_EXTRA } from "./act-hard-extra";
 import { act2Form, ACT2_FORMS } from "./act2/forms";
 import { math2Form, MATH2_FORMS } from "./act-math2";
 import { actTopicOf, type ActPracticeArea } from "./act-topics";
@@ -46,6 +47,8 @@ export function actPracticePool(area: ActPracticeArea): TrackQuestion[] {
       out.push(...group);
     }
   }
+  // The timed tests never read these.
+  out.push(...(ACT_HARD_EXTRA[area] ?? []));
   pools.set(area, out);
   return out;
 }

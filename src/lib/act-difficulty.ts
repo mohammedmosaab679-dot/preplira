@@ -30,7 +30,9 @@ const BY_PASSAGE: Partial<Record<ActPracticeArea, string>> = {
     eb-tide-gauge 2121212221 ec-kellan-fiddlers 1221211112 ed-night 1111222112
     ec-verano-dance 1211111112 ed-glove 2122211122 ea-sparrowhawk 2312212231
     ec-pickling-day 1112222112 ed-bench 2212212111 ec-oakhurst-kiln 3121121121
-    ed-caption 1211122211`,
+    ed-caption 1211122211
+    eh-seeds 1122221222 eh-dial-tone 1222313213 eh-signs 2222221222
+    eh-tide-mill 2322121221`,
   reading: `rl-radio-shop 111111221 rs-homework-debate 111122121 rh-third-day-fire 111222111
     rn-cascadia 112122212 rl-glass-harbor 111212122 rs-bells 211121122 rh-frame 111221212
     rn-dunes 211211122 rl-ferry-boy 111212121 rs-library-commons 111121111 rh-agasalho 112111121
@@ -38,7 +40,9 @@ const BY_PASSAGE: Partial<Record<ActPracticeArea, string>> = {
     rh-varga-bridges 112121221 rn-coral 111111222 rl-piano-tuner 111111321
     rs-school-start 111111111 rh-dance-score 121122211 rn-pools 212132123
     rl-wool-auction 111211122 rs-plains-settlement 121211111 rh-weather-words 111111211
-    rn-acidrain 111111212`,
+    rn-acidrain 111111212
+    rl-inventory 23221222 rs-waiting 12221223 rh-splice 22322322 rn-slow-wood 22222212
+    rs-diaries 22233121`,
   science: `sa-photo 1212222 fig-rust 1321121 fig-germ 1113112 fig-evap 1212221
     sc-quake-waves 111132 sc-crater-peak 111122 fig-shade 1222321 sb-ph 1122122 fig-frost 1231222
     sd-insulation 1121122 sc-lake-origin 212123 fig-dust 122311 sa-physio 1112121
@@ -87,6 +91,10 @@ const BY_TEST: Partial<Record<ActPracticeArea, readonly Marks[]>> = {
       easy: "2 3 4 5 7 9 10 11 16 18 20 22 23 25 27 30 32 39 40 43 44 45 46 47 48 52 54 56 58 60 61 66 67 69 70 71 72 73",
       hard: "8 29 34 36 41 76",
     },
+    {
+      easy: "2",
+      hard: "4 13 14 15 17 19",
+    },
   ],
   chemistry: [
     {
@@ -124,7 +132,7 @@ const MATH2: Marks = {
     4-algebra-8`,
 };
 
-const words = (text: string) => text.trim().split(/\s+/);
+const words = (text: string) => text.split(/\s+/).filter(Boolean);
 const levels = new Map<string, ActDifficulty>();
 for (const family of ACT_MATH_FAMILIES) {
   levels.set(`math:${family.id}`, NAMES[family.level]);

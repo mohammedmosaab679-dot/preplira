@@ -39,6 +39,13 @@ type SiteNotification = {
  */
 const updates: SiteNotification[] = [
   {
+    id: "news-act-100-questions",
+    title: "100 new ACT questions",
+    body: "New passages, essays and data sets for ACT Reading, English and Biology, in the question bank and ACT Practice.",
+    kind: "New",
+    to: "/act/bank",
+  },
+  {
     id: "news-act-bank-difficulty-review",
     title: "Better difficulty labels for ACT",
     body: "We reviewed the Easy, Medium and Hard labels in the ACT question bank and corrected some questions and explanations.",
