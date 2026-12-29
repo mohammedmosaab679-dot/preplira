@@ -8,7 +8,7 @@ export const PAPER: EstPaper = {
       id: "est-physics-1-motion",
       title: "Describing motion",
       intro:
-        "Identify the quantity described. Each choice may be used once, more than once, or not at all.",
+        "Match each expression or definition to a quantity. Each choice may be used once, more than once, or not at all.",
     },
     {
       id: "est-physics-1-forces",
@@ -84,6 +84,34 @@ export const PAPER: EstPaper = {
       },
     },
     {
+      id: "est-physics-1-ray",
+      title: "Refraction at a plane surface",
+      figure: {
+        kind: "shapes",
+        caption: "The broken line is the normal to the surface.",
+        points: {
+          _l: [-5, 0],
+          _r: [5, 0],
+          _n: [0, 4],
+          _s: [0, -4],
+          _o: [0, 0],
+          _a: [-4, 4],
+          _b: [2, -3.464],
+          _tip: [-2, 2],
+          _c: [-2.65, 2.15],
+          _d: [-2.15, 2.65],
+        },
+        lines: ["_l-_r", "_n~_s", "_a-_o", "_o-_b", "_c-_tip", "_d-_tip"],
+        labels: [
+          [-0.95, 2.45, "45°"],
+          [0.65, -2.5, "30°"],
+          [3.3, 2, "Air"],
+          [-3.3, -2, "Glass slab"],
+        ],
+        alt: "A ray enters a glass slab from air. It makes angles of 45° in air and 30° in glass with the normal.",
+      },
+    },
+    {
       id: "est-physics-1-beam",
       title: "A horizontal display beam",
       figure: {
@@ -136,6 +164,82 @@ export const PAPER: EstPaper = {
       },
     },
     {
+      id: "est-physics-1-network",
+      title: "A resistor network",
+      figure: {
+        kind: "shapes",
+        caption: "An ideal battery supplies the circuit.",
+        points: {
+          _a: [0, 5],
+          _b: [2, 5],
+          _c: [2, 4.6],
+          _d: [4, 4.6],
+          _e: [4, 5.4],
+          _f: [2, 5.4],
+          _g: [4, 5],
+          _h: [6, 5],
+          _i: [6, 3],
+          _j: [8, 3],
+          _k: [8, 2.6],
+          _l: [10, 2.6],
+          _m: [10, 3.4],
+          _n: [8, 3.4],
+          _o: [10, 3],
+          _p: [12, 3],
+          _q: [12, 5],
+          _r: [10, 5],
+          _s: [10, 5.4],
+          _t: [8, 5.4],
+          _u: [8, 4.6],
+          _v: [10, 4.6],
+          _w: [8, 5],
+          _x: [12, 0],
+          _y: [0, 0],
+          _z: [0, 2.2],
+          _aa: [-0.45, 2.2],
+          _ab: [0.45, 2.2],
+          _ac: [0, 2.8],
+          _ad: [-0.85, 2.8],
+          _ae: [0.85, 2.8],
+        },
+        lines: [
+          "_a-_b",
+          "_c-_d",
+          "_d-_e",
+          "_e-_f",
+          "_f-_c",
+          "_g-_h",
+          "_h-_i",
+          "_i-_j",
+          "_k-_l",
+          "_l-_m",
+          "_m-_n",
+          "_n-_k",
+          "_o-_p",
+          "_p-_q",
+          "_q-_r",
+          "_s-_t",
+          "_t-_u",
+          "_u-_v",
+          "_v-_s",
+          "_w-_h",
+          "_p-_x",
+          "_x-_y",
+          "_y-_z",
+          "_aa-_ab",
+          "_ac-_a",
+          "_ad-_ae",
+        ],
+        labels: [
+          [3, 6.1, "2 Ω"],
+          [9, 6.1, "3 Ω"],
+          [9, 1.9, "6 Ω"],
+          [1.7, 2.55, "12 V"],
+        ],
+        alt: "A 12 V battery is connected to a 2 Ω resistor in series with a parallel combination of 3 Ω and 6 Ω resistors.",
+      },
+    },
+    {
       id: "est-physics-1-string",
       title: "Resonances of a stretched string",
       table: {
@@ -150,7 +254,7 @@ export const PAPER: EstPaper = {
     },
     {
       id: "est-physics-1-bat",
-      title: "A bat strikes a ball",
+      title: "Force during impact",
       figure: {
         kind: "lines",
         caption: "Horizontal force exerted by the bat",
@@ -246,12 +350,11 @@ export const PAPER: EstPaper = {
       skill: "Displacement",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Which quantity points from a runner’s starting position to her finishing position, regardless of the route?",
+      prompt: "The vector from the initial position to the final position.",
       choices: ["Distance", "Average speed", "Displacement", "Acceleration", "Average velocity"],
       answer: 2,
       explanation:
-        "Displacement joins the endpoints. Distance follows the route, speed and velocity require a time interval, and acceleration describes a change in velocity per unit time.",
+        "Displacement is the final position vector minus the initial one. Average velocity divides this vector by elapsed time. Distance measures the path length.",
     },
     {
       id: "est-physics-1-2",
@@ -261,11 +364,11 @@ export const PAPER: EstPaper = {
       skill: "Acceleration",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "What does the slope of a velocity versus time graph give at an instant?",
+      prompt: "The slope of the tangent to a velocity–time graph.",
       choices: ["Distance", "Average speed", "Displacement", "Acceleration", "Average velocity"],
       answer: 3,
       explanation:
-        "The slope measures velocity change per second, or acceleration. Signed area gives displacement and absolute area gives distance. Dividing those areas by elapsed time gives the two averages.",
+        "The tangent gives the instantaneous rate of change of velocity, or acceleration. The area under the graph gives displacement.",
     },
     {
       id: "est-physics-1-3",
@@ -275,12 +378,11 @@ export const PAPER: EstPaper = {
       skill: "Average speed",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "A cycling app divides the total length of a winding ride by the time from departure to return. What does it report?",
+      prompt: "Total distance traveled divided by elapsed time.",
       choices: ["Distance", "Average speed", "Displacement", "Acceleration", "Average velocity"],
       answer: 1,
       explanation:
-        "Total distance divided by elapsed time gives average speed. Distance alone lacks the division. Displacement and average velocity vanish on a round trip, and acceleration tracks changes in velocity.",
+        "Average speed uses the entire path length. Average velocity uses displacement, which can be zero even when the average speed is positive.",
     },
     {
       id: "est-physics-1-4",
@@ -291,11 +393,11 @@ export const PAPER: EstPaper = {
       level: "knowledge",
       difficulty: "medium",
       prompt:
-        "A conveyor belt speeds up on a horizontal section. Which force from the belt accelerates a parcel that moves with it without slipping?",
+        "A horizontal conveyor belt speeds up. Which force accelerates a box that moves with it without slipping?",
       choices: ["Tension", "Weight", "Kinetic friction", "Normal force", "Static friction"],
       answer: 4,
       explanation:
-        "Static friction pulls the parcel forward because the surfaces stay together without sliding. Kinetic friction requires slip. Weight and the normal force are vertical, and no cord pulls the parcel.",
+        "The belt accelerates the box by static friction because the surfaces move together. Kinetic friction acts when they slide past each other.",
     },
     {
       id: "est-physics-1-5",
@@ -305,12 +407,11 @@ export const PAPER: EstPaper = {
       skill: "Contact forces",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Which force does a smooth inclined ramp exert perpendicular to its surface on a box sliding down it?",
+      prompt: "The force exerted by an inclined plane perpendicular to its surface.",
       choices: ["Tension", "Weight", "Kinetic friction", "Normal force", "Static friction"],
       answer: 3,
       explanation:
-        "The ramp pushes outward along its normal. Weight points vertically down on the incline, both kinds of friction act along a surface, and tension needs a stretched connector.",
+        "The normal force acts perpendicular to the plane. Friction acts along the plane, while weight acts vertically downward.",
     },
     {
       id: "est-physics-1-6",
@@ -320,11 +421,11 @@ export const PAPER: EstPaper = {
       skill: "Tension",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Which force does a taut vertical cable exert on a hanging stage light?",
+      prompt: "The upward force a taut cord exerts on a suspended mass.",
       choices: ["Tension", "Weight", "Kinetic friction", "Normal force", "Static friction"],
       answer: 0,
       explanation:
-        "The cable pulls along its length by tension. Earth supplies the weight. A supporting surface would supply a normal force and could exert friction along the surface.",
+        "Tension pulls along the cord. The weight of the mass acts downward and is exerted by Earth.",
     },
     {
       id: "est-physics-1-7",
@@ -334,12 +435,11 @@ export const PAPER: EstPaper = {
       skill: "Potential difference",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Which quantity gives the energy transferred per coulomb as charge passes through a lamp?",
+      prompt: "Energy transferred per unit charge across a lamp.",
       choices: ["Current", "Potential difference", "Resistance", "Power", "Charge"],
       answer: 1,
       explanation:
-        "A volt is a joule per coulomb. Power measures joules per second, current measures coulombs per second, resistance relates voltage to current, and charge itself is measured in coulombs.",
+        "Potential difference is energy per unit charge, measured in joules per coulomb. Power is energy transferred per second.",
     },
     {
       id: "est-physics-1-8",
@@ -350,11 +450,11 @@ export const PAPER: EstPaper = {
       level: "knowledge",
       difficulty: "medium",
       prompt:
-        "Which quantity does Kirchhoff’s junction rule balance by adding the rates of charge flow into and out of a junction?",
+        "The quantity whose algebraic sum at a junction is zero according to Kirchhoff’s first law.",
       choices: ["Current", "Potential difference", "Resistance", "Power", "Charge"],
       answer: 0,
       explanation:
-        "The rule balances currents, the rates at which charge enters and leaves. Charge is the amount transported. Voltages enter the loop rule, resistances describe components, and power measures energy transfer rate.",
+        "Conservation of charge requires the sum of currents entering a junction to equal the sum leaving it. Kirchhoff’s loop rule deals with potential differences.",
     },
     {
       id: "est-physics-1-9",
@@ -364,12 +464,11 @@ export const PAPER: EstPaper = {
       skill: "Electrical power",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "What does the product of the voltage across a heater and the steady current through it measure?",
+      prompt: "The product VI in a direct current circuit.",
       choices: ["Current", "Potential difference", "Resistance", "Power", "Charge"],
       answer: 3,
       explanation:
-        "Volts times amperes give watts of power. Voltage divided by current gives resistance. Charge requires current times time, while voltage and current are the two factors.",
+        "P = VI gives the power in watts. Dividing the voltage by the current instead gives resistance.",
     },
     {
       id: "est-physics-1-10",
@@ -379,12 +478,11 @@ export const PAPER: EstPaper = {
       skill: "Resistance",
       level: "knowledge",
       difficulty: "medium",
-      prompt:
-        "On a graph of voltage on the vertical axis against current on the horizontal axis for an ohmic resistor, what is the slope?",
+      prompt: "The slope of a graph of V against I for an ohmic conductor.",
       choices: ["Current", "Potential difference", "Resistance", "Power", "Charge"],
       answer: 2,
       explanation:
-        "The slope is ΔV/ΔI, the resistance. Voltage and current are axis readings, their product is power, and the charge transported depends on time.",
+        "For an ohmic conductor, V = IR. The slope ΔV/ΔI is R, whereas the product VI gives power.",
     },
     {
       id: "est-physics-1-11",
@@ -394,12 +492,11 @@ export const PAPER: EstPaper = {
       skill: "Electric charge",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Which quantity is transferred in discrete amounts when electrons rub off one insulating surface onto another?",
+      prompt: "The quantity transferred in multiples of e when two insulators are rubbed together.",
       choices: ["Current", "Potential difference", "Resistance", "Power", "Charge"],
       answer: 4,
       explanation:
-        "Each electron carries one unit of negative elementary charge. Current measures the rate of transfer. Voltage, resistance and power describe energy per charge, opposition to current and energy per second.",
+        "Each transferred electron carries charge −e. Current measures how rapidly charge moves.",
     },
     {
       id: "est-physics-1-12",
@@ -409,12 +506,11 @@ export const PAPER: EstPaper = {
       skill: "Diffraction",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Water waves spread into the sheltered region beyond a narrow gap in a straight barrier. Which phenomenon accounts for the spreading?",
+      prompt: "The spreading of waves as they pass through a narrow slit.",
       choices: ["Reflection", "Diffraction", "Refraction", "Resonance", "Doppler effect"],
       answer: 1,
       explanation:
-        "Diffraction spreads waves at openings. Reflection sends them back and refraction bends them when speed changes. Resonance involves a natural frequency and the Doppler effect involves relative motion.",
+        "Diffraction spreads a wave beyond an opening, especially when the slit width is comparable to the wavelength. Refraction involves a change in wave speed.",
     },
     {
       id: "est-physics-1-13",
@@ -424,12 +520,11 @@ export const PAPER: EstPaper = {
       skill: "Resonance",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "A tuning fork makes a nearby air column vibrate strongly only at certain column lengths. What produces these peaks in response?",
+      prompt: "The large amplitude of an air column driven at its natural frequency.",
       choices: ["Reflection", "Diffraction", "Refraction", "Resonance", "Doppler effect"],
       answer: 3,
       explanation:
-        "Resonance occurs when a natural frequency matches the drive. Reflection occurs even between peaks. Diffraction spreads waves, refraction changes their direction at a boundary, and Doppler shifts require relative motion.",
+        "At resonance the driving force supplies energy in step with the oscillation. Reflection alone can occur even when the driving frequency is far from a natural frequency.",
     },
     {
       id: "est-physics-1-14",
@@ -439,12 +534,11 @@ export const PAPER: EstPaper = {
       skill: "Refraction",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "A straight reed appears bent where it enters still pond water when viewed obliquely from above. What causes the apparent bend?",
+      prompt: "The apparent bending of a straight stick partly immersed in water.",
       choices: ["Reflection", "Diffraction", "Refraction", "Resonance", "Doppler effect"],
       answer: 2,
       explanation:
-        "Light from the submerged part refracts as it crosses into air. Reflection would return light to the water. The effect needs neither an aperture for diffraction, a resonant drive nor relative motion.",
+        "Rays from the submerged part change direction as they enter air, shifting its apparent position. Reflected rays would travel back into the water.",
     },
     {
       id: "est-physics-1-15",
@@ -454,12 +548,11 @@ export const PAPER: EstPaper = {
       skill: "Reflection",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Which process returns a short ultrasound pulse to a probe from a boundary between two tissues?",
+      prompt: "The return of an ultrasound pulse from a tissue boundary.",
       choices: ["Reflection", "Diffraction", "Refraction", "Resonance", "Doppler effect"],
       answer: 0,
       explanation:
-        "Reflection sends part of the pulse back. Refraction affects the transmitted beam and diffraction spreads it. A frequency match or a motion-induced shift is unnecessary for an echo.",
+        "Reflection returns part of the incident pulse to the probe as an echo. Refraction changes the direction of the transmitted pulse.",
     },
     {
       id: "est-physics-1-16",
@@ -469,8 +562,7 @@ export const PAPER: EstPaper = {
       skill: "Beta decay",
       level: "knowledge",
       difficulty: "medium",
-      prompt:
-        "In which process does a neutron in a nucleus become a proton while an electron and an antineutrino leave?",
+      prompt: "A nucleus emits an electron and an antineutrino.",
       choices: [
         "Alpha decay",
         "Nuclear fusion",
@@ -480,7 +572,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 4,
       explanation:
-        "Beta-minus decay converts a neutron to a proton. Alpha decay ejects a helium nucleus and gamma emission releases a photon. Fusion joins nuclei and fission splits a heavy nucleus.",
+        "In beta-minus decay a neutron becomes a proton, releasing an electron and an antineutrino. Alpha decay releases a helium nucleus.",
     },
     {
       id: "est-physics-1-17",
@@ -491,7 +583,7 @@ export const PAPER: EstPaper = {
       level: "knowledge",
       difficulty: "medium",
       prompt:
-        "An excited nucleus loses energy by emitting a photon while keeping its proton and neutron counts. Which process occurs?",
+        "An excited nucleus emits a photon without changing its atomic number or mass number.",
       choices: [
         "Alpha decay",
         "Nuclear fusion",
@@ -501,7 +593,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 2,
       explanation:
-        "Gamma emission lowers nuclear energy without changing composition. Alpha decay removes nucleons, beta-minus decay changes a neutron into a proton, and fusion and fission rearrange nuclei.",
+        "A gamma photon carries away excess nuclear energy. Beta-minus decay also preserves mass number but increases atomic number by one.",
     },
     {
       id: "est-physics-1-18",
@@ -511,8 +603,7 @@ export const PAPER: EstPaper = {
       skill: "Nuclear fusion",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Two light nuclei combine to form a single heavier nucleus and release energy. What is this reaction called?",
+      prompt: "Two light nuclei unite to form a heavier nucleus.",
       choices: [
         "Alpha decay",
         "Nuclear fusion",
@@ -522,7 +613,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 1,
       explanation:
-        "Fusion joins nuclei. Fission splits a nucleus. Alpha and beta-minus decays eject particles from one parent, while gamma emission releases excitation energy as radiation.",
+        "Fusion combines light nuclei into a heavier nucleus. Fission splits a heavy nucleus into smaller fragments.",
     },
     {
       id: "est-physics-1-19",
@@ -532,12 +623,12 @@ export const PAPER: EstPaper = {
       skill: "Velocity graph area",
       level: "application",
       difficulty: "easy",
-      prompt: "How far does the trolley travel in the first 8 s?",
-      choices: ["9 m", "12 m", "10.5 m", "15 m", "21 m"],
+      prompt: "Which of the following gives the distance traveled by the trolley in 8 s?",
+      choices: ["9 m", "10.5 m", "12 m", "15 m", "21 m"],
       answer: 3,
       explanation:
-        "The central rectangle contributes 3 × 3 = 9 m. Each triangular end adds 3 m, giving 15 m. Counting only one end gives 12 m. Using the peak speed for all 7 moving seconds gives 21 m, while using half that speed throughout gives 10.5 m.",
-      check: "3 * (5 - 2) + 3 * (2 + 7 - 5) / 2",
+        "Velocity stays nonnegative, so the area under the graph gives distance. The two triangles and the rectangle give 3 + 9 + 3 = 15 m. Omitting either triangle gives only 12 m.",
+      check: "(2 * 3) / 2 + (5 - 2) * 3 + ((7 - 5) * 3) / 2",
     },
     {
       id: "est-physics-1-20",
@@ -547,27 +638,27 @@ export const PAPER: EstPaper = {
       skill: "Ohm’s law",
       level: "application",
       difficulty: "medium",
-      prompt: "What resistance should be recorded for the wire?",
-      choices: ["40 Ω", "0.04 Ω", "25 Ω", "120 Ω", "0.025 Ω"],
-      answer: 0,
+      prompt: "Which of the following is the resistance of the wire?",
+      choices: ["120 Ω", "40 Ω", "25 Ω", "0.04 Ω", "0.025 Ω"],
+      answer: 1,
       explanation:
-        "At 1.2 V the current is 0.030 A, so V/I = 40 Ω. Using milliamperes directly gives 0.04. Reversing the ratio gives 0.025 in amperes per volt or 25 in milliamperes per volt. Mixing the highest voltage with the lowest current gives 120 Ω.",
-      check: "1.2 / (30 / 1000)",
+        "The slope ΔV/ΔI is (1.8 − 0.6) V divided by (45 − 15) mA. Converting 30 mA to 0.030 A gives 40 Ω. Using 30 as the current gives 0.04 Ω.",
+      check: "(1.8 - 0.6) / ((45 - 15) / 1000)",
     },
     {
       id: "est-physics-1-21",
       part: "b",
-      domain: "Waves and Optical Phenomena",
-      skill: "Echo ranging",
-      level: "application",
-      difficulty: "easy",
+      domain: "Mechanics",
+      skill: "Recoil and energy",
+      level: "reasoning",
+      difficulty: "hard",
       prompt:
-        "A survey boat receives an echo from the lake bed 0.12 s after sending a pulse straight down. Sound travels at 1,500 m/s in the water. How deep is the water below the transmitter?",
-      choices: ["20.4 m", "40.8 m", "45 m", "180 m", "90 m"],
-      answer: 4,
+        "A compressed spring of negligible mass pushes stationary carts of 1 kg and 3 kg apart on a smooth horizontal track. The lighter cart leaves at 6 m/s. Find the energy released by the spring.",
+      choices: ["6 J", "18 J", "24 J", "36 J", "72 J"],
+      answer: 2,
       explanation:
-        "The pulse covers 180 m on the round trip, so the depth is 90 m. Halving twice gives 45 m. Using the speed in air, about 340 m/s, gives 40.8 m for the trip or 20.4 m each way.",
-      check: "1500 * 0.12 / 2",
+        "The carts have equal and opposite momenta. The heavier cart moves at 1 × 6/3 = 2 m/s. The spring supplies both kinetic energies, ½ × 1 × 6² + ½ × 3 × 2² = 24 J. The lighter cart alone accounts for 18 J.",
+      check: "(1 * 6 ** 2 + 3 * (1 * 6 / 3) ** 2) / 2",
     },
     {
       id: "est-physics-1-22",
@@ -577,12 +668,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A 0.50 kg metal plate absorbs 4,500 J as its temperature rises from 15°C to 35°C. What is its specific heat capacity in J/(kg·°C)?",
-      choices: ["225", "450", "257", "600", "900"],
-      answer: 1,
+        "A 0.50 kg plate absorbs 4,500 J as its temperature rises from 15°C to 35°C. Its specific heat capacity in J/(kg·°C) is:",
+      choices: ["112.5", "128.6", "225", "257", "450"],
+      answer: 4,
       explanation:
-        "Divide the energy by mass times temperature rise to get 4,500/(0.50 × 20) = 450. The plate’s heat capacity is 225 J/°C. Using the final or initial temperature gives about 257 or 600, and halving the mass again gives 900.",
-      check: "4500 / (0.5 * (35 - 15))",
+        "The temperature rise is 20°C. Thus c = Q/(mΔT) = 4,500/(0.50 × 20) = 450 J/(kg·°C). Dividing by the temperature rise alone gives the heat capacity of the plate.",
+      check: "4500 / ((35 - 15) * 0.50)",
     },
     {
       id: "est-physics-1-23",
@@ -592,14 +683,12 @@ export const PAPER: EstPaper = {
       skill: "Limiting static friction",
       level: "reasoning",
       difficulty: "medium",
-      prompt:
-        "What can the trials establish about the maximum static friction force F on the crate?",
+      prompt: "Which of the following describes the maximum static friction F on the crate?",
       choices: ["F = 12 N", "12 N < F < 18 N", "18 N ≤ F < 20 N", "F = 20 N", "F > 20 N"],
       answer: 2,
       explanation:
-        "Friction can balance 18 N, ruling out 12 N and every value below 18 N. The crate starts moving under 20 N, so that pull exceeds the limit. The first successful pull gives an upper bound, not the limit itself.",
-      check:
-        "((held, slipped) => Math.max(...held) === 18 && Math.min(...slipped) === 20)([12, 18], [20])",
+        "Static friction balances an 18 N pull, so the limit is at least 18 N. The crate slides under 20 N, which exceeds the limit. The trials do not give an exact value.",
+      check: "Math.max(12, 18) === 18 && Math.max(12, 18) < 20",
     },
     {
       id: "est-physics-1-24",
@@ -609,34 +698,28 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "Two identical resistors in series draw 0.30 A from an ideal battery. A switch closes a path of negligible resistance across just the second resistor. What currents now pass through the first and second resistors, respectively?",
-      choices: [
-        "0.30 A and 0 A",
-        "0.60 A and 0 A",
-        "0.15 A and 0.15 A",
-        "0.60 A and 0.60 A",
-        "0.30 A and 0.30 A",
-      ],
-      answer: 1,
+        "Two identical resistors in series draw 0.30 A from an ideal battery. The second is short-circuited. Which statements are correct?\nI. The total resistance is halved.\nII. The first resistor carries 0.60 A.\nIII. The second resistor carries no current.",
+      choices: ["I only", "II only", "I and II only", "I and III only", "I, II and III"],
+      answer: 4,
       explanation:
-        "The closed switch brings both ends of the second resistor to the same potential, so it carries zero current. The first now has the entire battery voltage and carries twice its original current. Keeping the old current misses the resistance change, and splitting it equally treats the wire as another resistor.",
+        "The short circuit brings both ends of the second resistor to the same potential. Current bypasses that resistor, reducing the total resistance from 2R to R. At constant voltage the current in the first resistor doubles to 0.60 A.",
       check:
-        "((voltage, resistance) => voltage / resistance === 0.60 && (voltage - 0.60 * resistance) / resistance === 0)(0.30 * (1 + 1), 1)",
+        "((r, v) => r / (2 * r) === 0.5 && v / r === 0.60 && (v - 0.60 * r) / r === 0)(1, 0.30 * 2)",
     },
     {
       id: "est-physics-1-25",
       part: "b",
       domain: "Waves and Optical Phenomena",
       skill: "Index of refraction",
+      passageId: "est-physics-1-ray",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "A ray passes from air into a transparent slab. The angles to the normal are 45° in air and 30° in the slab. Taking the index of air as 1, what is the slab’s refractive index?",
+      prompt: "What is the refractive index of the glass relative to air?",
       choices: ["0.71", "0.82", "1.22", "1.41", "1.50"],
       answer: 3,
       explanation:
-        "Snell’s law gives sin 45°/sin 30° = √2. Reversing the ratio gives 0.71. Using cosines gives 0.82 or 1.22 depending on the order, and dividing angles directly gives 1.50.",
-      check: "Math.sin(Math.PI / 4) / Math.sin(Math.PI / 6)",
+        "Both angles are measured from the normal. By Snell’s law the relative index is sin 45°/sin 30° = √2 ≈ 1.41. Dividing the angles directly gives 1.50.",
+      check: "Math.sin(45 * Math.PI / 180) / Math.sin(30 * Math.PI / 180)",
     },
     {
       id: "est-physics-1-26",
@@ -646,12 +729,12 @@ export const PAPER: EstPaper = {
       skill: "Torque balance",
       level: "application",
       difficulty: "medium",
-      prompt: "The beam has negligible weight. What load W keeps it in rotational equilibrium?",
-      choices: ["24 N", "48 N", "60 N", "90 N", "40 N"],
-      answer: 4,
+      prompt: "If the weight of the beam is negligible, the load W required for equilibrium is:",
+      choices: ["40 N", "48 N", "60 N", "90 N", "120 N"],
+      answer: 0,
       explanation:
-        "Equal opposing moments require 60 × 0.8 = W × 1.2, giving 40 N. The left moment is 48 N·m. Using the full span gives 24 N, equal forces ignore the arms, and reversing the arm ratio gives 90 N.",
-      check: "60 * 0.8 / 1.2",
+        "Equating moments about O gives 1.2W = 60 × 0.8, so W = 40 N. The longer arm requires the smaller force. Reversing the ratio gives 90 N.",
+      check: "(60 * 0.8) / 1.2",
     },
     {
       id: "est-physics-1-27",
@@ -661,13 +744,12 @@ export const PAPER: EstPaper = {
       skill: "Background radiation and half-life",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "What total count rate should the detector register on average at 18 min, in counts per minute?",
-      choices: ["60", "40", "50", "42.5", "80"],
+      prompt: "At 18 min, the expected total count rate in counts per minute is:",
+      choices: ["60", "80", "100", "160", "180"],
       answer: 0,
       explanation:
-        "Subtracting 20 leaves 320, 160 and 80, so the sample contributes 40 after another 6 min. Restoring the background gives 60. Halving the last raw rate gives 50, halving the initial total three times gives 42.5, and 80 is the previous net rate.",
-      check: "(340 - 20) / 2 ** (18 / 6) + 20",
+        "Subtract the background to obtain 320, 160 and 80 counts per minute. The net rate halves every 6 min. At 18 min the total is 80/2 + 20 = 60 counts per minute. The value 80 is the net count rate at 12 min.",
+      check: "(100 - 20) * (100 - 20) / (180 - 20) + 20",
     },
     {
       id: "est-physics-1-28",
@@ -677,18 +759,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "medium",
       prompt:
-        "A positive point charge +Q is at the left end of a rod and a charge −3Q is at the right end. At the midpoint, the left charge alone produces a field of magnitude E. What is the net field there?",
-      choices: [
-        "2E to the left",
-        "2E to the right",
-        "4E to the right",
-        "4E to the left",
-        "Zero field",
-      ],
-      answer: 2,
+        "At the midpoint between +Q on the left and −3Q on the right, +Q alone produces a field E. The resultant field is:",
+      choices: ["Zero", "2E to the left", "2E to the right", "4E to the left", "4E to the right"],
+      answer: 4,
       explanation:
-        "At the midpoint the field points away from the positive charge and toward the negative one. Both contributions point right, so E and 3E add. Subtraction assumes opposing fields, a leftward sum reverses both directions, and cancellation also assumes equal magnitudes.",
-      check: "1 + Math.abs(-3)",
+        "At the midpoint both fields point right, away from +Q and toward −3Q. The distances are equal, so the magnitudes add to E + 3E = 4E. Subtraction would require opposite directions.",
+      check: "1 + Math.abs(-3) / Math.abs(1)",
     },
     {
       id: "est-physics-1-29",
@@ -698,12 +774,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "A ball leaves a ledge horizontally at 6 m/s. It passes a window 3.2 m below the ledge. With g = 10 m/s² and negligible air resistance, what is its speed as it passes the window?",
-      choices: ["6 m/s", "8 m/s", "14 m/s", "4.8 m/s", "10 m/s"],
-      answer: 4,
+        "A ball is projected horizontally at 6 m/s. What is its speed after falling 3.2 m in a vacuum? Given: g = 10 m/s².",
+      choices: ["4.8 m/s", "6 m/s", "8 m/s", "10 m/s", "14 m/s"],
+      answer: 3,
       explanation:
-        "The fall gives a vertical speed of √(2 × 10 × 3.2) = 8 m/s. Combining perpendicular components gives √(6² + 8²) = 10 m/s. Either component alone is incomplete, adding gives 14, and 4.8 m is the horizontal distance in 0.8 s.",
-      check: "Math.sqrt(6 ** 2 + 2 * 10 * 3.2)",
+        "The vertical speed is √(2 × 10 × 3.2) = 8 m/s. The horizontal speed stays at 6 m/s. These perpendicular components give √(6² + 8²) = 10 m/s. Adding their magnitudes gives 14 m/s.",
+      check: "Math.hypot(6, Math.sqrt(2 * 10 * 3.2))",
     },
     {
       id: "est-physics-1-30",
@@ -714,12 +790,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "The sample has a mass of 0.20 kg and absorbs 50 J each second. What is its specific latent heat of fusion?",
-      choices: ["12,000 J/kg", "30,000 J/kg", "60,000 J/kg", "90,000 J/kg", "120,000 J/kg"],
-      answer: 2,
+        "The sample has a mass of 0.20 kg and absorbs 50 J/s. Its specific latent heat of fusion is:",
+      choices: ["200 J/kg", "1,000 J/kg", "12,000 J/kg", "30,000 J/kg", "60,000 J/kg"],
+      answer: 4,
       explanation:
-        "Melting takes 6 − 2 = 4 min, or 240 s. Divide 50 × 240 = 12,000 J by 0.20 kg to get 60,000 J/kg. Using 2, 6 or 8 minutes counts the wrong section. The energy alone omits the mass division.",
-      check: "50 * (6 - 2) * 60 / 0.2",
+        "The temperature is constant from 2 to 6 min. Melting takes 240 s, so L = Pt/m = 50 × 240/0.20 = 60,000 J/kg. Using 12,000 J alone gives the energy absorbed by this sample.",
+      check: "(6 - 2) * 60 * 50 / 0.20",
     },
     {
       id: "est-physics-1-31",
@@ -730,27 +806,27 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "A movable bridge shortens the vibrating length from 0.90 m to 0.60 m without changing wave speed. What is the lowest resonance frequency of the shorter section?",
-      choices: ["60 Hz", "40 Hz", "80 Hz", "120 Hz", "180 Hz"],
-      answer: 0,
+        "The string is shortened from 90 cm to 60 cm with both ends fixed and wave speed unchanged. The new fundamental frequency is:",
+      choices: ["40 Hz", "60 Hz", "80 Hz", "120 Hz", "180 Hz"],
+      answer: 1,
       explanation:
-        "The original fundamental is 120/3 = 40 Hz, so the speed is 2 × 0.90 × 40 = 72 m/s. The new fundamental is 72/(2 × 0.60) = 60 Hz. Keeping 40 ignores the bridge, 80 doubles the old fundamental, 120 uses a full wavelength, and 180 retains three loops.",
-      check: "(160 - 120) * 0.90 / 0.60",
+        "Adjacent resonances differ by 40 Hz, the original fundamental. Since the fundamental wavelength is twice the vibrating length, the new frequency is 40 × 90/60 = 60 Hz. The first row shows the third harmonic.",
+      check: "(200 - 160) * 90 / 60",
     },
     {
       id: "est-physics-1-32",
       part: "b",
-      domain: "Mechanics",
-      skill: "Mechanical power",
-      level: "application",
-      difficulty: "medium",
+      domain: "Waves and Optical Phenomena",
+      skill: "Diffraction grating orders",
+      level: "reasoning",
+      difficulty: "hard",
       prompt:
-        "A hoist lifts a 25 kg bundle vertically at a constant speed of 0.80 m/s. Take g = 10 m/s². At what rate does the hoist do work on the bundle?",
-      choices: ["20 W", "0 W", "250 W", "200 W", "312.5 W"],
+        "Light of wavelength 600 nm is normally incident on a diffraction grating of spacing 2,000 nm. How many principal maxima are possible, including the central maximum?",
+      choices: ["3", "4", "6", "7", "9"],
       answer: 3,
       explanation:
-        "The hoist balances 250 N of weight. Power is force times speed, or 200 W. The force alone gives 250, division by speed gives 312.5, and omitting gravity gives 20. Zero describes the net power from the hoist and gravity together.",
-      check: "25 * 10 * 0.80",
+        "The condition d sin θ = mλ limits the order to 2,000/600 = 3.33 or less in magnitude. Orders 1 through 3 occur on both sides of the central maximum, giving 2 × 3 + 1 = 7. Counting only one side misses three maxima.",
+      check: "1 + 2 * Math.floor(2000 / 600)",
     },
     {
       id: "est-physics-1-33",
@@ -760,11 +836,11 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "easy",
       prompt:
-        "A proton travels east through a magnetic field directed vertically upward. In which direction does the magnetic force act?",
-      choices: ["North", "South", "East", "Upward", "Downward"],
-      answer: 1,
+        "A proton moves east in a magnetic field directed vertically upward. In which direction does the magnetic force act?",
+      choices: ["South", "North", "East", "Vertically upward", "Vertically downward"],
+      answer: 0,
       explanation:
-        "For a positive charge the right-hand rule gives east crossed with up, which points south. North reverses the charge sign. East follows the velocity, and both vertical directions lie along the field axis.",
+        "For a positive charge the right-hand rule gives the direction of v × B. East crossed with upward points south. A negative charge moving the same way would experience a northward force.",
     },
     {
       id: "est-physics-1-34",
@@ -774,12 +850,12 @@ export const PAPER: EstPaper = {
       skill: "Impulse",
       level: "application",
       difficulty: "medium",
-      prompt: "What horizontal impulse does the bat deliver during contact?",
-      choices: ["1.8 N·s", "0.6 N·s", "1.2 N·s", "3.6 N·s", "1,800 N·s"],
-      answer: 0,
+      prompt: "The horizontal impulse delivered by the bat to the ball is:",
+      choices: ["0.6 N·s", "1.2 N·s", "1.8 N·s", "3.6 N·s", "1,800 N·s"],
+      answer: 2,
       explanation:
-        "The triangular area is ½ × 0.006 × 600 = 1.8 N·s. The rising and falling portions alone give 0.6 and 1.2. A rectangle gives 3.6, and leaving time in milliseconds gives 1,800.",
-      check: "0.5 * 6 / 1000 * 600",
+        "Impulse equals the triangular area under the force–time graph. It is ½ × 600 × 0.006 = 1.8 N·s. Using the peak force throughout gives twice this value.",
+      check: "(6 - 0) * 1e-3 * 600 / 2",
     },
     {
       id: "est-physics-1-35",
@@ -789,12 +865,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "A 3 μF capacitor charged to 12 V is disconnected from its battery. Its terminals are then joined to the corresponding terminals of an uncharged 6 μF capacitor. After the voltages settle, what is the magnitude of charge on one plate of the 6 μF capacitor?",
-      choices: ["12 μC", "18 μC", "36 μC", "72 μC", "24 μC"],
+        "A 3 μF capacitor charged to 12 V is disconnected from the battery and joined in parallel to an uncharged 6 μF capacitor. The final charge on the 6 μF capacitor is:",
+      choices: ["0 μC", "4 μC", "12 μC", "18 μC", "24 μC"],
       answer: 4,
       explanation:
-        "The initial 36 μC spreads over 9 μF in parallel, giving 4 V across each capacitor. The larger one holds 6 × 4 = 24 μC. The smaller holds 12, equal sharing gives 18, 36 is the total, and 72 assumes the battery stays connected.",
-      check: "6 * (3 * 12) / (3 + 6)",
+        "The initial charge is 3 × 12 = 36 μC. Both capacitors reach the same potential difference of 36/(3 + 6) = 4 V. The larger capacitor acquires 6 × 4 = 24 μC. Equal voltages give unequal charges here.",
+      check: "(3 * 12) * 6 / (3 + 6)",
     },
     {
       id: "est-physics-1-36",
@@ -804,18 +880,18 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A stamp sits 15 cm in front of a thin converging lens of focal length 10 cm. Where can a screen capture a sharp image?",
+        "An object is 15 cm from a thin converging lens of focal length 10 cm. Which of the following gives the image position?",
       choices: [
-        "6 cm on the far side",
-        "30 cm on the far side",
-        "30 cm on the stamp side",
-        "15 cm on the far side",
-        "5 cm on the stamp side",
+        "30 cm beyond the lens",
+        "15 cm beyond the lens",
+        "6 cm beyond the lens",
+        "5 cm on the object side",
+        "30 cm on the object side",
       ],
-      answer: 1,
+      answer: 0,
       explanation:
-        "The image distance satisfies 1/v = 1/10 − 1/15 = 1/30. A positive distance places the real image across the lens. Adding reciprocals gives 6 cm, equal distances require an object at twice the focal length, and 5 cm is the object’s distance from the near focus.",
-      check: "1 / (1 / 10 - 1 / 15)",
+        "The thin lens equation gives 1/v = 1/10 − 1/15 = 1/30. The positive image distance places the image 30 cm beyond the lens. Adding the reciprocals gives the spurious distance of 6 cm.",
+      check: "10 * 15 / (15 - 10)",
     },
     {
       id: "est-physics-1-37",
@@ -825,12 +901,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "On a level air track a 2 kg cart moving right at 4 m/s locks onto a 2 kg cart moving left at 2 m/s. With negligible external impulse, how much kinetic energy is lost in the collision?",
-      choices: ["2 J", "4 J", "18 J", "12 J", "20 J"],
-      answer: 2,
+        "Two 2 kg carts approach each other at 4 m/s and 2 m/s on a frictionless track. They stick together. How much kinetic energy is lost?",
+      choices: ["0 J", "2 J", "4 J", "12 J", "18 J"],
+      answer: 4,
       explanation:
-        "Net momentum is 8 − 4 = 4 kg·m/s, so the joined carts move at 1 m/s. Their energy falls from 16 + 4 = 20 J to 2 J, a loss of 18 J. The second cart starts with 4 J. Subtracting the initial energies gives 12 J even though both energies are positive.",
-      check: "0.5 * 2 * (4 ** 2 + 2 ** 2) - (2 * 4 - 2 * 2) ** 2 / (2 * (2 + 2))",
+        "Momentum conservation gives a common speed of (2 × 4 − 2 × 2)/4 = 1 m/s. Kinetic energy falls from 16 + 4 = 20 J to 2 J. The loss is 18 J. The initial energies add even though the velocities have opposite signs.",
+      check: "2 * (4 ** 2 + 2 ** 2) / 2 - 4 * ((2 * 4 - 2 * 2) / 4) ** 2 / 2",
     },
     {
       id: "est-physics-1-38",
@@ -840,12 +916,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "A metal cylinder at 90°C is placed in 100 g of water at 20°C. They reach 30°C in an insulated cup of negligible heat capacity. Water’s specific heat capacity is 4.2 J/(g·°C). What is the heat capacity of the whole cylinder?",
-      choices: ["46.7 J/°C", "60 J/°C", "420 J/°C", "70 J/°C", "140 J/°C"],
-      answer: 3,
+        "A metal cylinder at 90°C is immersed in 100 g of water at 20°C in an ideal calorimeter. The final temperature is 30°C. What is the cylinder’s heat capacity? Given: c for water = 4.2 J/(g·°C).",
+      choices: ["420 J/°C", "140 J/°C", "70 J/°C", "60 J/°C", "46.7 J/°C"],
+      answer: 2,
       explanation:
-        "The water gains 100 × 4.2 × 10 = 4,200 J. The cylinder loses that much over 60°C, giving 70 J/°C. Dividing by the initial 70°C gap gives 60. Using 90°C or 30°C alone gives 46.7 or 140, and 420 is the water’s heat capacity.",
-      check: "100 * 4.2 * (30 - 20) / (90 - 30)",
+        "The water absorbs 100 × 4.2 × (30 − 20) = 4,200 J from the cylinder. The cylinder cools by 60°C, giving a heat capacity of 4,200/60 = 70 J/°C. The initial 70°C difference is between the two bodies.",
+      check: "(100 * 4.2 * (30 - 20)) / (90 - 30)",
     },
     {
       id: "est-physics-1-39",
@@ -855,13 +931,12 @@ export const PAPER: EstPaper = {
       skill: "Parallel branch currents",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Lamps X and Y are connected in parallel across a 6 V supply. What current does the supply deliver once both lamps reach their rated power?",
-      choices: ["1.5 A", "0.5 A", "1.0 A", "0.75 A", "2.5 A"],
-      answer: 0,
+      prompt: "Lamps X and Y operate in parallel at their rated voltages. The total current is:",
+      choices: ["2.5 A", "1.5 A", "1.0 A", "0.75 A", "0.5 A"],
+      answer: 1,
       explanation:
-        "Each branch has 6 V. The currents are 3/6 = 0.5 A and 6/6 = 1.0 A, totaling 1.5 A. Their average is 0.75 A. Adding the power of the unused lamp to the total before dividing by 6 gives 2.5 A.",
-      check: "3 / 6 + 6 / 6",
+        "The supply delivers the sum of the two branch currents, 3/6 + 6/6 = 1.5 A. Taking the average gives 0.75 A. Lamp Z is outside the circuit.",
+      check: "(3 + 6) / 6",
     },
     {
       id: "est-physics-1-40",
@@ -871,12 +946,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A hatch of area 0.30 m² lies horizontally 2.0 m below the surface of an open water tank. Air at atmospheric pressure is beneath it. What net force does the pressure difference exert on the hatch? Use water density 1,000 kg/m³ and g = 10 m/s².",
-      choices: ["600 N", "3,000 N", "6,000 N", "20,000 N", "66,700 N"],
-      answer: 2,
+        "A horizontal hatch of area 0.30 m² is 2 m below the surface of an open water tank. Atmospheric pressure acts underneath. What is the net pressure force? Given: ρ = 1,000 kg/m³, g = 10 m/s².",
+      choices: ["6,000 N", "10,000 N", "20,000 N", "30,000 N", "66,700 N"],
+      answer: 0,
       explanation:
-        "Atmospheric pressures cancel. Water adds ρgh = 20,000 Pa, so the force is 20,000 × 0.30 = 6,000 N. Omitting g gives 600, using 1 m gives 3,000, stopping at pressure gives 20,000, and dividing by area gives about 66,700.",
-      check: "1000 * 10 * 2 * 0.30",
+        "Atmospheric pressure acts on both sides and cancels. The pressure difference is ρgh = 20,000 Pa. Multiplying by 0.30 m² gives 6,000 N. Dividing by the area instead gives about 66,700.",
+      check: "0.30 * (1000 * 10 * 2)",
     },
     {
       id: "est-physics-1-41",
@@ -887,12 +962,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "medium",
       prompt:
-        "Both speakers emit a 425 Hz tone. Sound travels at 340 m/s. At which seat do the two waves arrive half a cycle out of phase, assuming no reflections?",
-      choices: ["Seat P", "Seat R", "Seat S", "Seat Q", "Seat T"],
-      answer: 3,
+        "At which of the following seats do the direct waves arrive half a cycle out of phase? Given: f = 425 Hz, v = 340 m/s.",
+      choices: ["Seat P", "Seat Q", "Seat R", "Seat S", "Seat T"],
+      answer: 1,
       explanation:
-        "The wavelength is 340/425 = 0.80 m. At Q the paths differ by 0.40 m, half a wavelength. At P they are equal, and at R, S and T the differences are one, two and three whole wavelengths, respectively.",
-      check: "Math.abs((4.6 - 4.2) * 425 / 340 - 0.5) < 1e-9",
+        "The wavelength is 340/425 = 0.80 m. At Q the path difference is 4.6 − 4.2 = 0.40 m, half a wavelength. The other path differences are zero or whole multiples of 0.80 m.",
+      check: "Math.abs((4.6 - 4.2) - 340 / (2 * 425)) < 1e-9",
     },
     {
       id: "est-physics-1-42",
@@ -902,27 +977,27 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A spring obeys Hooke’s law. Stretching it slowly from its natural length by 0.10 m requires a final force of 30 N. How much energy is stored?",
+        "A force of 30 N extends a Hookean spring by 0.10 m from its natural length. The elastic potential energy stored is:",
       choices: ["0.15 J", "1.5 J", "3.0 J", "15 J", "30 J"],
       answer: 1,
       explanation:
-        "The force grows from zero to 30 N, so its average is 15 N. Multiplying by 0.10 m gives 1.5 J. Using the final force throughout gives 3 J. The numbers 15 and 30 are forces before multiplying by distance. Using 30 as the spring constant in ½kx² gives 0.15 J.",
-      check: "30 * 0.10 / 2",
+        "The force increases linearly from zero to 30 N. The energy stored is the average force times the extension, 15 × 0.10 = 1.5 J. Using 30 N for the whole extension doubles the energy.",
+      check: "(0 + 30) / 2 * 0.10",
     },
     {
       id: "est-physics-1-43",
       part: "b",
-      domain: "Electrostatics, Circuits, and Magnetism",
-      skill: "Transformer turns ratio",
-      level: "application",
-      difficulty: "medium",
+      domain: "Mechanics",
+      skill: "Stopping distance",
+      level: "reasoning",
+      difficulty: "hard",
       prompt:
-        "A transformer has 800 primary turns and is supplied with 240 V AC. How many secondary turns are needed for a 36 V output under ideal conditions?",
-      choices: ["5,333", "60", "240", "680", "120"],
-      answer: 4,
+        "A car travels at 20 m/s for 0.50 s before braking uniformly to rest. If the total distance is 50 m, what is the magnitude of the braking acceleration?",
+      choices: ["10 m/s²", "8.0 m/s²", "5.0 m/s²", "4.0 m/s²", "2.5 m/s²"],
+      answer: 2,
       explanation:
-        "The secondary needs 800 × 36/240 = 120 turns. Inverting the ratio gives about 5,333. Halving or doubling the output voltage gives 60 or 240 turns, and 680 is the difference in turns.",
-      check: "800 * 36 / 240",
+        "The car covers 20 × 0.50 = 10 m before braking, leaving 40 m to stop. The deceleration is 20²/(2 × 40) = 5.0 m/s². Using the full distance gives 4.0 m/s².",
+      check: "Math.abs((0 - 20 ** 2) / (2 * (50 - 20 * 0.5)))",
     },
     {
       id: "est-physics-1-44",
@@ -932,12 +1007,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A marker 0.50 m from the center of a rotating platform makes one revolution every 2.0 s at uniform speed. What is the magnitude of its acceleration?",
-      choices: ["9.87 m/s²", "1.57 m/s²", "0.50 m/s²", "4.93 m/s²", "19.74 m/s²"],
-      answer: 3,
+        "The centripetal acceleration of a particle in uniform circular motion of radius 0.50 m and period 2.0 s is approximately:",
+      choices: ["19.74 m/s²", "4.93 m/s²", "2.47 m/s²", "1.57 m/s²", "0.50 m/s²"],
+      answer: 1,
       explanation:
-        "The angular speed is 2π/2 = π rad/s, giving ω²r = 0.50π² ≈ 4.93 m/s². Linear speed is 1.57 m/s. Using the diameter gives 9.87, omitting π gives 0.50, and treating the period as 1 s gives 19.74.",
-      check: "(2 * Math.PI / 2) ** 2 * 0.50",
+        "The angular speed is 2π/T = π rad/s. Thus a = ω²r = π² × 0.50 ≈ 4.93 m/s². The value 1.57 m/s is the tangential speed.",
+      check: "4 * Math.PI ** 2 * 0.5 / 2 ** 2",
     },
     {
       id: "est-physics-1-45",
@@ -948,18 +1023,18 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "A new beam delivers twice as many photons per second as the first trial, each with energy 2.0 eV. Under the single-photon model, what does the detector record?",
+        "Which of the following occurs if the photon flux doubles and the photon energy falls to 2.0 eV? Assume single-photon absorption.",
       choices: [
-        "Electrons up to 1.5 eV",
-        "No emitted electrons",
-        "Electrons up to 0.5 eV",
-        "Electrons up to 2.0 eV",
-        "Electrons up to 4.0 eV",
+        "Electrons emerge with up to 0.5 eV",
+        "Electrons emerge with up to 1.5 eV",
+        "Electrons emerge with up to 2.0 eV",
+        "Electrons emerge with up to 4.0 eV",
+        "No photoelectrons are emitted",
       ],
-      answer: 1,
+      answer: 4,
       explanation:
-        "Each row gives a work function of 2.5 eV. A 2.0 eV photon falls short even at higher intensity. Combining two photons would predict 1.5 eV, reversing the shortfall gives 0.5, and using 2 or 4 eV as kinetic energy ignores the work function.",
-      check: "2 < 3 - 0.5 && 2 < 4 - 1.5 && 2 < 5 - 2.5",
+        "Subtracting the maximum kinetic energy from the photon energy gives a work function of 2.5 eV in every row. A 2.0 eV photon cannot free an electron. Doubling the photon flux does not double the energy of each photon.",
+      check: "[3 - 0.5, 4 - 1.5, 5 - 2.5].every(workFunction => 2 < workFunction)",
     },
     {
       id: "est-physics-1-46",
@@ -969,12 +1044,18 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "Three identical metal spheres on insulating stands carry charges of +8 nC, −2 nC and 0 nC. They are connected together by fine wires in a symmetric arrangement far from other objects. After equilibrium, what charge is on each sphere? Neglect charge on the wires.",
-      choices: ["+3 nC", "+6 nC", "+2 nC", "+10 nC", "−2 nC"],
+        "Three identical conducting spheres carrying +8 nC, −2 nC and zero charge touch simultaneously in a symmetric arrangement far from other bodies. Which of the following is false at equilibrium?",
+      choices: [
+        "All three have the same potential.",
+        "The total charge is +6 nC.",
+        "The initially neutral sphere gains electrons.",
+        "Each sphere carries +2 nC.",
+        "The electric field inside each conductor is zero.",
+      ],
       answer: 2,
       explanation:
-        "The net charge is 8 − 2 = 6 nC. Symmetry gives each sphere one third of this, or +2 nC. Dividing between only two gives 3, adding magnitudes gives 10, and a negative result reverses the net sign.",
-      check: "(8 - 2 + 0) / 3",
+        "Charge conservation and symmetry give each sphere (+8 − 2 + 0)/3 = +2 nC. The initially neutral sphere therefore loses electrons. At equilibrium the connected spheres have one potential and zero field inside the conducting material.",
+      check: "(8 - 2 + 0) / 3 > 0",
     },
     {
       id: "est-physics-1-47",
@@ -985,12 +1066,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "The block is stationary in each trial. Neglect air buoyancy and take water density as 1,000 kg/m³. What is the density of liquid X?",
-      choices: ["800 kg/m³", "833 kg/m³", "1,200 kg/m³", "2,000 kg/m³", "1,250 kg/m³"],
-      answer: 4,
+        "What is the density of liquid X? Neglect buoyancy in air. Given: density of water = 1,000 kg/m³.",
+      choices: ["800 kg/m³", "833 kg/m³", "1,200 kg/m³", "1,250 kg/m³", "2,000 kg/m³"],
+      answer: 3,
       explanation:
-        "Buoyant force equals the drop in scale reading. The same volume displaces 6 N of water and 7.5 N of X, so the density is 1,000 × 7.5/6 = 1,250 kg/m³. Reversing gives 800. Comparing scale readings gives 833 or 1,200, and 15/7.5 uses the block’s weight.",
-      check: "1000 * (15 - 7.5) / (15 - 9)",
+        "The loss of apparent weight is 6 N in water and 7.5 N in X. The displaced volumes are equal, so the density of X is 1,000 × 7.5/6 = 1,250 kg/m³. Comparing the scale readings directly gives the wrong ratio.",
+      check: "((15 - 7.5) / (15 - 9)) * 1000",
     },
     {
       id: "est-physics-1-48",
@@ -1000,12 +1081,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A 5.0 m metal rail is free to expand at one end. Its coefficient of linear expansion is 12 × 10^−6 per °C. How far does the free end move when the rail warms from 10°C to 50°C?",
-      choices: ["2.4 mm", "0.48 mm", "0.60 mm", "3.0 mm", "4.8 mm"],
+        "A 5 m rail warms from 10°C to 50°C. Find its increase in length. Given: α = 12 × 10^−6/°C.",
+      choices: ["2.4 mm", "3.0 mm", "4.8 mm", "12 mm", "2,400 mm"],
       answer: 0,
       explanation:
-        "The increase is 5 × 12 × 10^−6 × 40 m, or 2.4 mm. A single meter expands 0.48 mm. Using the initial or final temperature gives 0.60 or 3.0 mm, and doubling for two moving ends gives 4.8 mm.",
-      check: "5 * 12e-6 * (50 - 10) * 1000",
+        "The temperature change is 40°C, so ΔL = αLΔT = 12 × 10^−6 × 5 × 40 m = 2.4 mm. Using the final temperature instead gives 3.0 mm.",
+      check: "12e-6 * (50 - 10) * 5000",
     },
     {
       id: "est-physics-1-49",
@@ -1015,32 +1096,32 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "easy",
       prompt:
-        "A stationary listener hears a steady whistle on a cart as it approaches and then recedes along a straight path. Compared with the emitted frequency, what does the listener hear during these two stages?",
+        "A steady whistle approaches and then recedes from a stationary observer. Compared with the emitted frequency, the observed frequency is:",
       choices: [
+        "Higher in both cases",
         "Lower, then higher",
+        "Lower in both cases",
         "Higher, then lower",
-        "Higher in both stages",
-        "Lower in both stages",
-        "Unchanged in both stages",
+        "Unchanged in both cases",
       ],
-      answer: 1,
+      answer: 3,
       explanation:
-        "The moving whistle crowds wavefronts ahead and spreads them behind. The encounter rate rises on approach and falls on departure. Reversing the sequence swaps the regions, a single shift ignores the reversal, and a steady source frequency describes the whistle itself.",
+        "The approaching whistle crowds wavefronts together, increasing the frequency at the observer. As it recedes, the wavefronts spread apart and the observed frequency falls. The whistle itself vibrates at a constant frequency.",
     },
     {
       id: "est-physics-1-50",
       part: "b",
-      domain: "Mechanics",
-      skill: "Stopping distance",
-      level: "reasoning",
-      difficulty: "hard",
+      domain: "Electrostatics, Circuits, and Magnetism",
+      skill: "Transformer turns ratio",
+      level: "application",
+      difficulty: "medium",
       prompt:
-        "A test vehicle travels at 20 m/s when a signal appears 50 m ahead. It continues at that speed for 0.50 s before braking uniformly to rest at the signal. What is the magnitude of its acceleration during braking?",
-      choices: ["4.0 m/s²", "8.0 m/s²", "10 m/s²", "2.5 m/s²", "5.0 m/s²"],
-      answer: 4,
+        "An ideal transformer reduces 240 V AC to 36 V AC. If the primary has 800 turns, how many secondary turns are needed?",
+      choices: ["120", "240", "680", "800", "5,333"],
+      answer: 0,
       explanation:
-        "The delay uses 10 m, leaving 40 m to brake. From v² = u² + 2as the magnitude is 400/80 = 5 m/s². Using all 50 m gives 4. Omitting the factor of two gives 8 or 10, and using the average braking speed as the speed change over 4 s gives 2.5.",
-      check: "20 ** 2 / (2 * (50 - 20 * 0.50))",
+        "The turns ratio equals the voltage ratio. The secondary has 800 × 36/240 = 120 turns. Reversing the ratio would give a step-up transformer with about 5,333 secondary turns.",
+      check: "36 / 240 * 800",
     },
     {
       id: "est-physics-1-51",
@@ -1050,12 +1131,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A uniform 2.0 m strip has a cross-sectional area of 0.50 mm² and resistance 0.080 Ω. What is the resistivity of the material in Ω·m?",
-      choices: ["2.0 × 10^−8", "8.0 × 10^−8", "2.0 × 10^−5", "4.0 × 10^−8", "2.0 × 10^−2"],
+        "A uniform wire 2 m long has a cross-sectional area of 0.50 mm² and a resistance of 0.080 Ω. Its resistivity in Ω·m is:",
+      choices: ["2.0 × 10^−8", "4.0 × 10^−8", "8.0 × 10^−8", "2.0 × 10^−5", "2.0 × 10^−2"],
       answer: 0,
       explanation:
-        "The area is 0.50 × 10^−6 m². Multiplying resistance by area and dividing by length gives 2.0 × 10^−8 Ω·m. Multiplying by length gives 8.0 × 10^−8 and omitting length gives 4.0 × 10^−8. Converting only one dimension or neither gives the two larger powers.",
-      check: "0.080 * 0.50e-6 / 2",
+        "From R = ρL/A, the resistivity is 0.080 × 0.50 × 10^−6/2 = 2.0 × 10^−8 Ω·m. Converting mm² to m² requires squaring the length conversion factor.",
+      check: "0.080 * (0.50 * 0.001 ** 2) / 2",
     },
     {
       id: "est-physics-1-52",
@@ -1066,17 +1147,17 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "Friction is the only force that changes the cart’s total mechanical energy. Along which segment does friction remove more energy, and by how much more?",
+        "Along which section does friction dissipate more energy, and by how much? Assume no other losses.",
       choices: [
         "P to Q by 8 J",
+        "P to Q by 6 J",
+        "Q to R by 4 J",
         "P to Q by 2 J",
         "Q to R by 2 J",
-        "Q to R by 4 J",
-        "P to Q by 6 J",
       ],
-      answer: 2,
+      answer: 4,
       explanation:
-        "The totals are 34, 28 and 20 J. Friction removes 6 J, then 8 J, so the second loss exceeds the first by 2 J. Comparing kinetic gains gives 8 J in favor of the first, comparing potential drops gives 6 J in its favor, and 4 J is the last kinetic gain.",
+        "Adding the two energies at each mark gives 34, 28 and 20 J. Friction removes 6 J from P to Q and 8 J from Q to R. The second loss is greater by 2 J. Kinetic energy alone omits the change in height.",
       check: "((16 + 12) - (20 + 0)) - ((4 + 30) - (16 + 12))",
     },
     {
@@ -1087,12 +1168,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A particle of charge −2 μC moves from a point at 30 V to one at 10 V. What is the change in its electric potential energy, final minus initial?",
-      choices: ["−80 μJ", "−40 μJ", "−20 μJ", "+40 μJ", "+80 μJ"],
-      answer: 3,
+        "A charge of −2 μC moves from a point at 30 V to one at 10 V. Its change in electric potential energy is:",
+      choices: ["+80 μJ", "+40 μJ", "−20 μJ", "−40 μJ", "−80 μJ"],
+      answer: 1,
       explanation:
-        "Use q(Vfinal − Vinitial) = (−2)(10 − 30) = +40 μJ. A positive charge would lose 40 μJ. The final energy alone is −20 μJ, and adding the two potentials produces a magnitude of 80 μJ with either sign.",
-      check: "-2 * (10 - 30)",
+        "The potential decreases by 20 V. Multiplication by the negative charge gives ΔU = (−2)(−20) = +40 μJ. The electric field does −40 μJ of work.",
+      check: "(-2 * 10) - (-2 * 30)",
     },
     {
       id: "est-physics-1-54",
@@ -1102,57 +1183,57 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A student of mass 50 kg stands on a scale in a lift moving downward but slowing at 2 m/s². What force does the scale read if g = 10 m/s²?",
-      choices: ["100 N", "600 N", "400 N", "500 N", "1,000 N"],
-      answer: 1,
+        "A 50 kg student stands on a scale in a descending lift. The lift slows at 2 m/s². What is the scale reading? Given: g = 10 m/s².",
+      choices: ["100 N", "400 N", "500 N", "600 N", "1,000 N"],
+      answer: 3,
       explanation:
-        "The lift accelerates upward while slowing its descent. The scale supplies weight plus ma, or 500 + 100 = 600 N. Subtraction gives 400, weight alone gives 500, the net force is 100, and doubling the weight assumes acceleration equal to g.",
-      check: "50 * (10 + 2)",
+        "The lift slows as it descends, so its acceleration is upward. The scale force exceeds the weight by ma = 100 N, giving 500 + 100 = 600 N. A reading of 400 N would require downward acceleration.",
+      check: "50 * 10 + 50 * 2",
     },
     {
       id: "est-physics-1-55",
       part: "b",
-      domain: "Waves and Optical Phenomena",
-      skill: "Diffraction grating orders",
-      level: "reasoning",
-      difficulty: "hard",
+      domain: "Mechanics",
+      skill: "Mechanical power",
+      level: "application",
+      difficulty: "medium",
       prompt:
-        "Light of wavelength 600 nm falls normally on a grating with a spacing of 2,000 nm. How many principal bright maxima can appear in total on a wide screen, counting both sides and the central maximum?",
-      choices: ["3", "4", "6", "9", "7"],
-      answer: 4,
+        "A motor lifts a 25 kg load steadily at 0.80 m/s. What power does it deliver to the load? Given: g = 10 m/s².",
+      choices: ["0 W", "20 W", "200 W", "250 W", "312.5 W"],
+      answer: 2,
       explanation:
-        "Since sin θ = mλ/d cannot exceed 1, the largest order is the integer part of 2,000/600, or 3. Three on each side plus the center give 7. One side gives 3 or 4 depending on the center, omitting the center gives 6, and rounding the order upward gives 9.",
-      check: "2 * Math.floor(2000 / 600) + 1",
+        "The lifting force balances the weight of 250 N. The motor supplies power Fv = 250 × 0.80 = 200 W. The net power is zero because gravity does work at the opposite rate.",
+      check: "(25 * 10) * 0.8",
     },
     {
       id: "est-physics-1-56",
       part: "b",
       domain: "Electrostatics, Circuits, and Magnetism",
       skill: "Mixed resistor networks",
+      passageId: "est-physics-1-network",
       level: "reasoning",
       difficulty: "hard",
-      prompt:
-        "A 2 Ω resistor is in series with a parallel pair of 3 Ω and 6 Ω resistors. A 12 V ideal source powers the network. How much energy does the 6 Ω resistor dissipate in 5 s?",
-      choices: ["90 J", "60 J", "30 J", "120 J", "6 J"],
-      answer: 2,
+      prompt: "Which of the following gives the energy dissipated in the 6 Ω resistor in 5 s?",
+      choices: ["6 J", "30 J", "60 J", "90 J", "120 J"],
+      answer: 1,
       explanation:
-        "The parallel pair has resistance 2 Ω, so it receives half the voltage. The 6 Ω branch dissipates 6²/6 = 6 W, or 30 J in 5 s. The 3 Ω branch uses 60 J and the pair uses 90 J. Applying 12 V directly gives 120 J, while 6 is the power alone.",
-      check: "(12 * (1 / (1 / 3 + 1 / 6)) / (2 + 1 / (1 / 3 + 1 / 6))) ** 2 / 6 * 5",
+        "The parallel pair has resistance 3 × 6/(3 + 6) = 2 Ω, equal to the series resistance. Each branch has 6 V across it. The energy is V²t/R = 6² × 5/6 = 30 J. Using 12 V gives 120 J.",
+      check: "((parallel) => (12 * parallel / (2 + parallel)) ** 2 * 5 / 6)(3 * 6 / (3 + 6))",
     },
     {
       id: "est-physics-1-57",
       part: "b",
-      domain: "Mechanics",
-      skill: "Recoil and energy",
-      level: "reasoning",
-      difficulty: "hard",
+      domain: "Waves and Optical Phenomena",
+      skill: "Echo ranging",
+      level: "application",
+      difficulty: "easy",
       prompt:
-        "A compressed spring pushes apart two carts initially at rest on a frictionless track. The 1 kg cart leaves at 6 m/s. The other cart has mass 3 kg. If the spring ends relaxed and has negligible mass, how much energy did it store initially?",
-      choices: ["6 J", "18 J", "36 J", "24 J", "72 J"],
-      answer: 3,
+        "A sonar pulse sent vertically down from the surface returns in 0.12 s. What is the lake depth? Given: v = 1,500 m/s.",
+      choices: ["180 m", "90 m", "45 m", "40.8 m", "20.4 m"],
+      answer: 1,
       explanation:
-        "Equal and opposite momenta give the heavier cart a speed of 6/3 = 2 m/s. Its 6 J and the lighter cart’s 18 J sum to 24 J. Doubling the lighter cart’s energy gives 36 J, and giving both carts the same speed gives 72 J.",
-      check: "0.5 * 1 * 6 ** 2 + 0.5 * 3 * (1 * 6 / 3) ** 2",
+        "The echo time includes the trip down and back. The depth is 1,500 × 0.12/2 = 90 m. The full 180 m is the round-trip distance.",
+      check: "1500 * (0.12 / 2)",
     },
     {
       id: "est-physics-1-58",
@@ -1162,12 +1243,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A straight 0.40 m wire carrying 5.0 A makes a 30° angle with a uniform 0.20 T magnetic field. What is the magnitude of the magnetic force on the wire?",
-      choices: ["0.20 N", "0.40 N", "0.35 N", "0.50 N", "0.08 N"],
-      answer: 0,
+        "A 0.40 m wire carries 5 A at 30° to a uniform magnetic field of 0.20 T. The magnitude of the magnetic force on the wire is:",
+      choices: ["0.50 N", "0.40 N", "0.35 N", "0.20 N", "0.08 N"],
+      answer: 3,
       explanation:
-        "The perpendicular component gives BIL sin 30° = 0.20 × 5 × 0.40 × 0.50 = 0.20 N. Omitting the sine gives 0.40, using cosine gives about 0.35, dropping the length gives 0.50, and multiplying just field by length gives 0.08.",
-      check: "0.20 * 5 * 0.40 * Math.sin(Math.PI / 6)",
+        "Only the component of the field perpendicular to the current contributes. F = BIL sin 30° = 0.20 × 5 × 0.40 × 0.50 = 0.20 N. Using the entire field gives 0.40 N.",
+      check: "5 * 0.40 * 0.20 * Math.sin(30 * Math.PI / 180)",
     },
     {
       id: "est-physics-1-59",
@@ -1177,12 +1258,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "A 2 kg sled starts from rest and descends a rough 5 m ramp with a vertical drop of 3 m. It reaches the bottom at 6 m/s. What constant friction force acted along the ramp? Take g = 10 m/s² and neglect air resistance.",
-      choices: ["8 N", "4.8 N", "7.2 N", "12 N", "24 N"],
-      answer: 1,
+        "A 2 kg sled slides from rest down a 5 m incline of height 3 m, reaching 6 m/s. What is the magnitude of the constant frictional force? Neglect air resistance. Given: g = 10 m/s².",
+      choices: ["24 N", "12 N", "8 N", "7.2 N", "4.8 N"],
+      answer: 4,
       explanation:
-        "The sled loses 60 J of potential energy and gains 36 J of kinetic energy. Friction removes 24 J over 5 m, giving 4.8 N. Using the vertical drop gives 8 N. Dividing the kinetic gain or the entire potential loss by 5 gives 7.2 or 12, and 24 is the energy loss.",
-      check: "(2 * 10 * 3 - 0.5 * 2 * 6 ** 2) / 5",
+        "Gravity supplies 2 × 10 × 3 = 60 J and the sled gains ½ × 2 × 6² = 36 J. Friction removes 24 J over the 5 m path, giving 4.8 N. Dividing by the vertical height instead gives 8 N.",
+      check: "2 * (10 * 3 - 6 ** 2 / 2) / 5",
     },
     {
       id: "est-physics-1-60",
@@ -1192,12 +1273,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "A river flows east at 3 m/s. A ferry moves at 5 m/s relative to the water and heads partly upstream so that it lands directly north of its starting point. The banks are 120 m apart. How long does the crossing take?",
-      choices: ["30 s", "24 s", "40 s", "60 s", "15 s"],
-      answer: 0,
+        "A ferry travels straight across a 120 m wide river at a constant heading. Its speed relative to the water is 5 m/s. If the current flows at 3 m/s parallel to the banks, the crossing time is:",
+      choices: ["15 s", "24 s", "30 s", "40 s", "60 s"],
+      answer: 2,
       explanation:
-        "The ferry uses a 3 m/s westward component to cancel the current. Its northward component is √(5² − 3²) = 4 m/s, giving 120/4 = 30 s. Using the full speed gives 24 s, using the current gives 40 s, and subtracting or adding the speeds as if parallel gives 60 or 15 s.",
-      check: "120 / Math.sqrt(5 ** 2 - 3 ** 2)",
+        "The ferry must cancel the current with a 3 m/s upstream component. Its speed across the river is √(5² − 3²) = 4 m/s. The crossing takes 120/4 = 30 s. Using 5 m/s would allow downstream drift.",
+      check: "120 / Math.sqrt((5 - 3) * (5 + 3))",
     },
   ],
 };
