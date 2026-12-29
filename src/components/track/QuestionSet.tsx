@@ -373,7 +373,9 @@ export function QuestionSet({
   const questionPanel = (
     <div key={question.id} className="track-rise">
       <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
-        Question {index + 1} · {question.skill}
+        Question {index + 1}
+        {/* In a full EST test the topic name can give away a matching answer. */}
+        {(track !== "est" || practice) && ` · ${question.skill}`}
       </p>
       {promptFor(question) && (
         <p className="mt-3 text-[17px] leading-8 font-medium whitespace-pre-line">
