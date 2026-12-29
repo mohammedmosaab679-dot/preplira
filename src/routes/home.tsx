@@ -113,7 +113,7 @@ function GuestSignUp() {
   if (loading || user) return null;
   return (
     <p className="mt-5 text-sm text-muted-foreground">
-      Free account: save your scores, take 50 adaptive tests and use the AI tutor.{" "}
+      Free account: save your scores, take 25 adaptive tests and use the AI tutor.{" "}
       <Link
         to="/auth"
         search={{ returnTo: undefined }}

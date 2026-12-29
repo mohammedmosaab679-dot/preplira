@@ -257,8 +257,8 @@ const updates: SiteNotification[] = [
   },
   {
     id: "news-50-free-adaptive",
-    title: "50 adaptive tests are now free",
-    body: "Take full-length tests that adapt like the real SAT. Adaptive Tests 1–50 are free with a free account.",
+    title: "25 adaptive tests are free",
+    body: "Take full-length tests that adapt like the real SAT. Adaptive Tests 1–25 are free with a free account.",
     kind: "New",
     to: "/mock-exam",
   },

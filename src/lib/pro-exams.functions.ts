@@ -33,7 +33,7 @@ export const startProExam = createServerFn({ method: "POST" })
       ? createAdaptiveExam(data.mode, data.paper)
       : createAdaptiveSectionExam(data.mode, data.paper);
   });
-/** Adaptive Tests 1–50 (full length) for any signed-in student, without Pro. */
+/** Adaptive Tests 1–25 (full length) for any signed-in student, without Pro. */
 export const startFreeAdaptiveExam = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((value: unknown) =>

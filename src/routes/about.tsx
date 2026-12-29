@@ -36,7 +36,7 @@ const sections = [
   },
   {
     title: "What's free and what's Pro",
-    body: "Free: over a thousand practice tests, 50 adaptive tests, every lesson, the question bank and a monthly AI tutor allowance. Pro adds the rest of the adaptive tests and AI that explains your mistakes and plans your study.",
+    body: "Free: over a thousand practice tests, 25 adaptive tests, every lesson, the question bank and a monthly AI tutor allowance. Pro adds the rest of the adaptive tests and AI that explains your mistakes and plans your study.",
   },
 ];
 

@@ -63,7 +63,7 @@ export function ExamCenterShortcuts() {
       <Tile
         icon={<Gauge size={20} />}
         title="Adaptive tests"
-        note="Module 2 adapts like the real SAT; 1–50 free"
+        note="Module 2 adapts like the real SAT; 1–25 free"
       >
         {(content) => (
           <Link

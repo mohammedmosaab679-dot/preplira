@@ -301,7 +301,7 @@ function MockExamSession({ userId }: { userId: string | undefined }) {
     exam,
   ]);
 
-  // Without Pro, full-length Adaptive Tests 1–50 are free for signed-in students.
+  // Without Pro, full-length Adaptive Tests 1–25 are free for signed-in students.
   const freeAdaptive =
     style === "adaptive" &&
     !hasPro &&

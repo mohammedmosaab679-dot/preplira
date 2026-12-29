@@ -132,7 +132,7 @@ export type ExamState = {
   benchmarkWeek?: string;
   contentVersion?: ExamContentVersion;
   adaptive?: boolean;
-  /** One of the free Adaptive Tests 1–50, which free accounts may take and resume. */
+  /** One of the free Adaptive Tests 1–25, which free accounts may take and resume. */
   freeAdaptive?: true;
   variedModules?: true;
   sourcedPractice?: true;
