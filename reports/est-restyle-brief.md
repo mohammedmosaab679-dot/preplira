@@ -10,7 +10,9 @@ Read first: `docs/est-2026-style.md` (it decides the style), `docs/est-2026-spec
 
 ## What to do
 
-1. Keep the id, part, domain and place of every question, and keep the counts of domain, level and difficulty.
+1. Keep the counts of part, domain, level and difficulty. You may reorder questions inside a part to spread the
+   hard ones; ids always follow the position. Questions that share a passage stay together.
+   If the test was already restyled once, keep what already meets the guide and change only what does not.
 2. Keep a sound question's idea and answer where you can. Cut the story, shorten it, and change its form.
 3. Replace a question when it tests experiment design beyond the limit in the guide, or cannot be made short.
    The new one must have a structure that no other EST test uses, in any subject.

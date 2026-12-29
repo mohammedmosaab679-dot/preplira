@@ -77,7 +77,16 @@ describe.each(papers)("$name reads like the real EST", (paper) => {
   });
 
   it.runIf(!literacy && !maths)("shows figures, not only tables", () => {
-    expect(paper.passages.filter((p) => p.figure).length).toBeGreaterThanOrEqual(4);
+    const figures = paper.passages.flatMap((p) => (p.figure ? [p.figure.kind] : []));
+    expect(figures.length).toBeGreaterThanOrEqual(4);
+    const diagrams = figures.filter((kind) => kind !== "lines").length;
+    expect(diagrams, "diagrams that are not line graphs").toBeGreaterThanOrEqual(2);
+  });
+
+  it.runIf(!literacy)("spreads the hard questions out", () => {
+    const hard = paper.questions.flatMap((q, i) => (q.difficulty === "hard" ? [i] : []));
+    const late = hard.filter((i) => i >= (paper.questions.length * 2) / 3).length;
+    expect(late / hard.length, "hard questions in the last third").toBeLessThanOrEqual(0.5);
   });
 
   it.runIf(literacy)("uses the standard Literacy questions", () => {
@@ -94,6 +103,13 @@ describe.each(papers)("$name reads like the real EST", (paper) => {
       if (under)
         expect(q.choices, `${q.id}: the original wording is NO CHANGE`).not.toContain(under);
     }
+    const ids = new Set(paper.questions.filter((q) => q.part === "mixed").map((q) => q.passageId));
+    expect(ids.size, "Module 3 passages").toBeLessThanOrEqual(18);
+    const graphics = [...ids].filter((id) => {
+      const p = passages.get(id ?? "");
+      return p?.table || p?.figure;
+    });
+    expect(graphics.length, "Module 3 tables and figures").toBeGreaterThanOrEqual(2);
     const right = keep.filter((q) => q.answer === 0).length;
     expect(right, "NO CHANGE is right").toBeGreaterThanOrEqual(4);
     expect(right, "NO CHANGE is right").toBeLessThanOrEqual(10);

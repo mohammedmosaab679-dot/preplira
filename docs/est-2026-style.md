@@ -37,6 +37,13 @@ much experiment analysis. The real EST is short, direct and textbook-like.
 - What the site can draw: `lines` (labelled curves or straight graphs on axes), `shapes` (geometry, circuits,
   forces, apparatus, simple diagrams), `pedigree` and `tree`. There are no bar charts, photos or graphs as answer
   choices. Use a table, or one figure with curves labelled A to E.
+- Use more than one kind of figure. At least 2 figures in a science test are diagrams, not line graphs:
+  Biology a pedigree, a branching tree, a food web or cell drawn with `shapes`; Chemistry a cell, an energy
+  diagram or apparatus; Physics forces, circuits, rays or a track.
+- Hard questions are spread through the test. No more than half of them sit in the last third.
+- Short does not mean clipped. Write full, natural sentences. Do not squeeze an experiment into two
+  telegraphic sentences: ask a plain textbook question instead.
+- The choices must answer the question asked, in matching grammar.
 - A figure must carry data that the question needs. Check its coordinates against the numbers in the answer.
 
 ## Literacy
@@ -60,6 +67,9 @@ much experiment analysis. The real EST is short, direct and textbook-like.
 - Module 3 has 12 to 16 short passages. Most carry 1 or 2 questions, mixing both kinds. At least two have a table
   or figure ("Which choice best reflects the graphic?").
 
+  Use 12 to 18 passages for the 25 questions, so about ten of them carry two questions.
+- Give the two long reading passages a fictional author in `intro`, such as "Adapted from an essay by Lena Marsh".
+
 ## EST I Math
 
 - Mostly bare algebra: solve, evaluate, compose f(g(x)), remainder of a polynomial division, vertex form,
@@ -77,6 +87,12 @@ much experiment analysis. The real EST is short, direct and textbook-like.
   inscribed solids, regression line reading. Few stories.
 
 ## Sciences
+
+- Staple questions to include where the domain counts allow. Biology: a pedigree set, allele frequencies from
+  p and q, a food chain, non-disjunction, blood groups, organelles, kidney and hormones, a named mutation.
+  Chemistry: quantum numbers, bond angles and polarity, titration, limiting reactant, gas laws, reaction
+  quotient, a cooling curve, empirical formula. Physics: resistors, lenses, projectiles, friction, capacitors.
+  Vary the way each one is asked. Hard "reasoning" questions can be about these; they need not be experiments.
 
 - Part A: short sets, some with symbols, formulas or graphs as the shared choices. An item may be only a name
   or a formula ("CO₂").
