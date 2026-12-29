@@ -27,3 +27,10 @@ Rows read `prompt | key | wrong1 | wrong2 | wrong3 | explanation | =check`; `@id
 
 In your report also give: how many questions came from ACT 2, how many are new, and how many suitable
 source questions are still unused for the next paper.
+
+## No repeated data
+
+Never reuse a table, graph, data set or passage from an earlier EST paper, even with new questions
+about it. When an ACT 2 question depends on one that is already used, change the setting and every
+number, then rework the answer. Prefer a different ACT 2 data set. Ecology, solid geometry and
+right-triangle trigonometry have few unused ACT 2 structures, so write new ones there.
