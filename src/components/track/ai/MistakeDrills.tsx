@@ -129,7 +129,8 @@ export function MistakeDrills({ exam, profile, userId, onUsed }: ToolProps) {
         ) : (
           <div>
             <p className="text-sm">
-              No missed questions here yet. Finish a {profile.name} set and your misses will appear.
+              No missed questions here yet. Finish an {profile.name} set and your misses will
+              appear.
             </p>
             <Link to={`/${exam}/practice` as "/act/practice"} className={`${quietButton} mt-4`}>
               Start practicing
