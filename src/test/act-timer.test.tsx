@@ -2,6 +2,7 @@ import { fireEvent, render } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { QuestionSet } from "@/components/track/QuestionSet";
 
+vi.mock("@tanstack/react-router", () => ({ Link: () => null }));
 vi.mock("@/components/track/TrackAiExplain", () => ({ TrackAiExplain: () => null }));
 vi.mock("@/lib/track", () => ({ saveAttempt: vi.fn() }));
 
