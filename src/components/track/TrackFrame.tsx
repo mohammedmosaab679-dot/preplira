@@ -27,7 +27,7 @@ export function TrackFrame({
             </span>
           </Link>
           <span>{tagline}</span>
-          <span>Independent practice. Not affiliated with ACT, Inc. or College Board.</span>
+          <span>Independent practice. Not affiliated with ACT, Inc., College Board or the EST.</span>
           <div className="w-full">
             <PolicyLinks />
           </div>

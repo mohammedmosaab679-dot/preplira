@@ -1,3 +1,4 @@
+import type { ExamTrack } from "./track";
 import type { TrackQuestion } from "./track-questions";
 import type { ActDifficulty } from "./act-difficulty";
 import type { ActPracticeArea } from "./act-topics";
@@ -83,7 +84,7 @@ export function filterBank(items: readonly BankItem[], filters: BankFilters, rec
 }
 
 const KEY = "preplira:track-bank";
-const slot = (track: "act" | "ap", area: string) => `${track}:${area}`;
+const slot = (track: ExamTrack, area: string) => `${track}:${area}`;
 
 function readAll(): Record<string, BankRecord> {
   if (typeof window === "undefined") return {};
@@ -97,7 +98,7 @@ function readAll(): Record<string, BankRecord> {
   }
 }
 
-export function readBankRecord(track: "act" | "ap", area: string): BankRecord {
+export function readBankRecord(track: ExamTrack, area: string): BankRecord {
   const found = readAll()[slot(track, area)];
   return {
     saved: Array.isArray(found?.saved) ? found.saved : [],
@@ -105,7 +106,7 @@ export function readBankRecord(track: "act" | "ap", area: string): BankRecord {
   };
 }
 
-export function writeBankRecord(track: "act" | "ap", area: string, record: BankRecord) {
+export function writeBankRecord(track: ExamTrack, area: string, record: BankRecord) {
   try {
     localStorage.setItem(KEY, JSON.stringify({ ...readAll(), [slot(track, area)]: record }));
   } catch {

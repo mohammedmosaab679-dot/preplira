@@ -23,6 +23,7 @@ import trackCss from "../track-themes.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { canonicalUrl } from "@/lib/seo";
+import { SETTINGS_SCRIPT } from "@/lib/site-settings";
 import { rememberReferral } from "@/lib/referrals";
 import { trackFromPath } from "@/lib/track";
 
@@ -149,7 +150,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <script
           nonce={nonce}
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem('sel:theme');var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';document.documentElement.classList.toggle('side-menu',localStorage.getItem('preplira:menu')==='side');}catch(e){}`,
+            __html: SETTINGS_SCRIPT,
           }}
         />
         <HeadContent />

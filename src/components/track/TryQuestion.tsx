@@ -1,3 +1,4 @@
+import type { ExamTrack } from "@/lib/track";
 import { Fragment, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
@@ -31,7 +32,7 @@ export function TryQuestion({
   question,
   more,
 }: {
-  track: "act" | "ap";
+  track: ExamTrack;
   label: string;
   stem: ReactNode;
   question: TrackQuestion;

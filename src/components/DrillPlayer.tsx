@@ -1,3 +1,4 @@
+import { scrollMotion } from "@/lib/site-settings";
 import { ExamFigureView } from "./ExamFigureView";
 import { Fragment, useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -302,7 +303,7 @@ export function DrillPlayer({
     commitTime();
     setIndex(next);
     setRevealed(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: scrollMotion() });
   };
   const last = index === questions.length - 1;
   return (

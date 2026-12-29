@@ -1,19 +1,49 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { clearAttempts, readAttempts, type TrackAttempt } from "@/lib/track";
+import { useAuth } from "@/hooks/use-auth";
+import { clearRecords, loadRecords } from "@/lib/exam-ai/record";
+import { clearAttempts, readAttempts, type ExamTrack, type TrackAttempt } from "@/lib/track";
 
-/** Progress from ACT or AP sets, kept on this browser. */
+/** Progress from ACT, AP or EST sets: this browser's, plus the account's when signed in. */
 export function TrackProgress({
   track,
   startTo,
   startLabel,
 }: {
-  track: "act" | "ap";
+  track: ExamTrack;
   startTo: string;
   startLabel: string;
 }) {
   const [attempts, setAttempts] = useState<TrackAttempt[] | null>(null);
-  useEffect(() => setAttempts(readAttempts(track)), [track]);
+  const [clearError, setClearError] = useState(false);
+  const { user } = useAuth();
+  const userId = user?.id;
+  useEffect(() => {
+    let active = true;
+    const local = readAttempts(track);
+    setAttempts(local);
+    // Sets finished on another device come from the account; each set is counted once.
+    void loadRecords(track, userId).then((records) => {
+      if (!active) return;
+      const known = new Set(local.map((attempt) => attempt.id));
+      const added = records
+        .filter((record) => !known.has(record.id))
+        .map(({ id, area, areaLabel, correct, total, seconds, at }) => ({
+          id,
+          track,
+          area,
+          areaLabel,
+          correct,
+          total,
+          seconds,
+          at,
+        }));
+      setAttempts([...local, ...added].sort((a, b) => Date.parse(a.at) - Date.parse(b.at)));
+    });
+    return () => {
+      active = false;
+    };
+  }, [track, userId]);
 
   if (attempts === null) return <div className="track-card h-40 animate-pulse" />;
 
@@ -107,14 +137,24 @@ export function TrackProgress({
         <button
           type="button"
           onClick={() => {
-            if (!window.confirm("Clear these results from this browser?")) return;
-            clearAttempts(track);
-            setAttempts([]);
+            const where = userId ? "this browser and your account" : "this browser";
+            if (!window.confirm(`Clear these results from ${where}?`)) return;
+            void clearRecords(track, userId).then((cleared) => {
+              if (!cleared) return setClearError(true);
+              clearAttempts(track);
+              setClearError(false);
+              setAttempts([]);
+            });
           }}
           className="mt-4 text-xs font-semibold text-muted-foreground underline-offset-4 hover:text-ink hover:underline"
         >
           Clear results
         </button>
+        {clearError && (
+          <p role="alert" className="mt-2 text-xs text-track-wrong">
+            Your account could not be reached, so nothing was cleared. Try again.
+          </p>
+        )}
       </div>
     </div>
   );

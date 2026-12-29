@@ -32,5 +32,5 @@ export const PRO_ONLY_TOOL_MESSAGES: Record<string, string> = {
   "track-tutor":
     "The ACT and AP tutor is part of Pro. Upgrade to have the AI explain any question you missed.",
   "pdf-exam":
-    "Turning a PDF into a digital exam is part of Pro. Upgrade to practice your own papers with SAT timing and review.",
+    "Turning a PDF into a digital exam is part of Pro. Upgrade to practice your own papers with real timing and review.",
 };

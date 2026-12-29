@@ -1,3 +1,4 @@
+import { scrollMotion } from "@/lib/site-settings";
 import { createFileRoute, useBlocker, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Coffee, LockKeyhole } from "lucide-react";
@@ -199,7 +200,7 @@ function ActExams() {
             type="button"
             onClick={() => {
               setSection(next);
-              window.scrollTo({ top: 0, behavior: "smooth" });
+              window.scrollTo({ top: 0, behavior: scrollMotion() });
             }}
             className="rounded-full bg-tomato px-5 py-2.5 text-sm font-semibold text-tomato-ink transition-opacity hover:opacity-90"
           >

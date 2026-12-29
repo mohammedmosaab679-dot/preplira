@@ -1,4 +1,6 @@
+import { scrollMotion } from "@/lib/site-settings";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { Check, Clock, RotateCcw, X } from "lucide-react";
 import {
   choiceLetters,
@@ -8,7 +10,8 @@ import {
 } from "@/lib/track-questions";
 import { TrackAiExplain } from "./TrackAiExplain";
 import { TrackFigureView } from "./TrackFigureView";
-import { saveAttempt } from "@/lib/track";
+import { useAuth } from "@/hooks/use-auth";
+import { saveAttempt, type ExamTrack } from "@/lib/track";
 import { PauseButton } from "@/components/PracticePause";
 
 type Table = NonNullable<TrackPassage["table"]>;
@@ -122,9 +125,11 @@ export function QuestionSet({
   practice = false,
   correction,
   onAnswered,
+  onPicks,
+  record = true,
 }: {
   questions: TrackQuestion[];
-  track: "act" | "ap";
+  track: ExamTrack;
   area: string;
   areaLabel: string;
   timeLimitSeconds?: number | undefined;
@@ -137,7 +142,13 @@ export function QuestionSet({
   correction?: boolean;
   /** Each marked answer: at once with correction on, otherwise when the set is submitted. */
   onAnswered?: ((questionId: string, right: boolean) => void) | undefined;
+  /** Every choice made, once the set is submitted. */
+  onPicks?: ((picks: Readonly<Record<string, number>>) => void) | undefined;
+  /** Off for sets that should not count toward Progress, such as an AI drill. */
+  record?: boolean;
 }) {
+  const { user } = useAuth();
+  const userId = user?.id;
   const timed = Boolean(timeLimitSeconds);
   const instant = correction ?? !timed;
   const [order, setOrder] = useState(questions);
@@ -179,22 +190,30 @@ export function QuestionSet({
   const scrollTop = () => {
     const box = topRef.current?.getBoundingClientRect();
     if (box && box.top < 80)
-      topRef.current?.scrollIntoView?.({ block: "start", behavior: "smooth" });
+      topRef.current?.scrollIntoView?.({ block: "start", behavior: scrollMotion() });
   };
 
   const finish = () => {
     if (done) return;
     setDone(true);
     const score = order.filter((question) => picks[question.id] === question.answer).length;
-    saveAttempt({
-      track,
-      area,
-      areaLabel,
-      correct: score,
-      total: order.length,
-      seconds: elapsed,
-      at: new Date().toISOString(),
-    });
+    if (record) {
+      const set = {
+        id: crypto.randomUUID(),
+        area,
+        areaLabel,
+        seconds: elapsed,
+        at: new Date().toISOString(),
+      };
+      saveAttempt({ ...set, track, correct: score, total: order.length });
+      void import("@/lib/exam-ai/record")
+        .then(({ buildRecord, saveRecord }) => {
+          const entry = buildRecord({ ...set, exam: track, questions: order, picks });
+          return entry && saveRecord(entry, userId);
+        })
+        .catch(() => undefined);
+    }
+    onPicks?.(picks);
     onFinish?.(score, order.length);
     if (!instant)
       for (const question of order)
@@ -277,7 +296,9 @@ export function QuestionSet({
           <div className="track-progress-bar mt-5" aria-hidden="true">
             <span style={{ width: `${pct}%` }} />
           </div>
-          <p className="mt-4 text-sm text-muted-foreground">Saved to Progress on this browser.</p>
+          {record && (
+            <p className="mt-4 text-sm text-muted-foreground">Saved to Progress on this browser.</p>
+          )}
           <button
             type="button"
             onClick={restart}
@@ -285,6 +306,15 @@ export function QuestionSet({
           >
             <RotateCcw size={15} aria-hidden="true" /> Try again
           </button>
+          {record && correct < order.length && (
+            <Link
+              to={`/${track}/ai` as "/act/ai"}
+              search={{ tool: "mistakes" }}
+              className="ml-4 text-sm font-semibold text-tomato hover:underline"
+            >
+              Drill my mistakes with AI →
+            </Link>
+          )}
         </div>
         <ol className="grid gap-3">
           {order.map((question, i) => {
@@ -320,7 +350,9 @@ export function QuestionSet({
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">
                   {question.explanation}
                 </p>
-                {!right && <TrackAiExplain track={track} question={question} picked={pick} />}
+                {!right && (
+                  <TrackAiExplain track={track} area={area} question={question} picked={pick} />
+                )}
               </li>
             );
           })}

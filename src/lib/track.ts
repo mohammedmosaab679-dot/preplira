@@ -2,26 +2,30 @@ import type { Act2SubjectId } from "./act2/subjects";
 import { actFormsForSeries } from "./act-meta";
 
 /**
- * Preplira covers three tests. The URL decides which one a page belongs to, so the theme is
- * right on the first server render and never flashes: /act/* is ACT, /ap/* is AP, the rest is SAT.
+ * Preplira covers four tests. The URL decides which one a page belongs to, so the theme is
+ * right on the first server render and never flashes: /act/* is ACT, /ap/* is AP, /est/* is EST, the rest is SAT.
  */
-export type Track = "sat" | "act" | "ap";
+export type Track = "sat" | "act" | "ap" | "est";
+/** The tests that use the shared practice pages and AI tools. */
+export type ExamTrack = Exclude<Track, "sat">;
 
-export const TRACKS: readonly Track[] = ["sat", "act", "ap"];
+export const TRACKS: readonly Track[] = ["sat", "act", "ap", "est"];
 
 export const TRACK_INFO: Record<Track, { label: string; name: string; home: string }> = {
   sat: { label: "SAT", name: "SAT", home: "/home" },
   act: { label: "ACT", name: "ACT", home: "/act" },
   ap: { label: "AP", name: "AP exams", home: "/ap" },
+  est: { label: "EST", name: "EST", home: "/est" },
 };
 
 export function trackFromPath(pathname: string): Track {
   if (pathname === "/act" || pathname.startsWith("/act/")) return "act";
   if (pathname === "/ap" || pathname.startsWith("/ap/")) return "ap";
+  if (pathname === "/est" || pathname.startsWith("/est/")) return "est";
   return "sat";
 }
 
-/** The two tests a student can switch to from the current one. */
+/** The other tests a student can switch to from the current one. */
 export function otherTracks(current: Track): Track[] {
   return TRACKS.filter((track) => track !== current);
 }
@@ -75,6 +79,7 @@ export const ACT_NAV: TrackNav = {
       search: { subject: "math1" },
       description: "Math 1, Math 2, Biology and Chemistry",
     },
+    { label: "AI help", to: "/act/ai", description: "" },
     { label: "Progress", to: "/act/progress", description: "" },
   ],
   more: [
@@ -82,6 +87,7 @@ export const ACT_NAV: TrackNav = {
     { label: "ACT 2 study notes", to: "/act/study/math1", description: "" },
     { label: "Scoring guide", to: "/act/learn", hash: "scoring", description: "" },
     { label: "Test-day checklist", to: "/act/learn", hash: "test-day", description: "" },
+    { label: "Settings", to: "/settings", description: "" },
   ],
 };
 
@@ -101,6 +107,7 @@ export const AP_NAV: TrackNav = {
   links: [
     { label: "Practice", to: "/ap/practice", description: "" },
     { label: "Exams", to: "/ap/exams", description: "" },
+    { label: "AI help", to: "/ap/ai", description: "" },
     { label: "Progress", to: "/ap/progress", description: "" },
   ],
   more: [
@@ -108,12 +115,32 @@ export const AP_NAV: TrackNav = {
     { label: "How AP scores work", to: "/ap/learn", hash: "scoring", description: "" },
     { label: "Study plan by month", to: "/ap/learn", hash: "plan", description: "" },
     { label: "Exam formats", to: "/ap/exams", description: "" },
+    { label: "Settings", to: "/settings", description: "" },
+  ],
+};
+
+export const EST_NAV: TrackNav = {
+  home: { label: "Home", to: "/est", description: "" },
+  practiceLabel: "Practice",
+  practice: [
+    { label: "Practice by topic", to: "/est/practice", description: "Subject, topic and size" },
+    { label: "Question bank", to: "/est/bank", description: "Every question by difficulty" },
+  ],
+  links: [
+    { label: "Tests", to: "/est/exams", description: "Full EST I and EST II tests" },
+    { label: "AI help", to: "/est/ai", description: "" },
+    { label: "Progress", to: "/est/progress", description: "" },
+  ],
+  more: [
+    { label: "Test format", to: "/est", hash: "format", description: "" },
+    { label: "Settings", to: "/settings", description: "" },
   ],
 };
 
 export function trackNav(track: Track): TrackNav | null {
   if (track === "act") return ACT_NAV;
   if (track === "ap") return AP_NAV;
+  if (track === "est") return EST_NAV;
   return null;
 }
 
@@ -139,7 +166,9 @@ export function trackNavItem(nav: TrackNav, pathname: string) {
 
 /** The record each finished set leaves, so the ACT and AP progress pages have something real. */
 export type TrackAttempt = {
-  track: "act" | "ap";
+  /** Missing on sets finished before accounts kept results. */
+  id?: string;
+  track: ExamTrack;
   area: string;
   areaLabel: string;
   correct: number;
@@ -150,7 +179,7 @@ export type TrackAttempt = {
 
 const ATTEMPTS_KEY = "preplira:track-attempts";
 
-export function readAttempts(track: "act" | "ap"): TrackAttempt[] {
+export function readAttempts(track: ExamTrack): TrackAttempt[] {
   if (typeof window === "undefined") return [];
   try {
     const raw = JSON.parse(localStorage.getItem(ATTEMPTS_KEY) ?? "[]") as unknown;
@@ -179,7 +208,7 @@ export function saveAttempt(attempt: TrackAttempt) {
   }
 }
 
-export function clearAttempts(track: "act" | "ap") {
+export function clearAttempts(track: ExamTrack) {
   try {
     const raw = JSON.parse(localStorage.getItem(ATTEMPTS_KEY) ?? "[]") as unknown;
     const list = Array.isArray(raw) ? raw : [];

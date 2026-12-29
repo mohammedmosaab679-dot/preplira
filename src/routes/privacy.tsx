@@ -62,6 +62,11 @@ function PrivacyPage() {
               linked to you or your device.
             </li>
             <li>
+              Your ACT, AP and EST practice results when you are signed in, including the questions
+              you missed, so your progress and AI study tools work on any device. Clear results on
+              the Progress page deletes them.
+            </li>
+            <li>
               If you turn on streak reminders, the notification address your browser gives us, so we
               can send them. Turning reminders off deletes it.
             </li>

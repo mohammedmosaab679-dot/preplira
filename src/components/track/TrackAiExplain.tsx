@@ -4,16 +4,19 @@ import { Link } from "@tanstack/react-router";
 import { Sparkles } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { explainTrackQuestion, type TrackExplainReply } from "@/lib/ai-coach.functions";
-import { describeFigure } from "@/lib/track-figure";
+import { focusedPassage, promptText } from "@/lib/exam-ai/question-text";
+import type { ExamTrack } from "@/lib/track";
 import type { TrackQuestion } from "@/lib/track-questions";
 
 /** One button under a missed ACT or AP question: the AI tutor explains the mistake (Pro allowance). */
 export function TrackAiExplain({
   track,
+  area,
   question,
   picked,
 }: {
-  track: "act" | "ap";
+  track: ExamTrack;
+  area: string;
   question: TrackQuestion;
   picked: number | undefined;
 }) {
@@ -54,27 +57,15 @@ export function TrackAiExplain({
 
   const run = async () => {
     setState({ status: "busy" });
-    const passage = [
-      question.passage?.intro,
-      ...(question.passage?.paragraphs ?? []),
-      ...(
-        question.passage?.tables ?? (question.passage?.table ? [question.passage.table] : [])
-      ).map(
-        (t) =>
-          `${t.caption}: ${t.headers.join(" | ")} / ${t.rows.map((r) => r.join(" | ")).join(" / ")}`,
-      ),
-      question.passage?.figure && describeFigure(question.passage.figure),
-    ]
-      .filter(Boolean)
-      .join("\n")
-      .slice(0, 4000);
+    const passage = focusedPassage(question, 4000);
     try {
       const reply = await ask({
         data: {
           track,
+          area: area.slice(0, 120),
           skill: question.skill.slice(0, 80),
           passage,
-          prompt: (question.prompt || `Underlined portion ${question.ref ?? ""}`).slice(0, 1500),
+          prompt: promptText(question).slice(0, 1500),
           choices: question.choices.map((c) => c.slice(0, 400)),
           picked: picked ?? -1,
           answer: question.answer,

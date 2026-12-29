@@ -1,25 +1,18 @@
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
+import { SETTINGS_EVENT, changeSettings } from "@/lib/site-settings";
 export function ThemeToggle() {
   const [dark, setDark] = useState(false);
   useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
+    const read = () => setDark(document.documentElement.classList.contains("dark"));
+    read();
+    window.addEventListener(SETTINGS_EVENT, read);
+    return () => window.removeEventListener(SETTINGS_EVENT, read);
   }, []);
-  function toggle() {
-    const next = !dark;
-    setDark(next);
-    document.documentElement.classList.toggle("dark", next);
-    document.documentElement.style.colorScheme = next ? "dark" : "light";
-    try {
-      localStorage.setItem("sel:theme", next ? "dark" : "light");
-    } catch {
-      /* Theme still applies for this visit. */
-    }
-  }
   return (
     <button
       type="button"
-      onClick={toggle}
+      onClick={() => changeSettings({ theme: dark ? "light" : "dark" })}
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
       aria-pressed={dark}
       className="grid size-9 place-items-center rounded-full border border-line hover:bg-butter/15"

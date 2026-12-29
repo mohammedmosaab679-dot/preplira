@@ -3,7 +3,7 @@ import { z } from "zod";
 export const QUESTION_IMAGE_LIMIT = 1_400_000;
 export const QUESTION_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
 
-const imageSchema = z
+export const imageSchema = z
   .object({
     mimeType: z.enum(QUESTION_IMAGE_TYPES),
     dataBase64: z

@@ -1,3 +1,4 @@
+import { scrollMotion } from "@/lib/site-settings";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { BookOpen, Download, FileText, Megaphone, Users } from "lucide-react";
@@ -335,7 +336,7 @@ export function StudentClassroom() {
                         );
                         document
                           .getElementById("join-course")
-                          ?.scrollIntoView({ behavior: "smooth" });
+                          ?.scrollIntoView({ behavior: scrollMotion() });
                       }
                     }}
                   >

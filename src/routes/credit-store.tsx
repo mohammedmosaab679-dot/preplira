@@ -1,3 +1,4 @@
+import { prefersReducedMotion } from "@/lib/site-settings";
 import { NO_INDEX } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -175,7 +176,7 @@ function Store({ userId, signedIn }: { userId: string | undefined; signedIn: boo
       } catch {}
       queryClient.setQueryData(creditStoreKey(userId), result.status);
       if (kind === "wheel") {
-        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const reducedMotion = prefersReducedMotion();
         const prizes = result.status.wheelRewards ?? WHEEL_REWARDS;
         const winner = prizes.findIndex(({ reward }) => reward === result.rolledReward);
         setWheelRotation(1440 + (360 - (Math.max(0, winner) + 0.5) * (360 / prizes.length)));

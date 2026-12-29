@@ -1,5 +1,5 @@
 /*
- * ACT and AP themes. <html data-track="act|ap"> follows the URL (src/lib/track.ts).
+ * ACT, AP and EST themes. <html data-track="act|ap|est"> follows the URL (src/lib/track.ts).
  * All three tests share Preplira's navy base; each has its own accent family:
  * SAT gold (styles.css), ACT sky → blue → indigo, AP emerald → teal → cyan.
  * Loaded after styles.css.
@@ -108,6 +108,57 @@ html[data-track="ap"] .lab-site-header {
   background: linear-gradient(180deg, #0d2a1c, #0a1f15);
   color: #e9fbef;
 }
+/* ---------- EST · violet and pink on a plum base ---------- */
+html[data-track="est"]:not(.dark) {
+  --paper: #faf7fd;
+  --card: #ffffff;
+  --ink: #22123a;
+  --tomato: #7027c8;
+  --tomato-ink: #ffffff;
+  --butter: #d8b4fe;
+  --moss: #15803d;
+  --lilac: #a21caf;
+  --line: #22123a1c;
+  --secondary: #7027c812;
+  --accent: #a21caf10;
+  --muted: #22123a09;
+  --muted-foreground: #22123aad;
+  --track-accent: #8b5cf6;
+  --track-accent-2: #a855f7;
+  --track-accent-3: #ec4899;
+  --track-gradient: linear-gradient(100deg, #7027c8 0%, #a21caf 55%, #be185d 100%);
+}
+html.dark[data-track="est"] {
+  --paper: #120a1d;
+  --card: #1e1230;
+  --ink: #f5edff;
+  --tomato: #c4a1ff;
+  --tomato-ink: #1a0833;
+  --butter: #d8b4fe;
+  --moss: #4ade80;
+  --lilac: #f0abfc;
+  --line: #f5edff1f;
+  --secondary: #c4a1ff1a;
+  --accent: #c4a1ff17;
+  --muted: #f5edff0d;
+  --muted-foreground: #f5edffa8;
+  --track-accent: #a78bfa;
+  --track-accent-2: #c084fc;
+  --track-accent-3: #f472b6;
+  --track-gradient: linear-gradient(100deg, #c4a1ff 0%, #e29bfb 55%, #f9a8d4 100%);
+}
+html[data-track="est"] .lab-site-header {
+  --ink: #f5edff;
+  --paper: #1d0f33;
+  --card: #2a1748;
+  --line: #ffffff1f;
+  --tomato: #d8b4fe;
+  --butter: #c084fc;
+  --muted-foreground: #cdbbe4;
+  --track-bar: linear-gradient(90deg, #8b5cf6, #c084fc 50%, #f472b6);
+  background: linear-gradient(180deg, #25133f, #190c2d);
+  color: #f5edff;
+}
 /* SAT keeps its navy bar; its gold rule becomes the same kind of gradient as ACT and AP.
    Seasonal bars (winter, new year) keep their own look. */
 html[data-track="sat"]:not(.winter):not(.newyear) .lab-site-header {
@@ -115,11 +166,11 @@ html[data-track="sat"]:not(.winter):not(.newyear) .lab-site-header {
 }
 
 /* The bottom rule of the bar is a gradient that sweeps in when you switch tests. */
-html:is([data-track="act"], [data-track="ap"]) .lab-site-header,
+html:is([data-track="act"], [data-track="ap"], [data-track="est"]) .lab-site-header,
 html[data-track="sat"]:not(.winter):not(.newyear) .lab-site-header {
   border-bottom: 0;
 }
-html:is([data-track="act"], [data-track="ap"]) .lab-site-header::after,
+html:is([data-track="act"], [data-track="ap"], [data-track="est"]) .lab-site-header::after,
 html[data-track="sat"]:not(.winter):not(.newyear) .lab-site-header::after {
   content: "";
   position: absolute;
@@ -171,6 +222,17 @@ html.track-switching .lab-site-header::after {
     --tomato: #86efac;
     background: linear-gradient(170deg, #12392a, #0a1f15 75%);
   }
+  html.side-menu.side-menu[data-track="est"] body .lab-site-header {
+    --paper: #1d0f33;
+    --card: #2a1748;
+    --butter: #d8b4fe;
+    --tomato: #d8b4fe;
+    background: linear-gradient(170deg, #331a57, #190c2d 75%);
+  }
+  html.side-menu[data-track="est"] {
+    --side-line: #a78bfa;
+    --side-text: #d8b4fe;
+  }
   /* The SAT gold line down the sidebar, into the page and on the current link, in each test's colour. */
   html.side-menu[data-track="act"] {
     --side-line: #38bdf8;
@@ -180,26 +242,26 @@ html.track-switching .lab-site-header::after {
     --side-line: #34d399;
     --side-text: #86efac;
   }
-  html.side-menu.side-menu:is([data-track="act"], [data-track="ap"]) body .lab-site-header {
+  html.side-menu.side-menu:is([data-track="act"], [data-track="ap"], [data-track="est"]) body .lab-site-header {
     border-right-color: var(--side-line);
   }
-  html.side-menu.side-menu.side-menu:not(.winter):is([data-track="act"], [data-track="ap"])
+  html.side-menu.side-menu.side-menu:not(.winter):is([data-track="act"], [data-track="ap"], [data-track="est"])
     body
     .min-h-screen {
     border-top-color: var(--side-line);
     border-left-color: var(--side-line);
   }
-  html.side-menu:is([data-track="act"], [data-track="ap"])
+  html.side-menu:is([data-track="act"], [data-track="ap"], [data-track="est"])
     .lab-site-header
     nav[aria-label="Primary"]
     .lab-primary-link.is-active {
     border-left-color: var(--side-line);
     color: var(--side-text);
   }
-  html.side-menu:is([data-track="act"], [data-track="ap"]) .lab-site-header .prep-side-label {
+  html.side-menu:is([data-track="act"], [data-track="ap"], [data-track="est"]) .lab-site-header .prep-side-label {
     color: var(--side-text);
   }
-  html.side-menu:is([data-track="act"], [data-track="ap"])
+  html.side-menu:is([data-track="act"], [data-track="ap"], [data-track="est"])
     .lab-site-header
     .prep-side-label::after {
     background: color-mix(in srgb, var(--side-text) 24%, transparent);
@@ -351,7 +413,7 @@ html.dark[data-track="ap"] .lab-wordmark-accent,
 html[data-track="ap"] .lab-site-header .lab-wordmark-accent {
   color: #86efac;
 }
-html:is([data-track="act"], [data-track="ap"]) .site-drift {
+html:is([data-track="act"], [data-track="ap"], [data-track="est"]) .site-drift {
   background:
     radial-gradient(
       ellipse at 4% 18%,

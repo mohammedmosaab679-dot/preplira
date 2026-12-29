@@ -41,6 +41,7 @@ import { Route as ReviewPlanRouteImport } from './routes/review-plan'
 import { Route as RevisionRouteImport } from './routes/revision'
 import { Route as RewardsRouteImport } from './routes/rewards'
 import { Route as RuleLabRouteImport } from './routes/rule-lab'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StatsRouteImport } from './routes/stats'
 import { Route as StudentRouteImport } from './routes/student'
 import { Route as TeacherRouteImport } from './routes/teacher'
@@ -52,6 +53,7 @@ import { Route as VideosRouteImport } from './routes/videos'
 import { Route as VocabRouteImport } from './routes/vocab'
 import { Route as ActIndexRouteImport } from './routes/act.index'
 import { Route as ActSectionRouteImport } from './routes/act.$section'
+import { Route as ActAiRouteImport } from './routes/act.ai'
 import { Route as ActBankRouteImport } from './routes/act.bank'
 import { Route as ActExamsRouteImport } from './routes/act.exams'
 import { Route as ActLearnRouteImport } from './routes/act.learn'
@@ -59,6 +61,7 @@ import { Route as ActPracticeRouteImport } from './routes/act.practice'
 import { Route as ActProgressRouteImport } from './routes/act.progress'
 import { Route as ApIndexRouteImport } from './routes/ap.index'
 import { Route as ApSubjectRouteImport } from './routes/ap.$subject'
+import { Route as ApAiRouteImport } from './routes/ap.ai'
 import { Route as ApBankRouteImport } from './routes/ap.bank'
 import { Route as ApExamsRouteImport } from './routes/ap.exams'
 import { Route as ApLearnRouteImport } from './routes/ap.learn'
@@ -231,6 +234,11 @@ const RuleLabRoute = RuleLabRouteImport.update({
   path: '/rule-lab',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StatsRoute = StatsRouteImport.update({
   id: '/stats',
   path: '/stats',
@@ -286,6 +294,11 @@ const ActSectionRoute = ActSectionRouteImport.update({
   path: '/act/$section',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ActAiRoute = ActAiRouteImport.update({
+  id: '/act/ai',
+  path: '/act/ai',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ActBankRoute = ActBankRouteImport.update({
   id: '/act/bank',
   path: '/act/bank',
@@ -319,6 +332,11 @@ const ApIndexRoute = ApIndexRouteImport.update({
 const ApSubjectRoute = ApSubjectRouteImport.update({
   id: '/ap/$subject',
   path: '/ap/$subject',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApAiRoute = ApAiRouteImport.update({
+  id: '/ap/ai',
+  path: '/ap/ai',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApBankRoute = ApBankRouteImport.update({
@@ -410,6 +428,7 @@ export interface FileRoutesByFullPath {
   '/revision': typeof RevisionRoute
   '/rewards': typeof RewardsRoute
   '/rule-lab': typeof RuleLabRoute
+  '/settings': typeof SettingsRoute
   '/stats': typeof StatsRoute
   '/student': typeof StudentRoute
   '/teacher': typeof TeacherRoute
@@ -420,12 +439,14 @@ export interface FileRoutesByFullPath {
   '/videos': typeof VideosRoute
   '/vocab': typeof VocabRoute
   '/act/$section': typeof ActSectionRoute
+  '/act/ai': typeof ActAiRoute
   '/act/bank': typeof ActBankRoute
   '/act/exams': typeof ActExamsRoute
   '/act/learn': typeof ActLearnRoute
   '/act/practice': typeof ActPracticeRoute
   '/act/progress': typeof ActProgressRoute
   '/ap/$subject': typeof ApSubjectRoute
+  '/ap/ai': typeof ApAiRoute
   '/ap/bank': typeof ApBankRoute
   '/ap/exams': typeof ApExamsRoute
   '/ap/learn': typeof ApLearnRoute
@@ -473,6 +494,7 @@ export interface FileRoutesByTo {
   '/revision': typeof RevisionRoute
   '/rewards': typeof RewardsRoute
   '/rule-lab': typeof RuleLabRoute
+  '/settings': typeof SettingsRoute
   '/stats': typeof StatsRoute
   '/student': typeof StudentRoute
   '/teacher': typeof TeacherRoute
@@ -483,12 +505,14 @@ export interface FileRoutesByTo {
   '/videos': typeof VideosRoute
   '/vocab': typeof VocabRoute
   '/act/$section': typeof ActSectionRoute
+  '/act/ai': typeof ActAiRoute
   '/act/bank': typeof ActBankRoute
   '/act/exams': typeof ActExamsRoute
   '/act/learn': typeof ActLearnRoute
   '/act/practice': typeof ActPracticeRoute
   '/act/progress': typeof ActProgressRoute
   '/ap/$subject': typeof ApSubjectRoute
+  '/ap/ai': typeof ApAiRoute
   '/ap/bank': typeof ApBankRoute
   '/ap/exams': typeof ApExamsRoute
   '/ap/learn': typeof ApLearnRoute
@@ -537,6 +561,7 @@ export interface FileRoutesById {
   '/revision': typeof RevisionRoute
   '/rewards': typeof RewardsRoute
   '/rule-lab': typeof RuleLabRoute
+  '/settings': typeof SettingsRoute
   '/stats': typeof StatsRoute
   '/student': typeof StudentRoute
   '/teacher': typeof TeacherRoute
@@ -547,12 +572,14 @@ export interface FileRoutesById {
   '/videos': typeof VideosRoute
   '/vocab': typeof VocabRoute
   '/act/$section': typeof ActSectionRoute
+  '/act/ai': typeof ActAiRoute
   '/act/bank': typeof ActBankRoute
   '/act/exams': typeof ActExamsRoute
   '/act/learn': typeof ActLearnRoute
   '/act/practice': typeof ActPracticeRoute
   '/act/progress': typeof ActProgressRoute
   '/ap/$subject': typeof ApSubjectRoute
+  '/ap/ai': typeof ApAiRoute
   '/ap/bank': typeof ApBankRoute
   '/ap/exams': typeof ApExamsRoute
   '/ap/learn': typeof ApLearnRoute
@@ -602,6 +629,7 @@ export interface FileRouteTypes {
     | '/revision'
     | '/rewards'
     | '/rule-lab'
+    | '/settings'
     | '/stats'
     | '/student'
     | '/teacher'
@@ -612,12 +640,14 @@ export interface FileRouteTypes {
     | '/videos'
     | '/vocab'
     | '/act/$section'
+    | '/act/ai'
     | '/act/bank'
     | '/act/exams'
     | '/act/learn'
     | '/act/practice'
     | '/act/progress'
     | '/ap/$subject'
+    | '/ap/ai'
     | '/ap/bank'
     | '/ap/exams'
     | '/ap/learn'
@@ -665,6 +695,7 @@ export interface FileRouteTypes {
     | '/revision'
     | '/rewards'
     | '/rule-lab'
+    | '/settings'
     | '/stats'
     | '/student'
     | '/teacher'
@@ -675,12 +706,14 @@ export interface FileRouteTypes {
     | '/videos'
     | '/vocab'
     | '/act/$section'
+    | '/act/ai'
     | '/act/bank'
     | '/act/exams'
     | '/act/learn'
     | '/act/practice'
     | '/act/progress'
     | '/ap/$subject'
+    | '/ap/ai'
     | '/ap/bank'
     | '/ap/exams'
     | '/ap/learn'
@@ -728,6 +761,7 @@ export interface FileRouteTypes {
     | '/revision'
     | '/rewards'
     | '/rule-lab'
+    | '/settings'
     | '/stats'
     | '/student'
     | '/teacher'
@@ -738,12 +772,14 @@ export interface FileRouteTypes {
     | '/videos'
     | '/vocab'
     | '/act/$section'
+    | '/act/ai'
     | '/act/bank'
     | '/act/exams'
     | '/act/learn'
     | '/act/practice'
     | '/act/progress'
     | '/ap/$subject'
+    | '/ap/ai'
     | '/ap/bank'
     | '/ap/exams'
     | '/ap/learn'
@@ -792,6 +828,7 @@ export interface RootRouteChildren {
   RevisionRoute: typeof RevisionRoute
   RewardsRoute: typeof RewardsRoute
   RuleLabRoute: typeof RuleLabRoute
+  SettingsRoute: typeof SettingsRoute
   StatsRoute: typeof StatsRoute
   StudentRoute: typeof StudentRoute
   TeacherRoute: typeof TeacherRoute
@@ -802,12 +839,14 @@ export interface RootRouteChildren {
   VideosRoute: typeof VideosRoute
   VocabRoute: typeof VocabRoute
   ActSectionRoute: typeof ActSectionRoute
+  ActAiRoute: typeof ActAiRoute
   ActBankRoute: typeof ActBankRoute
   ActExamsRoute: typeof ActExamsRoute
   ActLearnRoute: typeof ActLearnRoute
   ActPracticeRoute: typeof ActPracticeRoute
   ActProgressRoute: typeof ActProgressRoute
   ApSubjectRoute: typeof ApSubjectRoute
+  ApAiRoute: typeof ApAiRoute
   ApBankRoute: typeof ApBankRoute
   ApExamsRoute: typeof ApExamsRoute
   ApLearnRoute: typeof ApLearnRoute
@@ -1048,6 +1087,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RuleLabRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/stats': {
       id: '/stats'
       path: '/stats'
@@ -1125,6 +1171,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ActSectionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/act/ai': {
+      id: '/act/ai'
+      path: '/act/ai'
+      fullPath: '/act/ai'
+      preLoaderRoute: typeof ActAiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/act/bank': {
       id: '/act/bank'
       path: '/act/bank'
@@ -1172,6 +1225,13 @@ declare module '@tanstack/react-router' {
       path: '/ap/$subject'
       fullPath: '/ap/$subject'
       preLoaderRoute: typeof ApSubjectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ap/ai': {
+      id: '/ap/ai'
+      path: '/ap/ai'
+      fullPath: '/ap/ai'
+      preLoaderRoute: typeof ApAiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ap/bank': {
@@ -1299,6 +1359,7 @@ const rootRouteChildren: RootRouteChildren = {
   RevisionRoute: RevisionRoute,
   RewardsRoute: RewardsRoute,
   RuleLabRoute: RuleLabRoute,
+  SettingsRoute: SettingsRoute,
   StatsRoute: StatsRoute,
   StudentRoute: StudentRoute,
   TeacherRoute: TeacherRoute,
@@ -1309,12 +1370,14 @@ const rootRouteChildren: RootRouteChildren = {
   VideosRoute: VideosRoute,
   VocabRoute: VocabRoute,
   ActSectionRoute: ActSectionRoute,
+  ActAiRoute: ActAiRoute,
   ActBankRoute: ActBankRoute,
   ActExamsRoute: ActExamsRoute,
   ActLearnRoute: ActLearnRoute,
   ActPracticeRoute: ActPracticeRoute,
   ActProgressRoute: ActProgressRoute,
   ApSubjectRoute: ApSubjectRoute,
+  ApAiRoute: ApAiRoute,
   ApBankRoute: ApBankRoute,
   ApExamsRoute: ApExamsRoute,
   ApLearnRoute: ApLearnRoute,

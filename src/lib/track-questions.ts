@@ -30,10 +30,10 @@ export type TrackQuestion = {
   ref?: number;
 };
 
-/** ACT alternates A–D on odd questions and F–J on even ones; AP uses A–D throughout. */
-export function choiceLetters(track: "act" | "ap", position: number) {
+/** ACT alternates A–D on odd questions and F–J on even ones; AP and EST start at A throughout. */
+export function choiceLetters(track: "act" | "ap" | "est", position: number) {
   if (track === "act" && position % 2 === 1) return ["F", "G", "H", "J"];
-  return ["A", "B", "C", "D"];
+  return ["A", "B", "C", "D", "E"];
 }
 
 export type MarkupPiece = { text: string; ref?: number };

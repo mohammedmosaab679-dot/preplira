@@ -6612,3 +6612,40 @@ html:not(.dark) .newyear-sky__burst {
   .credit-crate.credit-crate--newyear::after,
   .credit-crate.credit-crate--newyear .credit-crate-mark { animation: none; }
 }
+
+/* Settings: "Reduce animation" does what the device's own reduced-motion setting does. */
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after,
+html.reduce-motion::view-transition-old(root),
+html.reduce-motion::view-transition-new(root),
+html.reduce-motion::view-transition-group(*) {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+html.reduce-motion .background-rain,
+html.reduce-motion .winter-snow,
+html.reduce-motion .newyear-sky {
+  display: none;
+}
+
+/* Settings: text size. */
+html[data-text="large"] {
+  font-size: 112.5%;
+}
+html[data-text="larger"] {
+  font-size: 125%;
+}
+/* The desktop top bar has no spare room, so it keeps its size when the text grows. */
+@media (min-width: 1024px) {
+  html[data-text="large"]:not(.side-menu) .lab-site-header {
+    zoom: 0.889;
+  }
+  html[data-text="larger"]:not(.side-menu) .lab-site-header {
+    zoom: 0.8;
+  }
+}

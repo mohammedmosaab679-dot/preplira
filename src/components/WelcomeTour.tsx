@@ -1,3 +1,4 @@
+import { prefersReducedMotion } from "@/lib/site-settings";
 import {
   Fragment,
   useEffect,
@@ -380,10 +381,7 @@ export function WelcomeTour({
     () => section?.scenes ?? scenesFor(teacher),
     [section, teacher],
   );
-  const reducedMotion = useRef(
-    typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  ).current;
+  const reducedMotion = useRef(prefersReducedMotion()).current;
   const primaryButton = useRef<HTMLButtonElement>(null);
   const swipeStart = useRef<number | null>(null);
   const [index, setIndex] = useState(0);

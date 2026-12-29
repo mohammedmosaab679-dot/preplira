@@ -317,6 +317,7 @@ export function moreMenuItems(teacher: boolean): readonly MenuItem[] {
       ? { label: "Teachers Hub", to: "/teacher", description: "" }
       : { label: "Student Hub", to: "/student", description: "" },
     { label: "Pro membership", to: "/pro", description: "" },
+    { label: "Settings", to: "/settings", description: "" },
   ];
 }
 
@@ -327,7 +328,7 @@ export function topNavItem(
 ): "practice" | "exams" | "learn" | "progress" | "more" | "" {
   if (competitiveDestination(path, search)) return "more";
   if (AI_PATHS.includes(path) || search.assistant === true) return "more";
-  if (["/student", "/teacher", "/classroom", "/pro"].includes(path)) return "more";
+  if (["/student", "/teacher", "/classroom", "/pro", "/settings"].includes(path)) return "more";
   if (["/dashboard", "/revision"].includes(path)) return "progress";
   const section = navigationSection(path);
   if (section === "/mock-exam") return "exams";

@@ -108,6 +108,9 @@ export function AccountMenu({ returnTo }: { returnTo: string }) {
           <DropdownMenuItem asChild>
             <Link to="/pro">Membership & billing</Link>
           </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link to="/settings">Settings</Link>
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             disabled={busy}

@@ -1,3 +1,4 @@
+import type { ExamTrack } from "@/lib/track";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, Bookmark, Check, Plus, Search, X } from "lucide-react";
 import { TrackSection } from "./TrackFrame";
@@ -58,7 +59,7 @@ export function TrackQuestionBank({
   header,
   subjectPicker,
 }: {
-  track: "act" | "ap";
+  track: ExamTrack;
   area: string;
   areaLabel: string;
   /** What groups the questions: "Topic" or "Unit". */
