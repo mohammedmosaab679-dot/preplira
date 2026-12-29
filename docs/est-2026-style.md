@@ -43,6 +43,8 @@ much experiment analysis. The real EST is short, direct and textbook-like.
 - Hard questions are spread through the test. No more than half of them sit in the last third.
 - Short does not mean clipped. Write full, natural sentences. Do not squeeze an experiment into two
   telegraphic sentences: ask a plain textbook question instead.
+- An unfinished sentence ends "is:" or has a blank inside it, never "is: ____".
+- Ask for the plain quantity a textbook asks for, not a twist on it that must be read twice.
 - The choices must answer the question asked, in matching grammar.
 - A figure must carry data that the question needs. Check its coordinates against the numbers in the answer.
 
