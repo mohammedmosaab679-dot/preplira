@@ -34,3 +34,7 @@ Both must pass. Never edit a test, the blueprint or the types; if a rule cannot 
 - `src/test/est-style.test.ts` with EST_ONLY set to the test you are rewriting
 
 Then list, in under 200 words: the ids you replaced with new questions, and any question you are not sure of.
+
+## Repeats between papers
+
+Before finishing, search the other papers in `src/lib/est/papers` for your equations and number sets. Two papers, even in different subjects, must not share a question with the same numbers.
