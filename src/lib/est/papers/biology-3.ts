@@ -6,69 +6,127 @@ export const PAPER: EstPaper = {
   passages: [
     {
       id: "bio3-division",
-      title: "Division of a human cell",
+      title: "The mitotic cell cycle",
       intro:
-        "Match each event to the stage in which it normally occurs. A stage may be used once, more than once or not at all.",
+        "Identify the stage in which each event occurs. Each choice may be used once, more than once or not at all.",
     },
     {
       id: "bio3-nitrogen",
-      title: "Nitrogen in soil and living things",
-      intro:
-        "Choose the process described in each case. A process may be used once, more than once or not at all.",
+      title: "The nitrogen cycle",
+      intro: "Identify each process. Each choice may be used once, more than once or not at all.",
     },
     {
       id: "bio3-traits",
       title: "Patterns of inheritance",
       intro:
-        "Choose the term that best describes each pattern. A term may be used once, more than once or not at all.",
+        "Select the term illustrated by each example. Each choice may be used once, more than once or not at all.",
     },
     {
       id: "bio3-stem",
-      title: "Tissues in a woody stem",
+      title: "Tissues of a woody stem",
       intro:
-        "Identify the tissue described in each question. A tissue may be used once, more than once or not at all.",
+        "Identify the tissue described. Each choice may be used once, more than once or not at all.",
     },
     {
       id: "bio3-beet",
-      title: "Pigment in beetroot cells",
+      title: "Pigment loss from beetroot",
       paragraphs: [
-        "Students rinsed equal-sized beetroot slices and left them in ethanol solutions for 15 minutes at 20 °C. The red pigment starts inside the central vacuoles of the cells. Higher absorbance of the surrounding solution indicates that more pigment has escaped.",
+        "Red pigment is stored in the central vacuole. Equal beetroot slices were immersed in ethanol solutions for 15 minutes at 20 °C. Absorbance measures the amount of pigment released into equal volumes of solution.",
       ],
-      table: {
-        caption: "Pigment released from beetroot slices",
-        headers: ["Ethanol (%)", "Absorbance"],
-        rows: [
-          ["0", "0.05"],
-          ["10", "0.08"],
-          ["20", "0.21"],
-          ["30", "0.48"],
-          ["40", "0.79"],
+      figure: {
+        kind: "lines",
+        caption: "Absorbance of the surrounding solution",
+        x: { label: "Ethanol (%)", min: 0, max: 40, step: 10 },
+        y: { label: "Absorbance", min: 0, max: 1, step: 0.1 },
+        dots: true,
+        series: [
+          {
+            label: "Beetroot",
+            at: [25, 0.72],
+            points: [
+              [0, 0.05],
+              [10, 0.08],
+              [20, 0.21],
+              [30, 0.48],
+              [40, 0.79],
+            ],
+          },
+        ],
+      },
+    },
+    {
+      id: "bio3-axon",
+      title: "Conduction along a sensory axon",
+      figure: {
+        kind: "lines",
+        caption: "Position of a nerve impulse after stimulation",
+        x: { label: "Time (ms)", min: 0, max: 25, step: 5 },
+        y: { label: "Distance from stimulus (cm)", min: 0, max: 150, step: 30 },
+        dots: true,
+        series: [
+          {
+            label: "Impulse",
+            at: [12, 108],
+            points: [
+              [0, 0],
+              [5, 30],
+              [10, 60],
+              [15, 90],
+              [20, 120],
+              [25, 150],
+            ],
+          },
         ],
       },
     },
     {
       id: "bio3-yeast",
-      title: "Fermentation of sugars",
+      title: "Fermentation by yeast",
       paragraphs: [
-        "Students sealed equal amounts of yeast in airless tubes at 35 °C with water and the indicated sugars. Each sugar was supplied in excess. Lactose consists of glucose and galactose. Sucrose consists of glucose and fructose.",
+        "Equal samples of yeast were supplied with excess sugar in the absence of oxygen at 35 °C. Lactose yields glucose and galactose on hydrolysis. The control contained no sugar.",
       ],
-      table: {
-        caption: "Total volume of CO₂ collected",
-        headers: ["Sugar", "After 10 min (mL)", "After 20 min (mL)"],
-        rows: [
-          ["Glucose", "12", "25"],
-          ["Sucrose", "9", "21"],
-          ["Lactose", "0", "0"],
-          ["None", "0", "0"],
+      figure: {
+        kind: "lines",
+        caption: "Total CO₂ collected during fermentation",
+        x: { label: "Time (min)", min: 0, max: 20, step: 5 },
+        y: { label: "Volume of CO₂ (mL)", min: 0, max: 30, step: 5 },
+        dots: true,
+        series: [
+          {
+            label: "Glucose",
+            at: [11, 21],
+            points: [
+              [0, 0],
+              [10, 10],
+              [20, 25],
+            ],
+          },
+          {
+            label: "Sucrose",
+            at: [15, 6],
+            dash: true,
+            points: [
+              [0, 0],
+              [10, 5],
+              [20, 15],
+            ],
+          },
+          {
+            label: "Lactose and control",
+            at: [3, 3],
+            points: [
+              [0, 0],
+              [10, 0],
+              [20, 0],
+            ],
+          },
         ],
       },
     },
     {
       id: "bio3-leaf",
       title: "Gas exchange in a leaf",
-      paragraphs: [
-        "Researchers increased the light intensity in steps at each of two temperatures. A negative uptake means that the leaf released more CO₂ than it absorbed. The leaf continued to respire throughout both trials.",
-      ],
+      paragraphs: ["Negative values indicate net CO₂ release. Respiration continues in the light."],
       figure: {
         kind: "lines",
         caption: "Net CO₂ uptake by a leaf",
@@ -109,7 +167,7 @@ export const PAPER: EstPaper = {
       id: "bio3-marsh",
       title: "Carbon in a restored marsh",
       paragraphs: [
-        "Researchers measured carbon entering and leaving a marsh during one year. They counted carbon in living tissue, dead matter and soil as stored carbon. The table lists all transfers across the marsh boundary. Carbon in plant litter that fell onto the soil stayed inside the marsh.",
+        "The table lists all carbon transfers across the marsh boundary. Stored carbon includes organisms, litter and soil.",
       ],
       table: {
         caption: "Annual transfers of carbon",
@@ -125,9 +183,9 @@ export const PAPER: EstPaper = {
     },
     {
       id: "bio3-beaks",
-      title: "Birds during a drought",
+      title: "Beak depth in an island bird",
       paragraphs: [
-        "Small, soft seeds ran out on an island during a drought. Most remaining seeds were large and hard. Researchers measured banded adults before the drought, remeasured the survivors at its end and measured the survivors' offspring when they reached adulthood. No birds joined or left the island.",
+        "Only hard seeds remained during a drought. No birds migrated. Each surviving adult retained its original beak depth. Offspring were measured at maturity.",
       ],
       table: {
         caption: "Beak depth and number of birds",
@@ -149,11 +207,11 @@ export const PAPER: EstPaper = {
       skill: "Chromosome alignment",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Duplicated chromosomes line up individually along the equator of the spindle.",
+      prompt: "Chromosomes align at the spindle equator.",
       choices: ["Interphase", "Prophase", "Metaphase", "Anaphase", "Telophase"],
       answer: 2,
       explanation:
-        "At metaphase the chromosomes line up midway between the poles. They condense during prophase and their sister chromatids separate during anaphase.",
+        "At metaphase the chromosomes form a single plate midway between the poles. Prophase brings condensation, and anaphase separates the chromatids.",
     },
     {
       id: "est-biology-3-2",
@@ -163,11 +221,11 @@ export const PAPER: EstPaper = {
       skill: "DNA synthesis",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "The cell copies its nuclear DNA in preparation for mitosis.",
+      prompt: "Replication of nuclear DNA takes place.",
       choices: ["Interphase", "Prophase", "Metaphase", "Anaphase", "Telophase"],
       answer: 0,
       explanation:
-        "DNA replication takes place during the S phase of interphase. The chromosomes already consist of sister chromatids when prophase begins.",
+        "The S phase of interphase is the period of DNA synthesis. By prophase, each chromosome already has two sister chromatids.",
     },
     {
       id: "est-biology-3-3",
@@ -177,11 +235,11 @@ export const PAPER: EstPaper = {
       skill: "Nuclear envelope assembly",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "A new nuclear envelope forms around each set of chromosomes at opposite poles.",
+      prompt: "Nuclear envelopes reappear at opposite poles.",
       choices: ["Interphase", "Prophase", "Metaphase", "Anaphase", "Telophase"],
       answer: 4,
       explanation:
-        "Nuclear envelopes reassemble during telophase. Anaphase brings the chromosomes to opposite ends of the cell before the nuclei form.",
+        "During telophase a nuclear envelope forms around each chromosome set. The chromosomes move apart in the preceding anaphase.",
     },
     {
       id: "est-biology-3-4",
@@ -191,11 +249,11 @@ export const PAPER: EstPaper = {
       skill: "Chromatid separation",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Sister chromatids first separate and move toward opposite spindle poles.",
+      prompt: "Sister chromatids begin moving apart.",
       choices: ["Interphase", "Prophase", "Metaphase", "Anaphase", "Telophase"],
       answer: 3,
       explanation:
-        "Separation of sister chromatids marks the start of anaphase. At metaphase the two sisters still share connections at the centromere.",
+        "Anaphase begins when sister chromatids separate. At metaphase they are still joined at their centromeres.",
     },
     {
       id: "est-biology-3-5",
@@ -205,7 +263,7 @@ export const PAPER: EstPaper = {
       skill: "Nitrification",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Soil microbes oxidize ammonium to nitrite and others oxidize nitrite to nitrate.",
+      prompt: "Oxidation of ammonium to nitrate through nitrite",
       choices: [
         "Assimilation",
         "Nitrification",
@@ -215,7 +273,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 1,
       explanation:
-        "The two oxidation steps together constitute nitrification. Nitrogen fixation starts with atmospheric nitrogen gas, whereas ammonium is already a usable form of nitrogen.",
+        "Nitrification comprises both oxidation steps. Nitrogen fixation starts with atmospheric N₂ and produces ammonia.",
     },
     {
       id: "est-biology-3-6",
@@ -225,7 +283,7 @@ export const PAPER: EstPaper = {
       skill: "Organic nitrogen formation",
       level: "knowledge",
       difficulty: "medium",
-      prompt: "A grass plant incorporates nitrogen from absorbed ammonium into amino acids.",
+      prompt: "Incorporation of ammonium nitrogen into plant amino acids",
       choices: [
         "Assimilation",
         "Nitrification",
@@ -235,7 +293,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 0,
       explanation:
-        "Assimilation builds inorganic nitrogen into organic molecules. Ammonification runs in the opposite direction, releasing ammonium from organic matter.",
+        "Assimilation incorporates inorganic nitrogen into organic compounds. Ammonification reverses the direction of this transfer by releasing ammonium from organic matter.",
     },
     {
       id: "est-biology-3-7",
@@ -245,8 +303,7 @@ export const PAPER: EstPaper = {
       skill: "Nitrogen release to air",
       level: "knowledge",
       difficulty: "medium",
-      prompt:
-        "In oxygen-poor mud, bacteria reduce nitrate to nitrogen gas that escapes into the air.",
+      prompt: "Reduction of nitrate to N₂ in oxygen-poor soil",
       choices: [
         "Assimilation",
         "Nitrification",
@@ -256,7 +313,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 2,
       explanation:
-        "Denitrification returns nitrogen to the air as gas. Nitrification produces nitrate, and fixation takes nitrogen gas out of the air.",
+        "Denitrifying bacteria reduce nitrate to gaseous nitrogen. Nitrifying bacteria produce nitrate, while nitrogen fixers consume N₂.",
     },
     {
       id: "est-biology-3-8",
@@ -266,7 +323,7 @@ export const PAPER: EstPaper = {
       skill: "Decomposition of proteins",
       level: "knowledge",
       difficulty: "medium",
-      prompt: "Decomposers release ammonium as they break down amino acids in fallen leaves.",
+      prompt: "Release of ammonia from decaying leaf proteins",
       choices: [
         "Assimilation",
         "Nitrification",
@@ -276,7 +333,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 3,
       explanation:
-        "Ammonification releases nitrogen from organic compounds as ammonia or ammonium. Fixation can also yield ammonia, but its starting material is nitrogen gas.",
+        "Ammonification releases ammonia from organic nitrogen during decomposition. Fixation also yields ammonia but uses nitrogen gas as its source.",
     },
     {
       id: "est-biology-3-9",
@@ -286,8 +343,7 @@ export const PAPER: EstPaper = {
       skill: "Codominance",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Both alleles at one locus are fully expressed, giving type AB red blood cells both A and B antigens.",
+      prompt: "Full expression of both A and B antigens on type AB red cells",
       choices: [
         "Complete dominance",
         "Incomplete dominance",
@@ -297,7 +353,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 4,
       explanation:
-        "Codominance lets both distinct antigen types appear together. Multiple allelism describes the number of alleles available in the species, rather than how two are expressed together.",
+        "Codominance describes the simultaneous expression of both alleles in one individual. Multiple allelism describes the number of alleles in the population.",
     },
     {
       id: "est-biology-3-10",
@@ -307,8 +363,7 @@ export const PAPER: EstPaper = {
       skill: "Polygenic traits",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Alleles at many different loci each contribute a small amount to the final height of a stalk.",
+      prompt: "The combined effect of many genes on plant height",
       choices: [
         "Complete dominance",
         "Incomplete dominance",
@@ -318,7 +373,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 2,
       explanation:
-        "A polygenic trait reflects contributions from several genes. Multiple allelism concerns several versions of a single gene.",
+        "Several loci contribute to a polygenic trait. Multiple allelism refers to different versions of a single gene.",
     },
     {
       id: "est-biology-3-11",
@@ -328,8 +383,7 @@ export const PAPER: EstPaper = {
       skill: "Allelic diversity",
       level: "knowledge",
       difficulty: "medium",
-      prompt:
-        "Six different versions of a single coat color gene occur in a species, although each diploid individual carries at most two.",
+      prompt: "Six alleles of one coat color gene in a population",
       choices: [
         "Complete dominance",
         "Incomplete dominance",
@@ -339,7 +393,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 3,
       explanation:
-        "More than two alleles at one locus in the species establish multiple allelism. Polygenic inheritance would involve several loci, and the count alone says nothing about dominance.",
+        "More than two alleles at one locus constitute multiple allelism. A diploid animal can carry only two of the six. Polygenic traits involve several loci.",
     },
     {
       id: "est-biology-3-12",
@@ -349,8 +403,7 @@ export const PAPER: EstPaper = {
       skill: "Heterozygous phenotype",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "The heterozygote has the same seed texture as one homozygote and a different texture from the other.",
+      prompt: "Seed texture is identical in Aa and AA but different in aa.",
       choices: [
         "Complete dominance",
         "Incomplete dominance",
@@ -360,7 +413,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 0,
       explanation:
-        "With complete dominance, a single copy of the dominant allele gives the same visible trait as two copies. Incomplete dominance gives an intermediate phenotype.",
+        "Under complete dominance the heterozygote matches the dominant homozygote. Incomplete dominance produces an intermediate texture.",
     },
     {
       id: "est-biology-3-13",
@@ -370,12 +423,11 @@ export const PAPER: EstPaper = {
       skill: "Secondary growth",
       level: "knowledge",
       difficulty: "medium",
-      prompt:
-        "Which tissue divides to produce new wood toward the center of the stem and new sugar-conducting tissue toward the outside?",
+      prompt: "Produces wood inward and phloem outward.",
       choices: ["Pith", "Vascular cambium", "Cork", "Secondary phloem", "Secondary xylem"],
       answer: 1,
       explanation:
-        "The vascular cambium produces secondary xylem inward and secondary phloem outward. The wood itself consists of secondary xylem, one product of this dividing layer.",
+        "The vascular cambium divides to form both secondary tissues. Secondary xylem is the wood it produces on its inner face.",
     },
     {
       id: "est-biology-3-14",
@@ -385,12 +437,11 @@ export const PAPER: EstPaper = {
       skill: "Stem protection",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Which tissue forms a protective outer layer of dead cells with waxy, water-resistant walls?",
+      prompt: "Forms a protective layer of dead cells rich in suberin.",
       choices: ["Pith", "Vascular cambium", "Cork", "Secondary phloem", "Secondary xylem"],
       answer: 2,
       explanation:
-        "Cork cells have walls rich in suberin, which limits water loss. Mature water-conducting cells in wood are also dead, but they form internal channels.",
+        "Suberin waterproofs the walls of cork cells. Mature xylem vessels are also dead, but they conduct water inside the stem.",
     },
     {
       id: "est-biology-3-15",
@@ -400,12 +451,11 @@ export const PAPER: EstPaper = {
       skill: "Wood anatomy",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "In a tree with distinct annual rings, which tissue makes up the rings counted in a core of wood?",
+      prompt: "Makes up the annual growth rings in wood.",
       choices: ["Pith", "Vascular cambium", "Cork", "Secondary phloem", "Secondary xylem"],
       answer: 4,
       explanation:
-        "Seasonal differences in the secondary xylem form visible rings in wood. The vascular cambium produces each new ring and stays near the outer edge of the wood.",
+        "Seasonal changes in secondary xylem produce the rings. The vascular cambium forms the wood but lies outside the most recent ring.",
     },
     {
       id: "est-biology-3-16",
@@ -415,12 +465,11 @@ export const PAPER: EstPaper = {
       skill: "Sieve tubes",
       level: "knowledge",
       difficulty: "medium",
-      prompt:
-        "In a thickening apple tree trunk, which tissue contains living sieve tube elements and their companion cells?",
+      prompt: "Contains sieve tube elements and companion cells.",
       choices: ["Pith", "Vascular cambium", "Cork", "Secondary phloem", "Secondary xylem"],
       answer: 3,
       explanation:
-        "Sieve tubes and companion cells carry sugars in the phloem. The xylem conducts water through vessels and tracheids that are dead at maturity.",
+        "Living sieve tube elements and companion cells transport sugars in phloem. Xylem transports water through vessels and tracheids.",
     },
     {
       id: "est-biology-3-17",
@@ -430,17 +479,17 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "easy",
       prompt:
-        "Plasma from a person with type A blood causes donated type AB red cells to clump. Which interaction accounts for the clumping under the ABO system?",
+        "Type A plasma agglutinates type AB red cells. Which of the following accounts for this reaction?",
       choices: [
-        "Donor anti-A binds recipient A antigens.",
-        "Recipient anti-A binds donor A antigens.",
-        "Recipient anti-B binds donor B antigens.",
-        "Donor anti-B binds recipient A antigens.",
-        "Recipient anti-B binds donor A antigens.",
+        "Anti-A in AB plasma binds A on type A cells.",
+        "Anti-A in A plasma binds A on AB cells.",
+        "Anti-B in A plasma binds B on AB cells.",
+        "Anti-B in AB plasma binds B on AB cells.",
+        "Anti-B in A plasma binds A on AB cells.",
       ],
       answer: 2,
       explanation:
-        "Type A plasma contains anti-B antibodies, which can link donor cells bearing B antigens. The donor cells also carry A antigens, which the recipient recognizes as self.",
+        "Type A plasma contains anti-B, which cross-links B antigens on AB cells. It lacks anti-A, and ordinary AB plasma contains neither antibody.",
     },
     {
       id: "est-biology-3-18",
@@ -450,17 +499,17 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "Darwin's account of selection required favorable differences to persist in descendants. Which finding from Mendel's crosses helped explain how a trait could disappear in one generation and return in the next?",
+        "Which of the following explains how a recessive allele persists despite selection against its phenotype?",
       choices: [
-        "Individuals produce more young than can survive.",
-        "Resources limit how many young reach maturity.",
-        "New variants arise through changes in DNA.",
-        "Use of an organ alters its size during life.",
-        "Hereditary factors retain their identity as they pass on.",
+        "Acquired traits pass to the offspring.",
+        "Favorable traits always show dominance.",
+        "Each generation blends the parental factors.",
+        "Rare traits arise anew in each generation.",
+        "Alleles retain their identity in heterozygotes.",
       ],
       answer: 4,
       explanation:
-        "A recessive factor can pass intact through a heterozygote and appear again when paired with another copy. Excess offspring and limited resources explain competition but leave the transmission of traits unexplained.",
+        "A heterozygote can transmit a recessive allele even when its effect is masked. Blending would erase the distinction between alleles, and dominance says nothing about fitness.",
     },
     {
       id: "est-biology-3-19",
@@ -470,17 +519,17 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "easy",
       prompt:
-        "A water strider rests on the surface of a pond. A drop of soap causes its legs to slip through the surface even though the density of the water barely changes. Which property did the soap reduce?",
+        "Detergent causes a water strider to sink by reducing which of the following properties of water?",
       choices: [
-        "The specific heat of the water",
-        "The surface tension of the water",
-        "The mass of each water molecule",
-        "The salinity of the pond water",
-        "The rate of diffusion in the pond",
+        "Specific heat",
+        "Surface tension",
+        "Heat of vaporization",
+        "Solvent capacity for fats",
+        "Adhesion to glass",
       ],
       answer: 1,
       explanation:
-        "Cohesion between water molecules gives the surface enough tension to support the insect. Detergent lowers that tension. Specific heat describes resistance to temperature change.",
+        "Cohesion at the surface supports the insect. Detergent lowers surface tension. Specific heat governs temperature change, and adhesion concerns attraction to another material.",
     },
     {
       id: "est-biology-3-20",
@@ -490,7 +539,7 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "easy",
       prompt:
-        "During a brief period just after hatching, a duckling follows a moving model. Days later it chooses that model over a live duck, even though neither has supplied a reward. Which behavior does this illustrate?",
+        "A newly hatched gosling forms a lasting attachment to the first moving object it follows. This illustrates:",
       choices: [
         "Habituation",
         "Operant conditioning",
@@ -500,7 +549,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 3,
       explanation:
-        "Imprinting establishes a lasting preference during a sensitive period early in life. Operant conditioning would require a consequence that changes how often a behavior occurs.",
+        "Imprinting establishes a preference during a sensitive period early in life. Operant conditioning depends on consequences, while habituation reduces a response to repeated stimulation.",
     },
     {
       id: "est-biology-3-21",
@@ -510,18 +559,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "easy",
       prompt:
-        "Immediately after the nuclei of a typical human egg and sperm unite, before DNA replication, how are the nuclear chromosomes of the zygote distributed by parental origin?",
-      choices: [
-        "23 maternal and 23 paternal",
-        "22 maternal and 22 paternal",
-        "46 maternal and 46 paternal",
-        "23 maternal and 22 paternal",
-        "46 maternal and 23 paternal",
-      ],
-      answer: 0,
-      check: "(22 + 1) * 2 === 46 && 22 + 1 === 23",
+        "At fertilization, a normal human zygote receives ____ chromosomes from the egg and ____ from the sperm.",
+      choices: ["22 and 22", "22 and 23", "23 and 23", "23 and 46", "46 and 46"],
+      answer: 2,
+      check: "46 / 2 === 23 && 46 - 23 === 23",
       explanation:
-        "Each gamete contributes 22 autosomes and one sex chromosome, giving 23 from each parent. Counting only autosomes leaves out the two sex chromosomes.",
+        "Each haploid gamete supplies 22 autosomes and one sex chromosome. Omitting the sex chromosomes gives 22 per parent. The full diploid number, 46, is restored only when both gametes contribute.",
     },
     {
       id: "est-biology-3-22",
@@ -532,13 +575,13 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "In the control slice, a pigment molecule diffuses from the interior of a central vacuole through the cytoplasm and out through the cell wall into the liquid. How many lipid bilayers does it cross along this route?",
-      choices: ["0", "1", "3", "4", "2"],
-      answer: 4,
+        "How many lipid bilayers separate the pigment in an intact vacuole from the solution outside the cell?",
+      choices: ["0", "1", "2", "3", "4"],
+      answer: 2,
       check:
-        "['vacuolar membrane', 'plasma membrane', 'cell wall'].filter(layer => layer.endsWith('membrane')).length",
+        "['tonoplast', 'plasma membrane', 'cell wall'].filter(layer => layer !== 'cell wall').length",
       explanation:
-        "The pigment crosses the vacuolar membrane and the plasma membrane. The porous cellulose wall adds no bilayer, and the two leaflets of each membrane form one bilayer together.",
+        "The tonoplast surrounds the vacuole and the plasma membrane surrounds the cytoplasm. Each contributes one bilayer. The cellulose wall is porous and adds no bilayer.",
     },
     {
       id: "est-biology-3-23",
@@ -549,17 +592,17 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A separate calibration shows that ethanol leaves the absorbance of a fixed amount of dissolved pigment unchanged. What best accounts for the trend from 10% to 40% ethanol?",
+        "Ethanol does not affect the absorbance of dissolved pigment. What explains the rise from 10% to 40% ethanol?",
       choices: [
-        "The pigment becomes a stronger absorber of light.",
-        "Ethanol disrupts the membranes that retain pigment.",
-        "The cell walls develop a second layer of cellulose.",
-        "Ethanol draws water out while all pigment stays inside.",
-        "The vacuoles expand and store more of the pigment.",
+        "Pigment absorbs more light per molecule.",
+        "Cell membranes become more permeable.",
+        "Cell walls acquire extra cellulose.",
+        "Vacuoles retain more of their contents.",
+        "The solution contains less pigment.",
       ],
       answer: 1,
       explanation:
-        "Absorbance rises from 0.08 to 0.79, indicating more pigment outside the cells. Ethanol can disrupt lipid membranes. The calibration rules out a change in how strongly a given amount of pigment absorbs light.",
+        "The rise from about 0.08 to 0.79 indicates greater pigment loss through damaged membranes. The calibration rules out a change in light absorption per molecule.",
     },
     {
       id: "est-biology-3-24",
@@ -570,17 +613,17 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "Students repeat the 30% treatment using the same mass of beetroot and volume of solution. They rinse away pigment from cut cells before timing each trial. Which change should increase absorbance after 15 minutes by exposing more tissue to ethanol?",
+        "At 30% ethanol, all of the following reduce exposed area per gram of sliced beetroot except:",
       choices: [
-        "Cut the tissue into thinner slices.",
-        "Stack the slices tightly against each other.",
-        "Use one thick block of the same mass.",
-        "Cover one face of each slice with wax.",
-        "Press the flat faces against the tube wall.",
+        "Cutting the slices into strips",
+        "Stacking the slices tightly",
+        "Pressing slices against the container wall",
+        "Sealing the edges with wax",
+        "Covering one face of each slice",
       ],
       answer: 0,
       explanation:
-        "Thinner slices expose more surface per gram and shorten the path from internal cells to the solution. A single thick block contains the same mass but exposes less of it directly.",
+        "Each cut exposes two fresh surfaces without changing the mass. Wax and other coverings shield tissue from ethanol. Faces pressed against one another or against the container also lose contact with the solution.",
     },
     {
       id: "est-biology-3-25",
@@ -591,17 +634,17 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "In a repeat of the 0% treatment, cells have no detectable ATP throughout the trial. Absorbance is again 0.05. A third sample with ruptured membranes gives 0.92 under the same conditions. Which inference best fits both controls?",
+        "Without ATP, absorbance at 0% ethanol is 0.05 with intact membranes and 0.92 with ruptured membranes. What can be concluded?",
       choices: [
-        "ATP is required to keep pigment from escaping within minutes.",
-        "Pigment breaks down as soon as the cells stop making ATP.",
-        "An ATP-driven pump exports most of the pigment in water.",
-        "Intact membranes can retain pigment during the trial without ATP.",
-        "Water dissolves too little pigment for leakage to be measured.",
+        "ATP drives pigment out of the vacuole.",
+        "Pigment is insoluble in pure water.",
+        "Pigment rapidly decomposes without ATP.",
+        "Membranes can retain pigment without ATP for 15 minutes.",
+        "Pigment retention requires continuous active transport.",
       ],
       answer: 3,
       explanation:
-        "Removing ATP leaves the reading at baseline, while rupturing membranes releases detectable pigment. An essential ATP-powered retention mechanism would predict increased leakage in the ATP-depleted slice.",
+        "The intact sample matches the original water control even after ATP depletion. The high reading after rupture shows that the pigment remains soluble and detectable. Continuous pumping is unnecessary over this interval.",
     },
     {
       id: "est-biology-3-26",
@@ -611,32 +654,32 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "easy",
       prompt:
-        "A whale flipper and a human arm contain corresponding bones in the same order. Fossils trace the arrangement to a common ancestral forelimb. How are the two forelimbs classified?",
+        "The corresponding bones of a whale flipper and a human arm indicate that these forelimbs are:",
       choices: [
         "Analogous structures",
         "Vestigial structures",
         "Homologous structures",
-        "Acquired characteristics",
+        "Acquired characters",
         "Convergent adaptations",
       ],
       answer: 2,
       explanation:
-        "The shared ancestral arrangement establishes homology even though the limbs perform different jobs. Analogy describes a similarity in function that arose independently.",
+        "The same underlying skeletal plan was inherited from a common ancestor. Analogous structures share a function through independent evolution. Both forelimbs still serve important functions.",
     },
     {
       id: "est-biology-3-27",
       part: "b",
+      passageId: "bio3-axon",
       domain: "Body Systems and Plants",
       skill: "Impulse conduction time",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "A nerve impulse travels along 0.90 m of a human sensory axon at 60 m/s. Excluding any delay at synapses, how long does the impulse take to travel that distance?",
-      choices: ["0.015 ms", "15 ms", "1.5 ms", "54 ms", "67 ms"],
-      answer: 1,
-      check: "0.90 / 60 * 1000",
+      prompt: "At the rate shown, the time required for an impulse to travel 0.90 m is:",
+      choices: ["0.015 ms", "0.15 ms", "1.5 ms", "15 ms", "150 ms"],
+      answer: 3,
+      check: "0.90 * 100 / (30 / 5)",
       explanation:
-        "Distance divided by speed gives 0.90 ÷ 60 = 0.015 seconds. Multiplying by 1,000 gives 15 milliseconds. Reporting 0.015 milliseconds skips the conversion.",
+        "The impulse covers 30 cm in 5 ms, or 6 cm per millisecond. A distance of 0.90 m equals 90 cm, so the time is 90 ÷ 6 = 15 ms. The value 0.015 is the time in seconds.",
     },
     {
       id: "est-biology-3-28",
@@ -646,17 +689,17 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "easy",
       prompt:
-        "Ultraviolet light causes a DNA substitution in a person's skin cell. The change occurs in a patch of skin descended from that cell and is absent from all of the person's gametes. Which cells can receive the substitution directly by cell division?",
+        "Which of the following inherit a UV-induced substitution when a skin cell undergoes normal mitosis?",
       choices: [
-        "Daughter cells of the altered skin cell",
-        "All cells in the person's next child",
-        "New blood cells from bone marrow",
-        "Skin cells arising from unrelated stem cells",
-        "All gametes made after the exposure",
+        "Both daughter cells",
+        "All future gametes",
+        "All nearby skin cells",
+        "All cells of the next child",
+        "Only one of the two daughters",
       ],
       answer: 0,
       explanation:
-        "Mitosis copies the altered DNA into descendants of the skin cell. A child receives DNA through gametes, so a substitution confined to skin cannot pass through fertilization.",
+        "Replication copies the established substitution before mitosis, so each daughter receives it. A skin cell gives rise to a local cell lineage, whereas gametes arise from germ cells.",
     },
     {
       id: "est-biology-3-29",
@@ -666,17 +709,17 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "easy",
       prompt:
-        "A dog sits occasionally while a whistle sounds. A trainer gives it food only when it sits during the whistle. Over several days it sits more often during the sound. Which process best explains the increase?",
+        "A dog sits more frequently after receiving food each time it sits. This is an example of:",
       choices: [
-        "Imprinting on the trainer",
-        "Habituation to the whistle",
-        "An inherited reflex to sound",
-        "Sensitization to sudden noises",
-        "Positive reinforcement of sitting",
+        "Imprinting",
+        "Habituation",
+        "Negative reinforcement",
+        "Classical conditioning",
+        "Positive reinforcement",
       ],
       answer: 4,
       explanation:
-        "Food follows a specific action and increases its frequency, which defines positive reinforcement. Habituation would reduce a response after repeated exposure to the sound.",
+        "Adding food after the response increases its frequency, which defines positive reinforcement. Negative reinforcement removes an unpleasant stimulus. Classical conditioning pairs stimuli independently of the action.",
     },
     {
       id: "est-biology-3-30",
@@ -686,17 +729,17 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "In the Miller–Urey experiment, electrical sparks passed through a mixture of gases above heated water. Which finding supported the idea that some building blocks of life could form before living cells existed?",
+        "Which of the following formed in the original Miller–Urey apparatus after electrical discharges passed through the gases?",
       choices: [
-        "Membrane-bound cells divided in the water.",
-        "Long DNA strands copied their own sequences.",
-        "Complete enzymes formed from dissolved proteins.",
-        "Amino acids accumulated in the collected liquid.",
-        "Photosynthetic cells released oxygen into the gases.",
+        "Dividing cells",
+        "Self-replicating DNA",
+        "Functional ribosomes",
+        "Amino acids",
+        "Photosynthetic bacteria",
       ],
       answer: 3,
       explanation:
-        "The apparatus produced simple organic compounds including amino acids from small starting molecules. Finding these protein building blocks falls short of showing that complete enzymes or cells formed.",
+        "Sparks supplied energy for the synthesis of small organic molecules, including amino acids. The apparatus demonstrated a possible source of protein building blocks. It produced neither living cells nor a translation system.",
     },
     {
       id: "est-biology-3-31",
@@ -706,54 +749,53 @@ export const PAPER: EstPaper = {
       skill: "Fermentation rate",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "What was the mean rate of CO₂ release in the glucose tube during the second 10 minutes?",
-      choices: ["1.20 mL/min", "1.25 mL/min", "1.30 mL/min", "2.50 mL/min", "0.65 mL/min"],
-      answer: 2,
-      check: "(25 - 12) / (20 - 10)",
+      prompt: "The mean rate of CO₂ production with glucose from minute 10 to minute 20 was:",
+      choices: ["0.75 mL/min", "1.00 mL/min", "1.25 mL/min", "1.50 mL/min", "2.50 mL/min"],
+      answer: 3,
+      check: "(25 - 10) / (20 - 10)",
       explanation:
-        "The collection rose by 25 − 12 = 13 mL in 10 minutes, giving 1.30 mL/min. Dividing 25 by 20 gives the mean for the entire trial.",
+        "The volume rose from 10 to 25 mL in 10 minutes. The rate was 15 ÷ 10 = 1.50 mL/min. Dividing 25 by 20 gives the mean for the entire trial.",
     },
     {
       id: "est-biology-3-32",
       part: "b",
       passageId: "bio3-yeast",
       domain: "Cell Structure and Molecular Biology",
-      skill: "Disaccharide digestion in yeast",
+      skill: "Disaccharide hydrolysis in yeast",
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "The yeast ferments galactose alone. Adding active lactase to the lactose tube produces CO₂, while adding boiled lactase gives the original result. Lactase alone releases no gas from lactose. Where is the original limitation most likely to occur?",
+        "This yeast also ferments galactose. Lactase treatment restores gas production in one sugar tube. Which step was limiting?",
       choices: [
-        "In the conversion of glucose to pyruvate",
-        "In the release of CO₂ from pyruvate",
-        "In the use of galactose after it enters the cell",
-        "In the regeneration of NAD⁺ during fermentation",
-        "In the cleavage of lactose into simple sugars",
+        "Conversion of glucose to pyruvate",
+        "Removal of CO₂ from pyruvate",
+        "Entry of free galactose into yeast",
+        "Regeneration of NAD⁺ from NADH",
+        "Hydrolysis of lactose to monosaccharides",
       ],
       answer: 4,
       explanation:
-        "Active lactase supplies the missing breakdown step. The yeast can use both products separately, and gas appears when the enzyme splits lactose. A block in fermentation itself would also affect the glucose tube.",
+        "Lactose alone gives the same zero reading as the control. Lactase splits it into glucose and galactose, both usable by this yeast. A block in fermentation itself would also prevent gas production from glucose.",
     },
     {
       id: "est-biology-3-33",
       part: "b",
       domain: "Body Systems and Plants",
-      skill: "Salivary digestion controls",
+      skill: "Salivary digestion",
       level: "reasoning",
       difficulty: "medium",
       prompt:
-        "A student adds fresh human saliva, boiled and cooled saliva, or water to equal starch samples. After 10 minutes at the same pH and temperature, only the fresh saliva mixture tests negative for starch. Each mixture tested positive at the start. Which conclusion is best supported?",
+        "Iodine remains brown with starch treated with fresh saliva but turns blue-black with boiled, cooled saliva. Why?",
       choices: [
-        "Heating disabled a starch-digesting component of saliva.",
-        "Boiling the saliva broke down the starch before mixing.",
-        "Saliva removes starch simply by diluting the mixture.",
-        "The starch disappeared because the water was too warm.",
-        "A positive starch test indicates complete digestion.",
+        "Boiling denatured salivary amylase.",
+        "Heating converted starch to maltose.",
+        "Fresh saliva supplied extra starch.",
+        "Boiling activated a digestive enzyme.",
+        "Iodine stained the digested sugars.",
       ],
       answer: 0,
       explanation:
-        "Fresh saliva contains active amylase, which can lose its shape on boiling. The boiled sample and water control both retained starch, so simple dilution or the shared incubation temperature cannot explain the result.",
+        "Fresh amylase hydrolyzes starch, so iodine retains its brown color. Boiling disrupts the enzyme's shape. The blue-black color reveals residual starch, whereas maltose gives no such reaction.",
     },
     {
       id: "est-biology-3-34",
@@ -763,17 +805,17 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A cat grows dark fur on its cool ears and pale fur on its warm back. When a small shaved area of its back is kept cool, the new fur there grows dark. Which property of a pigment-producing enzyme fits the result?",
+        "A cat's pale back grows dark fur where the skin is cooled. Its pigment enzyme is most likely:",
       choices: [
-        "It is made only by cells descended from ear tissue.",
-        "It works fastest at the warmer temperature of the back.",
-        "It is more active at the lower skin temperature.",
-        "It permanently alters the pigment gene when cooled.",
-        "It moves from the ears to the back through the hair.",
+        "Produced exclusively in ear cells",
+        "Most active at high temperatures",
+        "More active in cooler skin",
+        "Permanently altered by a gene deletion",
+        "Transported from the ears through hairs",
       ],
       answer: 2,
       explanation:
-        "Cooling the back allows its follicles to make more pigment. A temperature-sensitive enzyme can do this wherever the skin is cool. Restricting the enzyme to ear tissue would leave the cooled patch pale.",
+        "Dark hair indicates increased pigment synthesis at the cooled site. Local follicles can express the gene, so ear-specific production cannot explain the change. Cooling can alter enzyme activity without changing DNA.",
     },
     {
       id: "est-biology-3-35",
@@ -783,17 +825,17 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A river divides a squirrel species for thousands of years. The river later dries up. Which finding would provide the strongest evidence that speciation occurred during the separation under the biological species concept?",
+        "Which of the following best establishes speciation in two formerly isolated squirrel populations under the biological species concept?",
       choices: [
-        "The two groups still prefer opposite banks.",
-        "Within-group matings yield fertile young, but hybrids are sterile.",
-        "One group has darker fur on average than the other.",
-        "The two groups differ in the frequency of a coat allele.",
-        "One group eats more nuts during the winter months.",
+        "They occupy opposite riverbanks.",
+        "Only matings within groups yield fertile young.",
+        "Their mean coat colors differ.",
+        "They differ in coat allele frequencies.",
+        "They prefer different kinds of nuts.",
       ],
       answer: 1,
       explanation:
-        "Hybrid sterility blocks the passage of genes through the next generation even after contact resumes. Differences in fur color or food use can exist among freely interbreeding groups.",
+        "Reproductive isolation prevents successful gene exchange even after contact resumes. Differences in color, diet or allele frequency can occur between populations of a single species.",
     },
     {
       id: "est-biology-3-36",
@@ -803,39 +845,39 @@ export const PAPER: EstPaper = {
       skill: "Light compensation point",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "At 15 °C and a light intensity of 10 units, which statement accounts for the reading?",
+      prompt: "At 15 °C and 10 units of light, the leaf:",
       choices: [
-        "The leaf has stopped both photosynthesis and respiration.",
-        "Respiration releases more CO₂ than photosynthesis takes up.",
-        "Photosynthesis takes up more CO₂ than respiration releases.",
-        "Photosynthesis takes up as much CO₂ as respiration releases.",
-        "The leaf has stopped respiring but continues to fix carbon.",
+        "Stops both respiration and photosynthesis",
+        "Releases more CO₂ than it fixes",
+        "Fixes more CO₂ than it releases",
+        "Fixes as much CO₂ as it releases",
+        "Stops respiration but continues photosynthesis",
       ],
       answer: 3,
       explanation:
-        "At this point the net rate is zero. Since respiration continues, photosynthesis must balance its CO₂ release. Stopping both processes would contradict the trial conditions.",
+        "The curve crosses zero at this light intensity. Respiration continues, so photosynthesis must remove an equal quantity of CO₂. Zero net exchange can occur while both processes are active.",
     },
     {
       id: "est-biology-3-37",
       part: "b",
       passageId: "bio3-leaf",
       domain: "Cell Structure and Molecular Biology",
-      skill: "Respiration in darkness",
+      skill: "Dark respiration",
       level: "application",
       difficulty: "medium",
       prompt:
-        "Assuming that respiration accounts for all CO₂ released in darkness, what do the two vertical intercepts indicate?",
+        "Which of the following conclusions about respiration follows from the two vertical intercepts?",
       choices: [
-        "Warming doubles the rate of CO₂ release.",
-        "Cooling doubles the rate of CO₂ release.",
-        "Both temperatures give equal respiration rates.",
-        "The warmer leaf fixes carbon in the dark.",
-        "The cooler leaf ceases respiration in the dark.",
+        "Warming from 15 °C to 25 °C doubles CO₂ release.",
+        "Cooling from 25 °C to 15 °C doubles CO₂ release.",
+        "Both temperatures give the same CO₂ release.",
+        "The warmer leaf absorbs CO₂ in darkness.",
+        "The cooler leaf stops respiring in darkness.",
       ],
       answer: 0,
+      check: "Math.abs(-4) / Math.abs(-2) === 2",
       explanation:
-        "At zero light, uptake changes from −2 to −4 units as the leaf warms. A more negative value means greater release, so the magnitude of the respiratory loss doubles.",
+        "At zero light the leaf respires without photosynthesis. Uptakes of −2 and −4 represent releases of 2 and 4 units, respectively. The more negative value indicates greater release.",
     },
     {
       id: "est-biology-3-38",
@@ -846,19 +888,18 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "medium",
       prompt:
-        "A leaf starts at 15 °C and a light intensity of 80 units. Which tested setting would give the greatest increase in net CO₂ uptake over that starting value?",
+        "Starting at 15 °C and 80 light units, which setting gives the greatest increase in net uptake?",
       choices: [
+        "15 °C and 40 units",
         "15 °C and 60 units",
         "25 °C and 20 units",
-        "15 °C and 40 units",
         "25 °C and 40 units",
         "25 °C and 80 units",
       ],
       answer: 4,
-      check:
-        "[[15,60,8.8],[25,20,5],[15,40,7],[25,40,13],[25,80,17.5]].sort((a,b) => (b[2]-9) - (a[2]-9))[0].slice(0,2).join(',') === '25,80'",
+      check: "[7, 8.8, 5, 13, 17.5].map(rate => rate - 9).indexOf(8.5) === 4",
       explanation:
-        "The leaf starts near 9 units of uptake. Warming at the same light intensity raises uptake to about 17.5. Warming while reducing light to 40 units gives only 13, and stronger shading cuts uptake further.",
+        "Initial uptake is about 9 units. Warming at full light gives 17.5, a gain of 8.5. At 40 light units the warmer leaf reaches only 13, and the remaining settings give less than 9.",
     },
     {
       id: "est-biology-3-39",
@@ -868,37 +909,31 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A hare eats willow twigs containing labeled carbon. Its cells completely oxidize some of the labeled glucose in aerobic respiration. In what form does the carbon from those glucose molecules leave the hare?",
-      choices: [
-        "Urea dissolved in urine",
-        "Carbon dioxide in exhaled air",
-        "Water vapor in exhaled air",
-        "Cellulose in undigested food",
-        "Oxygen diffusing through the lungs",
-      ],
+        "Complete aerobic respiration of labeled plant glucose in a rabbit returns its carbon to the atmosphere as:",
+      choices: ["Urea", "Carbon dioxide", "Water vapor", "Cellulose", "Oxygen"],
       answer: 1,
       explanation:
-        "Complete oxidation releases the glucose carbon as CO₂, which travels to the lungs. Undigested cellulose may leave in feces, but its carbon never entered the pathway described.",
+        "Oxidation of pyruvate and the citric acid cycle release the glucose carbon as CO₂. Water and oxygen contain no carbon. Cellulose would represent undigested material.",
     },
     {
       id: "est-biology-3-40",
       part: "b",
       domain: "Genetics and Heredity",
-      skill: "Shared genetic code",
+      skill: "Universality of the genetic code",
       level: "reasoning",
       difficulty: "medium",
       prompt:
-        "A researcher places an intron-free human coding sequence behind a bacterial promoter. The bacterium makes a polypeptide with the expected human amino acid sequence despite having different ribosomal proteins. What must be true for the codons used in this experiment?",
+        "Bacteria translate a human coding sequence into the correct polypeptide. Which of the following must be shared?",
       choices: [
-        "The two cells have identical sets of transfer RNAs.",
-        "The two cells copy DNA at the same speed.",
-        "Both cells use the human promoter to start transcription.",
-        "Both systems read the codons alike.",
-        "Human enzymes must attach amino acids to bacterial tRNAs.",
+        "The entire set of tRNA molecules",
+        "The rate of DNA replication",
+        "The promoter used for transcription",
+        "The amino acid assignments of the codons used",
+        "The proteins of the ribosomal subunits",
       ],
       answer: 3,
       explanation:
-        "The bacterial machinery must read the codons as specifying the same amino acids and termination signal. A bacterial promoter controls transcription, while the order of amino acids depends on translation.",
+        "The same codon sequence specifies the same amino acid sequence because the assignments agree. The ribosomes and tRNAs can differ in structure. A bacterial promoter can drive transcription.",
     },
     {
       id: "est-biology-3-41",
@@ -908,17 +943,17 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A person reads small colored letters in daylight but struggles to detect faint movements at the edges of vision at dusk. The image is sharply focused on the retina. Which cells are most likely impaired?",
+        "Daylight color vision is normal, but peripheral vision at dusk is poor. Which cells are most likely affected?",
       choices: [
-        "Cones in the central fovea",
-        "Muscle cells of the iris",
-        "Rods in the peripheral retina",
-        "Cells that adjust lens curvature",
-        "Transparent cells of the cornea",
+        "Foveal cones",
+        "Iris muscle cells",
+        "Peripheral rods",
+        "Ciliary muscle cells",
+        "Corneal epithelial cells",
       ],
       answer: 2,
       explanation:
-        "Rods are sensitive to weak light and abundant away from the fovea. Central cones support the detailed color vision that the person retains, and the focusing test points away from the lens and cornea.",
+        "Rods are sensitive to dim light and abundant away from the fovea. Foveal cones support sharp color vision in daylight. Ciliary muscles adjust focus.",
     },
     {
       id: "est-biology-3-42",
@@ -927,18 +962,11 @@ export const PAPER: EstPaper = {
       skill: "Independent origins of flight",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Insect wings develop as extensions of the body wall. Bird wings develop from forelimbs, and the last common ancestor of insects and birds lacked wings. Which description applies to the wings as flight surfaces?",
-      choices: [
-        "Analogous through independent evolution",
-        "Homologous through descent from a winged ancestor",
-        "Vestigial through the loss of ancestral flight",
-        "Homologous through a shared set of limb bones",
-        "Inherited unchanged from the earliest animals",
-      ],
+      prompt: "Insect and bird wings evolved independently. As flight organs, they are:",
+      choices: ["Analogous", "Homologous", "Vestigial", "Atavistic", "Serially homologous"],
       answer: 0,
       explanation:
-        "The two groups acquired flight surfaces independently, making the wings analogous in this role. Insects lack the forelimb bones that support a bird's wing, and the ancestor lacked wings.",
+        "Insects and birds acquired flight surfaces independently from different structures. Homologous wings would trace back to wings in a shared ancestor. Vestigial organs have lost much of their ancestral function.",
     },
     {
       id: "est-biology-3-43",
@@ -947,78 +975,71 @@ export const PAPER: EstPaper = {
       skill: "Tracing phosphate incorporation",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Cells grow for several generations in a medium containing radioactive phosphate. Researchers purify five newly made materials, removing any free phosphate. Which sample should carry the most label per gram?",
-      choices: [
-        "Glycogen chains",
-        "Unmodified triglycerides",
-        "Unphosphorylated proteins",
-        "Cellulose fibers",
-        "Double-stranded DNA",
-      ],
+      prompt: "All of the following have phosphate-free backbones except:",
+      choices: ["Glycogen", "Triglyceride", "Polypeptide", "Cellulose", "Double-stranded DNA"],
       answer: 4,
       explanation:
-        "Phosphate groups recur along both DNA backbones. A triglyceride has glycerol and fatty acids, while a phospholipid would also contain phosphate. The listed unmodified carbohydrates and proteins lack recurring phosphate groups.",
+        "Phosphate links adjacent deoxyribose sugars in each DNA strand. Proteins can acquire phosphate on side chains, but peptide bonds form their backbone. Triglycerides lack the phosphate group found in phospholipids.",
     },
     {
       id: "est-biology-3-44",
       part: "b",
       domain: "Genetics and Heredity",
-      skill: "Regulation of enzyme production",
+      skill: "Regulation of enzyme synthesis",
       level: "reasoning",
       difficulty: "medium",
       prompt:
-        "Two bacterial strains break down lactose equally well when it is available. One always makes the necessary enzymes. The other makes them only when lactose is present. In a medium lacking lactose but rich in another usable sugar, how could the second strain gain an advantage?",
+        "In glucose alone, why might bacteria with an inducible lac operon outgrow those producing lactose enzymes continuously?",
       choices: [
-        "It obtains glucose by splitting the missing lactose.",
-        "It can use the spare amino acids to make other proteins.",
-        "It deletes the lactose genes before copying its DNA.",
-        "It uses the lactose enzymes to make the other sugar.",
-        "It passes more copies of each lactose gene to each cell.",
+        "They obtain extra glucose from lactose.",
+        "They save amino acids for other proteins.",
+        "They delete the unused structural genes.",
+        "They use lactase to break down glucose.",
+        "They duplicate the operon at each induction.",
       ],
       answer: 1,
       explanation:
-        "Regulating expression saves amino acids and ATP when the enzymes serve no purpose. The genes remain in the DNA, so the strain can express them again when lactose returns.",
+        "With lactose absent, repression saves the energy and amino acids needed to make unused enzymes. The DNA remains available for later transcription. Lactase acts on lactose, which the medium lacks.",
     },
     {
       id: "est-biology-3-45",
       part: "b",
       domain: "Body Systems and Plants",
-      skill: "Testing the role of pollen",
+      skill: "Pollination and fruit set",
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "A gardener removes the anthers from unopened flowers and bags them. Half receive pollen from a second plant by brush. The rest receive the same brushing with a clean brush. Only the pollen-treated flowers form fruit. Which claim can the gardener defend?",
+        "Bagged flowers lacking anthers form fruit after brushing with foreign pollen. A clean brush fails. Which conclusion is justified?",
       choices: [
-        "A flower needs its own anthers for its ovary to grow.",
-        "Brushing alone stimulates the ovary to develop.",
-        "Pollen supplied by hand can restore fruit formation.",
-        "Pollen from the same plant would fail in every flower.",
-        "An insect must visit the stigma for fruit to develop.",
+        "Fruit growth requires the flower's own anthers.",
+        "Brushing alone initiates ovary growth.",
+        "Hand pollination can restore fruit set.",
+        "The plant rejects all its own pollen.",
+        "An insect must carry pollen to the stigma.",
       ],
       answer: 2,
       explanation:
-        "Fruit formed after pollen was supplied despite the missing anthers and the bags. The clean brush controls for touch. The experiment included no treatment with the plant's own pollen, so self-incompatibility is unresolved.",
+        "The flowers developed fruit after pollen was supplied by hand, even without their own anthers or visiting insects. The clean brush rules out contact alone. Self-pollen was never tested.",
     },
     {
       id: "est-biology-3-46",
       part: "b",
       domain: "Classification and Evolution",
-      skill: "Testing camouflage",
+      skill: "Camouflage and predation",
       level: "reasoning",
       difficulty: "medium",
       prompt:
-        "On dark lava, 90% of mice have dark fur. On pale sand, 95% have pale fur. To test whether owls select prey by contrast with the ground, researchers place 100 lifelike models of each color on each surface. Which pattern of owl strikes would most directly support the hypothesis?",
+        "Equal numbers of pale and dark mouse models are placed on each background. If owls detect contrast, which models receive more strikes?",
       choices: [
-        "More strikes on dark models on both surfaces",
-        "More strikes on pale models on both surfaces",
-        "Equal strikes on both colors within each surface",
-        "More on pale models on lava and dark models on sand",
-        "More on dark models on lava and pale models on sand",
+        "Dark on both lava and sand",
+        "Pale on both lava and sand",
+        "Neither color on either background",
+        "Pale on dark lava and dark on pale sand",
+        "Dark on dark lava and pale on pale sand",
       ],
       answer: 3,
       explanation:
-        "A contrasting model is pale on lava and dark on sand. A consistent preference for pale prey on both surfaces would indicate a color preference independent of the background.",
+        "Pale models stand out on lava, and dark models stand out on sand. A preference for one color everywhere would suggest a color bias. Matching the ground improves camouflage.",
     },
     {
       id: "est-biology-3-47",
@@ -1028,18 +1049,12 @@ export const PAPER: EstPaper = {
       skill: "Carbon balance",
       level: "reasoning",
       difficulty: "hard",
-      prompt: "By how much did the marsh's stored carbon change over the year?",
-      choices: [
-        "+110 metric tons",
-        "+160 metric tons",
-        "+210 metric tons",
-        "−110 metric tons",
-        "+455 metric tons",
-      ],
-      answer: 0,
-      check: "860 + 45 - 310 - 390 - 95",
+      prompt: "The net annual change in stored carbon, in metric tons, is:",
+      choices: ["−110", "+65", "+110", "+160", "+205"],
+      answer: 2,
+      check: "860 + 45 - (310 + 390 + 95)",
       explanation:
-        "The marsh gained 860 + 45 = 905 tons and lost 310 + 390 + 95 = 795 tons. The net gain was 110 tons. The 160-ton gain from gas exchange alone omits the net loss in stream water.",
+        "Photosynthesis and stream inflow supply 905 tons. Respiration and stream outflow remove 795 tons. The gain is 110 tons. Ignoring both stream transfers gives 160, and omitting the outflow alone gives 205.",
     },
     {
       id: "est-biology-3-48",
@@ -1050,18 +1065,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "In the following year, 70 additional metric tons of carbon move from standing plants to litter, and decomposers release 40 more metric tons of carbon to the air than before. Every other transfer across the boundary stays the same. How does the annual gain in total stored carbon change?",
-      choices: [
-        "It falls by 110 metric tons.",
-        "It falls by 40 metric tons.",
-        "It rises by 30 metric tons.",
-        "It falls by 70 metric tons.",
-        "It rises by 70 metric tons.",
-      ],
+        "Next year, 70 extra tons of carbon enter litter from plants and decomposer respiration rises by 40 tons. All other flows remain constant. The change in annual net gain is:",
+      choices: ["−110 tons", "−40 tons", "+30 tons", "+40 tons", "+110 tons"],
       answer: 1,
-      check: "(310 + 390 + 95) - (310 + 390 + 40 + 95) === -40",
+      check: "(860 + 45 + 70 - 70 - 310 - (390 + 40) - 95) - (860 + 45 - 310 - 390 - 95)",
       explanation:
-        "Falling litter transfers carbon between two stores inside the marsh. Only the extra 40 tons respired cross the boundary. Subtracting the litter as well would count an internal transfer as a loss.",
+        "The 70 tons leave plants and enter litter inside the same marsh. Only the additional respiration crosses the boundary. The gain falls from 110 to 70 tons, a change of −40 tons.",
     },
     {
       id: "est-biology-3-49",
@@ -1071,17 +1080,17 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "An illuminated alga receives abundant CO₂. An inhibitor prevents the Calvin cycle from regenerating its five-carbon CO₂ acceptor but leaves the carbon-fixing enzyme active. What happens to the acceptor and the rate of fixation as the existing supply is used?",
+        "Regeneration of RuBP stops in an illuminated alga supplied with excess CO₂. Rubisco remains active. What follows?",
       choices: [
-        "The acceptor accumulates and fixation speeds up.",
-        "The acceptor accumulates and fixation slows down.",
-        "The acceptor declines and fixation speeds up.",
-        "The acceptor stays constant and fixation continues steadily.",
-        "The acceptor declines and fixation slows down.",
+        "RuBP accumulates and fixation accelerates.",
+        "RuBP accumulates and fixation slows.",
+        "RuBP declines and fixation accelerates indefinitely.",
+        "RuBP and fixation rate both remain constant.",
+        "RuBP declines and fixation eventually stops.",
       ],
       answer: 4,
       explanation:
-        "Each fixation consumes an acceptor molecule. With regeneration blocked, the pool shrinks and the enzyme runs short of a reactant. Excess CO₂ cannot replace the missing five-carbon molecule.",
+        "Rubisco consumes one RuBP for each CO₂ fixed. Without regeneration, the existing acceptor pool runs out. Abundant CO₂ cannot replace the missing five-carbon substrate.",
     },
     {
       id: "est-biology-3-50",
@@ -1091,17 +1100,17 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "A grower takes cuttings from the tallest plants in a field each year for 10 years. The plants began as clones, and extra water alone explains which grow tallest. Each year the cuttings are randomly distributed among wet and dry plots. Why does the average height fail to increase?",
+        "Only well-watered clones grow tall. Why does repeatedly selecting the tallest for cuttings fail to increase height under uniform conditions?",
       choices: [
-        "Tall stems transmit their extra water to the cuttings.",
-        "Cloning halves the chromosome number each year.",
-        "The selection picks out a temporary growing advantage.",
-        "The dry plots selectively remove every short genotype.",
-        "Repeated selection turns favorable alleles recessive.",
+        "Cuttings inherit the parent's water supply.",
+        "Vegetative propagation halves chromosome number.",
+        "The height advantage is environmental.",
+        "Drought removes the shortest genotype.",
+        "Selection changes dominant alleles to recessive ones.",
       ],
       answer: 2,
       explanation:
-        "The tallest plants happened to occupy wetter ground. Their cuttings have the same inherited potential as the others, and reassignment removes that advantage. Vegetative growth preserves the chromosome complement.",
+        "The clones differ in water supply while sharing the same genotype. Equal watering removes that advantage. Selecting plants cannot enrich a tall allele when its frequency is identical in every clone.",
     },
     {
       id: "est-biology-3-51",
@@ -1111,17 +1120,17 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "In a human nerve–muscle preparation, a substance blocks all acetylcholine receptors on the muscle. The motor nerve still conducts impulses, and direct electrical stimulation of the muscle still causes contraction. What should follow one impulse arriving at the nerve ending?",
+        "All muscle end plate receptors are blocked. A single impulse reaches the normal motor nerve terminal. What follows?",
       choices: [
-        "Acetylcholine is released and the muscle stays relaxed.",
-        "Acetylcholine stays in the nerve and the muscle contracts.",
-        "Acetylcholine is released and the muscle contracts repeatedly.",
-        "Acetylcholine stays in the nerve and the muscle stays relaxed.",
-        "Acetylcholine is released and a normal contraction follows.",
+        "Acetylcholine is released and the muscle remains relaxed.",
+        "Release fails and the muscle contracts.",
+        "Acetylcholine is released and repeated contractions occur.",
+        "Release fails and the muscle remains relaxed.",
+        "Acetylcholine is released and a normal twitch occurs.",
       ],
       answer: 0,
       explanation:
-        "The block lies on the receiving side, so the nerve ending can release transmitter. The muscle cannot respond to it. Direct stimulation bypasses the receptors and confirms that the contractile machinery works.",
+        "Calcium entry at the nerve terminal still triggers transmitter release. Blocked receptors prevent the end plate from depolarizing enough to trigger a muscle impulse. A failure of release would imply a presynaptic defect.",
     },
     {
       id: "est-biology-3-52",
@@ -1130,18 +1139,17 @@ export const PAPER: EstPaper = {
       skill: "Artificial selection",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "A maize breeder weighs kernels from each plant, keeps seeds only from plants with the largest mean kernel mass, and crosses those plants with one another. Which process determines who contributes to the next generation?",
+      prompt: "Crossing only maize plants with the greatest mean kernel mass is an example of:",
       choices: [
-        "Random sampling of parents",
+        "Random mating",
         "Vegetative propagation",
-        "Induction of new mutations",
+        "Induced mutation",
         "Artificial selection",
         "Geographic isolation",
       ],
       answer: 3,
       explanation:
-        "The breeder deliberately chooses which plants reproduce according to a measured trait. The plants still produce seeds through crosses, while vegetative propagation would use plant parts to make clones.",
+        "A breeder chooses parents according to a desired phenotype, which constitutes artificial selection. Crossing involves sexual reproduction, and choosing heavy kernels does not induce mutations.",
     },
     {
       id: "est-biology-3-53",
@@ -1152,38 +1160,38 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "Repeated measurements show that each surviving bird's beak depth stayed constant. Deeper beaks can crack harder seeds. Which account of the shift between the first and second rows fits these findings?",
+        "Deeper beaks crack hard seeds more easily. Which of the following explains the change in adult mean during the drought?",
       choices: [
-        "Cracking large seeds deepened each survivor's beak.",
-        "Shallow-beaked birds had less access to food and died more often.",
-        "The drought produced deeper beaks by changing each bird's DNA.",
-        "Large-beaked immigrants replaced birds that left the island.",
-        "Offspring with deeper beaks raised the mean of the adult survivors.",
+        "Each bird deepened its beak by feeding.",
+        "Shallow-beaked birds had a higher death rate.",
+        "The drought altered the genes of all adults.",
+        "Deep-beaked birds arrived from other islands.",
+        "Newly hatched birds increased the survivors' mean.",
       ],
       answer: 1,
       explanation:
-        "The mean can rise without individual growth when birds with shallow beaks survive less often. The seed supply gives a reason for that difference. The band records rule out immigration and a change within each survivor.",
+        "The mean rose from 9.4 to 10.2 mm even though individual depths stayed fixed. Birds with deeper beaks had better access to food and survived disproportionately. Migration was absent, and offspring were counted separately.",
     },
     {
       id: "est-biology-3-54",
       part: "b",
       passageId: "bio3-beaks",
       domain: "Classification and Evolution",
-      skill: "Testing inheritance of beak depth",
+      skill: "Inheritance of beak depth",
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "The offspring mean is close to the survivors' mean. Which additional finding would best distinguish an inherited contribution to beak depth from the effects of food supplied by the parents?",
+        "Which finding best supports a genetic explanation for the similarity between the last two means?",
       choices: [
-        "Parents with deeper beaks bring harder seeds to their nests more often.",
-        "Young fed hard seeds develop deeper beaks than those fed soft seeds.",
-        "Parents and offspring crack the same kinds of seeds on the island.",
-        "The offspring average stays near 10.1 mm when a second team measures the same birds.",
-        "Fostered chicks on a common diet resemble their genetic parents in beak depth.",
+        "Deep-beaked adults feed their young harder seeds than shallow-beaked adults do.",
+        "Hard food increases beak depth in growing chicks.",
+        "Parents and offspring use the same feeding sites.",
+        "Repeated measurements confirm the offspring mean.",
+        "On a common diet, chicks resemble genetic parents more than foster parents.",
       ],
       answer: 4,
       explanation:
-        "Fostering and a common diet separate biological relatedness from feeding by the original parents. Repeating the survey could confirm the average while leaving both explanations possible.",
+        "The means differ by only 0.1 mm. A resemblance to genetic parents despite a common diet and foster care supports inheritance. Shared food could also produce similar means, and repeated measurement checks precision alone.",
     },
     {
       id: "est-biology-3-55",
@@ -1194,17 +1202,18 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "Suppose a storm had killed 960 of the original 1,200 birds at random before any shortage of seeds. Across many such random samples, what mean beak depth would be expected among survivors, and why?",
+        "If 240 original adults survived by chance alone, which statement about their mean beak depth would be correct?",
       choices: [
-        "10.2 mm, because the number surviving matches the drought",
-        "9.4 mm in every sample, because each bird has equal odds",
-        "9.4 mm on average, with sampling variation among trials",
-        "10.1 mm on average, because offspring resemble their parents",
-        "Less than 9.4 mm, because a smaller group has a smaller mean",
+        "It must be less than 9.4 mm.",
+        "It must equal 9.4 mm in every sample.",
+        "It should average 9.4 mm over many samples.",
+        "It should average 10.1 mm over many samples.",
+        "It must equal 10.2 mm whenever 240 survive.",
       ],
       answer: 2,
+      check: "(1200 * 9.4 * (240 / 1200)) / 240 === 9.4",
       explanation:
-        "Random survival gives every original measurement the same chance of inclusion, so the expected mean is 9.4 mm. A sample of 240 may depart from that value. Equal survivor counts alone cannot reproduce selective mortality.",
+        "Random survival gives each adult a 240 in 1,200 chance of inclusion. The expected sample mean equals the original 9.4 mm. Individual samples vary, and matching the survivor count does not reproduce selection for deep beaks.",
     },
     {
       id: "est-biology-3-56",
@@ -1214,17 +1223,17 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "A human muscle fiber contracts when supplied with calcium and ATP. Washing out both leaves the fiber stiff. Restoring ATP while keeping calcium low allows the fiber to relax. Which step best explains the relaxation?",
+        "A rigid muscle fiber relaxes when ATP is restored at low Ca²⁺ concentration. Which of the following releases the cross-bridges?",
       choices: [
-        "Calcium binds to troponin and exposes sites on actin.",
-        "ATP causes actin filaments to shorten permanently.",
-        "Calcium enters the fiber and starts a new power stroke.",
-        "ATP binds to myosin and releases it from actin.",
-        "ATP breaks the peptide bonds within the myosin heads.",
+        "Calcium binds to troponin.",
+        "Actin filaments shorten.",
+        "Myosin releases inorganic phosphate.",
+        "ATP binds to myosin.",
+        "ATP hydrolysis cocks the myosin head.",
       ],
       answer: 3,
       explanation:
-        "ATP binding detaches attached myosin heads. Low calcium keeps most new binding sites covered, so tension falls. Exposing more sites on actin would favor continued contraction.",
+        "ATP binding lowers myosin's affinity for actin and detaches the head. Hydrolysis then prepares the head for another cycle. Low calcium keeps binding sites covered, limiting reattachment.",
     },
     {
       id: "est-biology-3-57",
@@ -1234,12 +1243,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "A cell-free system reads an artificial RNA from its first base in successive nonoverlapping groups of a fixed size. A long UCUCUC… sequence yields alternating serine and leucine. Each group always specifies the same amino acid. Which proposed group size could produce this alternation?",
-      choices: ["3 bases", "2 bases", "4 bases", "6 bases", "8 bases"],
-      answer: 0,
-      check: "[3, 2, 4, 6, 8].find(n => 'UC'.repeat(n).slice(0, n) !== 'UC'.repeat(n).slice(n))",
+        "Reading UCUCUCUC… in equal, nonoverlapping units gives alternating serine and leucine. Which unit length permits this pattern?",
+      choices: ["2 bases", "3 bases", "4 bases", "6 bases", "8 bases"],
+      answer: 1,
+      check: "[2, 3, 4, 6, 8].find(n => 'UC'.repeat(n).slice(0, n) !== 'UC'.repeat(n).slice(n))",
       explanation:
-        "Groups of three alternate between UCU and CUC, which encode serine and leucine. Every even-sized group starts with U and repeats exactly, so it would specify just one amino acid.",
+        "Triplets alternate between UCU, specifying serine, and CUC, specifying leucine. Every even length listed starts each new unit with U and repeats the identical sequence.",
     },
     {
       id: "est-biology-3-58",
@@ -1249,52 +1258,47 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "In a plant, pigment requires at least one P allele and at least one Q allele at independently assorting loci. All other flowers are white. From a PpQq × PpQq cross, a student selects one white-flowered offspring at random. What is the probability that it is homozygous recessive at both loci?",
+        "Color requires at least one dominant allele at each of two loci. Among white offspring of PpQq × PpQq, what fraction are ppqq? Assume independent assortment.",
       choices: ["1/16", "1/9", "1/7", "1/4", "1/3"],
       answer: 2,
-      check: "(1/4 * 1/4) / (1 - (3/4)*(3/4))",
+      check: "((1/4) * (1/4)) / (1 - (3/4) * (3/4))",
       explanation:
-        "The colored fraction is 3/4 × 3/4 = 9/16, leaving 7/16 white. The ppqq fraction is 1/16 of the entire cross. Among white offspring alone the probability is (1/16) ÷ (7/16) = 1/7.",
+        "A dominant allele at each locus gives color in 3/4 × 3/4 = 9/16 of offspring. Of the remaining 7/16, the double recessives account for 1/16 of all offspring. Their fraction among whites is therefore 1/7.",
     },
     {
       id: "est-biology-3-59",
       part: "b",
       domain: "Ecology",
-      skill: "Fate of phosphorus in a watershed",
+      skill: "Phosphorus transport in a watershed",
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "After a storm, researchers recover most of a field's labeled phosphate in mineral particles trapped behind a low barrier. Very little label reaches the outlet in dissolved form. When workers lift the barrier, cloudy water carries the label downstream within minutes. Which process best explains the delayed movement?",
+        "Labeled phosphate settles with silt behind a dam. Opening the gates sends the label downstream in cloudy water. This illustrates:",
       choices: [
-        "Plant roots took up phosphate and later secreted it as sugar.",
-        "Microbes converted the phosphate to a gas that dissolved downstream.",
-        "Evaporation carried the phosphate over the barrier in water vapor.",
-        "Rain converted the phosphorus into nitrogen that settled in mud.",
-        "Phosphate traveled with sediment that settled and was later stirred up.",
+        "Root absorption followed by transpiration",
+        "Microbial conversion to atmospheric nitrogen",
+        "Evaporation followed by condensation",
+        "Dissolved transport through groundwater",
+        "Sedimentation followed by resuspension",
       ],
       answer: 4,
       explanation:
-        "The label was on particles, and its release coincided with renewed movement of muddy water. Evaporation leaves phosphate behind, and uptake into plants would fail to explain the rapid release of labeled mineral particles.",
+        "Phosphate attached to fine particles accumulates as the water slows. Faster flow lifts the particles back into the water, producing the cloudy pulse. Dissolved groundwater flow would not depend on stirring up silt.",
     },
     {
       id: "est-biology-3-60",
       part: "b",
       domain: "Ecology",
-      skill: "Environmental persistence and recovery",
+      skill: "Contaminant release from sediment",
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "A spill briefly contaminates a wetland. A week later, a water sample collected near the bottom still contains the chemical. Researchers suspect that sediment is slowly releasing it. Which procedure best tests this explanation while controlling for chemical left in the water trapped between sediment grains?",
-      choices: [
-        "Compare water from the bottom and surface immediately after stirring the wetland.",
-        "Flush exposed and clean sediments repeatedly with clean water and test later rinses.",
-        "Measure the chemical in the first drop drained from each of several wet sediment cores.",
-        "Add equal doses to water over clean and exposed sediment and test the water at once.",
-        "Dry two samples of exposed sediment and measure the total chemical in each.",
-      ],
+        "Marsh sediment contains 8 mg of pollutant in pore water. Wash water adds 2 mg. If 14 mg are recovered, what minimum mass came from the particles?",
+      choices: ["2 mg", "4 mg", "6 mg", "8 mg", "12 mg"],
       answer: 1,
+      check: "14 - (8 + 2)",
       explanation:
-        "Early rinses displace the trapped water. Continued release in later rinses above the clean sediment baseline supports a stored source. The first drop alone could consist entirely of trapped water.",
+        "The pore water and the added water together account for at most 8 + 2 = 10 mg. The particles supplied at least 14 − 10 = 4 mg. Subtracting only the original pore water would overestimate this minimum by 2 mg.",
     },
   ],
 };
