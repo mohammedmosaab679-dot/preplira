@@ -23,7 +23,15 @@ export const PAPER: EstPaper = {
       figure: {
         kind: "shapes",
         caption: "The two horizontal paths are parallel.",
-        points: { P: [0, 5], Q: [5, 5], R: [11, 5], S: [0, 1], T: [3, 1], U: [11, 1], V: [6, 7] },
+        points: {
+          P: [0, 5],
+          Q: [5, 5],
+          R: [11, 5],
+          S: [0, 1],
+          T: [3.05, 1],
+          U: [11, 1],
+          V: [5.975, 7],
+        },
         lines: ["P-R", "S-U", "T-V"],
         labels: [
           [7, 5.8, "64°"],
@@ -37,7 +45,7 @@ export const PAPER: EstPaper = {
       title: "Water in a tank",
       figure: {
         kind: "lines",
-        caption: "A pump runs at a constant rate between each pair of marked times.",
+        caption: "The graph shows the volume of water in the tank over 10 minutes.",
         x: { label: "Time (minutes)", min: 0, max: 10, step: 2 },
         y: { label: "Volume (liters)", min: 0, max: 100, step: 20 },
         dots: true,
@@ -140,12 +148,12 @@ export const PAPER: EstPaper = {
       skill: "Combining like terms",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Which expression is equivalent to 7x − 2(3x − 4) + 5?",
-      choices: ["x − 3", "4x + 13", "x + 13", "x + 9"],
+      prompt: "Which of the following is equivalent to 7x − 2(3x − 4) + 5?",
+      choices: ["x − 3", "x + 9", "x + 13", "4x + 13"],
       answer: 2,
       explanation:
-        "Distributing −2 gives 7x − 6x + 8 + 5 = x + 13. A constant of −3 comes from losing the second minus sign. The coefficient 4 skips the factor 2 on 3x, and a constant of 9 skips it on 4.",
-      check: "[0, 1].every(x => 7*x - 2*(3*x - 4) + 5 === x + 13)",
+        "Multiplying both terms in parentheses by −2 gives 7x − 6x + 8 + 5 = x + 13. Using −8 gives x − 3. Multiplying only one term by 2 gives either 4x + 13 or x + 9.",
+      check: "7 - 2*3 === 1 && -2*(-4) + 5 === 13",
     },
     {
       id: "est-math-1-2",
@@ -155,12 +163,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "easy",
       passageId: "math-1-loans",
-      prompt: "How many students borrowed a flute or a drum?",
-      choices: ["30", "14", "15", "16"],
-      answer: 0,
+      prompt: "The number of students who borrowed a flute or a drum is:",
+      choices: ["14", "15", "16", "30"],
+      answer: 3,
       explanation:
-        "The two rows total 8 + 7 + 6 + 9 = 30. Counting only beginners gives 14, counting only returning players gives 16, and either instrument alone gives 15.",
-      check: "8 + 7 + 6 + 9",
+        "The flute and drum rows give 15 students each, for a total of 30. The column totals for these instruments count only beginners (14) or returning players (16).",
+      check: "(8 + 7) + (6 + 9)",
     },
     {
       id: "est-math-1-3",
@@ -169,12 +177,12 @@ export const PAPER: EstPaper = {
       skill: "Vertex form",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "At what value of x does the function f(x) = 11 − (x + 4)² reach its maximum?",
+      prompt: "For which value of x is f(x) = 11 − (x + 4)² greatest?",
       choices: ["11", "4", "0", "−4"],
       answer: 3,
       explanation:
-        "The square is smallest when x + 4 = 0, so x = −4. The maximum output is 11. Using 4 reverses the shift, and 0 would minimize x² alone.",
-      check: "[11, 4, 0, -4].sort((a,b) => (11-(b+4)**2) - (11-(a+4)**2))[0]",
+        "The square has minimum value 0 at x = −4. The maximum value of f is 11. Choosing 4 reverses the shift, and choosing 0 ignores it.",
+      check: "11 - (-4 + 4)**2 === 11 && [11,4,0].every(x => 11 - (x + 4)**2 < 11)",
     },
     {
       id: "est-math-1-4",
@@ -184,11 +192,11 @@ export const PAPER: EstPaper = {
       level: "knowledge",
       difficulty: "easy",
       passageId: "math-1-crossing",
-      prompt: "What is the value of x in the diagram?",
-      choices: ["64", "116", "26", "128"],
-      answer: 1,
+      prompt: "In the figure, the value of x is:",
+      choices: ["26", "64", "116", "128"],
+      answer: 2,
       explanation:
-        "The angle between TQ and TU is 64° by corresponding angles. Its neighbor measures 180° − 64° = 116°. Using 90° gives 26°, while doubling 64° adds two equal acute angles.",
+        "Angle QTU measures 64° by corresponding angles. It forms a straight angle with STQ, so x = 180 − 64 = 116. Subtracting from 90 gives 26, and doubling the acute angle gives 128.",
       check: "180 - 64",
     },
     {
@@ -199,27 +207,26 @@ export const PAPER: EstPaper = {
       level: "knowledge",
       difficulty: "easy",
       prompt:
-        "A spinner has 12 equal sectors numbered 1 through 12. What is the probability that one spin lands on a multiple of 4?",
+        "A fair spinner has 12 equal sectors numbered 1 through 12. The probability of spinning a multiple of 4 is:",
       choices: ["1/6", "1/4", "1/3", "1/2"],
       answer: 1,
       explanation:
-        "The favorable numbers are 4, 8, and 12, giving 3/12 = 1/4. Omitting 12 gives 1/6. Counting multiples of 3 or all even numbers gives 1/3 or 1/2, respectively.",
+        "Three outcomes, 4, 8, and 12, qualify. Their probability is 3/12 = 1/4. Missing 12 gives 1/6. Multiples of 3 give 1/3, and even numbers give 1/2.",
       check: "Math.floor(12/4)/12",
     },
     {
       id: "est-math-1-6",
       part: "all",
-      domain: "Foundational Algebra",
-      skill: "Systems of linear equations",
-      level: "application",
-      difficulty: "medium",
-      prompt:
-        "A print shop charged 34 pounds for 3 posters and 2 cards, and 26 pounds for 2 posters and 3 cards. At the same prices, how much would one poster and one card cost together?",
-      choices: ["8 pounds", "10 pounds", "20 pounds", "12 pounds"],
-      answer: 3,
+      domain: "Advanced Algebra and Functions",
+      skill: "Restrictions on rational expressions",
+      level: "reasoning",
+      difficulty: "hard",
+      prompt: "For a > 0, the equation (x² − a²)/(x − a) = 3x − 8 has no real solution. What is a?",
+      choices: ["2", "4", "8", "12"],
+      answer: 2,
       explanation:
-        "Together the orders contain 5 pairs costing 60 pounds, so each pair costs 12. Subtracting the bills gives the price difference, 8. A poster alone costs 10, and dividing 60 by 3 counts too few pairs.",
-      check: "(34 + 26)/(3 + 2)",
+        "Canceling x − a requires x ≠ a. The equation becomes x + a = 3x − 8, so x = (a + 8)/2. This value is excluded only when (a + 8)/2 = a, giving a = 8. For 2, 4 and 12 the solutions are 5, 6 and 10, respectively.",
+      check: "8/(3 - 1 - 1)",
     },
     {
       id: "est-math-1-7",
@@ -228,12 +235,12 @@ export const PAPER: EstPaper = {
       skill: "Slope from standard form",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "What is the slope of the line 3x + 5y = 20?",
-      choices: ["−3/5", "3/5", "−5/3", "4"],
-      answer: 0,
+      prompt: "The slope of the line 3x + 5y = 20 is:",
+      choices: ["−5/3", "−3/5", "3/5", "4"],
+      answer: 1,
       explanation:
-        "Solving for y gives y = (−3/5)x + 4. The 4 is the intercept. Keeping the original sign gives 3/5, and exchanging rise and run gives −5/3.",
-      check: "(20 - 3)/5 - 20/5",
+        "Solving for y gives y = (−3/5)x + 4. The intercept is 4. Failing to change the sign gives 3/5, and reversing rise and run gives −5/3.",
+      check: "-3/5",
     },
     {
       id: "est-math-1-8",
@@ -244,12 +251,12 @@ export const PAPER: EstPaper = {
       difficulty: "medium",
       passageId: "math-1-tank",
       prompt:
-        "Over the full 10 minutes, what was the average rate of change in the volume of water, in liters per minute?",
-      choices: ["−10", "4", "2", "10"],
+        "From t = 0 to t = 10, the average rate of change in volume, in liters per minute, is:",
+      choices: ["10", "4", "2", "−10"],
       answer: 2,
       explanation:
-        "The net change is 40 − 20 = 20 liters in 10 minutes, or 2 per minute. Dividing the final volume by 10 gives 4. The last segment alone has rate −10, and counting both filling and draining as gains gives 10.",
-      check: "(40 - 20)/(10 - 0)",
+        "The volume rose from 20 to 40 liters in 10 minutes, giving (40 − 20)/10 = 2. Using the final volume alone gives 4. The last segment has slope −10, and treating the decrease as a gain gives 10.",
+      check: "(40 - 20)/10",
     },
     {
       id: "est-math-1-9",
@@ -258,12 +265,12 @@ export const PAPER: EstPaper = {
       skill: "Difference of squares",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "For x ≠ 5, which expression equals (x² − 25)/(x − 5)?",
-      choices: ["x − 5", "x + 25", "x", "x + 5"],
+      prompt: "For x ≠ 5, which of the following expressions equals (x² − 25)/(x − 5)?",
+      choices: ["x − 25", "x − 5", "x", "x + 5"],
       answer: 3,
       explanation:
-        "The numerator factors as (x − 5)(x + 5), leaving x + 5. Keeping x − 5 repeats the canceled factor, using 25 skips the square root, and x drops the constant term.",
-      check: "[0, 2, 7].every(x => (x*x - 25)/(x - 5) === x + 5)",
+        "Since x² − 25 = (x − 5)(x + 5), canceling x − 5 leaves x + 5. Keeping the canceled factor gives x − 5. Dividing only x² by x leaves x − 25, while dropping the constant terms gives x.",
+      check: "[0, 1, 6].every(x => (x - 5)*(x + 5) === x*x - 25)",
     },
     {
       id: "est-math-1-10",
@@ -273,12 +280,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "After a 20% discount, a backpack costs 360 pounds. What was its price before the discount?",
-      choices: ["450 pounds", "432 pounds", "288 pounds", "300 pounds"],
+        "A backpack sells for 360 pounds after a 20% discount. What was the original price in pounds?",
+      choices: ["450", "432", "300", "288"],
       answer: 0,
       explanation:
-        "The sale price is 80% of the original, so divide 360 by 0.80 to get 450. Adding 20% of 360 gives 432, discounting again gives 288, and dividing by 1.20 reverses an increase.",
-      check: "360/(1 - 20/100)",
+        "The original price was 360/0.80 = 450 pounds. Adding 20% of the sale price gives 432. Dividing by 1.20 reverses a price increase, and multiplying by 0.80 applies the discount twice.",
+      check: "360*100/(100 - 20)",
     },
     {
       id: "est-math-1-11",
@@ -287,12 +294,11 @@ export const PAPER: EstPaper = {
       skill: "Median of an even number of values",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Six teams collected 18, 9, 14, 12, 21, and 10 cans, respectively. What was the median number of cans collected?",
-      choices: ["12", "14", "13", "15"],
+      prompt: "What is the median of 18, 9, 14, 12, 21, and 10?",
+      choices: ["15", "14", "13", "12"],
       answer: 2,
       explanation:
-        "In order the counts are 9, 10, 12, 14, 18, 21. Average both middle counts, 12 and 14, to get 13. Averaging the extremes gives 15, the midrange.",
+        "In order, the values are 9, 10, 12, 14, 18, 21. The median is the average of the middle two, (12 + 14)/2 = 13. Taking either one alone misses the midpoint. Averaging the extremes gives 15.",
       check: "([18,9,14,12,21,10].sort((a,b) => a-b).slice(2,4).reduce((a,b) => a+b))/2",
     },
     {
@@ -303,11 +309,11 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "A club needs at least 74 seats. It can rent vans with 8 seats each and minibuses with 14 seats each. It can rent at most 8 vehicles, of which at least 5 must be vans. How many different pairs of vehicle counts meet all the requirements?",
+        "How many ordered pairs of integers (v, b) satisfy v ≥ 5, b ≥ 0, v + b ≤ 8 and 8v + 14b ≥ 74?",
       choices: ["1", "2", "3", "4"],
       answer: 1,
       explanation:
-        "Even the largest allowed 7-vehicle fleet has just 5 × 8 + 2 × 14 = 68 seats. With 8 vehicles, replacing each van with a minibus adds 6 seats to 64. Both 2 and 3 minibuses work. Counting only the largest fleet by capacity gives 1, while 3 or 4 includes fleets below 74 seats.",
+        "For v + b ≤ 7, the largest possible total is 8(5) + 14(2) = 68. With v + b = 8, the last inequality becomes 64 + 6b ≥ 74. Only (6, 2) and (5, 3) work. Counting just the maximum misses (6, 2), while including b = 1 or b = 0 gives totals below 74.",
       check: "[5,6,7,8].flatMap(v => [0,1,2,3].filter(b => v+b <= 8 && 8*v + 14*b >= 74)).length",
     },
     {
@@ -318,11 +324,11 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A rotating sprinkler waters a sector of radius 6 m through an angle of 120°. What is the area of that sector?",
-      choices: ["12π m²", "4π m²", "24π m²", "36π m²"],
-      answer: 0,
+        "A sector has radius 6 cm and central angle 120°. Its area, in square centimeters, is:",
+      choices: ["36π", "24π", "12π", "4π"],
+      answer: 2,
       explanation:
-        "The sector covers 120/360 of the disk, so its area is 36π/3 = 12π m². The arc length gives 4π meters. The remaining sector has area 24π m² and the entire disk has area 36π m².",
+        "The sector occupies 120/360 of a disk of area 36π, so its area is 12π. The rest of the disk has area 24π. The arc length is 4π cm.",
       check: "120/360 * 6**2",
     },
     {
@@ -332,12 +338,12 @@ export const PAPER: EstPaper = {
       skill: "Linear inequalities",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Which inequality has the same solutions as 7 − 3x ≤ 19?",
-      choices: ["x ≤ −4", "x ≥ 4", "x ≤ 4", "x ≥ −4"],
-      answer: 3,
+      prompt: "Which of the following inequalities is equivalent to 7 − 3x ≤ 19?",
+      choices: ["x ≥ −4", "x ≤ −4", "x ≥ 4", "x ≤ 4"],
+      answer: 0,
       explanation:
-        "Subtract 7 to get −3x ≤ 12. Dividing by −3 reverses the inequality, giving x ≥ −4. Keeping ≤ misses the reversal, while a boundary of 4 loses the negative sign.",
-      check: "-3 < 0 && (19 - 7)/(-3) === -4",
+        "Subtracting 7 gives −3x ≤ 12. Division by −3 reverses the inequality, giving x ≥ −4. Keeping ≤ misses the reversal, and using 4 loses the negative sign.",
+      check: "(19 - 7)/(-3) === -4 && 7 - 3*(-3) <= 19 && 7 - 3*(-5) > 19",
     },
     {
       id: "est-math-1-15",
@@ -347,28 +353,27 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       passageId: "math-1-shifts",
-      prompt:
-        "To the nearest tenth, what was the mean number of seeds per packet for the afternoon?",
-      choices: ["12", "13.3", "11.6", "11"],
-      answer: 2,
+      prompt: "To the nearest tenth, what is the mean number of seeds per packet?",
+      choices: ["11.6", "12", "13.3", "14"],
+      answer: 0,
       explanation:
-        "The 10 packets contain 5 × 8 + 3 × 12 + 2 × 20 = 116 seeds, giving 11.6 per packet. The median is 12. Averaging the three sizes equally gives about 13.3, and dropping the decimal part gives 11.",
+        "The 10 packets contain 5(8) + 3(12) + 2(20) = 116 seeds, so the mean is 11.6. The middle row gives 12. Giving each row equal weight gives 13.3, and averaging just the extremes gives 14.",
       check: "(5*8 + 3*12 + 2*20)/(5 + 3 + 2)",
     },
     {
       id: "est-math-1-16",
       part: "all",
-      domain: "Data Analysis and Probability",
-      skill: "Interpreting a line of best fit",
-      level: "knowledge",
-      difficulty: "easy",
+      domain: "Advanced Algebra and Functions",
+      skill: "Building a quadratic from its zeros",
+      level: "application",
+      difficulty: "hard",
       prompt:
-        "A model for a delivery route is t = 6.5 + 2.4s, where t is the predicted time in minutes for s stops. How many additional minutes does the model predict for each extra stop?",
-      choices: ["6.5", "8.9", "2.4", "4.1"],
-      answer: 2,
+        "A parabola has x-intercepts −2 and 6 and y-intercept 9. What is its maximum value of y?",
+      choices: ["9", "12", "16", "21"],
+      answer: 1,
       explanation:
-        "Increasing s by 1 adds 2.4 minutes. The starting time is 6.5, and 8.9 is the total for one stop. Subtracting the slope from the starting time gives 4.1.",
-      check: "(6.5 + 2.4*2) - (6.5 + 2.4)",
+        "In y = a(x + 2)(x − 6), substituting (0, 9) gives a = −3/4. The vertex lies midway between the zeros, at x = 2, so its height is (−3/4)(4)(−4) = 12. Taking a = −1 gives 16. The y-intercept is 9 and is already accounted for in a. Adding it again gives 21.",
+      check: "(9/((0+2)*(0-6)))*(2+2)*(2-6)",
     },
     {
       id: "est-math-1-17",
@@ -378,12 +383,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A glaze contains sand and ash in a mass ratio of 7 to 3. A potter has 42 g of sand and 21 g of ash. What is the greatest mass of glaze the potter can make using only these supplies?",
-      choices: ["49 g", "60 g", "63 g", "70 g"],
+        "A mixture contains sand and ash in the ratio 7:3 by mass. Given 42 g of sand and 21 g of ash, find the maximum mass of mixture in grams.",
+      choices: ["49", "60", "63", "70"],
       answer: 1,
       explanation:
-        "The sand allows 42/7 = 6 batches of 10 g, requiring 18 g of ash. That gives 60 g. Using all the ash would require 49 g of sand for 70 g of glaze. Combining all 63 g changes the ratio.",
-      check: "Math.min(42/7, 21/3)*(7 + 3)",
+        "Each 10 g of mixture needs 7 g of sand and 3 g of ash. The 42 g of sand makes 60 g of mixture with 18 g of ash. Using all 63 g changes the ratio. Using all the ash would require 49 g of sand to make 70 g.",
+      check: "(7 + 3)*Math.min(42/7,21/3)",
     },
     {
       id: "est-math-1-18",
@@ -392,12 +397,11 @@ export const PAPER: EstPaper = {
       skill: "Range after a data correction",
       level: "application",
       difficulty: "easy",
-      prompt:
-        "A list of daily sales totals reads 41, 35, 38, 44, 52, 46. The entry 52 should be 42. What is the range of the corrected list?",
-      choices: ["17", "7", "10", "11"],
-      answer: 3,
+      prompt: "In the data set 41, 35, 38, 44, 52, 46, replace 52 with 42. The new range is:",
+      choices: ["7", "10", "11", "17"],
+      answer: 2,
       explanation:
-        "After correction the greatest total is 46 and the least is 35, giving 11. The old range was 17. Using 42 as the maximum gives 7, and 10 measures the size of the correction.",
+        "The corrected maximum is 46, so the range is 46 − 35 = 11. Taking 42 as the maximum gives 7. The correction changes one entry by 10, and 17 is the original range.",
       check: "Math.max(41,35,38,44,42,46) - Math.min(41,35,38,44,42,46)",
     },
     {
@@ -407,13 +411,12 @@ export const PAPER: EstPaper = {
       skill: "Rearranging a linear formula",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "A sensor converts a reading r to a temperature T using T = (3r − 7)/5. Which formula converts the temperature back to the reading?",
+      prompt: "If T = (3r − 7)/5, which of the following expresses r in terms of T?",
       choices: ["r = (5T + 7)/3", "r = (5T − 7)/3", "r = 5(T + 7)/3", "r = (3T + 7)/5"],
       answer: 0,
       explanation:
-        "Multiply by 5 to get 5T = 3r − 7, then add 7 and divide by 3. Subtracting 7 repeats the original operation. Adding 7 before multiplying scales it by 5, and leaving 3 on T exchanges the two factors.",
-      check: "[0, 1].every(t => (3*((5*t + 7)/3) - 7)/5 === t)",
+        "Multiplying by 5 gives 5T = 3r − 7, so r = (5T + 7)/3. Subtracting 7 repeats the original subtraction. Adding 7 before multiplying gives 5(T + 7)/3. Interchanging the factors 3 and 5 gives (3T + 7)/5.",
+      check: "[0, 2].every(t => 3*((5*t + 7)/3) - 7 === 5*t)",
     },
     {
       id: "est-math-1-20",
@@ -423,13 +426,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       passageId: "math-1-sail",
-      prompt:
-        "A designer cuts triangle ADE from the sail pattern. What is the area of the remaining quadrilateral DBCE, in square meters?",
+      prompt: "What is the area, in square meters, of quadrilateral DBCE?",
       choices: ["36", "48", "54", "60"],
       answer: 1,
       explanation:
-        "The full height is 9, so DE = 12 × 3/9 = 4 by similarity. Subtract the small area, 3 × 4/2 = 6, from 54 to get 48. Using 54 keeps the cutout, adding it gives 60, and scaling area by the length ratio instead of its square leaves 36.",
-      check: "(3+6)*12/2 - 3*(12*3/(3+6))/2",
+        "Since DE is parallel to BC, DE = 12(3/9) = 4 by similarity. The area is (4 + 12) × 6/2 = 48. The full triangle has area 54. Adding the small triangle gives 60. Using the length ratio 1/3 as the area ratio gives 36.",
+      check: "(12 + 12*3/(3+6))*6/2",
     },
     {
       id: "est-math-1-21",
@@ -438,12 +440,13 @@ export const PAPER: EstPaper = {
       skill: "Checking a linear equation",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Which point lies on the line y = 2x − 7?",
-      choices: ["(3, 1)", "(0, 7)", "(5, 2)", "(4, 1)"],
-      answer: 3,
+      prompt: "Which of the following points is on y = 2x − 7?",
+      choices: ["(0, 7)", "(3, 1)", "(4, 1)", "(5, 2)"],
+      answer: 2,
       explanation:
-        "At x = 4, twice the input minus 7 is 1. At 3 the output is −1, at 0 it is −7, and at 5 it is 3. The first two errors lose a negative sign.",
-      check: "[[3,1],[0,7],[5,2],[4,1]].filter(([x,y]) => 2*x-7 === y).length === 1 && 2*4-7 === 1",
+        "For x = 0, 3, 4, and 5, the corresponding values of y are −7, −1, 1, and 3. Only (4, 1) matches. The points (0, 7) and (3, 1) reverse the sign of the output.",
+      check:
+        "[[0,7],[3,1],[4,1],[5,2]].filter(([x,y]) => y === 2*x-7).length === 1 && 2*4 - 7 === 1",
     },
     {
       id: "est-math-1-22",
@@ -454,11 +457,11 @@ export const PAPER: EstPaper = {
       difficulty: "medium",
       passageId: "math-1-yield",
       prompt:
-        "A line of best fit for the trials is y = 3x + 3, where x is the volume of concentrate in mL and y is the fabric area in m². What is the residual (observed minus predicted area) for the 6 mL trial?",
-      choices: ["2 m²", "1 m²", "−2 m²", "−1 m²"],
-      answer: 2,
+        "The line of best fit is y = 3x + 3, where x is the volume in mL. What is the residual in m² at x = 6?",
+      choices: ["2", "1", "−1", "−2"],
+      answer: 3,
       explanation:
-        "At 6 mL the prediction is 21 m², so the residual is 19 − 21 = −2 m². Reversing the subtraction gives 2. Omitting the intercept gives 1, and −1 is the residual for the 10 mL trial.",
+        "The table gives 19 m² and the line predicts 3(6) + 3 = 21 m². The residual is 19 − 21 = −2. Reversing the difference gives 2, dropping the intercept gives 1, and using the last row gives −1.",
       check: "19 - (3*6 + 3)",
     },
     {
@@ -468,11 +471,11 @@ export const PAPER: EstPaper = {
       skill: "Rational equations",
       level: "application",
       difficulty: "medium",
-      prompt: "If 5/(x + 2) = 3/(x − 2), what is the value of x?",
-      choices: ["8", "−8", "2", "16"],
-      answer: 0,
+      prompt: "The solution of 5/(x + 2) = 3/(x − 2) is:",
+      choices: ["16", "8", "2", "−8"],
+      answer: 1,
       explanation:
-        "Cross multiplication gives 5x − 10 = 3x + 6, so 2x = 16 and x = 8. Pairing each numerator with its own denominator gives −8. Subtracting 6 from 10 leads to 2, which makes a denominator zero. Stopping before division gives 16.",
+        "Cross multiplication gives 5(x − 2) = 3(x + 2), so 2x = 16 and x = 8. Stopping at 2x gives 16. Matching each numerator with its own denominator gives −8. The value 2 makes a denominator zero.",
       check: "(5*2 + 3*2)/(5 - 3)",
     },
     {
@@ -483,11 +486,11 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "A theater charges a fixed booking fee per order, plus a price for each adult ticket and a lower price for each student ticket. An order of 2 adult and 3 student tickets costs 91 pounds. An order of 4 adult and 6 student tickets costs 175 pounds. An order of 3 adult and 2 student tickets costs 98 pounds. What is the price of one student ticket, excluding the fee?",
-      choices: ["14 pounds", "15.40 pounds", "16.80 pounds", "21 pounds"],
+        "2a + 3b + c = 91\n4a + 6b + c = 175\n3a + 2b + c = 98\n\nWhat is the value of b in the system above?",
+      choices: ["14", "15.4", "16.8", "21"],
       answer: 0,
       explanation:
-        "Doubling 91 counts the fee twice, so the fee is 182 − 175 = 7. Swapping one student for one adult adds 7. Thus 5 student prices plus 14 total 84, giving 14 each. Ignoring the fee gives 15.40, averaging the ticket prices in the first order gives 16.80, and 21 is the adult price.",
+        "Twice the first equation minus the second gives c = 7. The third minus the first gives a − b = 7. Thus 2(b + 7) + 3b = 84 and b = 14. Ignoring c gives 15.4. Assuming a = b gives 16.8, and solving for a gives 21.",
       check: "(91 - (2*91 - 175) - 2*(98 - 91))/5",
     },
     {
@@ -498,12 +501,12 @@ export const PAPER: EstPaper = {
       level: "knowledge",
       difficulty: "easy",
       prompt:
-        "In a box of 80 identical-looking pens, 6 have green ink and 10 have blue ink. The rest have black ink. If a pen is picked at random, what is the probability that it has black ink?",
-      choices: ["0.20", "0.80", "0.875", "0.925"],
-      answer: 1,
+        "Of 80 pens, 6 write in green, 10 in blue and the rest in black. What is the probability that a randomly chosen pen writes in black?",
+      choices: ["0.925", "0.875", "0.80", "0.20"],
+      answer: 2,
       explanation:
-        "There are 80 − 6 − 10 = 64 black pens, so the probability is 64/80 = 0.80. The other colors together give 0.20. Excluding only blue gives 0.875 and excluding only green gives 0.925.",
-      check: "(80 - 6 - 10)/80",
+        "There are 80 − (6 + 10) = 64 black pens. Their probability is 64/80 = 0.80. The other colors account for 0.20. Excluding just blue gives 0.875, and excluding just green gives 0.925.",
+      check: "(80 - (6 + 10))/80",
     },
     {
       id: "est-math-1-26",
@@ -513,26 +516,27 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "The height in meters of a ball t seconds after launch is modeled by h(t) = 5 + 20t − 5t² until it lands. To the nearest tenth of a second, when does it reach the ground?",
-      choices: ["0.2", "2.0", "4.0", "4.2"],
-      answer: 3,
+        "A ball’s height after t seconds is h(t) = 5 + 20t − 5t² meters. When does it land, to the nearest tenth of a second?",
+      choices: ["4.2", "4.0", "2.0", "0.2"],
+      answer: 0,
       explanation:
-        "Setting h(t) = 0 gives t² − 4t − 1 = 0, so t = 2 ± √5. The positive time is about 4.2. Taking the magnitude of the negative root gives 0.2. The peak occurs at 2.0, and the ball returns to its launch height at 4.0.",
-      check: "Math.round(10*(20 + Math.sqrt(20**2 + 4*5*5))/(2*5))/10",
+        "At ground level, t² − 4t − 1 = 0, giving t = 2 ± √5. Only 2 + √5 ≈ 4.2 is positive. The other root has magnitude 0.2. At 2.0 seconds the ball is highest, and at 4.0 it returns to its starting height.",
+      check: "Math.round(10*(2 + Math.sqrt(2**2 + 1)))/10",
     },
     {
       id: "est-math-1-27",
       part: "all",
-      domain: "Foundational Algebra",
-      skill: "Absolute value equations",
+      domain: "Geometry and Trigonometry",
+      skill: "Angles of elevation",
       level: "application",
-      difficulty: "medium",
-      prompt: "What is the distance on the number line between the two solutions of |2x − 9| = 5?",
-      choices: ["2", "7", "5", "10"],
-      answer: 2,
+      difficulty: "hard",
+      prompt:
+        "On level ground, you walk 24 m directly toward a vertical mast. The angle of elevation to its top increases from 30° to 60°. How tall is the mast, in meters, to the nearest tenth?",
+      choices: ["13.9", "20.8", "36.0", "41.6"],
+      answer: 1,
       explanation:
-        "Solving 2x − 9 = ±5 gives 2 and 7. Their distance is 7 − 2 = 5. Either endpoint alone describes one solution, and 10 is the distance before dividing by 2.",
-      check: "(9 + 5)/2 - (9 - 5)/2",
+        "For a nearer distance d, the height is d√3 = (d + 24)/√3. Hence 3d = d + 24, so d = 12 and the height is 12√3 ≈ 20.8 m. The farther distance is 36 m. Using 24 m as either distance gives 13.9 or 41.6 m.",
+      check: "Math.round(10*24*Math.sqrt(3)/(3 - 1))/10",
     },
     {
       id: "est-math-1-28",
@@ -543,12 +547,13 @@ export const PAPER: EstPaper = {
       difficulty: "hard",
       passageId: "math-1-repairs",
       prompt:
-        "The shop adds two more repairs to the table, one taking 5 minutes and the other 35 minutes. Which interval must contain the median time for all 23 repairs?",
-      choices: ["10 ≤ t < 20", "20 ≤ t < 30", "15 ≤ t < 25", "25 ≤ t < 35"],
-      answer: 1,
+        "Two more repairs take 5 and 35 minutes. Which of the following intervals must contain the median of all 23 repair times?",
+      choices: ["10 ≤ t < 20", "15 ≤ t < 25", "20 ≤ t < 30", "25 ≤ t < 35"],
+      answer: 2,
       explanation:
-        "The median is the 12th time. There are now 5 + 6 = 11 times below 20 and 19 below 30, so the 12th lies in the 20 to under 30 group. Stopping at the 11th puts it too low. It could be 20 or 29, so neither interval split at 25 is guaranteed.",
-      check: "4 + 1 + 6 < (21 + 2 + 1)/2 && (21 + 2 + 1)/2 <= 4 + 1 + 6 + 8",
+        "The median is the 12th time. Exactly 5 + 6 = 11 times are below 20 minutes, and 19 are below 30. Thus 20 ≤ t < 30 for the median. Either 20 or 29 is possible, so a boundary at 25 cannot be guaranteed.",
+      check:
+        "[4+1,6,8,3+1].findIndex((_,i,a) => a.slice(0,i+1).reduce((s,n) => s+n) >= (21+2+1)/2) === 2",
     },
     {
       id: "est-math-1-29",
@@ -558,12 +563,12 @@ export const PAPER: EstPaper = {
       level: "knowledge",
       difficulty: "medium",
       prompt:
-        "For which value of k does 3x² − 12x + k = 0 have exactly one distinct real solution?",
+        "The equation 3x² − 12x + k = 0 has two distinct real roots for all of the following values of k except:",
       choices: ["−12", "2", "6", "12"],
       answer: 3,
       explanation:
-        "A repeated root requires 144 − 4 × 3 × k = 0, giving k = 12. A sign error gives −12. The repeated root itself is 2, and 6 comes from dividing 12 by 2 while ignoring the leading coefficient.",
-      check: "(-12)**2/(4*3)",
+        "Two distinct real roots require a positive discriminant. Here 144 − 12k > 0 gives k < 12. The values −12, 2 and 6 all work. At k = 12 the discriminant is zero and the two roots coincide at x = 2.",
+      check: "[-12,2,6,12].find(k => (-12)**2 - 4*3*k <= 0)",
     },
     {
       id: "est-math-1-30",
@@ -573,27 +578,27 @@ export const PAPER: EstPaper = {
       level: "knowledge",
       difficulty: "easy",
       prompt:
-        "A right triangle has legs of lengths 8 and 15. If θ is the angle opposite the shorter leg, what is cos θ?",
-      choices: ["8/17", "8/15", "15/17", "15/8"],
-      answer: 2,
+        "The legs of a right triangle measure 8 and 15. If θ is opposite the shorter leg, cos θ is:",
+      choices: ["15/8", "15/17", "8/15", "8/17"],
+      answer: 1,
       explanation:
-        "The hypotenuse is √(8² + 15²) = 17. The adjacent leg is 15, so cos θ = 15/17. Using the opposite leg gives the sine, 8/17. The two leg ratios are the tangent and its reciprocal.",
-      check: "15/Math.hypot(8,15)",
+        "The hypotenuse is √(8² + 15²) = 17. The adjacent leg measures 15, so cos θ = 15/17. The ratio 8/17 is sin θ, and 8/15 and 15/8 are the tangent and cotangent.",
+      check: "15/Math.sqrt(8**2 + 15**2)",
     },
     {
       id: "est-math-1-31",
       part: "all",
-      domain: "Foundational Algebra",
-      skill: "Converting compound units",
-      level: "application",
-      difficulty: "medium",
+      domain: "Data Analysis and Probability",
+      skill: "Recovering group sizes from a combined mean",
+      level: "reasoning",
+      difficulty: "hard",
       prompt:
-        "A machine draws wire at 1.8 kilometers per hour. How many seconds does it take to draw 75 meters of wire at that rate?",
-      choices: ["30", "150", "135", "270"],
-      answer: 1,
+        "Two groups have means of 14 and 22. Four new scores of 26 raise the combined mean from 17 to 18. How many original scores were in the group with mean 22?",
+      choices: ["32", "20", "16", "12"],
+      answer: 3,
       explanation:
-        "The rate is 1,800/3,600 = 0.5 meter per second, so 75 meters takes 150 seconds. The rate in meters per minute is 30. Multiplying 75 by 1.8 gives 135, and applying the conversion factor 3.6 directly to 75 gives 270.",
-      check: "75/(1.8*1000/3600)",
+        "If there were n original scores, 17n + 4(26) = 18(n + 4), giving n = 32. For k scores in the higher group, 14(32 − k) + 22k = 17(32), so k = 12. The other group had 20 scores. An even split of 16 each would give an original mean of 18.",
+      check: "((4*26 - 4*18)/(18 - 17))*(17 - 14)/(22 - 14)",
     },
     {
       id: "est-math-1-32",
@@ -603,12 +608,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "Of 120 visitors, 68 watched a demonstration, 55 tried a workshop, and 17 did neither. If one of the 120 visitors is selected at random, what is the probability that the visitor took part in exactly one of the two activities?",
-      choices: ["83/120", "103/120", "20/120", "63/120"],
-      answer: 0,
+        "Of 120 visitors, 68 attended a demonstration, 55 attended a workshop and 17 attended neither. What is the probability that a randomly selected visitor attended exactly one event?",
+      choices: ["103/120", "83/120", "63/120", "20/120"],
+      answer: 1,
       explanation:
-        "There were 103 participants. The counts sum to 123, so 20 people did both. Removing those 20 from 103 leaves 83 who did exactly one. Using 103 includes the overlap, 20 counts only the overlap, and 63 subtracts it twice from the union.",
-      check: "((120-17) - (68+55-(120-17)))/120",
+        "There were 120 − 17 = 103 visitors at one or both events. The overlap is 68 + 55 − 103 = 20. Removing it once from 103 leaves 83, so the probability is 83/120. Removing it twice from 103 leaves only 63.",
+      check: "(2*(120-17) - 68 - 55)/120",
     },
     {
       id: "est-math-1-33",
@@ -618,12 +623,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "In April, 40% of the books a library lent were novels. In May, the total number of books lent rose by 25%, but the number of novels lent fell by 10%. What percentage of the books lent in May were novels?",
-      choices: ["30%", "36%", "32%", "28.8%"],
-      answer: 3,
+        "In April, 40% of library loans were novels. In May, total loans rose 25% and novel loans fell 10%. What percent of May’s loans were novels?",
+      choices: ["28.8%", "30%", "32%", "36%"],
+      answer: 0,
       explanation:
-        "For every 100 April loans, 40 were novels. May had 125 loans and 36 novels on the same scale, so the share was 36/125 = 28.8%. Subtracting 10 percentage points gives 30%. Keeping April's total gives 36%, and keeping April's novel count gives 32%.",
-      check: "40*(1 - 10/100)/(1 + 25/100)",
+        "For every 100 April loans, there were 40 novels. On that scale May had 125 loans, including 36 novels. Thus 36/125 = 28.8%. Subtracting 10 percentage points gives 30%. Keeping 40 novels gives 32%, and keeping the old total gives 36%.",
+      check: "100*(40*0.9)/125",
     },
     {
       id: "est-math-1-34",
@@ -632,13 +637,12 @@ export const PAPER: EstPaper = {
       skill: "Equations of perpendicular lines",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "A line through (−2, 5) is perpendicular to y = (2/3)x + 9. What is the y-intercept of the line through (−2, 5)?",
-      choices: ["8", "2", "19/3", "11/3"],
-      answer: 1,
+      prompt: "A line through (−2, 5) is perpendicular to y = (2/3)x + 9. Its y-intercept is:",
+      choices: ["8", "19/3", "11/3", "2"],
+      answer: 3,
       explanation:
-        "The perpendicular slope is −3/2. Substituting gives 5 = 3 + b, so b = 2. A slope of 3/2 gives 8. Using the parallel slope gives 19/3, and changing only its sign gives 11/3.",
-      check: "5 - (-1/(2/3))*(-2)",
+        "The negative reciprocal of 2/3 is −3/2. Thus 5 = (−3/2)(−2) + b, giving b = 2. Taking just the reciprocal gives 8. Using 2/3 gives 19/3, and using −2/3 gives 11/3.",
+      check: "5 - (-3/2)*(-2)",
     },
     {
       id: "est-math-1-35",
@@ -648,12 +652,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "In a random sample of 150 of a school's 900 students, 54 preferred an earlier lunch. The estimated proportion has a margin of error of 0.04. What is the upper endpoint of the corresponding interval for the number of students who prefer an earlier lunch?",
+        "Of 150 students randomly selected from 900, 54 prefer an early lunch. If the margin of error is 4 percentage points, what is the upper estimate for the number of students who prefer an early lunch?",
       choices: ["360", "324", "288", "60"],
       answer: 0,
       explanation:
-        "The sample proportion is 54/150 = 0.36. The upper endpoint is (0.36 + 0.04) × 900 = 360. The central estimate is 324 and the lower endpoint is 288. Applying 0.40 to the sample alone gives 60.",
-      check: "(54/150 + 0.04)*900",
+        "The sample proportion is 54/150 = 0.36. The upper estimate is (0.36 + 0.04) × 900 = 360. The point estimate is 324 and the lower estimate is 288. Applying 0.40 to only the sample gives 60.",
+      check: "900*(54/150 + 0.04)",
     },
     {
       id: "est-math-1-36",
@@ -663,12 +667,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "The graphs of y = x² − 6x + 13 and y = 2x + b intersect at two points whose x-coordinates differ by 6. What is the value of b?",
+        "The line y = 2x + b intersects y = x² − 6x + 13 at two points whose x-coordinates differ by 6. Find b.",
       choices: ["−3", "4", "6", "9"],
       answer: 2,
       explanation:
-        "Equating the expressions gives (x − 4)² = b + 3. The two x-values are each 3 units from 4, so b + 3 = 9 and b = 6. Using −3 makes the line tangent, 4 is the midpoint, and 9 omits the adjustment by 3.",
-      check: "13 - ((6 + 2)/2)**2 + (6/2)**2",
+        "Equating the expressions gives (x − 4)² = b + 3. The roots lie 3 units on either side of 4, so b = 9 − 3 = 6. The midpoint is 4. Using 9 omits the shift, and −3 gives a single intersection.",
+      check: "(6/2)**2 + 13 - ((6 + 2)/2)**2",
     },
     {
       id: "est-math-1-37",
@@ -678,27 +682,26 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A studio has 12 liters of paint that is 15% blue pigment by volume. How many liters of paint that is 45% blue pigment must be added to make a mixture that is 25% blue pigment? Assume volumes add.",
-      choices: ["4", "12", "18", "6"],
-      answer: 3,
+        "How many liters of 45% salt solution must be added to 12 liters of 15% salt solution to make a 25% solution? Assume volumes add.",
+      choices: ["18", "12", "6", "4"],
+      answer: 2,
       explanation:
-        "Write 0.15(12) + 0.45x = 0.25(12 + x). Then 0.20x = 1.2, giving 6 liters. Dividing the deficit by the full concentration difference of 0.30 gives 4. Adding 12 liters makes an equal mix at 30%. The final volume is 18 liters.",
-      check: "12*(25 - 15)/(45 - 25)",
+        "Balancing salt gives 0.15(12) + 0.45x = 0.25(12 + x), so 0.20x = 1.2 and x = 6. The final volume is 18 liters. Equal volumes give 30%. Dividing by 0.45 − 0.15 instead of 0.45 − 0.25 gives 4.",
+      check: "(0.25*12 - 0.15*12)/(0.45 - 0.25)",
     },
     {
       id: "est-math-1-38",
       part: "all",
-      domain: "Data Analysis and Probability",
-      skill: "Recovering group sizes from a combined mean",
-      level: "reasoning",
-      difficulty: "hard",
-      prompt:
-        "Two groups completed the same puzzle. Their mean times were 14 and 22 minutes, and the combined mean was 17 minutes. After 4 more students each completed it in 26 minutes, the combined mean rose to 18 minutes. How many students were originally in the group with the longer mean time?",
-      choices: ["20", "32", "16", "12"],
-      answer: 3,
+      domain: "Foundational Algebra",
+      skill: "Converting compound units",
+      level: "application",
+      difficulty: "medium",
+      prompt: "At 1.8 km per hour, how many seconds does a machine take to draw 75 m of wire?",
+      choices: ["270", "150", "135", "30"],
+      answer: 1,
       explanation:
-        "The new times contribute 4 × (26 − 18) = 32 minutes above the new mean. Each original student accounts for a deficit of 1 minute on average, so there were 32 original students. The slower group made up (17 − 14)/(22 − 14) = 3/8 of them, or 12. The faster group had 20. Splitting evenly gives 16.",
-      check: "4*(26 - 18)/(18 - 17)*(17 - 14)/(22 - 14)",
+        "The speed is 1,800/3,600 = 0.5 m/s, so the time is 75/0.5 = 150 seconds. The speed in m/min is 30. Multiplying the distance by 1.8 or by the conversion factor 3.6 gives 135 or 270.",
+      check: "75*3600/(1.8*1000)",
     },
     {
       id: "est-math-1-39",
@@ -708,12 +711,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A bag holds 5 white beads and 3 amber beads. Two beads are drawn at random without replacement. What is the probability of drawing one bead of each color, in either order?",
-      choices: ["15/56", "15/28", "15/32", "13/28"],
-      answer: 1,
+        "A bag contains 4 white and 6 amber beads. Two are drawn at random without replacement. The probability that their colors differ is:",
+      choices: ["4/15", "7/15", "12/25", "8/15"],
+      answer: 3,
       explanation:
-        "The two orders give (5/8)(3/7) + (3/8)(5/7) = 15/28. Counting one order gives 15/56. Replacing the first bead gives 15/32, and 13/28 is the probability of matching colors.",
-      check: "(5*3 + 3*5)/(8*7)",
+        "Either color can come first, so the probability is (4/10)(6/9) + (6/10)(4/9) = 8/15. One order gives 4/15. Using replacement gives 12/25, and matching colors have probability 7/15.",
+      check: "1 - (4*3 + 6*5)/(10*9)",
     },
     {
       id: "est-math-1-40",
@@ -723,27 +726,26 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       passageId: "math-1-tile",
-      prompt: "What is the area of triangle LNP, in square centimeters?",
-      choices: ["32", "12", "16", "20"],
-      answer: 0,
+      prompt: "What is the area of triangle LNP in square centimeters?",
+      choices: ["12", "16", "20", "32"],
+      answer: 3,
       explanation:
-        "The right triangle OMN gives OM = √(5² − 4²) = 3. The altitude MP is 3 + 5 = 8. The perpendicular from the center bisects the chord, so LN = 8 and the area is 32. Heights of 3 and 5 give 12 and 20. Using half the chord gives 16.",
-      check: "(2*4)*(Math.sqrt(5**2 - 4**2) + 5)/2",
+        "Since OM is perpendicular to chord LN, M bisects LN and LN = 8. Also, OM = √(5² − 4²) = 3, so MP = 3 + 5 = 8. The area is 8 × 8/2 = 32. Using just OM or OP as the height gives 12 or 20. Using half the base gives 16.",
+      check: "(2*4)*(Math.sqrt(5*5 - 4*4) + 5)/2",
     },
     {
       id: "est-math-1-41",
       part: "all",
-      domain: "Advanced Algebra and Functions",
-      skill: "Restrictions on rational expressions",
-      level: "reasoning",
-      difficulty: "hard",
-      prompt:
-        "For a positive constant a, the equation (x² − a²)/(x − a) = 3x − 8 has no real solution. What is a?",
-      choices: ["2", "8", "4", "12"],
+      domain: "Foundational Algebra",
+      skill: "Systems of linear equations",
+      level: "application",
+      difficulty: "medium",
+      prompt: "If 3x + 2y = 34 and 2x + 3y = 26, what is x + y?",
+      choices: ["20", "12", "10", "8"],
       answer: 1,
       explanation:
-        "For x ≠ a the equation reduces to x + a = 3x − 8, giving x = (a + 8)/2. This candidate must equal the excluded value a, so a = 8. For a = 2, 4, or 12 the candidates are 5, 6, or 10, all allowed.",
-      check: "[2,8,4,12].filter(a => (a + 8)/(3 - 1) === a).at(0)",
+        "Adding gives 5(x + y) = 60, so x + y = 12. Subtraction gives x − y = 8, and x alone is 10. Dividing 60 by 3 overlooks the other coefficients.",
+      check: "(34 + 26)/(3 + 2)",
     },
     {
       id: "est-math-1-42",
@@ -752,12 +754,12 @@ export const PAPER: EstPaper = {
       skill: "Evaluating a function at a negative input",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "If g(u) = u² − 3u + 1, what is g(−2)?",
-      choices: ["11", "−1", "3", "−9"],
+      prompt: "If g(u) = u² − 3u + 1, then g(−2) is:",
+      choices: ["11", "3", "−1", "−9"],
       answer: 0,
       explanation:
-        "Substitution gives (−2)² − 3(−2) + 1 = 4 + 6 + 1 = 11. Taking the square as −4 gives 3. Using −6 for the linear term gives −1, and making both sign errors gives −9.",
-      check: "(-2)**2 - 3*(-2) + 1",
+        "Both the square and the product are positive, so g(−2) = 4 + 6 + 1 = 11. Taking the square as −4 gives 3, taking the product as −6 gives −1, and making both errors gives −9.",
+      check: "(-2)*(-2) - 3*(-2) + 1",
     },
     {
       id: "est-math-1-43",
@@ -767,12 +769,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "One workshop charges 85 pounds plus 6 pounds per hour. Another charges 40 pounds plus 10 pounds per hour. For what whole number of hours is the first workshop cheaper by exactly 15 pounds?",
-      choices: ["11", "12", "15", "10"],
-      answer: 2,
+        "Two plans cost 85 + 6h and 40 + 10h pounds for h hours. For what value of h is the first plan 15 pounds cheaper?",
+      choices: ["10", "11", "12", "15"],
+      answer: 3,
       explanation:
-        "The first workshop starts 45 pounds higher and saves 4 pounds per hour. To finish 15 lower requires saving 60, which takes 15 hours. Rounding the break-even time gives 11. The first whole hour with any savings is 12, and dividing 60 by the first hourly charge gives 10.",
-      check: "(85 - 40 + 15)/(10 - 6)",
+        "The difference is 45 − 4h. Setting it equal to −15 gives 4h = 60, so h = 15. The plans break even at 11.25 hours, between 11 and 12. Using 6 instead of the hourly difference gives 10.",
+      check: "(85 + 15 - 40)/(10 - 6)",
     },
     {
       id: "est-math-1-44",
@@ -781,12 +783,12 @@ export const PAPER: EstPaper = {
       skill: "Laws of exponents",
       level: "knowledge",
       difficulty: "medium",
-      prompt: "For x > 0, what is the value of n if (x⁴)³ × √x = xⁿ for every such x?",
-      choices: ["7.5", "12.5", "11.5", "24"],
+      prompt: "If (x⁴)³ × √x = xⁿ for all x > 0, the value of n is:",
+      choices: ["24", "12.5", "11.5", "7.5"],
       answer: 1,
       explanation:
-        "The power of a power gives 4 × 3 = 12. Multiplying by √x adds 1/2 to get 12.5. Adding 4 and 3 first gives 7.5, dividing by √x gives 11.5, and doubling 12 treats the root as squaring the entire power.",
-      check: "4*3 + 1/2",
+        "Raising a power to a power multiplies the exponents. Multiplying by √x then gives n = 4(3) + 1/2 = 12.5. Adding 4 and 3 gives 7.5, subtracting 1/2 gives 11.5, and doubling the exponent gives 24.",
+      check: "(4*3*2 + 1)/2",
     },
     {
       id: "est-math-1-45",
@@ -795,27 +797,28 @@ export const PAPER: EstPaper = {
       skill: "Domain of a square root",
       level: "knowledge",
       difficulty: "medium",
-      prompt: "Which set is the domain of the real-valued function p(x) = √(18 − 3x)?",
-      choices: ["x ≥ 6", "x < 6", "x ≤ 6", "x ≥ −6"],
-      answer: 2,
+      prompt:
+        "Which of the following values of x are in the domain of p(x) = √(18 − 3x) over the real numbers?\n\nI. −6\nII. 6\nIII. 7",
+      choices: ["I only", "II only", "II and III only", "I and II only"],
+      answer: 3,
       explanation:
-        "The radicand must satisfy 18 − 3x ≥ 0, giving x ≤ 6. A strict inequality excludes the valid value √0. Keeping ≥ after dividing by −3 reverses the allowed side, and using −6 also changes the boundary's sign.",
-      check: "(18 - 0)/3 === 6 && 18 - 3*5 > 0 && 18 - 3*7 < 0",
+        "The radicand must satisfy 18 − 3x ≥ 0, so x ≤ 6. At −6 and 6 the radicands are 36 and 0, both allowed. At 7 it is −3. Forgetting to reverse the inequality when dividing by −3 would give x ≥ 6.",
+      check: "18 - 3*(-6) >= 0 && 18 - 3*6 === 0 && 18 - 3*7 < 0",
     },
     {
       id: "est-math-1-46",
       part: "all",
-      domain: "Advanced Algebra and Functions",
-      skill: "Building a quadratic from its zeros",
-      level: "application",
-      difficulty: "hard",
+      domain: "Data Analysis and Probability",
+      skill: "Interpreting a line of best fit",
+      level: "knowledge",
+      difficulty: "easy",
       prompt:
-        "A parabola crosses the x-axis at −2 and 6 and passes through (0, 9). What is the maximum y-coordinate of any point on this parabola?",
-      choices: ["12", "9", "16", "18"],
+        "The predicted time for s stops is t = 6.5 + 2.4s minutes. Each extra stop adds how many minutes?",
+      choices: ["2.4", "4.1", "6.5", "8.9"],
       answer: 0,
       explanation:
-        "Write y = a(x + 2)(x − 6). At x = 0, −12a = 9, so a = −3/4. Halfway between the zeros, x = 2 and y = (−3/4)(4)(−4) = 12. The intercept is 9. Using a = −1 gives 16, and using a width of 6 in place of the factor 4 gives 18.",
-      check: "9/((0+2)*(0-6))*((-2+6)/2+2)*((-2+6)/2-6)",
+        "The coefficient of s gives the increase of 2.4 minutes per stop. The fixed time is 6.5 minutes, and one stop takes the total to 8.9. Subtracting 2.4 from 6.5 gives the time predicted for −1 stop.",
+      check: "(6.5 + 2.4*2) - (6.5 + 2.4*1)",
     },
     {
       id: "est-math-1-47",
@@ -824,27 +827,26 @@ export const PAPER: EstPaper = {
       skill: "Coefficients of polynomial products",
       level: "knowledge",
       difficulty: "medium",
-      prompt: "When (2x − 5)(3x + 4) is written in the form ax² + bx + c, what is b?",
-      choices: ["23", "6", "−7", "−20"],
+      prompt: "If (3x − 4)(2x + 7) = ax² + bx + c for all x, then b is:",
+      choices: ["−28", "6", "13", "29"],
       answer: 2,
       explanation:
-        "The linear terms are 8x and −15x, giving b = −7. The coefficient of x² is 6 and the constant is −20. Adding the magnitudes of the linear coefficients gives 23.",
-      check: "2*4 - 5*3",
+        "The terms in x are 21x and −8x, so b = 21 − 8 = 13. The constant is −28, and the leading coefficient is 6. Adding the absolute values gives 29.",
+      check: "3*7 + (-4)*2",
     },
     {
       id: "est-math-1-48",
       part: "all",
-      domain: "Geometry and Trigonometry",
-      skill: "Angles of elevation",
+      domain: "Foundational Algebra",
+      skill: "Absolute value equations",
       level: "application",
-      difficulty: "hard",
-      prompt:
-        "From a point on level ground, the angle of elevation to the top of a vertical mast is 30°. Moving 24 m straight toward its base increases the angle to 60°. What is the height of the mast, to the nearest tenth of a meter?",
-      choices: ["13.9", "20.8", "36.0", "41.6"],
+      difficulty: "medium",
+      prompt: "How far apart are the solutions of |2x − 9| = 5 on the number line?",
+      choices: ["2", "5", "7", "10"],
       answer: 1,
       explanation:
-        "If the nearer distance is d, then d√3 = (d + 24)/√3. Thus 3d = d + 24, giving d = 12 and height 12√3 ≈ 20.8. Using 24 as a viewing distance gives 13.9 or 41.6. The farther distance is 36.0.",
-      check: "Math.round(10*24/(1/Math.tan(Math.PI/6) - 1/Math.tan(Math.PI/3)))/10",
+        "The two solutions are (9 − 5)/2 = 2 and (9 + 5)/2 = 7. Their distance is 7 − 2 = 5. Each endpoint gives just one solution. The values of 2x are 10 units apart.",
+      check: "Math.abs((9 - 5)/2 - (9 + 5)/2)",
     },
     {
       id: "est-math-1-49",
@@ -854,12 +856,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "The point (3, −2) lies on the graph of y = f(x). Which point must lie on the graph of y = −2f(x + 5) + 1?",
-      choices: ["(−2, 5)", "(−2, −3)", "(8, 5)", "(−2, 6)"],
-      answer: 0,
+        "Given f(3) = −2, which of the following points must be on the graph of y = −2f(x + 5) + 1?",
+      choices: ["(−2, −3)", "(−2, 5)", "(−2, 6)", "(8, 5)"],
+      answer: 1,
       explanation:
-        "Set x + 5 = 3 to get x = −2. The new output is −2(−2) + 1 = 5. Moving right gives 8, losing the reflection gives −3, and doubling the added 1 gives 6.",
-      check: "3 - 5 === -2 && -2*(-2) + 1 === 5",
+        "For x + 5 = 3, x = −2 and y = −2(−2) + 1 = 5. Adding 5 to the input gives 8. Missing the reflection gives −3, while adding 1 before doubling the reflected value gives 6.",
+      check: "(-2 + 5 === 3) && (-2*(-2) + 1 === 5)",
     },
     {
       id: "est-math-1-50",
@@ -869,12 +871,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "hard",
       prompt:
-        "A culture grows by a constant percentage each hour. Its mass is 48 mg after 2 hours and 108 mg after 6 hours. According to this model, what was its initial mass, to the nearest tenth of a milligram?",
-      choices: ["18.0", "21.3", "72.0", "32.0"],
-      answer: 3,
+        "A culture grows exponentially from 48 mg at hour 2 to 108 mg at hour 6. Find its initial mass in milligrams to the nearest tenth.",
+      choices: ["18.0", "21.3", "32.0", "72.0"],
+      answer: 2,
       explanation:
-        "The mass multiplies by 108/48 = 2.25 every 4 hours, so the 2-hour factor is √2.25 = 1.5. Dividing 48 by 1.5 gives 32. Linear growth gives 18, applying the full factor backward gives about 21.3, and moving forward 2 hours from 48 gives 72.",
-      check: "48/Math.sqrt(108/48)",
+        "The growth factor over 4 hours is 108/48 = 2.25, so the factor over 2 hours is 1.5. The starting mass was 48/1.5 = 32 mg. Linear growth gives 18. Reversing a full 4 hours gives about 21.3, while moving forward 2 hours gives 72.",
+      check: "48/(108/48)**(2/(6-2))",
     },
   ],
 };
