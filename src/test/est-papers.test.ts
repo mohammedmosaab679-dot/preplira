@@ -211,3 +211,14 @@ describe.skipIf(!shown.length)("EST papers", () => {
     expect(repeats).toEqual([]);
   });
 });
+
+it("never shows the same table or graph in two tests", () => {
+  const seen = new Map<string, string>();
+  for (const paper of papers)
+    for (const passage of paper.passages) {
+      const data = JSON.stringify(passage.table?.rows ?? passage.figure ?? null);
+      if (data === "null") continue;
+      expect(seen.get(data), `${paper.name} ${passage.id}`).toBeUndefined();
+      seen.set(data, `${paper.name} ${passage.id}`);
+    }
+});
