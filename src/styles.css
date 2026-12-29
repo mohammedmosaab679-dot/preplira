@@ -6640,12 +6640,12 @@ html[data-text="large"] {
 html[data-text="larger"] {
   font-size: 125%;
 }
-/* The desktop top bar has no spare room, so it keeps its size when the text grows. */
-@media (min-width: 1024px) {
+/* The top bar has no spare room on small laptops, so there it shrinks just enough to fit. */
+@media (min-width: 1024px) and (max-width: 1279px) {
   html[data-text="large"]:not(.side-menu) .lab-site-header {
-    zoom: 0.889;
+    zoom: 0.94;
   }
   html[data-text="larger"]:not(.side-menu) .lab-site-header {
-    zoom: 0.8;
+    zoom: 0.9;
   }
 }
