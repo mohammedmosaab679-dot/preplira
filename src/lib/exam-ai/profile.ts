@@ -508,12 +508,20 @@ const AP_KINDS: Record<string, AiKind> = {
   "english-language": "essay",
   "english-literature": "literature",
   "art-history": "art",
+  "2-d-art-and-design": "art",
+  "3-d-art-and-design": "art",
+  drawing: "art",
   "music-theory": "music",
   seminar: "research",
   research: "research",
 };
+const PORTFOLIO =
+  "A portfolio course with no written exam: help with the inquiry question, written evidence, materials and process. The artwork and its writing must be the student's own.";
 /** What a student of this course most needs the tutor to know. */
 const AP_NOTES: Record<string, string> = {
+  "2-d-art-and-design": PORTFOLIO,
+  "3-d-art-and-design": PORTFOLIO,
+  drawing: PORTFOLIO,
   "calculus-ab":
     "Limits, derivatives, integrals and their applications. No series, parametric or polar topics.",
   "calculus-bc": "All of Calculus AB plus series, parametric, polar and vector functions.",

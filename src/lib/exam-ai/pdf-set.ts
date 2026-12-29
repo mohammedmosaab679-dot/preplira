@@ -40,7 +40,14 @@ export function mergeExamPdf(
     for (const value of values) if (value) times.set(value, (times.get(value) ?? 0) + 1);
     return times;
   };
-  const key = parts.flatMap((part) => part.answerKey);
+  // Parts of one PDF overlap, so the same line of the key can arrive twice.
+  const key = [
+    ...new Map(
+      parts
+        .flatMap((part) => part.answerKey)
+        .map((entry) => [`${entry.number}|${entry.answer.toUpperCase()}`, entry]),
+    ).values(),
+  ];
   const keyTimes = count(key.map((entry) => entry.number));
   const questionTimes = count(found.map((question) => question.number));
   const passages = new Map<string, string>();

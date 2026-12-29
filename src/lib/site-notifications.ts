@@ -30,7 +30,10 @@ type SiteNotification = {
     | "/ap/practice"
     | "/act/practice"
     | "/act/bank"
-    | "/ap/exams";
+    | "/ap/exams"
+    | "/act/ai"
+    | "/est"
+    | "/settings";
 };
 
 /**
@@ -38,6 +41,27 @@ type SiteNotification = {
  * to a handful of items in plain words; technical change notes belong in commit messages.
  */
 const updates: SiteNotification[] = [
+  {
+    id: "news-est",
+    title: "EST is here",
+    body: "Full EST I and EST II practice tests in the 2026 format, with practice by topic and a question bank.",
+    kind: "New",
+    to: "/est",
+  },
+  {
+    id: "news-exam-ai-tools",
+    title: "AI help for ACT, AP and EST",
+    body: "Chat, question help, mistake drills, study plans and your own PDFs, made for each subject. One monthly allowance covers every exam.",
+    kind: "New",
+    to: "/act/ai",
+  },
+  {
+    id: "news-settings",
+    title: "New Settings page",
+    body: "Reduce animation, make text bigger, and choose your theme and menu in one place.",
+    kind: "New",
+    to: "/settings",
+  },
   {
     id: "news-act-100-questions",
     title: "100 new ACT questions",

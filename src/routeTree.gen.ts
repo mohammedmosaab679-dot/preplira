@@ -70,6 +70,12 @@ import { Route as ApProgressRouteImport } from './routes/ap.progress'
 import { Route as ApSubjectsRouteImport } from './routes/ap.subjects'
 import { Route as ChallengeIdRouteImport } from './routes/challenge.$id'
 import { Route as CompeteTestIdRouteImport } from './routes/compete.$testId'
+import { Route as EstIndexRouteImport } from './routes/est.index'
+import { Route as EstAiRouteImport } from './routes/est.ai'
+import { Route as EstBankRouteImport } from './routes/est.bank'
+import { Route as EstExamsRouteImport } from './routes/est.exams'
+import { Route as EstPracticeRouteImport } from './routes/est.practice'
+import { Route as EstProgressRouteImport } from './routes/est.progress'
 import { Route as LessonSlugRouteImport } from './routes/lesson.$slug'
 import { Route as PracticeSkillRouteImport } from './routes/practice.$skill'
 import { Route as ActStudySubjectRouteImport } from './routes/act.study.$subject'
@@ -379,6 +385,36 @@ const CompeteTestIdRoute = CompeteTestIdRouteImport.update({
   path: '/compete/$testId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EstIndexRoute = EstIndexRouteImport.update({
+  id: '/est/',
+  path: '/est/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EstAiRoute = EstAiRouteImport.update({
+  id: '/est/ai',
+  path: '/est/ai',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EstBankRoute = EstBankRouteImport.update({
+  id: '/est/bank',
+  path: '/est/bank',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EstExamsRoute = EstExamsRouteImport.update({
+  id: '/est/exams',
+  path: '/est/exams',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EstPracticeRoute = EstPracticeRouteImport.update({
+  id: '/est/practice',
+  path: '/est/practice',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EstProgressRoute = EstProgressRouteImport.update({
+  id: '/est/progress',
+  path: '/est/progress',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LessonSlugRoute = LessonSlugRouteImport.update({
   id: '/lesson/$slug',
   path: '/lesson/$slug',
@@ -455,10 +491,16 @@ export interface FileRoutesByFullPath {
   '/ap/subjects': typeof ApSubjectsRoute
   '/challenge/$id': typeof ChallengeIdRoute
   '/compete/$testId': typeof CompeteTestIdRoute
+  '/est/ai': typeof EstAiRoute
+  '/est/bank': typeof EstBankRoute
+  '/est/exams': typeof EstExamsRoute
+  '/est/practice': typeof EstPracticeRoute
+  '/est/progress': typeof EstProgressRoute
   '/lesson/$slug': typeof LessonSlugRoute
   '/practice/$skill': typeof PracticeSkillRoute
   '/act/': typeof ActIndexRoute
   '/ap/': typeof ApIndexRoute
+  '/est/': typeof EstIndexRoute
   '/act/study/$subject': typeof ActStudySubjectRoute
 }
 export interface FileRoutesByTo {
@@ -521,10 +563,16 @@ export interface FileRoutesByTo {
   '/ap/subjects': typeof ApSubjectsRoute
   '/challenge/$id': typeof ChallengeIdRoute
   '/compete/$testId': typeof CompeteTestIdRoute
+  '/est/ai': typeof EstAiRoute
+  '/est/bank': typeof EstBankRoute
+  '/est/exams': typeof EstExamsRoute
+  '/est/practice': typeof EstPracticeRoute
+  '/est/progress': typeof EstProgressRoute
   '/lesson/$slug': typeof LessonSlugRoute
   '/practice/$skill': typeof PracticeSkillRoute
   '/act': typeof ActIndexRoute
   '/ap': typeof ApIndexRoute
+  '/est': typeof EstIndexRoute
   '/act/study/$subject': typeof ActStudySubjectRoute
 }
 export interface FileRoutesById {
@@ -588,10 +636,16 @@ export interface FileRoutesById {
   '/ap/subjects': typeof ApSubjectsRoute
   '/challenge/$id': typeof ChallengeIdRoute
   '/compete/$testId': typeof CompeteTestIdRoute
+  '/est/ai': typeof EstAiRoute
+  '/est/bank': typeof EstBankRoute
+  '/est/exams': typeof EstExamsRoute
+  '/est/practice': typeof EstPracticeRoute
+  '/est/progress': typeof EstProgressRoute
   '/lesson/$slug': typeof LessonSlugRoute
   '/practice/$skill': typeof PracticeSkillRoute
   '/act/': typeof ActIndexRoute
   '/ap/': typeof ApIndexRoute
+  '/est/': typeof EstIndexRoute
   '/act/study/$subject': typeof ActStudySubjectRoute
 }
 export interface FileRouteTypes {
@@ -656,10 +710,16 @@ export interface FileRouteTypes {
     | '/ap/subjects'
     | '/challenge/$id'
     | '/compete/$testId'
+    | '/est/ai'
+    | '/est/bank'
+    | '/est/exams'
+    | '/est/practice'
+    | '/est/progress'
     | '/lesson/$slug'
     | '/practice/$skill'
     | '/act/'
     | '/ap/'
+    | '/est/'
     | '/act/study/$subject'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -722,10 +782,16 @@ export interface FileRouteTypes {
     | '/ap/subjects'
     | '/challenge/$id'
     | '/compete/$testId'
+    | '/est/ai'
+    | '/est/bank'
+    | '/est/exams'
+    | '/est/practice'
+    | '/est/progress'
     | '/lesson/$slug'
     | '/practice/$skill'
     | '/act'
     | '/ap'
+    | '/est'
     | '/act/study/$subject'
   id:
     | '__root__'
@@ -788,10 +854,16 @@ export interface FileRouteTypes {
     | '/ap/subjects'
     | '/challenge/$id'
     | '/compete/$testId'
+    | '/est/ai'
+    | '/est/bank'
+    | '/est/exams'
+    | '/est/practice'
+    | '/est/progress'
     | '/lesson/$slug'
     | '/practice/$skill'
     | '/act/'
     | '/ap/'
+    | '/est/'
     | '/act/study/$subject'
   fileRoutesById: FileRoutesById
 }
@@ -855,9 +927,15 @@ export interface RootRouteChildren {
   ApSubjectsRoute: typeof ApSubjectsRoute
   ChallengeIdRoute: typeof ChallengeIdRoute
   CompeteTestIdRoute: typeof CompeteTestIdRoute
+  EstAiRoute: typeof EstAiRoute
+  EstBankRoute: typeof EstBankRoute
+  EstExamsRoute: typeof EstExamsRoute
+  EstPracticeRoute: typeof EstPracticeRoute
+  EstProgressRoute: typeof EstProgressRoute
   LessonSlugRoute: typeof LessonSlugRoute
   ActIndexRoute: typeof ActIndexRoute
   ApIndexRoute: typeof ApIndexRoute
+  EstIndexRoute: typeof EstIndexRoute
   ActStudySubjectRoute: typeof ActStudySubjectRoute
 }
 
@@ -1290,6 +1368,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CompeteTestIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/est/': {
+      id: '/est/'
+      path: '/est'
+      fullPath: '/est/'
+      preLoaderRoute: typeof EstIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/est/ai': {
+      id: '/est/ai'
+      path: '/est/ai'
+      fullPath: '/est/ai'
+      preLoaderRoute: typeof EstAiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/est/bank': {
+      id: '/est/bank'
+      path: '/est/bank'
+      fullPath: '/est/bank'
+      preLoaderRoute: typeof EstBankRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/est/exams': {
+      id: '/est/exams'
+      path: '/est/exams'
+      fullPath: '/est/exams'
+      preLoaderRoute: typeof EstExamsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/est/practice': {
+      id: '/est/practice'
+      path: '/est/practice'
+      fullPath: '/est/practice'
+      preLoaderRoute: typeof EstPracticeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/est/progress': {
+      id: '/est/progress'
+      path: '/est/progress'
+      fullPath: '/est/progress'
+      preLoaderRoute: typeof EstProgressRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lesson/$slug': {
       id: '/lesson/$slug'
       path: '/lesson/$slug'
@@ -1386,9 +1506,15 @@ const rootRouteChildren: RootRouteChildren = {
   ApSubjectsRoute: ApSubjectsRoute,
   ChallengeIdRoute: ChallengeIdRoute,
   CompeteTestIdRoute: CompeteTestIdRoute,
+  EstAiRoute: EstAiRoute,
+  EstBankRoute: EstBankRoute,
+  EstExamsRoute: EstExamsRoute,
+  EstPracticeRoute: EstPracticeRoute,
+  EstProgressRoute: EstProgressRoute,
   LessonSlugRoute: LessonSlugRoute,
   ActIndexRoute: ActIndexRoute,
   ApIndexRoute: ApIndexRoute,
+  EstIndexRoute: EstIndexRoute,
   ActStudySubjectRoute: ActStudySubjectRoute,
 }
 export const routeTree = rootRouteImport

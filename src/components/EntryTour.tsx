@@ -69,8 +69,15 @@ export function EntryTour() {
     if (user?.user_metadata?.["preplira_welcome_done"] || RETURNING) markWelcomeSeen();
     else setShow(true);
   }, [loading, user]);
+  // The Settings page plays the tour again on request.
+  useEffect(() => {
+    const replay = () => setShow(true);
+    window.addEventListener(REPLAY_EVENT, replay);
+    return () => window.removeEventListener(REPLAY_EVENT, replay);
+  }, []);
   // Someone who starts in ACT or AP sees that tour, and the SAT one when they first open SAT.
   const section = trackFromPath(pathname);
+  if (section === "est") return null;
   if (section !== "sat") return <SectionEntryTour key={section} id={section} />;
   if (!show || loading || SKIP.some((path) => pathname.startsWith(path))) return null;
   return (

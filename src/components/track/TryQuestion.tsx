@@ -36,7 +36,7 @@ export function TryQuestion({
   label: string;
   stem: ReactNode;
   question: TrackQuestion;
-  more: { to: "/act/practice" | "/ap/practice"; label: string };
+  more: { to: "/act/practice" | "/ap/practice" | "/est/practice"; label: string };
 }) {
   const [pick, setPick] = useState<number | null>(null);
   const letters = choiceLetters(track, track === "act" ? 2 : 0);

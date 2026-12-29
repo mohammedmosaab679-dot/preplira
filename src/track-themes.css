@@ -195,7 +195,7 @@ html.track-switching .lab-site-header::after {
    slightly tighter and the test badge steps aside. The side-menu layout is unaffected. */
 @media (min-width: 1024px) and (max-width: 1279px) {
   html:not(.side-menu) .lab-site-header .lab-primary-link {
-    padding-inline: 8px;
+    padding-inline: 6px;
   }
   html:not(.side-menu) .lab-site-header .track-badge {
     display: none;

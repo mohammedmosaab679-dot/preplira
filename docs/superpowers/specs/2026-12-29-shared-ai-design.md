@@ -1,6 +1,11 @@
 # AI help across SAT, ACT, AP and EST
 
-Date: 2026-12-29. Status: waiting for the owner's approval. Nothing is built.
+Date: 2026-12-29. Status: approved and built on 2026-12-29, not yet published.
+
+**Changed after approval:** the owner asked for every SAT AI tool in ACT, AP and EST. Diagnostic analysis
+(as Quick check), PDF practice and a subject-specific help mode in place of Desmos are therefore included,
+and EST is accepted. Where this document says otherwise below, this note wins. Code: `src/lib/exam-ai/`,
+`src/lib/exam-ai.functions.ts`, `src/components/track/ai/`.
 
 ## Summary
 
