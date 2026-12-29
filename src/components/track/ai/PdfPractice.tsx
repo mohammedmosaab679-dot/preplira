@@ -130,7 +130,7 @@ export function PdfPractice({ exam, profile, onUsed }: ToolProps) {
   return (
     <ToolCard
       title="Practice your own PDF"
-      intro={`Upload a ${profile.name} paper you have the right to use, with its answer key if you have one. Preplira turns its multiple-choice questions into a practice set. The questions stay on this device.`}
+      intro={`Upload an ${profile.name} paper you have the right to use, with its answer key if you have one. Preplira turns its multiple-choice questions into a practice set. The questions stay on this device.`}
     >
       <label className="block rounded-xl border border-dashed border-line p-4 text-sm font-semibold">
         <FileUp size={17} className="mr-2 inline" aria-hidden="true" />
