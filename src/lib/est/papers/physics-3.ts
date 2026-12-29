@@ -1,0 +1,1142 @@
+import type { EstPaper } from "../types";
+
+export const PAPER: EstPaper = {
+  subject: "physics",
+  form: 3,
+  passages: [
+    {
+      id: "p3-dimensions",
+      title: "Dimensions of physical quantities",
+      intro:
+        "M, L and T stand for mass, length and time. Match each quantity to its dimensions. Each choice may be used once, more than once, or not at all.",
+    },
+    {
+      id: "p3-fields",
+      title: "Electric field patterns",
+      intro:
+        "Select the source of each field in otherwise empty space. Each choice may be used once, more than once, or not at all.",
+    },
+    {
+      id: "p3-spectrum",
+      title: "Electromagnetic waves",
+      intro:
+        "Identify the region of the spectrum used in each case. Each choice may be used once, more than once, or not at all.",
+    },
+    {
+      id: "p3-nucleus",
+      title: "Inside the atom",
+      intro:
+        "Match each description to a term. Each choice may be used once, more than once, or not at all.",
+    },
+    {
+      id: "p3-trail",
+      title: "A walk along a straight trail",
+      table: {
+        caption: "The walker keeps the same direction between successive readings.",
+        headers: ["Time (min)", "Position east of gate (m)"],
+        rows: [
+          ["0", "35"],
+          ["2", "115"],
+          ["5", "25"],
+          ["6", "55"],
+        ],
+      },
+    },
+    {
+      id: "p3-probe",
+      title: "A thermometer with an unmarked scale",
+      table: {
+        caption: "The liquid column length varies linearly with temperature.",
+        headers: ["Bath", "Temperature (°C)", "Length (cm)"],
+        rows: [
+          ["Ice water", "0", "4"],
+          ["Warm water", "40", "14"],
+          ["Test bath", "?", "19"],
+        ],
+      },
+    },
+    {
+      id: "p3-junction",
+      title: "Leads on a junction",
+      table: {
+        caption: "Steady currents in four of the five leads at a single junction",
+        headers: ["Lead", "Current (mA)", "Direction"],
+        rows: [
+          ["P", "85", "In"],
+          ["Q", "42", "Out"],
+          ["R", "36", "Out"],
+          ["S", "18", "In"],
+        ],
+      },
+    },
+    {
+      id: "p3-bounce",
+      title: "Ball in contact with a floor",
+      table: {
+        caption: "Vertical velocities immediately before and after contact. Up is positive.",
+        headers: ["Ball", "Mass (kg)", "Before (m/s)", "After (m/s)", "Contact (ms)"],
+        rows: [
+          ["Red", "0.12", "−5", "+3", "8"],
+          ["Blue", "0.20", "−4", "+2", "15"],
+        ],
+      },
+    },
+    {
+      id: "p3-pulse",
+      title: "A pulse on a cord",
+      table: {
+        caption: "A snapshot of a triangular pulse. Straight segments connect the readings.",
+        headers: ["Position (cm)", "0", "4", "8", "12", "16"],
+        rows: [["Height above rest (cm)", "0", "0", "2", "1", "0"]],
+      },
+    },
+    {
+      id: "p3-cups",
+      title: "Cooling in covered cups",
+      table: {
+        caption: "Each cup contains water. The cups themselves absorb negligible heat.",
+        headers: ["Cup", "Water mass (g)", "Start (°C)", "After 5 min (°C)"],
+        rows: [
+          ["P", "80", "82", "67"],
+          ["Q", "150", "78", "68"],
+          ["R", "200", "74", "68"],
+          ["S", "120", "76", "64"],
+          ["T", "90", "80", "64"],
+        ],
+      },
+    },
+    {
+      id: "p3-filaments",
+      title: "Wire samples at one temperature",
+      table: {
+        caption: "Each sample has a uniform circular cross section.",
+        headers: ["Wire", "Length (m)", "Diameter (mm)", "Resistance (Ω)"],
+        rows: [
+          ["J", "1.5", "0.40", "6"],
+          ["K", "3.0", "0.80", "4.5"],
+        ],
+      },
+    },
+    {
+      id: "p3-trim",
+      title: "Balancing a camera rig",
+      table: {
+        caption: "Positions on a light horizontal rail measured from its left end",
+        headers: ["Attachment", "Mass (g)", "Position (cm)"],
+        rows: [
+          ["Camera", "450", "12"],
+          ["Light", "150", "44"],
+          ["Battery", "300", "Adjustable"],
+        ],
+      },
+    },
+    {
+      id: "p3-pairs",
+      title: "Pairs of small charged beads",
+      table: {
+        caption: "Each pair is tested separately in air. Treat the beads as point charges.",
+        headers: ["Pair", "First charge (nC)", "Second charge (nC)", "Separation (cm)"],
+        rows: [
+          ["P", "+2", "−3", "2"],
+          ["Q", "+4", "+4", "2"],
+          ["R", "−3", "−6", "3"],
+          ["S", "+5", "−4", "4"],
+          ["T", "−1", "+2", "1"],
+        ],
+      },
+    },
+    {
+      id: "p3-nodes",
+      title: "Resonances of a stretched wire",
+      table: {
+        caption: "The wire is fixed at both ends. The count excludes the two ends.",
+        headers: ["Drive frequency (Hz)", "Interior nodes"],
+        rows: [
+          ["96", "1"],
+          ["144", "2"],
+          ["240", "4"],
+        ],
+      },
+    },
+  ],
+  questions: [
+    {
+      id: "est-physics-3-1",
+      part: "a",
+      passageId: "p3-dimensions",
+      domain: "Mechanics",
+      skill: "Dimensions of density",
+      level: "knowledge",
+      difficulty: "easy",
+      prompt: "Which dimensions belong to the mass density of a block of clay?",
+      choices: ["ML/T", "ML²/T²", "M/L³", "ML/T²", "M/T²"],
+      answer: 2,
+      explanation:
+        "Density is mass divided by volume, giving M/L³. Using just one length in the denominator would give mass per unit length.",
+    },
+    {
+      id: "est-physics-3-2",
+      part: "a",
+      passageId: "p3-dimensions",
+      domain: "Mechanics",
+      skill: "Dimensions of force",
+      level: "knowledge",
+      difficulty: "easy",
+      prompt: "Which dimensions describe the drag exerted by air on a moving shuttlecock?",
+      choices: ["ML/T", "ML²/T²", "M/L³", "ML/T²", "M/T²"],
+      answer: 3,
+      explanation:
+        "Drag is a force, with dimensions of mass times acceleration, ML/T². Multiplying by speed instead gives momentum.",
+    },
+    {
+      id: "est-physics-3-3",
+      part: "a",
+      passageId: "p3-dimensions",
+      domain: "Mechanics",
+      skill: "Dimensions of impulse",
+      level: "knowledge",
+      difficulty: "medium",
+      prompt: "Which dimensions belong to the area under a net force versus time curve?",
+      choices: ["ML/T", "ML²/T²", "M/L³", "ML/T²", "M/T²"],
+      answer: 0,
+      explanation:
+        "Each strip has dimensions of force times time, giving ML/T. Force times distance would give energy and requires a different horizontal axis.",
+    },
+    {
+      id: "est-physics-3-4",
+      part: "a",
+      passageId: "p3-dimensions",
+      domain: "Mechanics",
+      skill: "Spring constant units",
+      level: "knowledge",
+      difficulty: "medium",
+      prompt: "Which dimensions describe the stiffness constant of a coil spring in Hooke’s law?",
+      choices: ["ML/T", "ML²/T²", "M/L³", "ML/T²", "M/T²"],
+      answer: 4,
+      explanation:
+        "Stiffness is force per extension. Dividing ML/T² by L cancels the length factor. Keeping it would give the dimensions of the spring force.",
+    },
+    {
+      id: "est-physics-3-5",
+      part: "a",
+      passageId: "p3-fields",
+      domain: "Electrostatics, Circuits, and Magnetism",
+      skill: "Uniform electric fields",
+      level: "knowledge",
+      difficulty: "easy",
+      prompt:
+        "Which arrangement gives straight, equally spaced field lines throughout the central region of a narrow gap?",
+      choices: [
+        "One negative point charge",
+        "Oppositely charged parallel plates",
+        "Two equal positive point charges",
+        "One positive point charge",
+        "Two opposite point charges of equal magnitude",
+      ],
+      answer: 1,
+      explanation:
+        "Broad oppositely charged plates give a nearly uniform field away from their edges. Lines between two opposite point charges spread out as they leave the positive charge.",
+    },
+    {
+      id: "est-physics-3-6",
+      part: "a",
+      passageId: "p3-fields",
+      domain: "Electrostatics, Circuits, and Magnetism",
+      skill: "Field line direction",
+      level: "knowledge",
+      difficulty: "easy",
+      prompt:
+        "Which source has radial field lines directed inward from every direction toward a single center?",
+      choices: [
+        "One negative point charge",
+        "Oppositely charged parallel plates",
+        "Two equal positive point charges",
+        "One positive point charge",
+        "Two opposite point charges of equal magnitude",
+      ],
+      answer: 0,
+      explanation:
+        "The arrows follow the force on a positive test charge. A negative center attracts it from every side, while a positive center would repel it.",
+    },
+    {
+      id: "est-physics-3-7",
+      part: "a",
+      passageId: "p3-fields",
+      domain: "Electrostatics, Circuits, and Magnetism",
+      skill: "Dipole field lines",
+      level: "knowledge",
+      difficulty: "easy",
+      prompt:
+        "Which source produces the pattern of an electric dipole, with curved lines joining two isolated points?",
+      choices: [
+        "One negative point charge",
+        "Oppositely charged parallel plates",
+        "Two equal positive point charges",
+        "One positive point charge",
+        "Two opposite point charges of equal magnitude",
+      ],
+      answer: 4,
+      explanation:
+        "A dipole has equal and opposite charges separated by a distance. Lines start on the positive charge and end on the negative one. Two positive charges both send lines outward.",
+    },
+    {
+      id: "est-physics-3-8",
+      part: "a",
+      passageId: "p3-fields",
+      domain: "Electrostatics, Circuits, and Magnetism",
+      skill: "Field symmetry",
+      level: "knowledge",
+      difficulty: "medium",
+      prompt:
+        "For which source do lines emerge from two centers and bend away from the space directly between them?",
+      choices: [
+        "One negative point charge",
+        "Oppositely charged parallel plates",
+        "Two equal positive point charges",
+        "One positive point charge",
+        "Two opposite point charges of equal magnitude",
+      ],
+      answer: 2,
+      explanation:
+        "Both centers must be positive for lines to emerge from each. The fields oppose each other between them. With opposite signs, lines would connect the centers.",
+    },
+    {
+      id: "est-physics-3-9",
+      part: "a",
+      passageId: "p3-spectrum",
+      domain: "Waves and Optical Phenomena",
+      skill: "Thermal imaging",
+      level: "knowledge",
+      difficulty: "easy",
+      prompt:
+        "A camera maps heat leaking through a school roof by detecting radiation near a wavelength of 10 μm. Which band does it use?",
+      choices: ["Ultraviolet", "X-rays", "Microwaves", "Infrared", "Gamma rays"],
+      answer: 3,
+      explanation:
+        "Surfaces near room temperature radiate strongly in the infrared around 10 μm. Microwaves have much longer wavelengths, typically millimeters to meters.",
+    },
+    {
+      id: "est-physics-3-10",
+      part: "a",
+      passageId: "p3-spectrum",
+      domain: "Waves and Optical Phenomena",
+      skill: "Radiography",
+      level: "knowledge",
+      difficulty: "easy",
+      prompt:
+        "In a dental scanner, electrons striking a metal target produce the penetrating beam used to image teeth. Which radiation forms the image?",
+      choices: ["Ultraviolet", "X-rays", "Microwaves", "Infrared", "Gamma rays"],
+      answer: 1,
+      explanation:
+        "Rapidly slowing electrons in the target produce X-rays. Gamma radiation can also penetrate tissue, but nuclear transitions are a typical source of gamma rays.",
+    },
+    {
+      id: "est-physics-3-11",
+      part: "a",
+      passageId: "p3-spectrum",
+      domain: "Waves and Optical Phenomena",
+      skill: "Radar wavelengths",
+      level: "knowledge",
+      difficulty: "easy",
+      prompt:
+        "A weather radar transmits pulses with a wavelength of 5 cm. In which band are these pulses?",
+      choices: ["Ultraviolet", "X-rays", "Microwaves", "Infrared", "Gamma rays"],
+      answer: 2,
+      explanation:
+        "Centimeter wavelengths fall in the microwave region of radio waves. Even far infrared wavelengths are shorter than 5 cm.",
+    },
+    {
+      id: "est-physics-3-12",
+      part: "a",
+      passageId: "p3-spectrum",
+      domain: "Waves and Optical Phenomena",
+      skill: "Short wavelength radiation",
+      level: "knowledge",
+      difficulty: "easy",
+      prompt:
+        "A lamp in an enclosed water treatment unit emits at 254 nm to damage microbial DNA. Which band contains this wavelength?",
+      choices: ["Ultraviolet", "X-rays", "Microwaves", "Infrared", "Gamma rays"],
+      answer: 0,
+      explanation:
+        "A wavelength of 254 nm lies in the ultraviolet band. X-rays also damage DNA but have much shorter wavelengths.",
+    },
+    {
+      id: "est-physics-3-13",
+      part: "a",
+      passageId: "p3-nucleus",
+      domain: "Modern Physics",
+      skill: "Isotopes",
+      level: "knowledge",
+      difficulty: "easy",
+      prompt: "What term describes atoms of the same element whose nuclei differ in neutron count?",
+      choices: ["Ions", "Isobars", "Nucleons", "Isotones", "Isotopes"],
+      answer: 4,
+      explanation:
+        "Isotopes have equal proton counts and different neutron counts. Isotones share a neutron count, while ions are distinguished by their net charge.",
+    },
+    {
+      id: "est-physics-3-14",
+      part: "a",
+      passageId: "p3-nucleus",
+      domain: "Modern Physics",
+      skill: "Nuclear constituents",
+      level: "knowledge",
+      difficulty: "easy",
+      prompt:
+        "What collective name applies to the particles counted in the mass number of a nucleus?",
+      choices: ["Ions", "Isobars", "Nucleons", "Isotones", "Isotopes"],
+      answer: 2,
+      explanation:
+        "Protons and neutrons are nucleons, and their counts add to the mass number. Isotopes are forms of an element, not the particles being counted.",
+    },
+    {
+      id: "est-physics-3-15",
+      part: "a",
+      passageId: "p3-nucleus",
+      domain: "Modern Physics",
+      skill: "Isobars",
+      level: "knowledge",
+      difficulty: "medium",
+      prompt: "Which term relates nuclei of different elements that share a mass number?",
+      choices: ["Ions", "Isobars", "Nucleons", "Isotones", "Isotopes"],
+      answer: 1,
+      explanation:
+        "Isobars have the same total number of nucleons but different proton counts. Isotopes must have the same proton count.",
+    },
+    {
+      id: "est-physics-3-16",
+      part: "a",
+      passageId: "p3-nucleus",
+      domain: "Modern Physics",
+      skill: "Ion formation",
+      level: "knowledge",
+      difficulty: "easy",
+      prompt:
+        "What do neutral atoms become when each loses an outer electron and its nucleus stays intact?",
+      choices: ["Ions", "Isobars", "Nucleons", "Isotones", "Isotopes"],
+      answer: 0,
+      explanation:
+        "Each atom now has one more proton than electron and is a positive ion. Removing an electron cannot change the neutron count to make a different isotope.",
+    },
+    {
+      id: "est-physics-3-17",
+      part: "b",
+      passageId: "p3-trail",
+      domain: "Mechanics",
+      skill: "Distance during reversals",
+      level: "application",
+      difficulty: "easy",
+      prompt: "How much distance does the walker cover in the six minutes?",
+      choices: ["20 m", "55 m", "170 m", "200 m", "235 m"],
+      answer: 3,
+      explanation:
+        "The three legs cover 80 m, 90 m and 30 m. Their lengths add to 200 m. Subtracting the initial position from the final one gives only the 20 m displacement.",
+      check: "Math.abs(115-35)+Math.abs(25-115)+Math.abs(55-25)",
+    },
+    {
+      id: "est-physics-3-18",
+      part: "b",
+      domain: "Electrostatics, Circuits, and Magnetism",
+      skill: "Motor back emf",
+      level: "application",
+      difficulty: "medium",
+      prompt:
+        "A small DC motor runs from a 12 V supply. Its winding has resistance 2.0 Ω and carries 1.5 A at steady speed. What is the magnitude of the opposing emf generated by the turning motor?",
+      choices: ["3 V", "9 V", "10.5 V", "12 V", "15 V"],
+      answer: 1,
+      explanation:
+        "The winding needs 1.5 × 2.0 = 3 V to drive its current. The rest of the supply voltage, 12 − 3 = 9 V, balances the opposing emf. The 3 V drop alone accounts only for resistance.",
+      check: "12-1.5*2",
+    },
+    {
+      id: "est-physics-3-19",
+      part: "b",
+      domain: "Waves and Optical Phenomena",
+      skill: "Sound intensity",
+      level: "application",
+      difficulty: "easy",
+      prompt:
+        "A small buzzer sends 0.72 W of sound uniformly in all directions in an open field. Neglect absorption. What intensity reaches a microphone 3.0 m away?",
+      choices: ["0.0064 W/m²", "0.020 W/m²", "0.025 W/m²", "0.064 W/m²", "0.080 W/m²"],
+      answer: 0,
+      explanation:
+        "The sound crosses a sphere of area 4π × 3² m². Dividing 0.72 W by that area gives about 0.0064 W/m². A disk of area πr² intercepts only part of the sound.",
+      check: "0.72/(4*Math.PI*3**2)",
+    },
+    {
+      id: "est-physics-3-20",
+      part: "b",
+      passageId: "p3-probe",
+      domain: "Thermodynamics",
+      skill: "Thermometer calibration",
+      level: "application",
+      difficulty: "medium",
+      prompt: "What temperature does the thermometer indicate in the test bath?",
+      choices: ["44°C", "50°C", "54°C", "56°C", "60°C"],
+      answer: 4,
+      explanation:
+        "A 10 cm increase represents 40°C. The test reading is 15 cm above the ice-water mark, so the temperature is 15 × 4 = 60°C. Scaling 19 cm directly from the warm reading ignores the offset at zero.",
+      check: "(19-4)*40/(14-4)",
+    },
+    {
+      id: "est-physics-3-21",
+      part: "b",
+      domain: "Mechanics",
+      skill: "Kinetic friction on a wall",
+      level: "application",
+      difficulty: "easy",
+      prompt:
+        "A brush slides straight up a vertical wall while a student presses it horizontally against the wall with 16 N. The brush weighs 4 N and the coefficient of kinetic friction is 0.25. What friction force does the wall exert?",
+      choices: ["1 N downward", "1 N upward", "4 N downward", "4 N upward", "5 N downward"],
+      answer: 2,
+      explanation:
+        "The horizontal push sets the normal force at 16 N. Friction is 0.25 × 16 = 4 N downward against the slide. Using the brush’s weight as the normal force would give 1 N.",
+      check: "0.25*16",
+    },
+    {
+      id: "est-physics-3-22",
+      part: "b",
+      passageId: "p3-junction",
+      domain: "Electrostatics, Circuits, and Magnetism",
+      skill: "Charge conservation at a junction",
+      level: "application",
+      difficulty: "medium",
+      prompt:
+        "How much charge passes through the fifth lead in 4.0 s, and in which direction does conventional current flow there?",
+      choices: ["25 mC out", "44 mC in", "100 mC in", "100 mC out", "412 mC out"],
+      answer: 3,
+      explanation:
+        "The listed leads bring in 103 mA and carry away 78 mA. The remaining 25 mA flows out, carrying 25 × 4 = 100 mC. Reporting 25 mC treats a rate as a charge.",
+      check: "(85+18-42-36)*4",
+    },
+    {
+      id: "est-physics-3-23",
+      part: "b",
+      domain: "Mechanics",
+      skill: "Free flight at the apex",
+      level: "reasoning",
+      difficulty: "easy",
+      prompt:
+        "A gymnast jumps straight up. From the instant her feet leave the mat until they touch it again, air resistance is negligible. At the highest point, which description of her center of mass is correct?",
+      choices: [
+        "Zero velocity and zero acceleration",
+        "Zero velocity and downward acceleration",
+        "Upward velocity and zero acceleration",
+        "Downward velocity and upward acceleration",
+        "Zero velocity and upward acceleration",
+      ],
+      answer: 1,
+      explanation:
+        "The vertical velocity passes through zero as the gymnast changes direction. Gravity still acts downward there. A momentary stop does not require the net force to vanish.",
+    },
+    {
+      id: "est-physics-3-24",
+      part: "b",
+      domain: "Waves and Optical Phenomena",
+      skill: "Concave mirror imaging",
+      level: "application",
+      difficulty: "medium",
+      prompt:
+        "A small bulb sits at the center of curvature of a concave spherical mirror. Using rays close to the principal axis, how does the image compare with the bulb?",
+      choices: [
+        "Upright and twice as tall",
+        "Inverted and half as tall",
+        "Upright and equally tall",
+        "Inverted and twice as tall",
+        "Inverted and equally tall",
+      ],
+      answer: 4,
+      explanation:
+        "The bulb is two focal lengths from the mirror, so its real image forms at that same distance. The magnification is −1. An upright image would require the bulb to be inside the focal length.",
+    },
+    {
+      id: "est-physics-3-25",
+      part: "b",
+      domain: "Electrostatics, Circuits, and Magnetism",
+      skill: "Electric shielding",
+      level: "reasoning",
+      difficulty: "medium",
+      prompt:
+        "An isolated hollow copper sphere carries excess positive charge. Its empty cavity contains no charge. Once the charges settle, how do the electric field magnitude and potential at the center compare with zero? Take the potential at infinity to be zero.",
+      choices: [
+        "Zero field, positive potential",
+        "Zero field, zero potential",
+        "Outward field, positive potential",
+        "Inward field, negative potential",
+        "Zero field, negative potential",
+      ],
+      answer: 0,
+      explanation:
+        "The field cancels inside the shell. The potential is constant there at the positive surface value because bringing a positive test charge from infinity takes work. Zero field implies no spatial change in potential, not zero potential.",
+    },
+    {
+      id: "est-physics-3-26",
+      part: "b",
+      passageId: "p3-bounce",
+      domain: "Mechanics",
+      skill: "Average force during rebound",
+      level: "reasoning",
+      difficulty: "hard",
+      prompt:
+        "Which ball experiences the greater average net force magnitude during contact, and by how much?",
+      choices: ["Blue by 30 N", "Blue by 40 N", "Red by 40 N", "Red by 60 N", "Red by 120 N"],
+      answer: 2,
+      explanation:
+        "The red ball changes momentum by 0.12 × 8 = 0.96 N·s in 0.008 s, giving 120 N. The blue ball gains 0.20 × 6 = 1.2 N·s in 0.015 s, giving 80 N. The larger impulse acts over a longer time and gives the smaller average force.",
+      check: "0.12*(3-(-5))/0.008-0.2*(2-(-4))/0.015",
+    },
+    {
+      id: "est-physics-3-27",
+      part: "b",
+      domain: "Thermodynamics",
+      skill: "First law of thermodynamics",
+      level: "application",
+      difficulty: "medium",
+      prompt:
+        "A paddle does 85 J of work on the water in a closed container. During stirring, 30 J of heat flows from the water to the room. What is the change in the water’s internal energy?",
+      choices: ["−115 J", "−55 J", "−30 J", "+55 J", "+115 J"],
+      answer: 3,
+      explanation:
+        "Work adds 85 J and heat loss removes 30 J, so the water gains 55 J. Adding both magnitudes treats heat leaving the water as an input.",
+      check: "85-30",
+    },
+    {
+      id: "est-physics-3-28",
+      part: "b",
+      domain: "Electrostatics, Circuits, and Magnetism",
+      skill: "Velocity selector",
+      level: "application",
+      difficulty: "medium",
+      prompt:
+        "In a beam selector, a uniform electric field of 900 V/m and a perpendicular magnetic field of 0.030 T exert opposing forces on moving ions. At what speed do ions traveling perpendicular to both fields pass straight through?",
+      choices: [
+        "3.0 × 10^4 m/s",
+        "2.7 × 10^1 m/s",
+        "9.0 × 10^2 m/s",
+        "3.0 × 10^3 m/s",
+        "6.0 × 10^4 m/s",
+      ],
+      answer: 0,
+      explanation:
+        "The electric force qE balances the magnetic force qvB. Charge cancels, leaving v = 900/0.030 = 30,000 m/s. Multiplying the field strengths instead gives 27 with the wrong units.",
+      check: "900/0.030",
+    },
+    {
+      id: "est-physics-3-29",
+      part: "b",
+      domain: "Mechanics",
+      skill: "Meeting after a delayed start",
+      level: "reasoning",
+      difficulty: "hard",
+      prompt:
+        "A runner passes a mark at a steady 4 m/s. Two seconds later, a cyclist starts from rest at that mark and accelerates at 2 m/s² in the same direction. How far from the mark does the cyclist catch the runner?",
+      choices: ["8.0 m", "16.0 m", "21.9 m", "24.0 m", "29.9 m"],
+      answer: 4,
+      explanation:
+        "After t seconds of cycling, the cyclist covers t² meters and the runner covers 4(t + 2) meters from the mark. The positive solution is t = 2 + √12, giving 29.9 m. Ignoring the head start gives 16 m.",
+      check: "((4+Math.sqrt(4**2+4*4*2))/2)**2",
+    },
+    {
+      id: "est-physics-3-30",
+      part: "b",
+      passageId: "p3-pulse",
+      domain: "Waves and Optical Phenomena",
+      skill: "Transverse motion of a traveling pulse",
+      level: "application",
+      difficulty: "medium",
+      prompt:
+        "The pulse moves to the right without changing shape at 4 cm/s. What happens to the point on the cord at 12 cm during the next 0.50 s?",
+      choices: [
+        "It falls by 0.5 cm.",
+        "It rises by 0.5 cm.",
+        "It rises by 1.0 cm.",
+        "It moves right by 2.0 cm.",
+        "It falls by 1.0 cm.",
+      ],
+      answer: 1,
+      explanation:
+        "The profile shifts 2 cm to the right. The old height at 10 cm, halfway between 2 and 1 cm, becomes the new height at 12 cm. The point rises from 1 to 1.5 cm. The pulse travels horizontally while the cord moves vertically.",
+      check: "(2-1)*4*0.5/(12-8)",
+    },
+    {
+      id: "est-physics-3-31",
+      part: "b",
+      domain: "Mechanics",
+      skill: "Movable pulley",
+      level: "application",
+      difficulty: "medium",
+      prompt:
+        "One end of a rope is fixed overhead. The rope runs down under a light movable pulley carrying a 180 N load, then up over a fixed pulley to a student’s hand. How far must the student pull the free end down to raise the load 0.35 m? Assume a taut, inextensible rope.",
+      choices: ["0.175 m", "0.35 m", "0.70 m", "1.05 m", "1.40 m"],
+      answer: 2,
+      explanation:
+        "Both sections supporting the movable pulley shorten by 0.35 m, freeing 0.70 m of rope. The fixed pulley redirects the pull and adds no supporting section.",
+      check: "2*0.35",
+    },
+    {
+      id: "est-physics-3-32",
+      part: "b",
+      domain: "Electrostatics, Circuits, and Magnetism",
+      skill: "Dielectric at fixed voltage",
+      level: "reasoning",
+      difficulty: "medium",
+      prompt:
+        "A capacitor stays connected to a battery as a sheet of insulating material completely fills the gap between its plates. The sheet increases the capacitance. Which quantities increase?",
+      choices: [
+        "Plate charge and voltage",
+        "Voltage and field strength",
+        "Field strength and stored energy",
+        "Voltage and stored energy",
+        "Plate charge magnitude and stored energy",
+      ],
+      answer: 4,
+      explanation:
+        "The battery fixes the voltage and the plate spacing fixes the field at that voltage. Both Q = CV and stored energy ½CV² rise with capacitance. A voltage drop would occur for an isolated capacitor with fixed charge.",
+    },
+    {
+      id: "est-physics-3-33",
+      part: "b",
+      domain: "Modern Physics",
+      skill: "Radioactive daughter accumulation",
+      level: "reasoning",
+      difficulty: "medium",
+      prompt:
+        "A sealed vial initially holds only radioactive parent atoms. Each decay produces one stable daughter atom. After three half-lives, how many daughter atoms are present for every parent atom still undecayed?",
+      choices: ["7", "8", "3", "4", "1/8"],
+      answer: 0,
+      explanation:
+        "Of every eight original parents, four remain after one half-life, two after two, and one after three. Seven have become daughters. Eight counts the surviving parent as well.",
+      check: "(1-0.5**3)/0.5**3",
+    },
+    {
+      id: "est-physics-3-34",
+      part: "b",
+      domain: "Mechanics",
+      skill: "Loss of road contact",
+      level: "application",
+      difficulty: "medium",
+      prompt:
+        "A model car crosses the convex crest of a track with radius of curvature 1.6 m. At what speed does the normal force first fall to zero at the crest? Use g = 10 m/s² and neglect air forces.",
+      choices: ["1.6 m/s", "2.5 m/s", "3.2 m/s", "4.0 m/s", "5.7 m/s"],
+      answer: 3,
+      explanation:
+        "At the threshold, gravity alone supplies the downward force mv²/r. Thus v = √(10 × 1.6) = 4.0 m/s. Equating the normal force to weight would leave no inward acceleration.",
+      check: "Math.sqrt(10*1.6)",
+    },
+    {
+      id: "est-physics-3-35",
+      part: "b",
+      passageId: "p3-cups",
+      domain: "Thermodynamics",
+      skill: "Comparing rates of heat loss",
+      level: "reasoning",
+      difficulty: "medium",
+      prompt: "Which cup of water lost energy at the greatest average rate over the five minutes?",
+      choices: ["Cup P", "Cup Q", "Cup R", "Cup S", "Cup T"],
+      answer: 1,
+      explanation:
+        "The same specific heat and time apply throughout, so compare mass times temperature drop. The products in table order are 1,200, 1,500, 1,200, 1,440 and 1,440 g·°C. The steepest temperature drop alone overlooks how much water cooled.",
+    },
+    {
+      id: "est-physics-3-36",
+      part: "b",
+      domain: "Electrostatics, Circuits, and Magnetism",
+      skill: "Opposing emfs in a loop",
+      level: "application",
+      difficulty: "medium",
+      prompt:
+        "Two ideal batteries have their positive terminals joined. Their negative terminals are linked through a 15 Ω resistor. The emfs are 9 V and 6 V. What current passes through the resistor, and toward which battery does conventional current flow there?",
+      choices: [
+        "1.0 A toward the 6 V battery",
+        "0.60 A toward the 9 V battery",
+        "0.20 A toward the 6 V battery",
+        "1.0 A toward the 9 V battery",
+        "0.20 A toward the 9 V battery",
+      ],
+      answer: 4,
+      explanation:
+        "Relative to the common positive terminal, the negative terminals are at −9 V and −6 V. Current runs from −6 V toward −9 V at 3/15 = 0.20 A. Adding the emfs would require the batteries to aid each other.",
+      check: "(9-6)/15",
+    },
+    {
+      id: "est-physics-3-37",
+      part: "b",
+      domain: "Mechanics",
+      skill: "Forces at two supports",
+      level: "reasoning",
+      difficulty: "hard",
+      prompt:
+        "A uniform 4 m plank weighing 100 N rests on supports at its two ends. A student standing 1 m from the left end makes the left support carry twice the load of the right support. How much does the student weigh?",
+      choices: ["100 N", "150 N", "200 N", "250 N", "300 N"],
+      answer: 2,
+      explanation:
+        "If the student weighs W, the right support carries (100 + W)/3. Taking moments about the left end gives 4(100 + W)/3 = 200 + W, so W = 200 N. The right support carries 100 N, which is only part of the total weight.",
+      check: "100*(2-4/3)/(4/3-1)",
+    },
+    {
+      id: "est-physics-3-38",
+      part: "b",
+      domain: "Waves and Optical Phenomena",
+      skill: "Pinhole projection",
+      level: "application",
+      difficulty: "medium",
+      prompt:
+        "A pinhole projects a 1.8 m tall banner onto a screen 20 cm behind the hole. The image is 6.0 cm tall. How far in front of the hole is the banner?",
+      choices: ["6.0 m", "5.8 m", "6.2 m", "0.60 m", "0.54 m"],
+      answer: 0,
+      explanation:
+        "Similar triangles give an object distance of 1.8 × 20/6 = 6.0 m. Both distances are measured from the hole. Adding 0.20 m would give the separation between banner and screen.",
+      check: "1.8*20/6",
+    },
+    {
+      id: "est-physics-3-39",
+      part: "b",
+      domain: "Mechanics",
+      skill: "Coupled hanging masses",
+      level: "reasoning",
+      difficulty: "hard",
+      prompt:
+        "A 3 kg bucket and a 5 kg bucket hang from opposite ends of a light cord over an ideal fixed pulley. They are released from rest with both buckets clear of the ground. How much tension does the cord exert on the lighter bucket? Take g = 10 m/s².",
+      choices: ["20 N", "30 N", "32.5 N", "37.5 N", "40 N"],
+      answer: 3,
+      explanation:
+        "The 20 N difference in weights accelerates 8 kg at 2.5 m/s². The lighter bucket accelerates upward, so the cord pulls with 3(10 + 2.5) = 37.5 N. Its 30 N weight would balance the tension only at zero acceleration.",
+      check: "3*(10+(5-3)*10/(5+3))",
+    },
+    {
+      id: "est-physics-3-40",
+      part: "b",
+      passageId: "p3-filaments",
+      domain: "Electrostatics, Circuits, and Magnetism",
+      skill: "Comparing wire materials",
+      level: "application",
+      difficulty: "medium",
+      prompt: "What is the ratio of the resistivity of wire K to that of wire J?",
+      choices: ["0.375", "0.75", "1.0", "1.33", "1.5"],
+      answer: 4,
+      explanation:
+        "Resistivity is resistance times area divided by length. The ratio is (4.5/6) × (0.80/0.40)² × (1.5/3.0) = 1.5. Using diameter directly in place of area loses a factor of two.",
+      check: "(4.5/6)*(0.8/0.4)**2*1.5/3",
+    },
+    {
+      id: "est-physics-3-41",
+      part: "b",
+      domain: "Mechanics",
+      skill: "Pendulum timing error",
+      level: "reasoning",
+      difficulty: "hard",
+      prompt:
+        "A clock counts a fixed number of small pendulum swings for each minute displayed. Its effective pendulum length is accidentally changed from 100 cm to 121 cm. How many minutes does the clock advance during 66 actual minutes at the same location?",
+      choices: ["54.5 min", "60 min", "66 min", "72.6 min", "79.9 min"],
+      answer: 1,
+      explanation:
+        "Each swing takes √(121/100) = 1.10 times as long. The clock therefore counts only 66/1.10 = 60 minutes of swings. Multiplication by 1.10 reverses the effect of a slower clock.",
+      check: "66/Math.sqrt(121/100)",
+    },
+    {
+      id: "est-physics-3-42",
+      part: "b",
+      domain: "Waves and Optical Phenomena",
+      skill: "Double slit spacing",
+      level: "application",
+      difficulty: "medium",
+      prompt:
+        "In a double-slit experiment the distance between the second bright fringe on the left and the third bright fringe on the right is 15 mm. The screen is 1.5 m away and the light has wavelength 600 nm. Using the small-angle approximation, what is the slit separation?",
+      choices: ["0.060 mm", "0.15 mm", "0.18 mm", "0.30 mm", "0.36 mm"],
+      answer: 3,
+      explanation:
+        "From order −2 to order +3 there are five spacings, each 3 mm. The slit separation is λL divided by this spacing, or 0.30 mm. Using the full 15 mm as one spacing gives 0.060 mm.",
+      check: "600e-9*1.5/(15e-3/(2+3))*1000",
+    },
+    {
+      id: "est-physics-3-43",
+      part: "b",
+      domain: "Thermodynamics",
+      skill: "Steady heat conduction",
+      level: "reasoning",
+      difficulty: "hard",
+      prompt:
+        "Heat flows steadily through two flat layers in perfect contact, each of the same area. From the warm side at 50°C, heat passes through 2 cm of material with conductivity 0.40 W/(m·°C), then 3 cm of material with conductivity 0.20 W/(m·°C), to a surface at 10°C. What is the temperature at the join?",
+      choices: ["20°C", "26°C", "40°C", "30°C", "34°C"],
+      answer: 2,
+      explanation:
+        "Both layers carry the same heat per second. Their temperature drops are proportional to thickness divided by conductivity, in the ratio 2/0.40 to 3/0.20, or 1 to 3. The first drop is 10°C, leaving 40°C. Equal drops would require equal thermal resistances.",
+      check: "50-(50-10)*(2/0.4)/(2/0.4+3/0.2)",
+    },
+    {
+      id: "est-physics-3-44",
+      part: "b",
+      domain: "Electrostatics, Circuits, and Magnetism",
+      skill: "Curvature of ion paths",
+      level: "application",
+      difficulty: "medium",
+      prompt:
+        "An ion with charge +3.2 × 10^−19 C follows a circular arc of radius 0.25 m in a uniform 0.50 T magnetic field perpendicular to its velocity. What is the ion’s momentum?",
+      choices: [
+        "4.0 × 10^−20 kg·m/s",
+        "8.0 × 10^−20 kg·m/s",
+        "1.6 × 10^−19 kg·m/s",
+        "6.4 × 10^−19 kg·m/s",
+        "2.56 × 10^−18 kg·m/s",
+      ],
+      answer: 0,
+      explanation:
+        "Setting qvB equal to mv²/r gives momentum mv = qBr. Multiplying the charge by 0.50 T and 0.25 m gives 4.0 × 10^−20 kg·m/s. Using the diameter doubles the result.",
+      check: "3.2e-19*0.5*0.25",
+    },
+    {
+      id: "est-physics-3-45",
+      part: "b",
+      passageId: "p3-trim",
+      domain: "Mechanics",
+      skill: "Positioning a counterweight",
+      level: "application",
+      difficulty: "medium",
+      prompt:
+        "The operator wants the center of mass of the complete rig at the 22 cm mark. Where should the center of the battery be placed?",
+      choices: ["15 cm", "20 cm", "22 cm", "24 cm", "26 cm"],
+      answer: 4,
+      explanation:
+        "About the desired balance point, the camera contributes 450 × 10 and the light contributes 150 × 22 in opposite senses. The battery must supply the remaining 1,200 g·cm on the right. Its offset is 4 cm, so its position is 26 cm. Putting it at the pivot supplies no turning effect.",
+      check: "22+(450*(22-12)-150*(44-22))/300",
+    },
+    {
+      id: "est-physics-3-46",
+      part: "b",
+      domain: "Electrostatics, Circuits, and Magnetism",
+      skill: "Voltmeter loading",
+      level: "reasoning",
+      difficulty: "hard",
+      prompt:
+        "Two 6 kΩ resistors are in series across an ideal 18 V source. A voltmeter with a resistance of 12 kΩ is connected across one resistor. What does the meter read?",
+      choices: ["6.0 V", "7.2 V", "9.0 V", "10.8 V", "12.0 V"],
+      answer: 1,
+      explanation:
+        "The meter and the resistor it bridges have a parallel resistance of 4 kΩ. This branch gets 4/(6 + 4) of 18 V, or 7.2 V. An ideal meter would draw no current and would read 9 V.",
+      check: "18*(6*12/(6+12))/(6+6*12/(6+12))",
+    },
+    {
+      id: "est-physics-3-47",
+      part: "b",
+      domain: "Mechanics",
+      skill: "Angular displacement during braking",
+      level: "application",
+      difficulty: "medium",
+      prompt:
+        "A pottery wheel turning at 120 revolutions per minute slows uniformly to rest in 7.0 s. How many complete turns does it make while slowing?",
+      choices: ["7", "14", "21", "42", "60"],
+      answer: 0,
+      explanation:
+        "The initial rate is 2 turns per second. Uniform slowing to zero gives an average of 1 turn per second over 7 s. Keeping the initial rate throughout would predict 14 turns.",
+      check: "0.5*(120/60+0)*7",
+    },
+    {
+      id: "est-physics-3-48",
+      part: "b",
+      domain: "Waves and Optical Phenomena",
+      skill: "Apparent depth through layers",
+      level: "reasoning",
+      difficulty: "hard",
+      prompt:
+        "A mark on the bottom of a tank lies under 24 cm of water and a 6 cm layer of clear oil above the water. The refractive indices are 4/3 for water, 1.5 for oil and 1 for air. Viewed from air almost vertically, how far below the oil surface does the mark appear?",
+      choices: ["18 cm", "20 cm", "24 cm", "22 cm", "30 cm"],
+      answer: 3,
+      explanation:
+        "For near-normal viewing from air, each layer contributes its thickness divided by its index. Water contributes 18 cm and oil 4 cm, giving 22 cm. Adding the full 6 cm of oil ignores refraction at the top surface.",
+      check: "24/(4/3)+6/1.5",
+    },
+    {
+      id: "est-physics-3-49",
+      part: "b",
+      passageId: "p3-pairs",
+      domain: "Electrostatics, Circuits, and Magnetism",
+      skill: "Ranking attractive electric forces",
+      level: "application",
+      difficulty: "medium",
+      prompt:
+        "In which pair does the first bead pull the second toward itself with the greatest force?",
+      choices: ["Pair P", "Pair Q", "Pair R", "Pair S", "Pair T"],
+      answer: 4,
+      explanation:
+        "Only opposite signs give attraction. For the attracting pairs, the absolute charge products divided by separation squared are 6/4, 20/16 and 2/1 in common units. The closest pair wins despite its small charges. The pair with the largest repulsion pushes the beads apart.",
+    },
+    {
+      id: "est-physics-3-50",
+      part: "b",
+      domain: "Mechanics",
+      skill: "Momentum in two dimensions",
+      level: "reasoning",
+      difficulty: "hard",
+      prompt:
+        "A puck moving east at 5 m/s strikes an identical stationary puck on smooth ice. After impact the first puck has velocity components of 3 m/s east and 2 m/s north. With negligible external impulse, what is the speed of the second puck immediately after impact?",
+      choices: ["1.39 m/s", "2.00 m/s", "2.83 m/s", "3.46 m/s", "4.00 m/s"],
+      answer: 2,
+      explanation:
+        "The equal masses cancel in the momentum equations. The second puck moves at 5 − 3 = 2 m/s east and 2 m/s south to cancel the northward component. Its speed is √8 ≈ 2.83 m/s. Subtracting speed magnitudes ignores the turn.",
+      check: "Math.hypot(5-3,0-2)",
+    },
+    {
+      id: "est-physics-3-51",
+      part: "b",
+      domain: "Thermodynamics",
+      skill: "Net thermal radiation",
+      level: "application",
+      difficulty: "medium",
+      prompt:
+        "A black surface at 400 K faces a large black enclosure at 300 K. The surface area exposed to the enclosure is 0.20 m². What is the net radiative power lost by that surface? Use σ = 5.7 × 10^−8 W/(m²·K⁴).",
+      choices: ["1.14 W", "92.3 W", "199.5 W", "291.8 W", "384.2 W"],
+      answer: 2,
+      explanation:
+        "Subtract absorbed power from emitted power to obtain σ × 0.20 × (400⁴ − 300⁴) = 199.5 W. Using 400⁴ alone gives the full emission before accounting for the enclosure.",
+      check: "5.7e-8*0.2*(400**4-300**4)",
+    },
+    {
+      id: "est-physics-3-52",
+      part: "b",
+      domain: "Mechanics",
+      skill: "Flow through a constriction",
+      level: "reasoning",
+      difficulty: "hard",
+      prompt:
+        "Water flows steadily through a level pipe that narrows from a cross-sectional area of 12 cm² to 4 cm². Its speed in the wider section is 2 m/s. Neglect viscosity and use a density of 1,000 kg/m³. How does pressure change from the wide section to the narrow section?",
+      choices: [
+        "It falls by 4 kPa.",
+        "It falls by 8 kPa.",
+        "It rises by 16 kPa.",
+        "It falls by 16 kPa.",
+        "It falls by 18 kPa.",
+      ],
+      answer: 3,
+      explanation:
+        "Continuity gives a new speed of 2 × 12/4 = 6 m/s. The pressure drop equals ½ × 1,000 × (6² − 2²) = 16,000 Pa. Using just the final kinetic energy per volume gives 18 kPa and ignores the upstream speed.",
+      check: "0.5*1000*((2*12/4)**2-2**2)/1000",
+    },
+    {
+      id: "est-physics-3-53",
+      part: "b",
+      domain: "Electrostatics, Circuits, and Magnetism",
+      skill: "Motional emf in a sliding rod",
+      level: "application",
+      difficulty: "medium",
+      prompt:
+        "A conducting rod slides across two parallel rails 0.50 m apart at 8.0 m/s. It stays perpendicular to the rails. A 0.30 T field is normal to the rail plane. A 2.0 Ω resistor completes the circuit. With other resistances negligible, what current flows through the resistor?",
+      choices: ["0.30 A", "0.60 A", "1.2 A", "2.4 A", "4.8 A"],
+      answer: 1,
+      explanation:
+        "The moving rod develops an emf of 0.30 × 0.50 × 8.0 = 1.2 V. Dividing by 2.0 Ω gives 0.60 A. Stopping at 1.2 gives the voltage across the resistor.",
+      check: "0.30*0.50*8/2",
+    },
+    {
+      id: "est-physics-3-54",
+      part: "b",
+      passageId: "p3-nodes",
+      domain: "Waves and Optical Phenomena",
+      skill: "Inferring wave speed from modes",
+      level: "reasoning",
+      difficulty: "hard",
+      prompt:
+        "The vibrating length is 0.75 m. With tension and wire unchanged, what speed would a single transverse pulse have along this wire? Assume negligible dispersion.",
+      choices: ["36 m/s", "72 m/s", "108 m/s", "144 m/s", "180 m/s"],
+      answer: 1,
+      explanation:
+        "One interior node divides the wire into two half wavelengths. At 96 Hz one wavelength therefore spans 0.75 m, giving 72 m/s. Treating this as the fundamental would double the wavelength. The other rows also give 48 Hz per loop.",
+      check: "96*2*0.75/(1+1)",
+    },
+    {
+      id: "est-physics-3-55",
+      part: "b",
+      domain: "Mechanics",
+      skill: "Energy retained on successive bounces",
+      level: "application",
+      difficulty: "medium",
+      prompt:
+        "A ball dropped from 2.0 m leaves the floor after each bounce with 80% of its speed just before that bounce. Neglect air resistance. How high above the floor does it rise after the second bounce? Treat the ball as a point.",
+      choices: ["0.32 m", "0.51 m", "1.02 m", "1.28 m", "0.82 m"],
+      answer: 4,
+      explanation:
+        "Height scales with speed squared, so each rebound retains 0.80² of the previous height. Two rebounds give 2.0 × 0.80⁴ ≈ 0.82 m. Using 0.80 once for each height gives the first rebound height instead.",
+      check: "2*0.8**4",
+    },
+    {
+      id: "est-physics-3-56",
+      part: "b",
+      domain: "Electrostatics, Circuits, and Magnetism",
+      skill: "Heat during capacitor charging",
+      level: "reasoning",
+      difficulty: "hard",
+      prompt:
+        "An initially uncharged 50 μF capacitor charges fully through a resistor from an ideal 20 V battery. How much energy is transferred to heat in the resistor over the complete charging process?",
+      choices: ["5 mJ", "10 mJ", "15 mJ", "20 mJ", "40 mJ"],
+      answer: 1,
+      explanation:
+        "The battery moves 50 μF × 20 V = 1 mC through 20 V, supplying 20 mJ. The capacitor stores ½QV = 10 mJ. The remaining 10 mJ heats the resistor. Counting the full battery output as heat ignores the stored energy.",
+      check: "(50e-6*20*20-0.5*50e-6*20**2)*1000",
+    },
+    {
+      id: "est-physics-3-57",
+      part: "b",
+      domain: "Mechanics",
+      skill: "Time above a height",
+      level: "application",
+      difficulty: "hard",
+      prompt:
+        "A fountain nozzle sends water drops upward at 20 m/s at an angle of 53° above horizontal. For how long is a drop above a horizontal line 7.8 m higher than the nozzle? Take sin 53° = 0.80, cos 53° = 0.60 and g = 10 m/s². Neglect drag.",
+      choices: ["0.60 s", "1.0 s", "1.6 s", "2.0 s", "2.6 s"],
+      answer: 3,
+      explanation:
+        "The upward component is 16 m/s. Solving 16t − 5t² = 7.8 gives crossings at 0.60 s and 2.60 s. Their difference is 2.0 s. The later crossing alone measures time from launch.",
+      check: "2*Math.sqrt((20*0.8)**2-2*10*7.8)/10",
+    },
+    {
+      id: "est-physics-3-58",
+      part: "b",
+      domain: "Electrostatics, Circuits, and Magnetism",
+      skill: "Zero magnetic field near parallel wires",
+      level: "reasoning",
+      difficulty: "hard",
+      prompt:
+        "Two long parallel wires 12 cm apart carry currents in opposite directions. The left wire carries 2 A and the right wire 5 A. Along the line joining them in a perpendicular cross section, where is their combined magnetic field zero?",
+      choices: [
+        "8 cm left of the left wire",
+        "4 cm left of the left wire",
+        "3.4 cm right of the left wire",
+        "8 cm right of the left wire",
+        "8 cm right of the right wire",
+      ],
+      answer: 0,
+      explanation:
+        "Between the wires the fields reinforce. Outside, the cancellation point must be nearer the weaker current. At distance x to the left, 2/x = 5/(12 + x), so x = 8 cm. A point between the wires can match magnitudes but cannot cancel the directions.",
+      check: "2*12/(5-2)",
+    },
+    {
+      id: "est-physics-3-59",
+      part: "b",
+      domain: "Mechanics",
+      skill: "Rotational work",
+      level: "application",
+      difficulty: "medium",
+      prompt:
+        "A stationary flywheel of moment of inertia 0.80 kg·m² turns through 5.0 radians under a constant driving torque of 4.0 N·m. A bearing supplies a constant opposing torque of 1.0 N·m. What angular speed does the wheel reach?",
+      choices: ["3.75 rad/s", "4.33 rad/s", "6.12 rad/s", "7.07 rad/s", "7.91 rad/s"],
+      answer: 2,
+      explanation:
+        "The net torque is 3.0 N·m, so the work over 5.0 radians is 15 J. Setting this equal to ½ × 0.80 × ω² gives 6.12 rad/s. Using the full driving torque would overlook the work lost to the bearing.",
+      check: "Math.sqrt(2*(4-1)*5/0.8)",
+    },
+    {
+      id: "est-physics-3-60",
+      part: "b",
+      domain: "Mechanics",
+      skill: "Spring compression on an incline",
+      level: "reasoning",
+      difficulty: "hard",
+      prompt:
+        "A 2.0 kg slider is released from rest on a smooth incline 0.60 m up the slope from the free end of a relaxed spring. The spring lies along the slope and has stiffness 200 N/m. The incline makes 30° with the horizontal. What is the maximum compression? Use g = 10 m/s².",
+      choices: ["0.05 m", "0.20 m", "0.245 m", "0.30 m", "0.346 m"],
+      answer: 3,
+      explanation:
+        "The downslope weight is 10 N. During a compression x the slider travels a total of 0.60 + x meters, so 10(0.60 + x) = 100x². The positive root is 0.30 m. Using only the initial 0.60 m of travel misses the extra drop while the spring compresses.",
+      check: "(2*10*0.5+Math.sqrt((2*10*0.5)**2+2*200*2*10*0.5*0.6))/200",
+    },
+  ],
+};
