@@ -57,7 +57,7 @@ export const PAPER: EstPaper = {
         caption: "Frame lengths in centimeters",
         points: { A: [0, 5], B: [12, 0], C: [0, -9], D: [-12, 0], O: [0, 0] },
         lines: ["A-B", "B-C", "C-D", "D-A", "A-C", "D-B"],
-        right: ["AOB"],
+        right: ["A O B"],
         labels: [
           [-1.4, 2.5, "5"],
           [-1.4, -4.5, "9"],

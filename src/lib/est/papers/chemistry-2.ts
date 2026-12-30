@@ -241,9 +241,9 @@ export const PAPER: EstPaper = {
           "_s-_t",
         ],
         labels: [
-          [0, 7.6, "P"],
-          [0, 5.1, "Q"],
-          [-0.35, 2.6, "Sample"],
+          [0.5, 7.6, "P"],
+          [0.5, 5.1, "Q"],
+          [0.5, 2.6, "Sample"],
           [3, 1, "486"],
           [11, 1, "589"],
           [15.7, 1, "656"],
@@ -258,7 +258,8 @@ export const PAPER: EstPaper = {
       title: "Diffusion of gases",
       figure: {
         kind: "shapes",
-        caption: "The gases enter the tube simultaneously at the same temperature.",
+        caption:
+          "The gases enter the tube simultaneously at the same temperature. Molar masses: HCl 36.5 g/mol, NH₃ 17 g/mol.",
         points: {
           _a: [0, 1],
           _b: [20, 1],
@@ -271,8 +272,8 @@ export const PAPER: EstPaper = {
         },
         lines: ["_a-_b", "_b-_c", "_c-_d", "_d-_a", "_a-_g", "_b-_h", "_e-_f"],
         labels: [
-          [3, 2.5, "HCl (36.5 g/mol)"],
-          [17, 2.5, "NH₃ (17 g/mol)"],
+          [3, 2.5, "HCl"],
+          [17, 2.5, "NH₃"],
           [10, 0.6, "100 cm"],
         ],
         alt: "A 100 cm tube has HCl at the left end and NH₃ at the right end. Their molar masses are 36.5 and 17 g/mol, respectively.",

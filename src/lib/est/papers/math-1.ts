@@ -84,7 +84,7 @@ export const PAPER: EstPaper = {
         caption: "Segment DE is parallel to BC. All lengths are in meters.",
         points: { A: [0, 9], B: [0, 0], C: [12, 0], D: [0, 6], E: [4, 6] },
         lines: ["A-B", "B-C", "C-A", "D-E"],
-        right: ["ABC"],
+        right: ["A B C"],
         labels: [
           [-1, 7.5, "3"],
           [-1, 3, "6"],
@@ -131,7 +131,7 @@ export const PAPER: EstPaper = {
         points: { O: [0, 0], L: [-4, 3], M: [0, 3], N: [4, 3], P: [0, -5] },
         circles: [["O", 5]],
         lines: ["L-N", "M-P", "O-N"],
-        right: ["OMN"],
+        right: ["O M N"],
         labels: [
           [2, 3.7, "4"],
           [2.6, 0.9, "5"],
