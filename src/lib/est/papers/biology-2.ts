@@ -44,18 +44,24 @@ export const PAPER: EstPaper = {
     },
     {
       id: "bio2-beans",
-      title: "Fertilizer and growth",
-      paragraphs: [
-        "Bean seedlings were assigned at random to four groups. Each group received the same volume of solution under the same growing conditions.",
-      ],
-      table: {
-        caption: "Mean height of bean seedlings after 14 days",
-        headers: ["Fertilizer (g/L)", "Plants", "Mean height (cm)"],
-        rows: [
-          ["0", "20", "12.1"],
-          ["2", "20", "16.4"],
-          ["4", "20", "19.8"],
-          ["6", "20", "14.0"],
+      title: "Growth of bean seedlings",
+      figure: {
+        kind: "lines",
+        caption: "Mean height after 14 days at four fertilizer concentrations",
+        x: { label: "Fertilizer (g/L)", min: 0, max: 6, step: 2 },
+        y: { label: "Mean height (cm)", min: 0, max: 24, step: 2 },
+        dots: true,
+        series: [
+          {
+            label: "Beans",
+            at: [4.8, 21],
+            points: [
+              [0, 12],
+              [2, 16],
+              [4, 20],
+              [6, 14],
+            ],
+          },
         ],
       },
     },
@@ -74,19 +80,19 @@ export const PAPER: EstPaper = {
       },
     },
     {
-      id: "bio2-trial",
-      title: "Testing a vaccine",
-      paragraphs: [
-        "Volunteers were randomly assigned to three groups. Neither the volunteers nor the nurses knew which injections each person received. Researchers recorded cases over six months.",
-      ],
-      table: {
-        caption: "Results of a vaccine trial",
-        headers: ["Group", "People", "Cases of illness", "Mean antibody level (units)"],
-        rows: [
-          ["Two doses", "2,000", "8", "640"],
-          ["One dose", "2,000", "32", "150"],
-          ["Salt water only", "2,000", "80", "12"],
+      id: "bio2-family",
+      title: "Inheritance in rabbits",
+      intro:
+        "Shading indicates a recessive autosomal trait. Individuals 1 and 2 are the parents of 3.",
+      figure: {
+        kind: "pedigree",
+        caption: "A family of rabbits",
+        people: [
+          { id: "1", x: 1.5, row: 1, sex: "M", affected: true },
+          { id: "2", x: 4.5, row: 1, sex: "F" },
+          { id: "3", x: 3, row: 2, sex: "F" },
         ],
+        couples: [{ parents: ["1", "2"], children: ["3"] }],
       },
     },
     {
@@ -101,7 +107,7 @@ export const PAPER: EstPaper = {
         groups: ["Shark", "Frog", "Mouse", "Lizard", "Crocodile", "Pigeon"],
         traits: [
           "four limbs",
-          "egg with a water-holding membrane",
+          "amnion",
           "two skull openings behind each eye",
           "skull opening in front of each eye",
         ],
@@ -111,16 +117,36 @@ export const PAPER: EstPaper = {
       id: "bio2-peas",
       title: "Respiration in pea seeds",
       paragraphs: [
-        "Students sealed equal masses of sprouting and dry peas in separate tubes at each temperature. A chemical absorbed the carbon dioxide released. At constant temperature and pressure, the decrease in gas volume measured oxygen uptake.",
+        "Equal masses of dry and sprouting peas were tested with a carbon dioxide absorber. All dry seeds later germinated.",
       ],
-      table: {
-        caption: "Oxygen used by pea seeds",
-        headers: ["Temperature (°C)", "Sprouting seeds (mL/h)", "Dry seeds (mL/h)"],
-        rows: [
-          ["10", "1.2", "0.1"],
-          ["20", "2.6", "0.1"],
-          ["30", "4.9", "0.2"],
-          ["45", "1.0", "0.0"],
+      figure: {
+        kind: "lines",
+        caption: "Oxygen uptake by pea seeds",
+        x: { label: "Temperature (°C)", min: 0, max: 50, step: 5 },
+        y: { label: "Oxygen uptake (mL/h)", min: 0, max: 6, step: 1 },
+        dots: true,
+        series: [
+          {
+            label: "Sprouting",
+            at: [37, 5.5],
+            points: [
+              [10, 1.2],
+              [20, 2.6],
+              [30, 5],
+              [45, 1],
+            ],
+          },
+          {
+            label: "Dry",
+            at: [38, 0.7],
+            dash: true,
+            points: [
+              [10, 0.1],
+              [20, 0.1],
+              [30, 0.2],
+              [45, 0],
+            ],
+          },
         ],
       },
     },
@@ -128,7 +154,7 @@ export const PAPER: EstPaper = {
       id: "bio2-codons",
       title: "Changes in an enzyme gene",
       paragraphs: [
-        "Researchers altered a bacterial gene and tested the activity of its enzyme. Three adjacent mRNA codons from the middle of the coding region are shown. GAA and GAG specify glutamate, GUA specifies valine, CUU specifies leucine and UGG specifies tryptophan. UGA signals termination.",
+        "Three consecutive codons within an enzyme mRNA are shown. GAA and GAG code for glutamate, GUA for valine, CUU for leucine and UGG for tryptophan. UGA is a stop codon.",
       ],
       table: {
         caption: "Codons and enzyme activity in four strains",
@@ -168,8 +194,7 @@ export const PAPER: EstPaper = {
       skill: "Protein backbone",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Which bond joins the carboxyl group of one amino acid to the amino group of the next in a polypeptide?",
+      prompt: "Joins successive amino acids in a polypeptide.",
       choices: [
         "Hydrogen bond",
         "Ester bond",
@@ -179,7 +204,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 2,
       explanation:
-        "A peptide bond links the carbonyl carbon of one residue to the nitrogen of the next. Hydrogen bonds help the chain fold but do not form its backbone.",
+        "The carboxyl group of one amino acid reacts with the amino group of the next to form a peptide bond. Hydrogen bonds stabilize the folded chain.",
     },
     {
       id: "est-biology-2-2",
@@ -189,7 +214,7 @@ export const PAPER: EstPaper = {
       skill: "Nucleic acid backbone",
       level: "knowledge",
       difficulty: "medium",
-      prompt: "Which bond links adjacent sugars through a phosphate group along one strand of DNA?",
+      prompt: "Links two successive nucleotides in a DNA strand.",
       choices: [
         "Hydrogen bond",
         "Ester bond",
@@ -199,7 +224,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 4,
       explanation:
-        "The phosphate forms an ester linkage to each of two sugars, making a phosphodiester bridge. A glycosidic bond attaches a base to its sugar.",
+        "A phosphate links the 3′ oxygen of one sugar to the 5′ oxygen of the next, forming a phosphodiester bond. Hydrogen bonds connect complementary bases across strands.",
     },
     {
       id: "est-biology-2-3",
@@ -209,8 +234,7 @@ export const PAPER: EstPaper = {
       skill: "Lipid structure",
       level: "knowledge",
       difficulty: "medium",
-      prompt:
-        "Which bond is broken when a lipase releases a fatty acid from glycerol in a triglyceride?",
+      prompt: "Joins a fatty acid to glycerol in a triglyceride.",
       choices: [
         "Hydrogen bond",
         "Ester bond",
@@ -220,7 +244,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 1,
       explanation:
-        "Each fatty acid forms an ester with a hydroxyl group of glycerol. A phosphodiester linkage would require a phosphate group, which a triglyceride lacks.",
+        "A fatty acid and a hydroxyl group of glycerol form an ester bond. A phosphodiester bridge would require a phosphate group.",
     },
     {
       id: "est-biology-2-4",
@@ -230,8 +254,7 @@ export const PAPER: EstPaper = {
       skill: "Protein folding",
       level: "knowledge",
       difficulty: "medium",
-      prompt:
-        "Which bond stabilizes an alpha helix by linking a backbone carbonyl oxygen to a nearby backbone N–H group?",
+      prompt: "Stabilizes an α-helix between backbone C=O and N–H groups.",
       choices: [
         "Hydrogen bond",
         "Ester bond",
@@ -241,7 +264,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 0,
       explanation:
-        "An oxygen attracts the partially positive hydrogen of an N–H group several residues away. Peptide bonds connect successive residues along the chain.",
+        "The carbonyl oxygen attracts the hydrogen of an N–H group farther along the chain. Peptide bonds join neighboring residues along the backbone.",
     },
     {
       id: "est-biology-2-5",
@@ -251,8 +274,7 @@ export const PAPER: EstPaper = {
       skill: "Soil salinization",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Irrigation water evaporates from poorly drained farmland, leaving a crust of mineral salts that hinders root growth.",
+      prompt: "Accumulation of salts in irrigated soil",
       choices: [
         "Soil erosion",
         "Ozone depletion",
@@ -262,7 +284,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 3,
       explanation:
-        "Evaporating water leaves its dissolved salts behind. Repeated irrigation concentrates them in the soil, whereas erosion carries soil away.",
+        "As irrigation water evaporates, dissolved salts accumulate in the topsoil. Erosion removes soil particles.",
     },
     {
       id: "est-biology-2-6",
@@ -272,8 +294,7 @@ export const PAPER: EstPaper = {
       skill: "Atmospheric protection",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "More ultraviolet B radiation reaches seedlings after chlorine compounds destroy molecules in the stratosphere.",
+      prompt: "Loss of the stratospheric shield against ultraviolet B rays",
       choices: [
         "Soil erosion",
         "Ozone depletion",
@@ -283,7 +304,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 1,
       explanation:
-        "Stratospheric ozone absorbs much of the incoming ultraviolet B radiation. Greenhouse gases affect the escape of infrared radiation from Earth.",
+        "Ozone in the stratosphere absorbs much of the Sun’s ultraviolet B radiation. Greenhouse warming involves infrared radiation.",
     },
     {
       id: "est-biology-2-7",
@@ -293,8 +314,7 @@ export const PAPER: EstPaper = {
       skill: "Topsoil loss",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "After workers clear a slope, a storm leaves the darker surface layer of the field in a ditch downhill.",
+      prompt: "Removal of topsoil by wind or running water",
       choices: [
         "Soil erosion",
         "Ozone depletion",
@@ -304,7 +324,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 0,
       explanation:
-        "Rainwater carries exposed topsoil downhill once roots and ground cover are removed. Salinization changes the salt content of soil in place.",
+        "Erosion carries surface particles away. Salinization leaves mineral salts behind as water evaporates.",
     },
     {
       id: "est-biology-2-8",
@@ -314,8 +334,7 @@ export const PAPER: EstPaper = {
       skill: "Acid deposition",
       level: "knowledge",
       difficulty: "medium",
-      prompt:
-        "Downwind of a sulfur dioxide source, rain gradually lowers the pH of lakes on bedrock that provides little buffering.",
+      prompt: "A fall in lake pH following rainfall downwind of a sulfur dioxide source",
       choices: [
         "Soil erosion",
         "Ozone depletion",
@@ -325,7 +344,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 2,
       explanation:
-        "Sulfur dioxide can form sulfuric acid in the atmosphere. Rain delivers the acid to the lakes. Erosion may cloud water but does not explain the link to airborne sulfur.",
+        "Atmospheric sulfur dioxide can form sulfuric acid, which reaches the lake in rain. Soil erosion can cloud the water but does not account for this source of acidity.",
     },
     {
       id: "est-biology-2-9",
@@ -335,8 +354,7 @@ export const PAPER: EstPaper = {
       skill: "Infrared absorption",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "As atmospheric methane increases, more of the infrared radiation emitted by the ground is absorbed and reemitted toward the surface.",
+      prompt: "Warming due to the absorption of outgoing infrared radiation by methane",
       choices: [
         "Soil erosion",
         "Ozone depletion",
@@ -346,7 +364,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 4,
       explanation:
-        "Methane absorbs outgoing infrared radiation and emits some back toward Earth, warming the surface. Ozone depletion mainly increases exposure to ultraviolet radiation.",
+        "Methane absorbs infrared radiation and emits some back toward Earth. Ozone depletion chiefly affects the amount of ultraviolet radiation reaching the surface.",
     },
     {
       id: "est-biology-2-10",
@@ -356,11 +374,11 @@ export const PAPER: EstPaper = {
       skill: "Chromosome ends",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Which region consists of repeated DNA that protects the end of a linear chromosome?",
+      prompt: "Protects the ends of linear chromosomes.",
       choices: ["Promoter", "Centromere", "Intron", "Telomere", "Exon"],
       answer: 3,
       explanation:
-        "Telomeres cap the ends of linear chromosomes. The centromere is the region where the kinetochore forms during cell division.",
+        "Repeated DNA and associated proteins form protective telomeres. The centromere serves as the site of kinetochore assembly.",
     },
     {
       id: "est-biology-2-11",
@@ -370,12 +388,11 @@ export const PAPER: EstPaper = {
       skill: "Initiation of transcription",
       level: "knowledge",
       difficulty: "medium",
-      prompt:
-        "At which region does the transcription machinery assemble to begin making an RNA copy of a gene?",
+      prompt: "Site of RNA polymerase binding for transcription initiation",
       choices: ["Promoter", "Centromere", "Intron", "Telomere", "Exon"],
       answer: 0,
       explanation:
-        "The promoter directs the assembly of RNA polymerase and associated factors. An exon contributes sequence to the processed RNA and need not contain the site of assembly.",
+        "RNA polymerase assembles at the promoter with the help of other proteins. Exons are sequences retained in mature RNA.",
     },
     {
       id: "est-biology-2-12",
@@ -385,12 +402,11 @@ export const PAPER: EstPaper = {
       skill: "Spindle attachment",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Which region of a chromosome is the usual site of kinetochore assembly for spindle attachment?",
+      prompt: "Site of kinetochore formation",
       choices: ["Promoter", "Centromere", "Intron", "Telomere", "Exon"],
       answer: 1,
       explanation:
-        "Spindle microtubules attach to a kinetochore assembled at the centromere. Telomeres protect chromosome ends but do not usually anchor spindle fibers.",
+        "The kinetochore forms at the centromere and binds spindle microtubules. A telomere protects a chromosome end.",
     },
     {
       id: "est-biology-2-13",
@@ -400,7 +416,7 @@ export const PAPER: EstPaper = {
       skill: "Pulmonary circulation",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Which vessel returns oxygen-rich blood from a lung to the left atrium?",
+      prompt: "Carries oxygenated blood into the left atrium.",
       choices: [
         "Aorta",
         "Pulmonary artery",
@@ -410,7 +426,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 4,
       explanation:
-        "Pulmonary veins return blood to the heart after gas exchange. The pulmonary artery carries blood in the opposite direction, from the right ventricle to the lungs.",
+        "Pulmonary veins carry blood from the lungs to the left atrium. The pulmonary artery takes blood from the right ventricle to the lungs.",
     },
     {
       id: "est-biology-2-14",
@@ -420,8 +436,7 @@ export const PAPER: EstPaper = {
       skill: "Hepatic portal circulation",
       level: "knowledge",
       difficulty: "medium",
-      prompt:
-        "Which vessel carries glucose absorbed by intestinal capillaries to a second capillary bed in the liver?",
+      prompt: "Connects the capillary beds of the small intestine and the liver.",
       choices: [
         "Aorta",
         "Pulmonary artery",
@@ -431,7 +446,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 2,
       explanation:
-        "The hepatic portal vein connects the digestive tract to the liver. Blood leaving the liver enters the inferior vena cava only after passing through the liver.",
+        "The hepatic portal vein carries absorbed nutrients to liver sinusoids. Blood reaches the inferior vena cava after it passes through the liver.",
     },
     {
       id: "est-biology-2-15",
@@ -441,8 +456,7 @@ export const PAPER: EstPaper = {
       skill: "Systemic circulation",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Which vessel receives blood directly from the left ventricle when its outflow valve opens?",
+      prompt: "Receives blood through the left ventricular semilunar valve.",
       choices: [
         "Aorta",
         "Pulmonary artery",
@@ -452,7 +466,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 0,
       explanation:
-        "The left ventricle pumps into the aorta to supply the body. The pulmonary artery also receives blood from a ventricle, but that ventricle is on the right.",
+        "Blood passes through the aortic valve into the aorta. The pulmonary semilunar valve opens from the right ventricle.",
     },
     {
       id: "est-biology-2-16",
@@ -462,34 +476,32 @@ export const PAPER: EstPaper = {
       skill: "Mean bubble count",
       level: "application",
       difficulty: "easy",
-      prompt:
-        "What was the mean number of bubbles released per minute with the lamp 20 cm from the plant?",
-      choices: ["26", "30", "84", "28", "14"],
-      answer: 3,
-      check: "(28+26+30)/3",
+      prompt: "At a lamp distance of 20 cm, the mean number of bubbles released per minute was:",
+      choices: ["14", "26", "28", "30", "84"],
+      answer: 2,
       explanation:
-        "The three counts at 20 cm total 84. Dividing by three trials gives 28 bubbles per minute. The total alone covers three minutes of observation.",
+        "At 20 cm the three readings were 28, 26 and 30. Their sum, 84, must be divided by 3 to obtain the mean of 28.",
+      check: "(28 + 26 + 30) / 3",
     },
     {
       id: "est-biology-2-17",
       part: "b",
       domain: "Cell Structure and Molecular Biology",
-      skill: "Chromosome number in mitosis",
-      level: "application",
-      difficulty: "easy",
+      skill: "Spindle checkpoint",
+      level: "reasoning",
+      difficulty: "hard",
       prompt:
-        "An onion root cell has 16 chromosomes. It divides by mitosis, and both daughter cells divide by mitosis again. DNA is copied before each division. What is the final result?",
+        "Spindle fibers fail to attach to kinetochores. With a functional spindle checkpoint, which of the following will accumulate?",
       choices: [
-        "4 cells with 8 chromosomes each",
-        "4 cells with 16 chromosomes each",
-        "2 cells with 32 chromosomes each",
-        "4 cells with 4 chromosomes each",
-        "4 cells with 32 chromosomes each",
+        "Cells with two newly formed nuclei",
+        "Cells with homologues paired in tetrads",
+        "Cells with unreplicated chromosomes in G₁",
+        "Cells with chromatids moving toward opposite poles",
+        "Cells with paired, condensed sister chromatids",
       ],
-      answer: 1,
-      check: "2**2 === 4 && 16*2/2*2/2 === 16",
+      answer: 4,
       explanation:
-        "Each round doubles the cell count, giving four cells. Replication supplies a copy of every chromosome to each daughter, so the count stays at 16. Halving it would confuse mitosis with a reduction division.",
+        "Unattached kinetochores prevent the onset of anaphase. DNA replication has already produced two sister chromatids per chromosome, but their separation and the formation of daughter nuclei are delayed.",
     },
     {
       id: "est-biology-2-18",
@@ -499,7 +511,7 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "Two sites each receive 15 cm of precipitation a year. At X, temperatures range from 38 °C by day to 5 °C at night. At Y, temperatures stay below 10 °C and the ground beneath the surface remains frozen year-round. Which biomes best fit X and Y, respectively?",
+        "Two biomes receive little precipitation. One has hot days, cool nights and sparse cacti. The other has permafrost and low shrubs. They are, respectively:",
       choices: [
         "Tundra and hot desert",
         "Grassland and boreal forest",
@@ -509,27 +521,27 @@ export const PAPER: EstPaper = {
       ],
       answer: 4,
       explanation:
-        "The dry site with hot days and cool nights fits a hot desert. Permafrost and low temperatures point to tundra at Y. Low precipitation alone cannot distinguish these two biomes.",
+        "Large daily temperature changes and aridity characterize a hot desert. Permafrost and low vegetation indicate tundra. Boreal forests support extensive tree growth.",
     },
     {
       id: "est-biology-2-19",
       part: "b",
-      domain: "Genetics and Heredity",
-      skill: "Incomplete dominance",
-      level: "application",
-      difficulty: "easy",
+      domain: "Body Systems and Plants",
+      skill: "Self-incompatibility",
+      level: "reasoning",
+      difficulty: "hard",
       prompt:
-        "True-breeding red and white flowers differ at one gene. All their offspring have petals that are uniformly pink. Which inheritance pattern best fits the petal color?",
+        "A flower sets seed with pollen from another plant of its species but fails repeatedly with its own viable pollen. This indicates:",
       choices: [
-        "Codominance",
-        "Incomplete dominance",
-        "Complete dominance",
-        "Sex linkage",
-        "Independent assortment",
+        "sterility of the ovules",
+        "absence of a functional stigma",
+        "male sterility",
+        "self-incompatibility",
+        "asexual seed formation",
       ],
-      answer: 1,
+      answer: 3,
       explanation:
-        "The heterozygote has a color intermediate between the two parental colors. With codominance, the two parental traits would be distinguishable in the same flower.",
+        "Self-incompatibility prevents otherwise viable self-pollen from effecting fertilization. Successful cross-pollination shows that the ovules can form seeds. Male sterility would conflict with pollen viability.",
     },
     {
       id: "est-biology-2-20",
@@ -539,37 +551,32 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "medium",
       prompt:
-        "After a rat receives a drug daily for a week, its liver cells have twice as much smooth endoplasmic reticulum. The same dose now wears off sooner. Which change most directly explains both findings?",
+        "Repeated doses of a drug increase the smooth endoplasmic reticulum in liver cells. Why does each dose now act for a shorter time?",
       choices: [
-        "More ribosomes on the new membranes bind the drug.",
-        "More of the drug is stored intact in the nucleus.",
-        "More membrane enzymes break down the drug.",
-        "More DNA is copied along the new membrane surfaces.",
-        "More drug moves from the liver into the bloodstream.",
+        "More drug binds to ribosomes on the new membranes.",
+        "More drug accumulates in the nucleus.",
+        "More enzyme molecules break down the drug.",
+        "More drug enters the blood from storage.",
+        "More receptors bind the drug in target cells.",
       ],
       answer: 2,
       explanation:
-        "Liver cells process many drugs using enzymes embedded in smooth endoplasmic reticulum. More enzyme can clear a dose faster. Ribosomes mark rough endoplasmic reticulum and synthesize proteins.",
+        "Smooth endoplasmic reticulum contains enzymes that metabolize drugs. More of these enzymes can inactivate a dose faster. Ribosomes are associated with rough endoplasmic reticulum.",
     },
     {
       id: "est-biology-2-21",
       part: "b",
       domain: "Body Systems and Plants",
-      skill: "Capillary exchange",
-      level: "application",
-      difficulty: "easy",
+      skill: "Nephron mass balance",
+      level: "reasoning",
+      difficulty: "hard",
       prompt:
-        "In a person, blood travels at 30 cm/s in the aorta and 0.05 cm/s in the capillaries, which have a much larger combined cross-sectional area. How does the lower speed help tissues?",
-      choices: [
-        "It raises blood pressure as blood enters veins.",
-        "It increases the distance gases can diffuse per second.",
-        "It gives solutes more time to cross capillary walls.",
-        "It gives red blood cells time to divide in each vessel.",
-        "It prevents water from leaving the blood plasma.",
-      ],
-      answer: 2,
+        "One liter of filtrate contains 1 g of glucose and 0.3 g of urea. Urine contains 20 g/L of urea and no glucose. Assuming no tubular secretion, the minimum volume reabsorbed with the glucose is:",
+      choices: ["0.015 L", "0.300 L", "0.700 L", "0.985 L", "1.000 L"],
+      answer: 3,
       explanation:
-        "Slower blood spends longer alongside the thin exchange surface, allowing more time for diffusion. Slowing the stream does not increase the speed at which an individual molecule diffuses.",
+        "All the filtered glucose returns to the blood. At most 0.3 g of urea reaches the urine, so urine volume cannot exceed 0.3/20 = 0.015 L. At least 1 − 0.015 = 0.985 L is reabsorbed.",
+      check: "1 - 0.3 / 20",
     },
     {
       id: "est-biology-2-22",
@@ -579,7 +586,7 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "easy",
       prompt:
-        "Two species of frogs breed in the same pond. One releases eggs only in March and the other only in June. Which barrier to interbreeding is evident?",
+        "Two frog species breed in the same pond in different seasons. This is an example of:",
       choices: [
         "Temporal isolation",
         "Geographic isolation",
@@ -589,7 +596,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 0,
       explanation:
-        "Different breeding seasons keep the gametes apart in time. Geographic isolation would require separation in space, yet both species use the same pond.",
+        "The breeding periods do not overlap, so the species are isolated in time. Geographic isolation would require a physical separation.",
     },
     {
       id: "est-biology-2-23",
@@ -599,17 +606,17 @@ export const PAPER: EstPaper = {
       skill: "Growth experiment controls",
       level: "application",
       difficulty: "easy",
-      prompt: "What can the students determine by including seedlings given 0 g/L of fertilizer?",
+      prompt: "The seedlings grown without fertilizer provide a measure of the:",
       choices: [
-        "The mineral content of the original seeds",
-        "The height reached without added fertilizer",
-        "The highest dose the roots can tolerate",
-        "The height of each seedling before treatment",
-        "The amount of fertilizer taken up by each root",
+        "initial height of the seedlings",
+        "height attained by untreated plants",
+        "maximum dose tolerated by the roots",
+        "mineral content of the seeds",
+        "amount of fertilizer absorbed",
       ],
       answer: 1,
       explanation:
-        "The untreated group supplies a baseline after the same 14 days of growth. Its final height cannot substitute for a measurement made at the start.",
+        "The 12 cm reading at zero fertilizer gives the height attained after 14 days without treatment. It is a final measurement, so it cannot give the initial height.",
     },
     {
       id: "est-biology-2-24",
@@ -620,12 +627,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "Define the benefit of a fertilizer dose as the difference between its mean height and the untreated mean. At 6 g/L, about what percentage of the largest benefit observed in the trial was still present?",
-      choices: ["16%", "29%", "71%", "75%", "25%"],
-      answer: 4,
-      check: "Math.round(100 * (14.0 - 12.1) / (19.8 - 12.1))",
+        "Relative to the control, the increase in height at 6 g/L is what percentage of the largest increase shown?",
+      choices: ["75%", "70%", "30%", "25%", "10%"],
+      answer: 3,
       explanation:
-        "The largest benefit was 19.8 − 12.1 = 7.7 cm at 4 g/L. At 6 g/L the benefit was only 14.0 − 12.1 = 1.9 cm. Dividing 1.9 by 7.7 gives about 25%. Dividing the two final heights gives 71% because it includes the height attained without fertilizer.",
+        "Subtract the control height from both readings. The gains are 14 − 12 = 2 cm and 20 − 12 = 8 cm. Their ratio is 2/8 = 25%. Using the final heights directly gives 70%.",
+      check: "100 * (14 - 12) / (20 - 12)",
     },
     {
       id: "est-biology-2-25",
@@ -635,13 +642,12 @@ export const PAPER: EstPaper = {
       skill: "Percent mass change",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "What was the percentage change in the cylinder's mass during the hour in 2% salt solution?",
-      choices: ["−0.4%", "−4.6%", "−8%", "+8%", "−8.7%"],
-      answer: 2,
-      check: "(4.6-5.0)/5.0*100",
+      prompt: "The percentage change in mass in the 2% salt solution was:",
+      choices: ["−8.7%", "−8%", "−0.4%", "+8%", "+8.7%"],
+      answer: 1,
       explanation:
-        "The change was 4.6 − 5.0 = −0.4 g. Dividing by the initial 5.0 g and multiplying by 100 gives −8%. Using the final mass as the denominator gives about −8.7%.",
+        "The cylinder lost 5.0 − 4.6 = 0.4 g. Relative to the original mass, the change is −0.4/5.0 × 100 = −8%. Using 4.6 g as the denominator gives −8.7%.",
+      check: "100 * (4.6 - 5) / 5",
     },
     {
       id: "est-biology-2-26",
@@ -652,12 +658,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "easy",
       prompt:
-        "If water movement alone caused the mass changes, which tested solution most closely matched the initial water potential of the potato tissue?",
-      choices: ["1% salt", "0% salt", "2% salt", "3% salt", "4% salt"],
-      answer: 0,
-      check: "[[0,5.6],[1,5.0],[2,4.6],[4,4.1]].find(([,mass]) => mass === 5.0)[0]",
+        "Which tested salt concentration gave no net movement of water into or out of the potato tissue?",
+      choices: ["0%", "1%", "2%", "3%", "4%"],
+      answer: 1,
       explanation:
-        "At 1% the mass stayed at 5.0 g, indicating no net movement of water. Pure water gave the largest gain, so its water potential was higher than that of the tissue.",
+        "Only in 1% salt did both masses equal 5.0 g. In pure water the tissue gained 0.6 g, indicating net entry of water.",
+      check: "[[0,5.6],[1,5],[2,4.6],[4,4.1]].find(([,mass]) => mass - 5 === 0)[0]",
     },
     {
       id: "est-biology-2-27",
@@ -666,29 +672,32 @@ export const PAPER: EstPaper = {
       skill: "Independent assortment",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "A plant has genotype AaBbCc. If the three genes assort independently, how many distinct combinations of these alleles can occur in its pollen grains?",
-      choices: ["3", "6", "9", "8", "27"],
+      prompt: "How many types of gametes can AaBbCc produce by independent assortment?",
+      choices: ["2", "3", "6", "8", "27"],
       answer: 3,
-      check: "2*2*2",
       explanation:
-        "A pollen grain receives one allele from each pair. The two possibilities at each of three genes multiply to give eight combinations. Adding them gives six individual alleles, not combinations.",
+        "Each gamete receives one of two alleles at each locus. Multiplication gives 2 × 2 × 2 = 8 types. Addition gives the number of alleles listed in the parent.",
+      check: "2 ** 3",
     },
     {
       id: "est-biology-2-28",
       part: "b",
-      passageId: "bio2-trial",
-      domain: "Body Systems and Plants",
-      skill: "Relative reduction in illness",
-      level: "application",
-      difficulty: "easy",
+      domain: "Cell Structure and Molecular Biology",
+      skill: "Alternative splicing",
+      level: "reasoning",
+      difficulty: "hard",
       prompt:
-        "By what percentage did the number of cases in the two-dose group fall below the number in the salt water group?",
-      choices: ["10%", "25%", "60%", "72%", "90%"],
+        "Two mature mRNAs from one primary transcript have identical ends but differ by one internal exon. Which process accounts for this difference?",
+      choices: [
+        "Initiation at different start codons",
+        "Premature termination of transcription",
+        "Deletion of a segment of genomic DNA",
+        "Transcription of opposite DNA strands",
+        "Alternative splicing of the transcript",
+      ],
       answer: 4,
-      check: "(80-8)/80*100",
       explanation:
-        "There were 72 fewer cases out of a baseline of 80. The reduction was 72 ÷ 80 × 100 = 90%. The 10% remaining is the fraction of cases still observed.",
+        "Alternative splicing joins different combinations of exons from the same primary RNA. A change in translation initiation could alter a protein but would leave both mRNA sequences intact.",
     },
     {
       id: "est-biology-2-29",
@@ -698,7 +707,7 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "medium",
       prompt:
-        "Before exposure to an antibiotic, a few bacteria in a sample already carry a heritable resistance allele. Most bacteria die during treatment. Later, nearly every bacterium carries that allele. Which explanation best fits the sequence?",
+        "A rare resistance allele becomes common in a bacterial culture after antibiotic treatment. Which of the following best explains the change?",
       choices: [
         "Resistant cells survived and left more descendants.",
         "The antibiotic caused the same mutation in each surviving cell.",
@@ -708,7 +717,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 0,
       explanation:
-        "The allele was present before treatment. Its carriers survived at a higher rate and passed it on as they divided. A new mutation in every survivor is unnecessary to explain the increase.",
+        "Resistant bacteria already carrying the allele survive and reproduce more successfully. Selection can raise the frequency of an existing allele without the drug inducing the same mutation repeatedly.",
     },
     {
       id: "est-biology-2-30",
@@ -718,17 +727,11 @@ export const PAPER: EstPaper = {
       level: "knowledge",
       difficulty: "medium",
       prompt:
-        "How does conversion of pyruvate to lactate allow glycolysis to continue when oxygen is scarce?",
-      choices: [
-        "It releases oxygen for the electron transport chain.",
-        "It converts lactate directly into glucose for glycolysis.",
-        "It regenerates NAD⁺ by accepting electrons from NADH.",
-        "It supplies ATP by driving mitochondrial ATP synthase.",
-        "It delivers electrons from pyruvate to oxygen.",
-      ],
+        "The reduction of pyruvate to lactate permits glycolysis to continue by regenerating:",
+      choices: ["FADH₂", "NADPH", "NAD⁺", "ATP", "NADH"],
       answer: 2,
       explanation:
-        "Reducing pyruvate to lactate oxidizes NADH back to NAD⁺. Glycolysis needs this electron acceptor. The ATP comes from glycolysis itself, so the lactate step need not drive ATP synthase.",
+        "NADH donates electrons to pyruvate and becomes NAD⁺. Glycolysis requires NAD⁺ to oxidize glyceraldehyde 3-phosphate. ATP is formed earlier in glycolysis.",
     },
     {
       id: "est-biology-2-31",
@@ -738,37 +741,31 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "medium",
       prompt:
-        "Rocks older than about 2.4 billion years preserve exposed iron minerals that would have oxidized in air rich in oxygen. Younger deposits contain widespread rust-colored iron oxides. Which biological change best explains this shift?",
-      choices: [
-        "Oxygen production by photosynthetic microbes exceeded uptake.",
-        "Methane-producing microbes began to consume carbon dioxide.",
-        "Bacteria began fixing atmospheric nitrogen into ammonia.",
-        "Early microbes began using oxygen to oxidize glucose.",
-        "Decomposers released carbon dioxide from buried organic material.",
-      ],
+        "Which processes directly release molecular oxygen into the atmosphere?\nI. Photosynthesis in cyanobacteria\nII. Aerobic respiration in plants\nIII. Photosynthesis in green algae",
+      choices: ["I and III only", "I only", "II only", "I and II only", "I, II and III"],
       answer: 0,
       explanation:
-        "Water-splitting photosynthesis supplied oxygen. Once oxygen production exceeded its removal, more was available to oxidize iron. Aerobic respiration uses oxygen and would oppose that buildup.",
+        "Cyanobacteria and green algae split water during photosynthesis, releasing O₂. Aerobic respiration consumes oxygen even in green plants. Plant gas exchange reflects the net effect of both processes.",
     },
     {
       id: "est-biology-2-32",
       part: "b",
-      domain: "Body Systems and Plants",
-      skill: "Stomatal movement",
-      level: "application",
-      difficulty: "medium",
+      domain: "Classification and Evolution",
+      skill: "Adaptive radiation",
+      level: "reasoning",
+      difficulty: "hard",
       prompt:
-        "Potassium ions move out of guard cells in a leaf. Soon afterward, carbon dioxide enters the leaf more slowly. Which sequence accounts for the change?",
+        "Island finches share a recent common ancestor. Their beaks resemble those of different, distantly related mainland feeding specialists. Which of the following explains both observations?",
       choices: [
-        "Water enters, guard cells swell and the pore narrows.",
-        "Water leaves, guard cells lose turgor and the pore narrows.",
-        "Water leaves, guard cells lose turgor and the pore widens.",
-        "Water enters, guard cells gain turgor and the pore widens.",
-        "Water leaves, guard cells gain turgor and the pore closes.",
+        "Independent arrivals of several mainland specialists",
+        "Random changes in beak shape with no change in diet",
+        "Adaptive radiation and convergent evolution",
+        "Hybridization among unrelated mainland feeding specialists",
+        "Convergence of DNA sequences throughout the genome",
       ],
-      answer: 1,
+      answer: 2,
       explanation:
-        "Loss of solute favors water loss by osmosis. As guard cells lose pressure, the pore narrows and limits gas diffusion. Swollen guard cells generally open the pore.",
+        "One ancestral lineage diversified into species occupying different feeding niches. Similar diets favored resemblance to mainland specialists. Independent colonizations would tend to group each island species with a mainland relative.",
     },
     {
       id: "est-biology-2-33",
@@ -778,11 +775,11 @@ export const PAPER: EstPaper = {
       skill: "Common ancestry",
       level: "application",
       difficulty: "easy",
-      prompt: "Which animal on the tree shares the most recent common ancestor with the crocodile?",
+      prompt: "Which of the following is most closely related to the crocodile?",
       choices: ["Lizard", "Frog", "Shark", "Mouse", "Pigeon"],
       answer: 4,
       explanation:
-        "Tracing the crocodile branch back to its first junction leads to the pigeon branch. The lizard shares several visible traits with the crocodile but diverges one split earlier.",
+        "The crocodile and pigeon branches meet at the last fork. The lizard lineage diverged before this common ancestor arose.",
     },
     {
       id: "est-biology-2-34",
@@ -793,17 +790,17 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A fossil vertebrate had four limbs but produced eggs without the water-holding membrane shown on the tree. Under the model, where did its lineage diverge from the main line?",
+        "A four-limbed fossil lacked an amnion. According to the tree, where did its lineage branch off?",
       choices: [
-        "Between marks 1 and 2",
         "Before mark 1",
+        "Between marks 1 and 2",
         "Between marks 2 and 3",
         "Between marks 3 and 4",
-        "Beyond mark 4",
+        "After mark 4",
       ],
-      answer: 0,
+      answer: 1,
       explanation:
-        "Four limbs place the split after the first mark. A branch past the second mark would inherit the membrane, so the split belongs between the first two marks.",
+        "Four limbs place the lineage beyond mark 1. The amnion arose at mark 2, so a lineage lacking it diverged between the two marks.",
     },
     {
       id: "est-biology-2-35",
@@ -813,31 +810,26 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "One parent has genotype Iᴬi and the other has genotype Iᴮi. Under the usual ABO model, which set contains exactly the blood types possible among their children?",
+        "Which blood groups are possible among the children of parents with genotypes Iᴬi and Iᴮi?",
       choices: ["A and B", "AB and O", "A, B and AB", "A, B, AB and O", "A, B and O"],
       answer: 3,
       explanation:
-        "The possible allele pairs are IᴬIᴮ, Iᴬi, Iᴮi and ii. Both parents can pass on i, so type O is possible even though neither parent has that type.",
+        "Combining Iᴬ or i with Iᴮ or i gives IᴬIᴮ, Iᴬi, Iᴮi and ii. The last pairing produces group O even though neither parent has that phenotype.",
     },
     {
       id: "est-biology-2-36",
       part: "b",
-      domain: "Cell Structure and Molecular Biology",
-      skill: "DNA melting temperature",
+      domain: "Classification and Evolution",
+      skill: "Hardy–Weinberg proportions",
       level: "application",
-      difficulty: "medium",
+      difficulty: "hard",
       prompt:
-        "Two double-stranded DNA samples of equal length are heated in the same buffer. Sample 1 separates into single strands at 72 °C and sample 2 at 88 °C. Which feature would best account for the higher temperature required by sample 2?",
-      choices: [
-        "A higher proportion of A–T pairs",
-        "A higher proportion of unpaired bases",
-        "More breaks in the sugar-phosphate backbone",
-        "More mismatches between the two strands",
-        "A higher proportion of G–C pairs",
-      ],
-      answer: 4,
+        "In a population at Hardy–Weinberg equilibrium, 16% of plants express a recessive flower color. Assume two alleles and complete dominance. The frequency of the dominant allele is:",
+      choices: ["0.16", "0.36", "0.40", "0.60", "0.84"],
+      answer: 3,
       explanation:
-        "G–C-rich DNA generally has a higher melting temperature because of base stacking and the three hydrogen bonds per G–C pair. A–T pairs form only two hydrogen bonds each.",
+        "With two alleles, q² = 0.16, so q = 0.40. The dominant allele frequency is p = 1 − 0.40 = 0.60. Subtracting 0.16 from 1 gives the frequency of the dominant phenotype.",
+      check: "1 - Math.sqrt(16 / 100)",
     },
     {
       id: "est-biology-2-37",
@@ -847,7 +839,7 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "medium",
       prompt:
-        "A person hears a tuning fork poorly through the air but hears it clearly when its vibrating base touches the skull behind the ear. The ear canal is clear and the eardrum vibrates normally. Where is the defect most likely located?",
+        "A person hears normally by bone conduction but poorly by air conduction. The outer ear and eardrum are normal. Where is the defect?",
       choices: [
         "In the auditory cortex of the cerebrum",
         "In the sensory hair cells of the cochlea",
@@ -857,7 +849,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 3,
       explanation:
-        "Vibrations through bone reach the cochlea while bypassing the middle-ear bones. Hearing by that route requires working cochlear receptors and an intact auditory pathway, making a hair cell defect less likely.",
+        "Bone conduction bypasses the ossicles and stimulates the cochlea directly. Normal hearing by this route indicates functioning hair cells and auditory pathways.",
     },
     {
       id: "est-biology-2-38",
@@ -867,7 +859,7 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "Only very small and very large seeds are available on an island. Birds with either extreme of heritable beak size leave more offspring than birds with intermediate beaks. Which pattern of selection is operating?",
+        "Birds with either large or small beaks leave more offspring than those with intermediate beaks. This illustrates:",
       choices: [
         "Directional selection",
         "Stabilizing selection",
@@ -877,7 +869,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 2,
       explanation:
-        "Both ends of the distribution have an advantage over the middle. Directional selection would favor one end, while stabilizing selection would favor intermediate beaks.",
+        "Disruptive selection favors both extremes of a trait. Directional selection favors one extreme, and stabilizing selection favors the intermediate form.",
     },
     {
       id: "est-biology-2-39",
@@ -887,18 +879,17 @@ export const PAPER: EstPaper = {
       skill: "Metabolism in dormant seeds",
       level: "reasoning",
       difficulty: "easy",
-      prompt:
-        "The dry peas were viable when tested for germination afterward. Which interpretation best accounts for their gas measurements across the temperature range?",
+      prompt: "Which of the following can be concluded about the dry seeds?",
       choices: [
-        "They photosynthesized rapidly enough to replace most oxygen used.",
-        "They respired slowly, with uptake below detection at 45 °C.",
-        "They respired as rapidly as the sprouting seeds at each temperature.",
-        "They switched entirely to fermentation at all four temperatures.",
-        "They used the most oxygen at the highest temperature tested.",
+        "They photosynthesized faster than they respired.",
+        "They showed low rates of aerobic respiration.",
+        "They consumed as much oxygen as sprouting seeds.",
+        "They relied exclusively on fermentation.",
+        "They lost viability at the highest temperature.",
       ],
       answer: 1,
       explanation:
-        "Dry seeds used small amounts of oxygen at three temperatures, consistent with slow aerobic metabolism. A reading of zero at 45 °C cannot establish that the seeds died, especially since they later sprouted.",
+        "The dry seeds consumed a little oxygen at 10, 20 and 30 °C. Their later germination shows that a zero reading at 45 °C did not indicate death.",
     },
     {
       id: "est-biology-2-40",
@@ -909,17 +900,17 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "A student suggests that the low rate at 45 °C reflects permanent damage to the sprouting seeds' respiratory machinery. Which follow-up would best distinguish lasting damage from a reversible effect of temperature?",
+        "Which result would indicate that the decline in respiration of sprouting peas at 45 °C was reversible?",
       choices: [
-        "Keep the heated seeds at 45 °C and add more carbon dioxide absorber.",
-        "Compare fresh dry seeds at 20 °C with fresh sprouting seeds at 45 °C.",
-        "Compare two fresh groups at 30 °C using different masses of seeds.",
-        "Warm seeds from 10 °C to 45 °C and record their rate while hot.",
-        "Compare cooled seeds and unheated controls at 20 °C.",
+        "Uptake remains at 1 mL/h on cooling to 20 °C.",
+        "Uptake falls to zero on cooling to 20 °C.",
+        "Dry seeds germinate on cooling to 20 °C.",
+        "Fresh seeds use 5 mL/h at 30 °C.",
+        "Uptake returns to 2.6 mL/h on cooling to 20 °C.",
       ],
       answer: 4,
       explanation:
-        "A return toward the unheated rate of 2.6 mL/h would show recovery. Measuring only while the seeds are hot confounds the immediate effect of temperature with damage that persists after cooling.",
+        "Before heating, sprouting peas at 20 °C used 2.6 mL/h. A return to that rate after cooling indicates recovery. The low rate measured during heating alone gives no evidence of recovery.",
     },
     {
       id: "est-biology-2-41",
@@ -929,17 +920,17 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "A researcher puts a jellyfish fluorescent protein gene under the control of a mouse gene's regulatory region. The construct is present in every nucleated cell. Only liver cells glow, although all tissues glow when a widely active control region is used instead. Which conclusion is best supported?",
+        "A gene for a fluorescent protein present in all mouse cells is expressed only in the liver. Replacing its promoter makes all tissues fluoresce. What can be concluded?",
       choices: [
-        "Only liver cells contain the DNA sequence for the fluorescent protein.",
-        "Only liver cells can translate the jellyfish messenger RNA.",
-        "The jellyfish coding sequence determines which mouse cells glow.",
-        "The mouse regulatory region directs expression in the liver.",
-        "The mouse regulatory region is removed from DNA in other tissues.",
+        "Only liver cells contain the fluorescent gene.",
+        "Only liver cells can translate the mRNA.",
+        "The coding region controls tissue specificity.",
+        "The first promoter restricts expression to the liver.",
+        "Other tissues lack functional ribosomes.",
       ],
       answer: 3,
       explanation:
-        "Changing only the regulatory region changes where the protein appears. The control shows that other tissues can make fluorescent protein, and DNA tests rule out loss of the construct outside the liver.",
+        "Changing the promoter changes the tissue distribution of fluorescence. The second result shows that other tissues can translate the same message. The original restriction therefore depends on transcriptional control.",
     },
     {
       id: "est-biology-2-42",
@@ -949,12 +940,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "Grass stores 10,000 kJ in new tissue. Mice feed on the grass, snakes eat the mice and hawks eat the snakes. If 10% of the energy passes to new tissue at each transfer, how much reaches the hawks?",
-      choices: ["1 kJ", "10 kJ", "100 kJ", "1,000 kJ", "3,000 kJ"],
+        "In the chain grain → mouse → snake → hawk, producers store 13,600 kJ. At 10% transfer efficiency per step, how much energy reaches the hawk?",
+      choices: ["1.36 kJ", "13.6 kJ", "136 kJ", "1,360 kJ", "13,600 kJ"],
       answer: 1,
-      check: "10000*0.1**3",
       explanation:
-        "The mice receive 1,000 kJ, the snakes 100 kJ and the hawks 10 kJ. Stopping at 100 kJ counts just two of the three transfers.",
+        "Energy falls to 1,360 kJ in mice, 136 kJ in snakes and 13.6 kJ in hawks. Stopping at 136 kJ omits the last transfer.",
+      check: "13600 * 0.1 ** 3",
     },
     {
       id: "est-biology-2-43",
@@ -964,17 +955,17 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "Potassium is more concentrated in root cells than in the soil solution. Measurements show that the electrical and concentration gradients together favor potassium leaving the cells. Uptake nearly stops when respiration is blocked and resumes when ATP levels recover. Which mechanism fits all three findings?",
+        "A root cell absorbs K⁺ against its electrochemical gradient only while ATP is available. Which process accounts for this observation?",
       choices: [
-        "Active transport moves potassium uphill using metabolic energy.",
-        "Potassium diffuses through the membrane lipids down its net gradient.",
-        "An open channel allows potassium to diffuse inward without energy.",
-        "Water carries potassium inward by osmosis through aquaporins.",
-        "A passive carrier equilibrates potassium while ATP stays constant.",
+        "Active transport",
+        "Simple diffusion",
+        "Facilitated diffusion",
+        "Osmosis",
+        "Filtration",
       ],
       answer: 0,
       explanation:
-        "The net gradient favors outward movement, so uptake requires an energy source, directly or through a coupled gradient. A selective channel can speed passive flow but cannot reverse its favored direction.",
+        "Inward transport against the net gradient requires energy, supplied directly by ATP or indirectly by another gradient. A channel alone permits passive flow down the electrochemical gradient.",
     },
     {
       id: "est-biology-2-44",
@@ -984,7 +975,7 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A volcanic layer directly over a fossil bed has retained one quarter of its original potassium-40. The half-life is 1.3 billion years. If the layer has remained closed to exchange, what minimum age does it place on the fossils?",
+        "Volcanic ash overlying a fossil retains 25% of its original potassium-40 in a closed system. What is the minimum age of the fossil? Given: Half-life of potassium-40 = 1.3 billion years.",
       choices: [
         "0.325 billion years",
         "0.975 billion years",
@@ -993,9 +984,9 @@ export const PAPER: EstPaper = {
         "3.9 billion years",
       ],
       answer: 3,
-      check: "Math.log2(1/(1-3/4))*1.3",
       explanation:
-        "The fraction remaining fell from one to one half to one quarter. Two half-lives took 2 × 1.3 = 2.6 billion years. The fossils below the layer were already present when it formed. Three quarters decayed is different from three half-lives.",
+        "Two halvings reduce 100% to 50% and then to 25%. The ash is 2 × 1.3 = 2.6 billion years old. The underlying fossil predates the ash. Using three half-lives would leave only 12.5%.",
+      check: "1.3 * Math.log2(100 / 25)",
     },
     {
       id: "est-biology-2-45",
@@ -1005,37 +996,38 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "At a human neuromuscular junction, an enzyme normally breaks down acetylcholine soon after its release. What is the immediate effect of blocking that enzyme after a single nerve impulse?",
+        "All of the following occur at a normal neuromuscular junction following a motor impulse except:",
       choices: [
-        "The nerve terminal stops releasing its stored transmitter.",
-        "The muscle receptors lose their ability to bind transmitter.",
-        "The muscle membrane stays stimulated for longer than usual.",
-        "The nerve impulse reverses direction along the motor axon.",
-        "The muscle membrane returns to its resting state sooner.",
+        "entry of Ca²⁺ into the nerve terminal",
+        "fusion of vesicles with the presynaptic membrane",
+        "reuptake of intact acetylcholine into the axon",
+        "opening of ligand-gated channels in the muscle",
+        "hydrolysis of acetylcholine in the cleft",
       ],
       answer: 2,
       explanation:
-        "Acetylcholine persists in the synaptic cleft and continues activating receptors. Blocking its breakdown prolongs the signal. Blocking its release would instead reduce stimulation.",
+        "Acetylcholinesterase hydrolyzes acetylcholine in the cleft. The nerve terminal takes up choline for reuse. Uptake of intact transmitter is typical of several other synapses.",
     },
     {
       id: "est-biology-2-46",
       part: "b",
       domain: "Cell Structure and Molecular Biology",
-      skill: "Spindle checkpoint",
-      level: "reasoning",
-      difficulty: "hard",
+      skill: "Chromosome number in mitosis",
+      level: "application",
+      difficulty: "easy",
       prompt:
-        "A drug prevents spindle microtubules from attaching to chromosomes in dividing root cells. DNA replication is unaffected and the spindle checkpoint works normally. Which cells should accumulate after treatment?",
+        "An onion cell with 16 chromosomes undergoes two successive rounds of mitosis. The result is:",
       choices: [
-        "Cells with single chromatids enclosed in two new nuclei",
-        "Cells with half the original chromosome number at each pole",
-        "Cells with unreplicated DNA and an intact nuclear envelope",
-        "Cells with separated chromatids and a nearly complete cell plate",
-        "Cells with condensed, paired sister chromatids that have yet to separate",
+        "2 cells with 32 chromosomes each",
+        "4 cells with 4 chromosomes each",
+        "4 cells with 8 chromosomes each",
+        "4 cells with 16 chromosomes each",
+        "4 cells with 32 chromosomes each",
       ],
-      answer: 4,
+      answer: 3,
       explanation:
-        "The checkpoint delays anaphase when kinetochores lack attachments. DNA has already replicated, so sister chromatids remain paired. Two new nuclei would require the cell to progress past this arrest.",
+        "Each division doubles the number of cells, giving 2 × 2 = 4. Replication and equal separation of sister chromatids preserve the count of 16 chromosomes per cell. A reduction to 8 would occur in meiosis.",
+      check: "2 ** 2 === 4 && (16 * 2 / 2) * 2 / 2 === 16",
     },
     {
       id: "est-biology-2-47",
@@ -1046,17 +1038,17 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "Which observation explains why the substitution in M1 can leave the amino acid sequence of the enzyme unchanged?",
+        "The normal activity of the enzyme in M1 illustrates which property of the genetic code?",
       choices: [
-        "The ribosome skips the first codon shown.",
-        "The altered codon now specifies valine.",
-        "The first codon shown precedes the coding region.",
-        "The altered codon still specifies glutamate.",
-        "The third codon now signals termination.",
+        "It is nonoverlapping.",
+        "It is nearly universal.",
+        "It is read in triplets.",
+        "It is degenerate.",
+        "It is read without gaps.",
       ],
       answer: 3,
       explanation:
-        "GAA and GAG both specify glutamate. The change to valine occurs in M2, where the second base of the first codon changes.",
+        "GAA and GAG both encode glutamate. This redundancy is called degeneracy. Universality refers to the use of the same codon assignments across organisms.",
     },
     {
       id: "est-biology-2-48",
@@ -1067,7 +1059,7 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "M3 contains as much full-length enzyme mRNA as the normal strain. Which product would most directly explain its lack of enzyme activity?",
+        "M3 produces normal amounts of full-length mRNA. Which of the following describes its translation product?",
       choices: [
         "A full-length protein with valine replacing glutamate",
         "A shortened chain ending just after the leucine shown",
@@ -1077,62 +1069,62 @@ export const PAPER: EstPaper = {
       ],
       answer: 1,
       explanation:
-        "The ribosome adds leucine at CUU and encounters UGA next. Translation ends there, losing the rest of the protein. Simply skipping one tryptophan would require translation to resume past the stop.",
+        "The ribosome incorporates leucine at CUU and then stops at UGA. The rest of the chain is lost. Skipping only tryptophan would require the ribosome to resume translation beyond the stop.",
     },
     {
       id: "est-biology-2-49",
       part: "b",
-      domain: "Body Systems and Plants",
-      skill: "Self-incompatibility",
-      level: "reasoning",
-      difficulty: "hard",
+      domain: "Genetics and Heredity",
+      skill: "Incomplete dominance",
+      level: "application",
+      difficulty: "easy",
       prompt:
-        "Open flowers on a plant set seed, but flowers enclosed in fine mesh do not. Inside identical mesh bags, flowers brushed with their own pollen fail to set seed, while flowers brushed with pollen from another plant of the same species set seed. Both pollen samples germinate in culture. Which conclusion is best supported?",
+        "All offspring of pure red and white strains have uniformly pink flowers. This illustrates:",
       choices: [
-        "The mesh prevents enough light from reaching the developing seeds.",
-        "The plant's own pollen grains are unable to germinate in any setting.",
-        "The flowers form seeds whenever a brush touches the stigma.",
-        "The flowers accept pollen from another plant but reject their own.",
-        "The flowers require insect contact even after pollen is delivered.",
+        "Codominance",
+        "Incomplete dominance",
+        "Complete dominance",
+        "Sex linkage",
+        "Independent assortment",
       ],
-      answer: 3,
+      answer: 1,
       explanation:
-        "Under the same mesh, changing the source of viable pollen changes seed formation. Successful hand pollination inside the bags rules out lack of light or insect contact as the sole cause of failure.",
+        "The heterozygote has an intermediate color, indicating incomplete dominance. Codominance would produce distinguishable expressions of both colors.",
     },
     {
       id: "est-biology-2-50",
       part: "b",
-      domain: "Classification and Evolution",
-      skill: "Hardy–Weinberg proportions",
+      domain: "Cell Structure and Molecular Biology",
+      skill: "DNA melting temperature",
       level: "application",
-      difficulty: "hard",
+      difficulty: "medium",
       prompt:
-        "A flower color gene has two alleles with complete dominance. In a population at Hardy–Weinberg equilibrium, 16% of plants display the recessive color. What is the frequency of the dominant allele?",
-      choices: ["0.16", "0.36", "0.60", "0.40", "0.84"],
-      answer: 2,
-      check: "1-Math.sqrt(0.16)",
+        "Two DNA fragments of equal length melt at 72 °C and 88 °C in the same solution. The second most likely has:",
+      choices: [
+        "A higher proportion of A–T pairs",
+        "A higher proportion of unpaired bases",
+        "More breaks in the sugar-phosphate backbone",
+        "More mismatches between the two strands",
+        "A higher proportion of G–C pairs",
+      ],
+      answer: 4,
       explanation:
-        "The recessive phenotype has frequency q² = 0.16, giving q = 0.40. The other allele has frequency 1 − 0.40 = 0.60. Subtracting 0.16 from 1 gives the dominant phenotype frequency instead.",
+        "G–C pairs form three hydrogen bonds each, compared with two for A–T. Base stacking also contributes to the greater thermal stability of G–C-rich DNA. Mismatches usually destabilize the helix.",
     },
     {
       id: "est-biology-2-51",
       part: "b",
-      domain: "Cell Structure and Molecular Biology",
-      skill: "Alternative splicing",
-      level: "reasoning",
-      difficulty: "hard",
+      domain: "Body Systems and Plants",
+      skill: "Relative reduction in illness",
+      level: "application",
+      difficulty: "easy",
       prompt:
-        "A single gene in a leaf cell produces two proteins. The mature mRNAs have identical ends, but one lacks an internal stretch of 300 bases. Both are made from the same primary transcript, and the genomic DNA is intact. What best explains the difference?",
-      choices: [
-        "A ribosome begins translation at a later start codon.",
-        "RNA polymerase stops before it reaches the final exon.",
-        "A segment is removed from the chromosome before transcription.",
-        "The two DNA strands serve as templates for separate transcripts.",
-        "Different sets of exons are joined during RNA processing.",
-      ],
+        "Among equal groups, 8 vaccinated and 80 unvaccinated people fell ill. By what percentage was the incidence lower among those vaccinated?",
+      choices: ["9%", "10%", "72%", "81.8%", "90%"],
       answer: 4,
       explanation:
-        "Alternative splicing can omit an internal exon while retaining both ends. A later translation start might shorten a protein, but it would leave the mRNA sequence intact.",
+        "Equal group sizes allow the case counts to be compared directly. The decrease was 80 − 8 = 72 cases, or 72/80 × 100 = 90%. The remaining cases represent 10% of the original incidence.",
+      check: "100 * (80 - 8) / 80",
     },
     {
       id: "est-biology-2-52",
@@ -1143,17 +1135,17 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "Flow is steady between the two downstream stations, with no tributaries entering. Scientists add nitrate labeled with heavy nitrogen 3 km below the course. Which result would most directly link the downstream decrease in dissolved nitrate to its incorporation into organic matter?",
+        "¹⁵N-labeled nitrate is added at the station with the most algae. Which result at the next station indicates algal assimilation?",
       choices: [
-        "The label reaches the far station later than it reaches the near one.",
-        "The label remains dissolved as nitrate throughout the sampled reach.",
-        "The label appears in amino acids made by rooted aquatic plants.",
-        "The label is recovered as nitrogen gas escaping from the sediment.",
-        "The label is found in water that has seeped into the river banks.",
+        "¹⁵N in dissolved nitrate at km 14",
+        "¹⁵N in bacterial nitrogen gas at km 14",
+        "¹⁵N in algal amino acids at km 14",
+        "¹⁵N in algal amino acids at km 3",
+        "¹⁵N in sediment-bound nitrate at km 14",
       ],
       answer: 2,
       explanation:
-        "Labeled nitrogen in plant amino acids traces dissolved nitrate into organic matter. Labeled nitrogen gas would support denitrification, a different route by which nitrate can disappear from the water.",
+        "Algae peak at km 3, where nitrate is 3.8 mg/L. By km 14 nitrate falls to 0.9 mg/L. Incorporation of its nitrogen into algal amino acids demonstrates assimilation. Release of labeled nitrogen gas would indicate denitrification.",
     },
     {
       id: "est-biology-2-53",
@@ -1164,38 +1156,36 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "medium",
       prompt:
-        "Assume that fertilizer runoff accounts for most of the nitrate increase at the course. Which measure would address that source and give more fish species a chance to survive at the station with the fewest species?",
+        "Which measure would limit fertilizer runoff from the course and benefit the station with the fewest fish species?",
       choices: [
-        "Establish a strip of deep-rooted vegetation between the fairways and the water.",
-        "Release more individuals of the three fish species already at that station.",
-        "Clear the river banks to provide the algae with additional sunlight.",
-        "Aerate the water just before it reaches the farthest sampling station.",
-        "Move the fertilizer application to the day before heavy rainfall.",
+        "Plant a buffer strip to protect the 3 km station.",
+        "Stock the river with more fish at the 3 km station.",
+        "Remove shade trees at the 3 km station.",
+        "Aerate the river at the 14 km station.",
+        "Plant a buffer strip only below the 14 km station.",
       ],
       answer: 0,
       explanation:
-        "A planted strip slows runoff and takes up nutrients before they enter the river. This can reduce blooms and oxygen depletion 3 km downstream. Stocking the three resident species increases their numbers without improving water quality.",
+        "A vegetated strip intercepts nutrients before they enter the river. This limits algal growth and subsequent oxygen depletion at 3 km, where only three fish species occur. Stocking fish leaves the nutrient input high.",
     },
     {
       id: "est-biology-2-54",
       part: "b",
       domain: "Body Systems and Plants",
-      skill: "Nephron mass balance",
-      level: "reasoning",
-      difficulty: "hard",
-      prompt:
-        "Fluid entering a human nephron contains 1.0 g/L of glucose and 0.3 g/L of urea. The final urine contains no glucose and 20 g/L of urea. Assume all filtered glucose is reabsorbed and the amount of urea excreted cannot exceed the amount filtered. For each liter filtered, what mass of glucose and what minimum volume of fluid return to the blood?",
+      skill: "Capillary exchange",
+      level: "application",
+      difficulty: "easy",
+      prompt: "The low velocity of blood in capillaries favors exchange because it:",
       choices: [
-        "0 g and 0.985 L",
-        "1.0 g and 0.985 L",
-        "1.0 g and 0.015 L",
-        "0.3 g and 0.985 L",
-        "1.0 g and 0.700 L",
+        "raises the pressure at the venous end",
+        "increases the speed of molecular diffusion",
+        "allows more time for diffusion",
+        "increases the surface area of each red cell",
+        "prevents filtration of water into tissues",
       ],
-      answer: 1,
-      check: "1.0*1-0*(0.3/20) === 1 && (1-0.3/20) === 0.985",
+      answer: 2,
       explanation:
-        "One liter supplies 1.0 g of glucose and at most 0.3 g of urea for excretion. At 20 g/L the urine volume is at most 0.3 ÷ 20 = 0.015 L. That is the volume left in the tubule, so at least 0.985 L returns to the blood along with the full gram of glucose.",
+        "Slow flow extends the time available for solutes to diffuse across the wall. It does not increase the diffusion rate of individual molecules.",
     },
     {
       id: "est-biology-2-55",
@@ -1205,9 +1195,9 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A fossil skeleton has impressions of flight feathers alongside jaws with teeth and a long tail supported by many vertebrae. What makes the fossil informative about the origin of birds?",
+        "A fossil has flight feathers, toothed jaws and a long bony tail. Which conclusion is best supported?",
       choices: [
-        "It combines birdlike plumage with skeletal traits of earlier dinosaurs.",
+        "It combines avian and ancestral dinosaur features.",
         "It identifies the exact individual ancestral to every living bird.",
         "It shows that a short bony tail was required for feathers to form.",
         "It places the loss of teeth before the appearance of feathers.",
@@ -1215,7 +1205,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 0,
       explanation:
-        "The fossil preserves a combination expected during the transition to modern birds. Its teeth show that feathers could be present before tooth loss. Such a combination does not establish direct ancestry.",
+        "The specimen combines birdlike feathers with ancestral skeletal features. Teeth and feathers coexisted, so tooth loss need not have preceded the origin of feathers. A fossil alone cannot establish direct ancestry.",
     },
     {
       id: "est-biology-2-56",
@@ -1225,32 +1215,33 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "In brightly lit algae, a five-carbon acceptor reacts with CO₂ to yield two molecules of a three-carbon product. Other reactions use that product to regenerate the acceptor. The CO₂ supply is suddenly cut off, but regeneration continues briefly. What happens to the two pools in the first few seconds?",
+        "CO₂ is suddenly withdrawn from illuminated algae while RuBP regeneration continues briefly. How do RuBP and 3-phosphoglycerate concentrations change, respectively?",
       choices: [
-        "Both the acceptor and the product accumulate.",
-        "The acceptor decreases and the product accumulates.",
-        "Both the acceptor and the product decrease.",
-        "The acceptor stays constant and the product accumulates.",
-        "The acceptor accumulates and the product decreases.",
+        "Both increase",
+        "RuBP decreases and 3-phosphoglycerate increases",
+        "Both decrease",
+        "RuBP stays constant and 3-phosphoglycerate increases",
+        "RuBP increases and 3-phosphoglycerate decreases",
       ],
       answer: 4,
       explanation:
-        "Carbon fixation stops consuming the acceptor and stops supplying the three-carbon product. Regeneration still drains the product to make more acceptor. The reverse pattern would follow a block in regeneration while fixation continued.",
+        "Without CO₂, rubisco stops consuming RuBP and forming 3-phosphoglycerate. Continued regeneration draws on the three-carbon pool and replenishes RuBP. Blocking regeneration instead would reverse these changes.",
     },
     {
       id: "est-biology-2-57",
       part: "b",
       domain: "Genetics and Heredity",
-      skill: "Independent probabilities",
+      passageId: "bio2-family",
+      skill: "Pedigree and independent probabilities",
       level: "application",
       difficulty: "medium",
       prompt:
-        "At an autosomal locus, one parent is Aa and the other is aa. Assume equal probabilities of XX and XY offspring, independent of this locus. What is the probability that their next child is both Aa and XX?",
-      choices: ["1/2", "1/4", "1/8", "3/4", "1/16"],
+        "Individual 3 mates with an unaffected heterozygous male. What is the probability of an affected female offspring? Assume equal sex probabilities.",
+      choices: ["1/16", "1/8", "1/4", "1/2", "3/4"],
       answer: 1,
-      check: "(1/2)*1*(1/2)",
       explanation:
-        "The heterozygous parent passes A half the time, and the other parent always passes a. Multiplying the probability of Aa by the independent probability of XX gives 1/2 × 1/2 = 1/4. The value 1/2 accounts for just one condition.",
+        "The affected father passes a recessive allele to every offspring. His unaffected daughter must therefore be heterozygous. Two heterozygotes produce recessive offspring with probability 1/4. Multiplying by 1/2 for a female gives 1/8.",
+      check: "(1 / 2) * (1 / 2) * (1 / 2)",
     },
     {
       id: "est-biology-2-58",
@@ -1261,32 +1252,31 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "At 30 °C, students repeat the sprouting seed trial without the carbon dioxide absorber. The seeds oxidize glucose aerobically at the original rate. Half the carbon dioxide released now dissolves in the liquid. If oxygen comes entirely from the gas phase, by how much should gas volume decrease in one hour?",
-      choices: ["2.45 mL", "0 mL", "4.90 mL", "7.35 mL", "9.80 mL"],
-      answer: 0,
-      check: "4.9 - 4.9*(6/6)*(1-0.5)",
+        "At 30 °C, sprouting peas oxidize glucose at the rate shown. Without the absorber, half the CO₂ produced dissolves and all oxygen comes from the gas phase. At constant temperature and pressure, the decrease in gas volume in one hour is:",
+      choices: ["0 mL", "2.5 mL", "5 mL", "7.5 mL", "10 mL"],
+      answer: 1,
       explanation:
-        "Oxidizing glucose releases six carbon dioxide molecules for every six oxygen molecules used. Of the 4.9 mL of carbon dioxide produced, only 2.45 mL enters the gas phase. That replaces half the oxygen used. A zero decrease would require all the carbon dioxide to remain in the gas phase.",
+        "Oxidation of glucose produces six CO₂ molecules per six O₂ molecules used. Of the 5 mL of CO₂ produced, 2.5 mL enters the gas phase. This offsets half the 5 mL oxygen loss. Complete absorption would give the full 5 mL decrease.",
+      check: "5 - 5 * (6 / 6) * (1 - 0.5)",
     },
     {
       id: "est-biology-2-59",
       part: "b",
-      domain: "Classification and Evolution",
-      skill: "Adaptive radiation",
-      level: "reasoning",
-      difficulty: "hard",
-      prompt:
-        "One ancestral finch species reached an island chain. Its descendants now include seed crushers, insect catchers and nectar feeders. DNA evidence groups all these island species together, even though each resembles a different mainland bird with a similar diet. Which history best explains the island diversity?",
+      domain: "Body Systems and Plants",
+      skill: "Stomatal movement",
+      level: "application",
+      difficulty: "medium",
+      prompt: "As K⁺ leaves the guard cells, their turgor ____ and the stomatal aperture ____.",
       choices: [
-        "Several unrelated mainland specialists colonized the islands independently.",
-        "A single population retained the same diet while its beaks changed by chance.",
-        "The ancestral finches diversified into feeding specialists.",
-        "Each island species arose by crossing two different mainland specialists.",
-        "Separate mainland lineages acquired identical DNA as they adopted similar diets.",
+        "increases, decreases",
+        "decreases, decreases",
+        "decreases, increases",
+        "increases, increases",
+        "remains constant, decreases",
       ],
-      answer: 2,
+      answer: 1,
       explanation:
-        "A single island branch with many feeding specializations fits adaptive radiation. Resemblance to mainland birds could reflect similar feeding demands. Separate colonizations by those birds would usually group each island species with its mainland relative.",
+        "Loss of potassium promotes water loss by osmosis. Turgor falls and the pore narrows. Opening would require the guard cells to become more turgid.",
     },
     {
       id: "est-biology-2-60",
@@ -1296,17 +1286,17 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "A single base is deleted near the beginning of a coding sequence. A single base is then inserted farther along the same sequence, before the original stop codon. No stop codon occurs between the changes. Which prediction best describes translation if initiation is unaffected?",
+        "A single-base deletion is followed downstream by a single nucleotide insertion in the same coding region. No premature stop occurs. Which statement is correct?",
       choices: [
-        "Only the amino acid at the deletion can change because the final length is restored.",
-        "Every codon after the insertion shifts by one more base in the same direction.",
-        "The original amino acids are restored throughout because the two changes cancel.",
-        "The frame shifts between the edits and is restored downstream.",
-        "Translation ends at the deletion and restarts automatically at the inserted base.",
+        "Only the codon containing the deletion can change.",
+        "Both mutations shift the frame in the same direction.",
+        "All codons retain their original sequences.",
+        "The reading frame is restored downstream.",
+        "Translation must restart at the inserted nucleotide.",
       ],
       answer: 3,
       explanation:
-        "The deletion changes how bases are grouped into triplets. The insertion restores the original spacing downstream, but the intervening bases have already been read in a different frame. Equal final length does not guarantee an identical protein.",
+        "Deleting one base shifts the triplet boundaries. Inserting one base restores those boundaries after the second change. The altered triplets between the changes can still specify different amino acids.",
     },
   ],
 };
