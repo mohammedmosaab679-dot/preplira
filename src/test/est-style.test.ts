@@ -27,6 +27,15 @@ const LENGTH = {
 const value = (choice: string) => {
   const text = choice
     .trim()
+    .replace(
+      /10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g,
+      (_, e: string) =>
+        "10^" +
+        [...e]
+          .map((c) => "⁻⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c))
+          .map((i) => (i ? i - 1 : "-"))
+          .join(""),
+    )
     .replace(/−/g, "-")
     .replace(/,(?=\d{3})/g, "");
   const m =
@@ -40,6 +49,11 @@ describe.each(papers)("$name reads like the real EST", (paper) => {
   const literacy = paper.subject === "literacy";
   const maths = paper.subject.startsWith("math");
   const passages = new Map(paper.passages.map((p) => [p.id, p]));
+
+  it("never shows a raw caret, because the exam page is plain text", () => {
+    const shown = paper.questions.flatMap((q) => [q.prompt, ...q.choices, q.explanation]);
+    expect(shown.filter((text) => text.includes("^"))).toEqual([]);
+  });
 
   it("keeps questions short", () => {
     const [median, long] = LENGTH[paper.subject];

@@ -1,4 +1,4 @@
-﻿import type { EstPaper } from "../types";
+import type { EstPaper } from "../types";
 
 export const PAPER: EstPaper = {
   subject: "physics",
@@ -18,15 +18,15 @@ export const PAPER: EstPaper = {
     },
     {
       id: "p2-wave",
-      title: "Describing a traveling wave",
+      title: "Wave properties",
       intro:
         "Choose the wave property described. Each choice may be used once, more than once, or not at all.",
     },
     {
       id: "p2-heat",
-      title: "Heat transfer in a kitchen",
+      title: "Thermal processes",
       intro:
-        "Identify the main process in each observation. Each choice may be used once, more than once, or not at all.",
+        "Choose the process described. Each choice may be used once, more than once, or not at all.",
     },
     {
       id: "p2-lane",
@@ -154,7 +154,8 @@ export const PAPER: EstPaper = {
       id: "p2-prism",
       title: "Light inside a transparent block",
       table: {
-        caption: "Angles measured from the normal at the face adjoining air",
+        caption:
+          "Angles measured from the normal at the block–air boundary, rounded to the nearest degree",
         headers: ["Ray", "Incidence inside block", "Angle in air"],
         rows: [
           ["J", "20°", "31°"],
@@ -225,6 +226,108 @@ export const PAPER: EstPaper = {
         ],
       },
     },
+    {
+      id: "p2-boxes",
+      title: "Contact forces",
+      figure: {
+        kind: "shapes",
+        caption: "Three boxes on a smooth horizontal surface",
+        points: {
+          _a: [0, 0],
+          _b: [0, 3],
+          _c: [4, 3],
+          _d: [4, 0],
+          _e: [8, 3],
+          _f: [8, 0],
+          _g: [12, 3],
+          _h: [12, 0],
+          _i: [-4, 1.5],
+          _j: [0, 1.5],
+          _k: [-0.6, 2],
+          _l: [-0.6, 1],
+          _m: [-4, 0],
+          _n: [13, 0],
+        },
+        lines: ["_m-_n", "_a-_b", "_b-_g", "_c-_d", "_e-_f", "_g-_h", "_i-_j", "_k-_j", "_l-_j"],
+        labels: [
+          [-2, 2.4, "40 N"],
+          [2, 1.5, "2 kg"],
+          [6, 1.5, "3 kg"],
+          [10, 1.5, "5 kg"],
+        ],
+        alt: "A horizontal 40 N force pushes to the right on the first of three touching boxes of masses 2 kg, 3 kg and 5 kg, from left to right, on a smooth level surface.",
+      },
+    },
+    {
+      id: "p2-sign",
+      title: "Equilibrium of a sign",
+      figure: {
+        kind: "shapes",
+        caption: "Two cords support a sign at rest.",
+        points: {
+          _a: [-7, 0],
+          _b: [0, 0],
+          _c: [4.5, 6],
+          _d: [5, 0],
+          _e: [0, -2],
+          _f: [-2, -2],
+          _g: [2, -2],
+          _h: [2, -4],
+          _i: [-2, -4],
+        },
+        lines: ["_a-_b", "_b-_c", "_b~_d", "_b-_e", "_f-_g", "_g-_h", "_h-_i", "_i-_f"],
+        labels: [
+          [2.5, 1.25, "53°"],
+          [0, -3, "120 N"],
+        ],
+        alt: "A sign weighing 120 N hangs from a knot. One cord extends horizontally left and the other extends right at 53° above the horizontal.",
+      },
+    },
+    {
+      id: "p2-lens",
+      title: "Ray diagram",
+      figure: {
+        kind: "shapes",
+        caption: "A ray strikes a thin diverging lens with principal foci F and G.",
+        points: {
+          _a: [-8, 0],
+          _b: [8, 0],
+          _c: [0, -4],
+          _d: [0, 4],
+          _e: [-1, 5],
+          _f: [1, 5],
+          _g: [-1, -5],
+          _h: [1, -5],
+          _i: [-8, 2],
+          _j: [0, 2],
+          _k: [-4, 2],
+          _l: [-4.7, 2.4],
+          _m: [-4.7, 1.6],
+          _u: [-4, -0.25],
+          _v: [-4, 0.25],
+          _w: [4, -0.25],
+          _x: [4, 0.25],
+        },
+        lines: [
+          "_a~_b",
+          "_c-_d",
+          "_e-_d",
+          "_f-_d",
+          "_g-_c",
+          "_h-_c",
+          "_i-_j",
+          "_l-_k",
+          "_m-_k",
+          "_u-_v",
+          "_w-_x",
+        ],
+        labels: [
+          [-4, -1, "F"],
+          [4, -1, "G"],
+        ],
+        alt: "The incident ray travels to the right parallel to and above the principal axis. F is the focus on the left of the lens and G is the focus on the right.",
+      },
+    },
   ],
   questions: [
     {
@@ -235,7 +338,7 @@ export const PAPER: EstPaper = {
       skill: "Linear momentum",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Which vector is the product of a delivery van’s mass and its velocity?",
+      prompt: "The product of mass and velocity.",
       choices: ["Work", "Torque", "Momentum", "Pressure", "Power"],
       answer: 2,
       explanation:
@@ -249,12 +352,11 @@ export const PAPER: EstPaper = {
       skill: "Pressure",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Which quantity does a snowshoe reduce by spreading a walker’s weight over a larger contact area?",
+      prompt: "The normal force per unit area.",
       choices: ["Work", "Torque", "Momentum", "Pressure", "Power"],
       answer: 3,
       explanation:
-        "The same normal load over more area gives less pressure. Area alone determines neither a turning effect nor momentum, work or the rate of doing work.",
+        "Pressure is the normal force divided by the contact area. Torque depends on a lever arm, momentum on velocity, and work and power on energy transfer.",
     },
     {
       id: "est-physics-2-3",
@@ -264,12 +366,11 @@ export const PAPER: EstPaper = {
       skill: "Moment of a force",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Which quantity about a hinge equals the applied force times the perpendicular distance from the hinge to the force’s line of action?",
+      prompt: "The turning effect of a force about a pivot.",
       choices: ["Work", "Torque", "Momentum", "Pressure", "Power"],
       answer: 1,
       explanation:
-        "Torque uses the perpendicular lever arm. Work uses distance moved along the force, power adds a time factor, and neither momentum nor pressure uses a lever arm.",
+        "Torque equals the force times its perpendicular lever arm. Work involves displacement, power involves time, and pressure and momentum do not measure rotation about a pivot.",
     },
     {
       id: "est-physics-2-4",
@@ -279,8 +380,7 @@ export const PAPER: EstPaper = {
       skill: "Work and energy",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Which quantity equals the change in a cart’s kinetic energy when calculated for the net force acting on the cart?",
+      prompt: "The quantity whose net value equals the change in kinetic energy.",
       choices: ["Work", "Torque", "Momentum", "Pressure", "Power"],
       answer: 0,
       explanation:
@@ -294,8 +394,7 @@ export const PAPER: EstPaper = {
       skill: "Charge detection",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Which device indicates the presence of charge by the separation of two thin metal leaves?",
+      prompt: "A device that detects charge by the separation of two metal leaves.",
       choices: ["Rheostat", "Galvanometer", "Fuse", "Voltmeter", "Electroscope"],
       answer: 4,
       explanation:
@@ -309,8 +408,7 @@ export const PAPER: EstPaper = {
       skill: "Variable resistance",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Which device lets a student limit current by sliding a contact along a coil of resistance wire?",
+      prompt: "A variable resistor used to control current.",
       choices: ["Rheostat", "Galvanometer", "Fuse", "Voltmeter", "Electroscope"],
       answer: 0,
       explanation:
@@ -324,8 +422,7 @@ export const PAPER: EstPaper = {
       skill: "Overcurrent protection",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Which component contains a link designed to melt if a circuit draws excessive current for too long?",
+      prompt: "A safety device with a wire that melts when the current is excessive.",
       choices: ["Rheostat", "Galvanometer", "Fuse", "Voltmeter", "Electroscope"],
       answer: 2,
       explanation:
@@ -339,8 +436,7 @@ export const PAPER: EstPaper = {
       skill: "Null detection",
       level: "knowledge",
       difficulty: "medium",
-      prompt:
-        "In a traditional balanced bridge, which sensitive current detector has a pointer that can deflect to either side of zero?",
+      prompt: "The sensitive instrument used to detect a null current in a Wheatstone bridge.",
       choices: ["Rheostat", "Galvanometer", "Fuse", "Voltmeter", "Electroscope"],
       answer: 1,
       explanation:
@@ -354,8 +450,7 @@ export const PAPER: EstPaper = {
       skill: "Wave phase",
       level: "knowledge",
       difficulty: "medium",
-      prompt:
-        "Which property specifies where a vibrating point is in its cycle relative to a reference oscillation?",
+      prompt: "The angular position of an oscillating particle in its cycle.",
       choices: ["Amplitude", "Period", "Wavelength", "Phase", "Frequency"],
       answer: 3,
       explanation:
@@ -369,8 +464,7 @@ export const PAPER: EstPaper = {
       skill: "Wavelength in sound",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "What is the distance from the center of one compression to the center of the next in a periodic sound wave?",
+      prompt: "The distance between two successive compressions in a sound wave.",
       choices: ["Amplitude", "Period", "Wavelength", "Phase", "Frequency"],
       answer: 2,
       explanation:
@@ -384,8 +478,7 @@ export const PAPER: EstPaper = {
       skill: "Oscillation period",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "A float starts at its highest point on a regular swell. What is the time until it next reaches its highest point called?",
+      prompt: "The time required for one complete oscillation.",
       choices: ["Amplitude", "Period", "Wavelength", "Phase", "Frequency"],
       answer: 1,
       explanation:
@@ -399,8 +492,7 @@ export const PAPER: EstPaper = {
       skill: "Amplitude of oscillation",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Which property equals half the peak-to-peak displacement of a point on a sinusoidally vibrating cord?",
+      prompt: "Half the peak-to-peak displacement in simple harmonic motion.",
       choices: ["Amplitude", "Period", "Wavelength", "Phase", "Frequency"],
       answer: 0,
       explanation:
@@ -414,8 +506,7 @@ export const PAPER: EstPaper = {
       skill: "Thermal radiation",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Which mechanism carries energy from the hot inner wall of a vacuum flask to the outer wall directly across the evacuated gap?",
+      prompt: "Heat transfer across the vacuum in a thermos flask.",
       choices: ["Convection", "Evaporation", "Conduction", "Condensation", "Radiation"],
       answer: 4,
       explanation:
@@ -429,8 +520,7 @@ export const PAPER: EstPaper = {
       skill: "Natural convection",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Which process carries heat upward as warmer, less dense water rises from the base of a pot before boiling?",
+      prompt: "Heat transfer by the circulation of water as it is heated.",
       choices: ["Convection", "Evaporation", "Conduction", "Condensation", "Radiation"],
       answer: 0,
       explanation:
@@ -444,8 +534,7 @@ export const PAPER: EstPaper = {
       skill: "Condensation",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Which process releases latent heat as water vapor forms droplets on the underside of a cool lid?",
+      prompt: "The formation of droplets from steam on a cold surface.",
       choices: ["Convection", "Evaporation", "Conduction", "Condensation", "Radiation"],
       answer: 3,
       explanation:
@@ -459,7 +548,7 @@ export const PAPER: EstPaper = {
       skill: "Velocity from position",
       level: "application",
       difficulty: "easy",
-      prompt: "What is the skater’s velocity at 6 s?",
+      prompt: "The velocity of the skater at t = 6 s is:",
       choices: ["−6 m/s", "−3 m/s", "−2 m/s", "0 m/s", "+2 m/s"],
       answer: 2,
       explanation:
@@ -473,34 +562,27 @@ export const PAPER: EstPaper = {
       skill: "Electric field and force",
       level: "application",
       difficulty: "easy",
-      prompt:
-        "A tiny bead with charge −4.0 μC is held in a uniform electric field of 500 N/C pointing right. What electric force acts on the bead?",
-      choices: ["0.125 mN left", "0.125 mN right", "0.50 mN left", "2.0 mN right", "2.0 mN left"],
-      answer: 4,
+      prompt: "A field of 500 N/C points right. The force on a charge of −4 μC is:",
+      choices: ["0.002 mN left", "0.002 mN right", "2.0 mN right", "2.0 mN left", "2,000 mN left"],
+      answer: 3,
       explanation:
-        "The magnitude is 4.0 × 10^−6 × 500 N, or 2.0 mN. A negative charge feels a force opposite the field. Dividing field strength by charge gives the wrong units.",
-      check: "4e-6*500*1000",
+        "The magnitude is 4 × 10⁻⁶ × 500 = 0.002 N, or 2.0 mN. The negative charge experiences a force to the left, opposite the field. Reporting 0.002 mN misses the unit conversion.",
+      check: "(-4e-6*500)*1000===-2",
     },
     {
       id: "est-physics-2-18",
       part: "b",
-      domain: "Modern Physics",
-      skill: "Photon energy",
-      level: "application",
-      difficulty: "easy",
+      domain: "Mechanics",
+      skill: "Center of mass motion",
+      level: "reasoning",
+      difficulty: "hard",
       prompt:
-        "A pulsed source emits radiation at 5.0 × 10^14 Hz. Using h = 6.6 × 10^−34 J·s, how much energy does a single photon carry?",
-      choices: [
-        "1.32 × 10^−48 J",
-        "3.3 × 10^−19 J",
-        "3.3 × 10^−20 J",
-        "6.6 × 10^−19 J",
-        "3.3 × 10^−18 J",
-      ],
+        "A 40 kg student walks 3 m along an initially stationary 60 kg raft. How far does she move relative to shore? Neglect external horizontal forces.",
+      choices: ["1.2 m", "1.8 m", "2.0 m", "3.0 m", "4.2 m"],
       answer: 1,
       explanation:
-        "Multiply Planck’s constant by frequency. The product is 33 × 10^−20 J, which becomes 3.3 × 10^−19 J when normalized. Dividing by frequency gives the wrong dimensions.",
-      check: "6.6e-34*5e14",
+        "The center of mass stays fixed. If the raft recoils x meters, the student advances 3 − x meters relative to shore. Thus 40(3 − x) = 60x, giving x = 1.2 m. The student moves 3 − 1.2 = 1.8 m. The full 3 m is relative to the raft.",
+      check: "3-3*40/(60+40)",
     },
     {
       id: "est-physics-2-19",
@@ -511,11 +593,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "medium",
       prompt:
-        "A positive ion travels between pads. For which trip does the electric field do the greatest positive work on the ion?",
+        "For which of the following paths does the electric field do the greatest work on a given positive charge?",
       choices: ["N to K", "K to N", "M to L", "N to L", "L to K"],
       answer: 0,
       explanation:
-        "The field does positive work when a positive ion loses potential energy. The drop from +8 V to −12 V is 20 V. The reverse trip gives negative work, and the other drops are smaller.",
+        "The work is q times the initial potential minus q times the final potential. From N to K the potential drops by 8 − (−12) = 20 V. The reverse path gives negative work. The other drops are 7 V, 12 V and 8 V.",
+      check: "[8-(-12),-12-8,3-(-4),8-(-4),-4-(-12)].every((drop,i)=>i===0 || drop<8-(-12))",
     },
     {
       id: "est-physics-2-20",
@@ -525,32 +608,33 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "easy",
       prompt:
-        "A rubber wheel pushes backward on a gym floor as a robot starts moving. Which force forms the third-law pair with that push?",
+        "A wheel pushes backward on the floor. Which of the following is the reaction to this force?",
       choices: [
-        "Earth pulling down on the robot",
-        "The floor pushing up on the wheel",
-        "The axle pushing forward on the wheel",
-        "The floor pushing forward on the wheel",
-        "The wheel pushing down on the floor",
+        "The floor’s forward push on the wheel",
+        "The floor’s upward push on the wheel",
+        "The axle’s push on the wheel",
+        "Earth’s gravitational pull on the wheel",
+        "The wheel’s downward push on the floor",
       ],
-      answer: 3,
+      answer: 0,
       explanation:
-        "The two forces act on the same interacting bodies with their roles reversed. The normal forces form a separate vertical pair. Gravity and the axle force involve other bodies.",
+        "The floor pushes forward on the wheel with an equal force. The two vertical contact forces form a different pair. Earth and the axle take no part in the horizontal contact pair.",
     },
     {
       id: "est-physics-2-21",
       part: "b",
-      domain: "Waves and Optical Phenomena",
-      skill: "Plane mirror images",
-      level: "application",
-      difficulty: "easy",
+      passageId: "p2-loop",
+      domain: "Electrostatics, Circuits, and Magnetism",
+      skill: "Induced emf over successive intervals",
+      level: "reasoning",
+      difficulty: "hard",
       prompt:
-        "A dancer stands 2.4 m from a vertical plane mirror and steps 0.6 m toward it. How far is the dancer from her image after the step?",
-      choices: ["1.8 m", "3.6 m", "4.2 m", "4.8 m", "6.0 m"],
-      answer: 1,
+        "What is the greatest magnitude of the emf induced in this 200-turn coil during the 6 s?",
+      choices: ["0.067 V", "0.200 V", "0.400 V", "0.600 V", "0.800 V"],
+      answer: 4,
       explanation:
-        "She ends 1.8 m from the mirror, and the image lies another 1.8 m behind it. Subtracting the step only once from the old separation misses the image’s motion.",
-      check: "2*(2.4-0.6)",
+        "The emf is greatest where the graph is steepest. From 4 s to 5 s the flux per turn falls by 4 mWb in 1 s, so the emf is 200 × 4 × 10⁻³ = 0.800 V. From 0 to 2 s the slope is 3 mWb/s, which gives 0.600 V. Using the net change over 6 s gives 0.067 V.",
+      check: "200*Math.max(Math.abs(6-0)/2, Math.abs(2-6)/1)*0.001",
     },
     {
       id: "est-physics-2-22",
@@ -561,12 +645,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A photograph shows that the first and fourth of these crests are 18 cm apart along the direction of travel. How fast are the ripples moving?",
-      choices: ["6 cm/s", "18 cm/s", "21.2 cm/s", "24 cm/s", "72 cm/s"],
-      answer: 3,
+        "The first and fourth crests are 18 cm apart at the same instant. The speed of the wave is:",
+      choices: ["72 cm/s", "24 cm/s", "21.2 cm/s", "18 cm/s", "6 cm/s"],
+      answer: 1,
       explanation:
-        "Three spacings cover 18 cm and three periods take 0.85 − 0.10 = 0.75 s. The speed is 18/0.75 = 24 cm/s. Using one period for the full distance triples the result.",
-      check: "18/(0.85-0.10)",
+        "The three wavelengths span 18 cm, so λ = 6 cm. Consecutive crests pass 0.25 s apart. Thus v = λ/T = 24 cm/s. Using 18 cm as one wavelength triples the speed.",
+      check: "(18/3)/(0.35-0.10)",
     },
     {
       id: "est-physics-2-23",
@@ -575,33 +659,28 @@ export const PAPER: EstPaper = {
       skill: "Contact forces between blocks",
       level: "reasoning",
       difficulty: "medium",
-      prompt:
-        "Three boxes of masses 2 kg, 3 kg and 5 kg touch in that order on a smooth level floor. A horizontal 40 N push on the 2 kg box moves the row toward the 5 kg box. How hard does the 2 kg box push on the 3 kg box?",
-      choices: ["8 N", "12 N", "20 N", "40 N", "32 N"],
-      answer: 4,
+      prompt: "The force exerted by the 2 kg box on the 3 kg box is:",
+      choices: ["40 N", "32 N", "20 N", "12 N", "8 N"],
+      answer: 1,
       explanation:
-        "The whole 10 kg row accelerates at 4 m/s². The contact must accelerate both boxes ahead, so it supplies (3 + 5) × 4 = 32 N. Using just the middle mass ignores its push on the last box.",
-      check: "(3+5)*40/(2+3+5)",
+        "The acceleration is 40/(2 + 3 + 5) = 4 m/s². The contact force accelerates both boxes to the right of the first box, so it equals (3 + 5) × 4 = 32 N. The 12 N on the middle box is its net force.",
+      check: "40-2*(40/(2+3+5))",
+      passageId: "p2-boxes",
     },
     {
       id: "est-physics-2-24",
       part: "b",
-      domain: "Thermodynamics",
-      skill: "Thermal equilibrium",
-      level: "application",
-      difficulty: "easy",
+      domain: "Waves and Optical Phenomena",
+      skill: "Two reflections from inclined mirrors",
+      level: "reasoning",
+      difficulty: "hard",
       prompt:
-        "A small steel spoon and a large wooden board have been in the same room for hours. Both are at 21°C. Why does the spoon feel cooler to a warm hand?",
-      choices: [
-        "The steel starts at a lower temperature.",
-        "The wood supplies heat to the warmer hand.",
-        "The steel draws heat from the hand faster.",
-        "The wood has more total thermal energy.",
-        "The steel keeps the hand from losing heat.",
-      ],
+        "Two plane mirrors meet at 60°. A light ray in a plane perpendicular to their intersection reflects once from each mirror. Its change in direction is:",
+      choices: ["30°", "60°", "120°", "150°", "180°"],
       answer: 2,
       explanation:
-        "Steel conducts heat away from the contact rapidly. The starting temperatures are equal, heat flows out of the warmer hand in both cases, and total stored energy alone cannot predict the initial sensation.",
+        "Measured from the first mirror, a direction θ changes to −θ and then to 2 × 60° + θ. The net change is 120°. Taking the angle between the mirrors alone misses the doubling in the reflection law.",
+      check: "Math.acos(Math.cos(2*60*Math.PI/180))*180/Math.PI",
     },
     {
       id: "est-physics-2-25",
@@ -611,12 +690,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "Initially uncharged capacitors of 4 μF and 12 μF are connected in series across 16 V. After charging, what is the voltage across the 4 μF capacitor?",
-      choices: ["12 V", "4 V", "8 V", "16 V", "48 V"],
-      answer: 0,
+        "Two uncharged capacitors of 4 μF and 12 μF are connected in series across 16 V. The potential difference across the smaller capacitor is:",
+      choices: ["16 V", "12 V", "8 V", "4 V", "3 V"],
+      answer: 1,
       explanation:
-        "The equivalent capacitance is 3 μF, so each stores 48 μC in magnitude. Dividing by 4 μF gives 12 V. Equal series charge puts the larger voltage on the smaller capacitance. The 48 is a charge in microcoulombs.",
-      check: "16/(1/4+1/12)/4",
+        "The series pair stores equal charge on each capacitor. Since V = Q/C, the smaller capacitor has three times the voltage of the larger one. Dividing 16 V in the ratio 3 to 1 gives 12 V and 4 V. The equivalent capacitance is 3 μF, a different quantity.",
+      check: "16*12/(4+12)",
     },
     {
       id: "est-physics-2-26",
@@ -627,12 +706,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "The ribbon starts and ends at the same speed. A spring stores 12 J of the work done by the pull. If the only other energy transfer is to thermal energy in the guide, how much thermal energy is produced?",
-      choices: ["20 J", "26 J", "36 J", "42 J", "30 J"],
-      answer: 4,
+        "The ribbon’s initial and final speeds are equal. If a spring stores 12 J of the work done, how much energy is dissipated as heat in the guide? Assume no other losses.",
+      choices: ["42 J", "36 J", "30 J", "26 J", "20 J"],
+      answer: 2,
       explanation:
-        "The first 2 m contribute (2 + 8) × 2/2 = 10 J and the remaining 4 m contribute 32 J. Subtract the spring’s 12 J from 42 J. Treating the initial pull as zero loses 4 J, while using the peak force throughout gives 36 J after subtraction.",
-      check: "(2+8)*2/2+8*(6-2)-12",
+        "The area under the graph is 10 J for the first 2 m and 32 J for the next 4 m. Kinetic energy is unchanged. The guide dissipates 42 − 12 = 30 J. Using a triangle for the first interval omits the initial 2 N pull.",
+      check: "2*2+(8-2)*2/2+8*4-12",
     },
     {
       id: "est-physics-2-27",
@@ -642,33 +721,33 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "An atom with levels at −9.0, −5.0 and −2.0 eV starts at −2.0 eV and reaches −9.0 eV by emitting exactly two photons through the intermediate level. What energies are emitted in order?",
+        "An excited atom makes successive transitions from −2 eV to −5 eV to −9 eV. The photon energies in order are:",
       choices: [
         "3 eV then 4 eV",
+        "3 eV then 7 eV",
         "4 eV then 3 eV",
-        "2 eV then 5 eV",
-        "7 eV then 4 eV",
         "5 eV then 9 eV",
+        "7 eV then 4 eV",
       ],
       answer: 0,
       explanation:
-        "The first drop spans 3 eV and the second spans 4 eV. Reversing them gives the wrong sequence. The 7 eV gap covers the whole transition, while individual level magnitudes depend on the energy reference.",
-      check: "(-2-(-5))===3 && (-5-(-9))===4",
+        "The two energy losses are −2 − (−5) = 3 eV and −5 − (−9) = 4 eV. A single direct transition would emit 7 eV. Absolute level energies are measured relative to a reference.",
+      check: "(-2+5)===3 && (-5+9)===4",
     },
     {
       id: "est-physics-2-28",
       part: "b",
-      domain: "Mechanics",
-      skill: "Relative speed along a line",
-      level: "application",
-      difficulty: "medium",
+      domain: "Electrostatics, Circuits, and Magnetism",
+      skill: "Resistor power limits in parallel",
+      level: "reasoning",
+      difficulty: "hard",
       prompt:
-        "On parallel tracks a 90 m train overtakes a 60 m train traveling in the same direction. Their speeds are 24 m/s and 14 m/s, respectively. How long elapses from the instant their fronts align until the faster train’s rear passes the slower train’s front?",
-      choices: ["1.5 s", "3.0 s", "6.0 s", "9.0 s", "15 s"],
-      answer: 3,
+        "A 100 Ω resistor rated at 1 W and a 25 Ω resistor rated at 4 W are in parallel. Their maximum safe total current is:",
+      choices: ["0.50 A", "0.40 A", "0.30 A", "0.20 A", "0.10 A"],
+      answer: 0,
       explanation:
-        "The faster train must gain its own 90 m length at 24 − 14 = 10 m/s. This takes 9 s. Adding both lengths would apply if the faster train’s front started beside the slower train’s rear.",
-      check: "90/(24-14)",
+        "The maximum voltages are √(100 × 1) and √(25 × 4), both 10 V. Both branches can therefore reach their limits simultaneously. The total current is 10/100 + 10/25 = 0.50 A. The larger branch alone draws 0.40 A.",
+      check: "Math.min(Math.sqrt(1*100),Math.sqrt(4*25))*(1/100+1/25)",
     },
     {
       id: "est-physics-2-29",
@@ -679,12 +758,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "The cell has constant emf and internal resistance. An ideal voltmeter stays across its terminals while the load is disconnected. What will it read?",
-      choices: ["5.6 V", "6.0 V", "6.4 V", "5.0 V", "4.0 V"],
-      answer: 1,
+        "The cell has constant internal resistance. What will an ideal voltmeter across its terminals read when the external load is removed?",
+      choices: ["4.0 V", "4.4 V", "5.0 V", "5.6 V", "6.0 V"],
+      answer: 4,
       explanation:
-        "Each 0.30 A increase costs 0.60 V, so the internal resistance is 2 Ω. At 0.20 A the cell loses 0.40 V internally. Add that loss to 5.6 V to get the open-circuit reading. The largest recorded voltage still includes a loss.",
-      check: "5.6+0.2*(5.6-5)/(0.5-0.2)",
+        "The internal resistance is (5.6 − 4.4)/(0.80 − 0.20) = 2 Ω. With no current, the terminal voltage equals the emf, 5.6 + 0.20 × 2 = 6.0 V. Even the 5.6 V reading includes an internal voltage drop.",
+      check: "4.4+0.8*(5.6-4.4)/(0.8-0.2)",
     },
     {
       id: "est-physics-2-30",
@@ -694,12 +773,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "medium",
       prompt:
-        "A balloon rises steadily at 5 m/s. A small bag slips free at a height of 15 m. Ignoring drag and taking g = 10 m/s², how long after release does the bag reach the ground?",
-      choices: ["1.0 s", "1.30 s", "2.30 s", "1.73 s", "3.0 s"],
-      answer: 2,
+        "A ball is released 15 m above ground from a balloon rising at 5 m/s. When does it hit the ground? Neglect air resistance. Given: g = 10 m/s².",
+      choices: ["0.50 s", "1.00 s", "1.30 s", "1.73 s", "2.30 s"],
+      answer: 4,
       explanation:
-        "The bag initially rises with the balloon. Its height is 15 + 5t − 5t², whose positive zero is (1 + √13)/2 ≈ 2.30 s. Starting from rest gives 1.73 s, and starting downward gives 1.30 s.",
-      check: "(5+Math.sqrt(5**2+2*10*15))/10",
+        "The ball starts with an upward velocity of 5 m/s. Setting its height 15 + 5t − 5t² equal to zero gives t = (1 + √13)/2 ≈ 2.30 s. A downward initial velocity gives 1.30 s and release from rest gives 1.73 s.",
+      check: "(5+Math.sqrt(25+4*5*15))/(2*5)",
     },
     {
       id: "est-physics-2-31",
@@ -709,12 +788,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A spherical body has mass 6.0 × 10^20 kg and radius 2.0 × 10^5 m. What acceleration does its gravity give a pebble just above its surface? Use G = 6.67 × 10^−11 N·m²/kg².",
-      choices: ["0.25 m/s²", "0.50 m/s²", "0.10 m/s²", "1.0 m/s²", "2.0 m/s²"],
-      answer: 3,
+        "Find the surface gravity of a uniform sphere of mass 6 × 10²⁰ kg and radius 2 × 10⁵ m. Given: G = 6.67 × 10⁻¹¹ N·m²/kg².",
+      choices: ["2.0 m/s²", "1.0 m/s²", "0.50 m/s²", "0.25 m/s²", "0.10 m/s²"],
+      answer: 1,
       explanation:
-        "The surface field is GM/R². The numerator is about 4.0 × 10^10 and the squared radius is 4.0 × 10^10 m². Using the diameter in the denominator reduces the result to a quarter.",
-      check: "6.67e-11*6e20/(2e5)**2",
+        "At the surface, g = GM/R² = (6.67 × 6/4) × 10⁻¹ ≈ 1.0 m/s². Using the diameter in place of the radius gives one quarter of this value.",
+      check: "6.67*6/2**2*10**(-11+20-10)",
     },
     {
       id: "est-physics-2-32",
@@ -724,26 +803,27 @@ export const PAPER: EstPaper = {
       skill: "Nuclear bookkeeping",
       level: "reasoning",
       difficulty: "medium",
-      prompt:
-        "The tracer emits one alpha particle. Which nucleus in the table can be the immediate daughter?",
+      prompt: "Which of the following nuclei results from one α decay of the tracer?",
       choices: ["P", "Q", "R", "S", "T"],
       answer: 1,
       explanation:
-        "An alpha particle takes two protons and two neutrons, leaving 82 and 126. Removing only protons or taking all four particles from one column gives the wrong composition. Adding both pairs describes capture.",
+        "An α particle carries two protons and two neutrons. Subtracting two from each column leaves 82 protons and 126 neutrons. Subtracting four from only one column gives the correct mass number but the wrong element or isotope.",
+      check: "84-2===82 && 128-2===126",
     },
     {
       id: "est-physics-2-33",
       part: "b",
-      domain: "Electrostatics, Circuits, and Magnetism",
-      skill: "Magnetic field of a straight current",
-      level: "application",
-      difficulty: "medium",
+      domain: "Modern Physics",
+      skill: "Binding energy per nucleon",
+      level: "reasoning",
+      difficulty: "hard",
       prompt:
-        "A long vertical wire carries current upward through a horizontal board. Viewed from above, what direction does a compass point just east of the wire if the wire’s field dominates? Use the north-seeking end of the needle.",
-      choices: ["North", "South", "East", "West", "Vertically upward"],
-      answer: 0,
+        "The mass of six free nucleons is 6.048 u. Their nucleus has mass 6.013 u. Find the binding energy per nucleon. Given: 1 u = 930 MeV/c².",
+      choices: ["0.00583 MeV", "0.035 MeV", "5.425 MeV", "32.55 MeV", "155 MeV"],
+      answer: 2,
       explanation:
-        "Point the right thumb up. The fingers curl counterclockwise from above, giving a northward tangent on the east side. Reversing the current gives south. Radial and axial directions miss the circular field lines.",
+        "The mass defect is 6.048 − 6.013 = 0.035 u. The binding energy is 0.035 × 930 = 32.55 MeV for the whole nucleus, or 5.425 MeV per nucleon. Dividing the mass defect alone by six gives mass per nucleon in u.",
+      check: "(6.048-6.013)*930/6",
     },
     {
       id: "est-physics-2-34",
@@ -753,42 +833,42 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A tuner sounds a 256 Hz reference beside a slightly sharper note. The loudness passes through 12 complete beat cycles in 3.0 s. What is the frequency of the sharper note?",
-      choices: ["244 Hz", "252 Hz", "256 Hz", "268 Hz", "260 Hz"],
-      answer: 4,
+        "Two forks give 12 beats in 3 s. The lower frequency is 256 Hz. The higher frequency is:",
+      choices: ["244 Hz", "252 Hz", "256 Hz", "260 Hz", "268 Hz"],
+      answer: 3,
       explanation:
-        "The beat rate is 12/3 = 4 Hz, the difference between the tones. A sharper note is higher, so add 4 Hz. Adding 12 treats the full count as a rate, and subtracting gives a flatter note.",
-      check: "256+12/3",
+        "The frequency difference is 12/3 = 4 Hz. The higher frequency is 256 + 4 = 260 Hz. Subtraction gives the lower pitch. Using 12 Hz ignores the three-second interval.",
+      check: "12/3+256",
     },
     {
       id: "est-physics-2-35",
       part: "b",
       domain: "Mechanics",
-      skill: "Pendulum energy and tension",
+      skill: "Pendulum energy and string tension",
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "A 0.50 kg pendulum bob on a 1.0 m light string is released from rest 0.40 m above its lowest point. What is the string tension as it passes through the lowest point? Take g = 10 m/s² and neglect resistance.",
-      choices: ["4 N", "9 N", "5 N", "7 N", "13 N"],
-      answer: 1,
+        "A 0.5 kg pendulum bob on a 1 m string drops 0.4 m vertically from rest. Find the tension at the bottom. Neglect friction. Given: g = 10 m/s².",
+      choices: ["1 N", "4 N", "5 N", "7 N", "9 N"],
+      answer: 4,
       explanation:
-        "Energy conservation gives v² = 2gh = 8 m²/s². At the bottom the inward net force is 0.50 × 8/1.0 = 4 N. Tension must also balance the 5 N weight, so it is 9 N. Reporting 4 N confuses net force with tension.",
-      check: "0.5*(10+2*10*0.4/1)",
+        "The bob gains 0.5 × 10 × 0.4 = 2 J of kinetic energy. Hence mv²/r = 4 N. At the bottom, tension minus weight supplies this inward force, so T = 4 + 5 = 9 N. The weight alone would give zero radial acceleration.",
+      check: "0.5*10+2*0.5*10*0.4/1",
     },
     {
       id: "est-physics-2-36",
       part: "b",
-      domain: "Electrostatics, Circuits, and Magnetism",
-      skill: "Charge delivered by a battery",
-      level: "application",
-      difficulty: "medium",
+      domain: "Mechanics",
+      skill: "Floating load capacity",
+      level: "reasoning",
+      difficulty: "hard",
       prompt:
-        "A rechargeable pack marked 1,500 mA·h supplies a steady 0.25 A. If the full marked charge is available, how long can the pack run a sensor?",
-      choices: ["0.006 h", "0.375 h", "6 h", "375 h", "6,000 h"],
-      answer: 2,
+        "A 3 kg rectangular box floats upright in water. Its base area is 0.20 m² and its vertical sides are 10 cm high. What additional mass brings the rim to water level? Given: ρ = 1,000 kg/m³.",
+      choices: ["3 kg", "17 kg", "20 kg", "23 kg", "200 kg"],
+      answer: 1,
       explanation:
-        "The rating is 1.5 A·h. Divide by 0.25 A to obtain 6 h. Multiplication gives 0.375, and mixing amperes with milliamperes introduces a factor of a thousand.",
-      check: "1500/1000/0.25",
+        "At the rim the box displaces 0.20 × 0.10 = 0.020 m³ of water. This supports 20 kg including the box. The added load is 20 − 3 = 17 kg. Ignoring the depth would treat area as volume.",
+      check: "0.20*(10/100)*1000-3",
     },
     {
       id: "est-physics-2-37",
@@ -799,18 +879,18 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "The car has mass 3 kg. During which interval is the magnitude of the average net power greatest, and what is that magnitude?",
+        "During which interval is the magnitude of the average net power greatest for the 3 kg car, and what is its value?",
       choices: [
-        "6 W during 0–2 s",
-        "12 W during 0–2 s",
         "24 W during 5–6 s",
-        "12 W during 2–5 s",
-        "48 W during 5–6 s",
+        "12 W during 0–2 s",
+        "8 W during 2–5 s",
+        "6 W during 0–2 s",
+        "0 W during 2–5 s",
       ],
-      answer: 2,
+      answer: 0,
       explanation:
-        "The car gains and then loses 3 × 4²/2 = 24 J. The gain takes 2 s and the loss takes 1 s, giving magnitudes of 12 W and 24 W. Steady speed gives zero net power. Omitting the half doubles the result.",
-      check: "3*4**2/2/(6-5)",
+        "The kinetic energy rises from zero to ½ × 3 × 4² = 24 J, stays constant and then falls to zero. Dividing each change by its duration gives +12 W, 0 W and −24 W. The last interval has the greatest magnitude. Dividing the stored energy by 3 s during the plateau ignores the zero change in energy.",
+      check: "Math.max(0.5*3*(4**2-0)/2,0,Math.abs(0.5*3*(0-4**2))/(6-5))",
     },
     {
       id: "est-physics-2-38",
@@ -820,12 +900,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A pipe closed at one end and open at the other has a fundamental frequency of 110 Hz. Neglect end corrections. What is the next higher resonant frequency?",
-      choices: ["330 Hz", "165 Hz", "220 Hz", "440 Hz", "550 Hz"],
-      answer: 0,
+        "A pipe open at one end and closed at the other has a fundamental frequency of 110 Hz. Its first overtone is:",
+      choices: ["110 Hz", "165 Hz", "220 Hz", "275 Hz", "330 Hz"],
+      answer: 4,
       explanation:
-        "The closed end is a displacement node and the open end an antinode. The pipe fits one quarter wavelength and then three quarters, so the next frequency is 3 × 110 Hz. Even harmonics violate the end conditions.",
-      check: "3*110",
+        "A displacement node at the closed end and an antinode at the open end allow an odd number of quarter wavelengths. The first overtone fits three quarters of a wavelength, so its frequency is 3 × 110 = 330 Hz. A frequency of 220 Hz would require a second harmonic.",
+      check: "110*(2*2-1)",
     },
     {
       id: "est-physics-2-39",
@@ -834,13 +914,12 @@ export const PAPER: EstPaper = {
       skill: "Energy stored in an electric field",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "A portable flash unit stores 0.45 J in a capacitor when charged to 300 V. What is the capacitance?",
-      choices: ["1.5 μF", "3.0 μF", "5.0 μF", "10 μF", "20 μF"],
+      prompt: "A capacitor stores 0.45 J at 300 V. Its capacitance is:",
+      choices: ["1.5 μF", "3 μF", "5 μF", "10 μF", "20 μF"],
       answer: 3,
       explanation:
-        "From stored energy equal to half the capacitance times voltage squared, the capacitance is 2 × 0.45/300² F = 10 μF. Leaving out the half gives 5 μF. Dividing energy by voltage only once has units of charge.",
-      check: "2*0.45/300**2*1e6",
+        "Since U = ½CV², C = 2U/V² = 0.90/90,000 F = 10 μF. Using CV² as the stored energy gives half this capacitance.",
+      check: "0.45/(0.5*300**2)*1e6",
     },
     {
       id: "est-physics-2-40",
@@ -851,13 +930,13 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "medium",
       prompt:
-        "The interface is smooth and lossless. Which interval must contain the critical angle for light traveling from the block into air?",
-      choices: ["20° to 31°", "31° to 35°", "35° to 40°", "45° to 55°", "40° to 45°"],
-      answer: 4,
+        "Which of the following intervals contains the critical angle for the block–air boundary?",
+      choices: ["20° to 31°", "31° to 35°", "35° to 40°", "40° to 45°", "45° to 55°"],
+      answer: 3,
       explanation:
-        "At 40° the emerging ray still makes less than 90° with the normal. By 45° transmission has ceased. Use the internal angles that bracket the change. The angles measured in air describe outgoing rays.",
+        "At 40° incidence the refracted angle is still below 90°. At 45° total internal reflection occurs. The critical angle lies between these two internal angles. The external angles describe rays already in air.",
       check:
-        "Math.asin(Math.sin(40*Math.PI/180)/Math.sin(75*Math.PI/180))*180/Math.PI > 40 && Math.sin(45*Math.PI/180)*Math.sin(75*Math.PI/180)>Math.sin(40*Math.PI/180)",
+        "(()=>{const n=Math.sin(75*Math.PI/180)/Math.sin(40*Math.PI/180);const critical=Math.asin(1/n)*180/Math.PI;return critical>40 && critical<45})()",
     },
     {
       id: "est-physics-2-41",
@@ -867,12 +946,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "An electron beam has momentum 3.3 × 10^−24 kg·m/s per electron. What de Broglie wavelength should be used to predict its diffraction? Use h = 6.6 × 10^−34 J·s.",
-      choices: ["0.20 nm", "0.020 nm", "0.50 nm", "2.0 nm", "5.0 nm"],
-      answer: 0,
+        "What is the de Broglie wavelength of an electron of momentum 3.3 × 10⁻²⁴ kg·m/s? Given: h = 6.6 × 10⁻³⁴ J·s.",
+      choices: ["0.020 nm", "0.20 nm", "0.50 nm", "2.0 nm", "5.0 nm"],
+      answer: 1,
       explanation:
-        "Divide h by momentum to get 2.0 × 10^−10 m. Each nanometer is 10^−9 m, so the wavelength is 0.20 nm. Reading the coefficient as a number of nanometers shifts the decimal place.",
-      check: "6.6e-34/3.3e-24*1e9",
+        "λ = h/p = 2 × 10⁻¹⁰ m. Multiplying by 10⁹ nm/m gives 0.20 nm. The coefficient 2 would give 2 nm only if the exponent were −9.",
+      check: "6.6/3.3*10**(-34+24+9)",
     },
     {
       id: "est-physics-2-42",
@@ -881,13 +960,13 @@ export const PAPER: EstPaper = {
       skill: "Equilibrium with angled supports",
       level: "reasoning",
       difficulty: "hard",
-      prompt:
-        "A sign weighing 120 N hangs at a knot. One cord runs horizontally left from the knot and another runs up to the right at 53° above horizontal. What is the tension in the horizontal cord? Use sin 53° = 0.80 and cos 53° = 0.60.",
-      choices: ["72 N", "96 N", "90 N", "150 N", "160 N"],
-      answer: 2,
+      prompt: "What is the tension in the horizontal cord? Given: sin 53° = 0.80, cos 53° = 0.60.",
+      choices: ["72 N", "90 N", "96 N", "150 N", "160 N"],
+      answer: 1,
       explanation:
-        "The sloping cord’s vertical component supports 120 N, so its tension is 120/0.80 = 150 N. Its horizontal component is 150 × 0.60 = 90 N. Resolving the weight as if it were the sloping tension gives 72 or 96 N.",
-      check: "120/0.8*0.6",
+        "Vertical equilibrium requires the inclined tension to be 120/0.80 = 150 N. Horizontal equilibrium gives 150 × 0.60 = 90 N in the horizontal cord. Multiplying 120 N by the cosine treats the weight as the inclined tension.",
+      check: "(120/0.8)*0.6",
+      passageId: "p2-sign",
     },
     {
       id: "est-physics-2-43",
@@ -897,17 +976,11 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "medium",
       prompt:
-        "A negatively charged rod is held near a neutral metal can on an insulating stand. The can is briefly grounded. The ground connection is removed first, then the rod is taken away without contact. What happened to the can?",
-      choices: [
-        "It gained electrons and ended negative.",
-        "It lost protons and ended negative.",
-        "It kept its electrons and ended neutral.",
-        "It gained protons and ended positive.",
-        "It lost electrons and ended positive.",
-      ],
+        "A neutral metal sphere is grounded near a negative rod. The ground connection is removed first, then the rod. Which statements are true?\nI. Electrons flowed to Earth.\nII. The sphere is now positive.\nIII. Protons entered the sphere.",
+      choices: ["I only", "II only", "III only", "II and III only", "I and II only"],
       answer: 4,
       explanation:
-        "The rod repels mobile electrons into the ground. Disconnecting the ground traps an electron deficit. The metal’s protons stay bound, and removing the rod only redistributes the remaining charge.",
+        "The negative rod drives electrons into Earth. Removing the ground connection first leaves an electron deficit, so the sphere retains positive charge. Both the loss of electrons and the positive charge follow from induction. Protons remain bound in metal nuclei.",
     },
     {
       id: "est-physics-2-44",
@@ -918,12 +991,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "The strip is 0.21 m long and moves lengthwise with constant acceleration. Its average speed through each gate equals its speed at the midpoint in time of that crossing. What is its acceleration to the nearest 0.1 m/s²?",
+        "A 21 cm strip passes lengthwise through both gates with uniform acceleration. Its acceleration to the nearest 0.1 m/s² is:",
       choices: ["2.1 m/s²", "3.8 m/s²", "4.2 m/s²", "4.4 m/s²", "4.7 m/s²"],
       answer: 3,
       explanation:
-        "The speeds are 0.21/0.10 = 2.1 m/s and 0.21/0.05 = 4.2 m/s at 0.25 s and 0.725 s. Divide their difference by 0.475 s to get 4.4 m/s². Using only front or only back times shifts the interval.",
-      check: "(0.21/(0.75-0.7)-0.21/(0.3-0.2))/((0.7+0.75)/2-(0.2+0.3)/2)",
+        "The strip covers 0.21 m in 0.10 s and 0.05 s respectively. With uniform acceleration the average speeds, 2.1 and 4.2 m/s, occur at the time midpoints 0.25 and 0.725 s. Thus a = 2.1/0.475 ≈ 4.4 m/s². Using front edges alone gives 4.2 m/s².",
+      check: "(0.21/(0.75-0.70)-0.21/(0.30-0.20))/((0.75+0.70)/2-(0.30+0.20)/2)",
     },
     {
       id: "est-physics-2-45",
@@ -933,27 +1006,33 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A hydraulic platform rises 3 cm when a small piston is pushed down 24 cm. The small piston has area 15 cm². With incompressible fluid and no leaks, what is the platform piston’s area?",
-      choices: ["1.875 cm²", "120 cm²", "45 cm²", "90 cm²", "360 cm²"],
-      answer: 1,
+        "In a hydraulic lift, a 15 cm² piston descends 24 cm as the other rises 3 cm. The area of the second piston is:",
+      choices: ["1.875 cm²", "45 cm²", "90 cm²", "120 cm²", "360 cm²"],
+      answer: 3,
       explanation:
-        "The small piston displaces 15 × 24 = 360 cm³. The large piston sweeps out that volume in 3 cm, so its area is 120 cm². Reversing the distance ratio makes the shorter stroke correspond to a smaller area.",
-      check: "15*24/3",
+        "The displaced volumes are equal, so 15 × 24 = 3A and A = 120 cm². Reversing the distance ratio gives 1.875 cm². The product 360 cm³ is a volume.",
+      check: "15/(3/24)",
     },
     {
       id: "est-physics-2-46",
       part: "b",
-      domain: "Mechanics",
-      skill: "Center of mass motion",
-      level: "reasoning",
-      difficulty: "hard",
+      domain: "Modern Physics",
+      skill: "Photon energy",
+      level: "application",
+      difficulty: "easy",
       prompt:
-        "A 40 kg student stands at one end of a stationary 60 kg raft. She walks 3.0 m relative to the raft toward the other end. With negligible horizontal force from the water, how far does the student move relative to the shore?",
-      choices: ["1.2 m", "2.0 m", "3.0 m", "4.2 m", "1.8 m"],
-      answer: 4,
+        "What is the energy of a photon of frequency 5 × 10¹⁴ Hz? Given: h = 6.6 × 10⁻³⁴ J·s.",
+      choices: [
+        "1.32 × 10⁻⁴⁸ J",
+        "3.3 × 10⁻²⁰ J",
+        "3.3 × 10⁻¹⁹ J",
+        "6.6 × 10⁻¹⁹ J",
+        "3.3 × 10⁻¹⁸ J",
+      ],
+      answer: 2,
       explanation:
-        "The center of mass stays fixed. If the raft retreats x meters, the student advances 3 − x meters relative to shore. Thus 40(3 − x) = 60x. The raft moves 1.2 m and the student moves 1.8 m. The 3 m is measured on the raft.",
-      check: "3*60/(40+60)",
+        "E = hf = 33 × 10⁻²⁰ J = 3.3 × 10⁻¹⁹ J. Moving the decimal one place left requires increasing the exponent by one. Dividing by frequency would give the units J·s².",
+      check: "(6.6*5)*10**(-34+14)",
     },
     {
       id: "est-physics-2-47",
@@ -963,12 +1042,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A point on a workbench is 0.30 m from a +6 nC charge and 0.10 m from a −1 nC charge. With zero potential at infinity and k = 9.0 × 10^9 N·m²/C², what is the potential at that point?",
+        "Point P is 30 cm from +6 nC and 10 cm from −1 nC. Find the potential at P relative to infinity. Given: k = 9 × 10⁹ N·m²/C².",
       choices: ["−90 V", "0 V", "+90 V", "+180 V", "+270 V"],
       answer: 2,
       explanation:
-        "The contributions are +180 V and −90 V. Potential adds as a signed scalar, giving +90 V. Adding magnitudes gives 270 V, and keeping only the larger contribution ignores the negative charge.",
-      check: "9e9*(6e-9/0.3-1e-9/0.1)",
+        "The two potentials are 9 × 6/0.30 = 180 V and −9 × 1/0.10 = −90 V. Their algebraic sum is +90 V. Adding their magnitudes gives +270 V and ignores the sign of the second charge.",
+      check: "9*(6/0.30-1/0.10)",
     },
     {
       id: "est-physics-2-48",
@@ -977,34 +1056,33 @@ export const PAPER: EstPaper = {
       skill: "Ray construction for a diverging lens",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "A ray from the tip of a candle travels parallel to the principal axis toward a thin diverging lens. How should a student draw the ray immediately after it leaves the lens?",
+      prompt: "Which of the following statements about the refracted ray is correct?",
       choices: [
-        "Through the focus on the far side",
-        "Parallel to the axis at the same height",
-        "Toward the center of the lens",
-        "Away from the axis as if from the near focus",
-        "Away from the axis as if from the lens center",
+        "It passes through G.",
+        "It stays parallel to the axis.",
+        "It bends toward the optical center.",
+        "Its backward extension passes through the optical center.",
+        "Its backward extension passes through F.",
       ],
-      answer: 3,
+      answer: 4,
       explanation:
-        "Extend the outgoing ray backward through the focus on the candle’s side. A far-side crossing describes a converging lens. An undeviated central ray passes through the optical center, while this incident ray is above the axis.",
+        "A diverging lens bends the parallel ray away from the axis. Extending it backward meets the near focus F. A converging lens would send it through G. Only a ray through the optical center would continue undeviated here.",
+      passageId: "p2-lens",
     },
     {
       id: "est-physics-2-49",
       part: "b",
-      passageId: "p2-loop",
-      domain: "Electrostatics, Circuits, and Magnetism",
-      skill: "Induced emf over successive intervals",
-      level: "reasoning",
-      difficulty: "hard",
+      domain: "Waves and Optical Phenomena",
+      skill: "Plane mirror images",
+      level: "application",
+      difficulty: "easy",
       prompt:
-        "A 200-turn coil has the same flux through every turn. What is the time average of the magnitude of the induced emf over the full 6 s, including the flat portions?",
-      choices: ["0.067 V", "0.333 V", "0.500 V", "0.600 V", "0.800 V"],
-      answer: 1,
+        "A person 2.4 m from a plane mirror steps 0.6 m toward it. The final distance to the image is:",
+      choices: ["0.60 m", "1.2 m", "1.8 m", "3.0 m", "3.6 m"],
+      answer: 4,
       explanation:
-        "The flux rises by 6 mWb and falls by 4 mWb. Both changes contribute to the magnitude, giving 200 × 0.010/6 ≈ 0.333 V. Taking only the net change gives 0.067 V. The steepest segment gives the peak of 0.800 V.",
-      check: "200*(6+Math.abs(2-6))*1e-3/6",
+        "After the step the person stands 2.4 − 0.6 = 1.8 m from the mirror. The image lies another 1.8 m behind it, giving a separation of 3.6 m. The gap decreases by 1.2 m because both the person and the image move.",
+      check: "2*(2.4-0.6)",
     },
     {
       id: "est-physics-2-50",
@@ -1014,27 +1092,26 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A track curves with radius 45 m and is banked at an angle θ with tan θ = 0.50. At what speed can a vehicle follow this level circular path with no sideways friction? Use g = 10 m/s².",
-      choices: ["15 m/s", "10.6 m/s", "21.2 m/s", "30 m/s", "225 m/s"],
+        "A bend of radius 45 m is banked at angle θ. What speed requires no friction? Given: tan θ = 0.50, g = 10 m/s².",
+      choices: ["15 m/s", "21.2 m/s", "30 m/s", "45 m/s", "225 m/s"],
       answer: 0,
       explanation:
-        "The horizontal and vertical components of the normal force give tan θ = v²/(rg). Thus v² = 45 × 10 × 0.50 = 225 m²/s². Take the square root to get 15 m/s. Inverting the tangent gives 30 m/s.",
-      check: "Math.sqrt(45*10*0.5)",
+        "The horizontal component of the normal force supplies the centripetal force and its vertical component balances weight. Dividing gives v² = rg tan θ = 225 m²/s². Thus v = 15 m/s. Inverting the tangent gives 30 m/s.",
+      check: "Math.sqrt(10*0.50*45)",
     },
     {
       id: "est-physics-2-51",
       part: "b",
-      domain: "Modern Physics",
-      skill: "Nuclear mass defect",
-      level: "reasoning",
-      difficulty: "hard",
+      domain: "Electrostatics, Circuits, and Magnetism",
+      skill: "Magnetic field of a straight current",
+      level: "application",
+      difficulty: "medium",
       prompt:
-        "The separate nucleons of a nucleus have a combined mass of 6.048 u. The bare nucleus has mass 6.018 u and contains six nucleons. Using 1 u equivalent to 930 MeV of energy, what is the average binding energy per nucleon?",
-      choices: ["0.005 MeV", "0.030 MeV", "27.9 MeV", "4.65 MeV", "155 MeV"],
-      answer: 3,
+        "Current flows vertically upward in a straight wire. Which of the following gives the field direction just east of the wire?",
+      choices: ["North", "South", "East", "West", "Vertically upward"],
+      answer: 0,
       explanation:
-        "The mass defect is 0.030 u, equivalent to 27.9 MeV for the nucleus. Dividing by six gives 4.65 MeV per nucleon. The mass defect per particle still needs conversion to energy, and 930 MeV corresponds to a full atomic mass unit.",
-      check: "(6.048-6.018)*930/6",
+        "Curl the fingers of the right hand around the wire with the thumb pointing upward. The fingers point north on the east side. The field is tangent to a circle around the wire. Reversing the current reverses the field.",
     },
     {
       id: "est-physics-2-52",
@@ -1044,12 +1121,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A horizontal spring oscillator has amplitude 5.0 cm and angular frequency 10 rad/s. What is its speed when it is 3.0 cm from equilibrium?",
-      choices: ["0.40 m/s", "0.20 m/s", "0.30 m/s", "0.50 m/s", "0.80 m/s"],
-      answer: 0,
+        "A particle oscillates in simple harmonic motion with amplitude 17 cm and angular frequency 4 rad/s. Its speed 8 cm from equilibrium is:",
+      choices: ["1.00 m/s", "0.68 m/s", "0.60 m/s", "0.36 m/s", "0.32 m/s"],
+      answer: 2,
       explanation:
-        "For simple harmonic motion the speed is angular frequency times √(amplitude² − displacement²). The square root is 4 cm, giving 0.40 m/s. Multiplying by the amplitude alone gives the maximum speed, and subtracting the lengths before squaring gives 0.20 m/s.",
-      check: "10*Math.sqrt(0.05**2-0.03**2)",
+        "The speed is ω√(A² − x²) = 4√(289 − 64) cm/s = 60 cm/s, or 0.60 m/s. Using ωA gives the maximum speed of 0.68 m/s. Subtracting the lengths before squaring gives 0.36 m/s.",
+      check: "4*Math.sqrt(0.17**2-0.08**2)",
     },
     {
       id: "est-physics-2-53",
@@ -1060,12 +1137,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "Use 4.2 J/(g·°C) for liquid water and 336 J/g for melting ice. Once thermal equilibrium is reached, how much solid ice remains?",
+        "How much ice remains at equilibrium? Given: specific heat of water = 4.2 J/(g·°C), latent heat of fusion = 336 J/g.",
       choices: ["0 g", "30 g", "50 g", "80 g", "130 g"],
       answer: 1,
       explanation:
-        "Cooling the water to 0°C releases 200 × 4.2 × 20 = 16,800 J. This melts 16,800/336 = 50 g, leaving 80 − 50 = 30 g. The melted mass and the remaining mass add to the initial 80 g.",
-      check: "80-200*4.2*20/336",
+        "The water can release 200 × 4.2 × 20 = 16,800 J before reaching 0°C. This melts 16,800/336 = 50 g of ice. The question asks for the remaining mass, 80 − 50 = 30 g.",
+      check: "(80*336-200*20*4.2)/336",
     },
     {
       id: "est-physics-2-54",
@@ -1075,57 +1152,61 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A flat rectangular loop measures 20 cm by 10 cm. A uniform field of 0.40 T makes a 30° angle with the plane of the loop. What is the magnitude of magnetic flux through the loop?",
-      choices: ["0.004 mWb", "0.80 mWb", "6.93 mWb", "8.0 mWb", "4.0 mWb"],
-      answer: 4,
+        "A 0.40 T uniform field is inclined at 30° to the plane of a rectangular loop measuring 20 cm by 10 cm. Find the flux magnitude.",
+      choices: ["0.004 mWb", "0.80 mWb", "4.0 mWb", "6.93 mWb", "8.0 mWb"],
+      answer: 2,
       explanation:
-        "The area is 0.020 m². The field makes 60° with the normal, so the flux is 0.40 × 0.020 × cos 60° Wb = 4.0 mWb. Using cos 30° treats the plane as the normal. The full 8.0 mWb requires a perpendicular field.",
-      check: "0.4*0.20*0.10*Math.sin(Math.PI/6)*1000",
+        "The loop area is 200 cm² = 0.020 m². The field makes 60° with the normal. Thus Φ = 0.40 × 0.020 × cos 60° = 0.004 Wb = 4.0 mWb. Using the angle to the plane in the cosine gives 6.93 mWb.",
+      check: "0.4*200/10000*Math.cos(Math.PI/3)*1000",
     },
     {
       id: "est-physics-2-55",
       part: "b",
-      domain: "Waves and Optical Phenomena",
-      skill: "Two reflections from inclined mirrors",
-      level: "reasoning",
-      difficulty: "hard",
-      prompt:
-        "Two plane mirrors meet at an acute angle of 60°. A ray travels in a plane perpendicular to their line of intersection and reflects once from each mirror in succession. What is the smaller angle between the original and final directions of travel?",
-      choices: ["30°", "60°", "120°", "150°", "180°"],
+      domain: "Thermodynamics",
+      skill: "Thermal equilibrium",
+      level: "application",
+      difficulty: "easy",
+      prompt: "Steel and wood at 21°C touch a warmer hand. All of the following are true except:",
+      choices: [
+        "Both materials absorb heat from the hand.",
+        "The steel feels cooler than the wood.",
+        "The steel initially has a lower temperature.",
+        "Heat flows through the wood by conduction.",
+        "The steel conducts heat faster than the wood.",
+      ],
       answer: 2,
       explanation:
-        "Measure headings from the first mirror. A heading θ becomes −θ on the first reflection and 2 × 60° − (−θ) on the second. The net turn is 120°. The 60° between the mirror surfaces is only half the turn.",
-      check: "2*60",
+        "Both materials start at 21°C. Steel conducts heat away from the skin faster, making it feel cooler despite the equal temperatures. The warmer hand loses heat to both materials by conduction.",
     },
     {
       id: "est-physics-2-56",
       part: "b",
-      domain: "Mechanics",
-      skill: "Floating load capacity",
-      level: "reasoning",
-      difficulty: "hard",
+      domain: "Electrostatics, Circuits, and Magnetism",
+      skill: "Charge delivered by a battery",
+      level: "application",
+      difficulty: "medium",
       prompt:
-        "An empty open box of mass 3.0 kg floats upright in fresh water. Its vertical sides enclose a rectangular outer base 0.50 m by 0.40 m, and the rim is 0.10 m above the bottom. What added mass brings the rim just to water level? Use water density 1,000 kg/m³.",
-      choices: ["3 kg", "17 kg", "20 kg", "23 kg", "200 kg"],
-      answer: 1,
+        "A fully charged 1,500 mA·h battery supplies 0.25 A continuously. Its theoretical operating time is:",
+      choices: ["0.006 h", "0.375 h", "6 h", "375 h", "6,000 h"],
+      answer: 2,
       explanation:
-        "At the rim the box displaces 0.50 × 0.40 × 0.10 = 0.020 m³, supporting 20 kg in total. The box itself accounts for 3 kg, leaving 17 kg for the load. Omitting the depth treats the footprint as a volume.",
-      check: "1000*0.50*0.40*0.10-3",
+        "The current is 250 mA. Dividing 1,500 mA·h by 250 mA gives 6 h. Using 0.25 without converting the units gives a time a thousand times too large.",
+      check: "1500/(0.25*1000)",
     },
     {
       id: "est-physics-2-57",
       part: "b",
-      domain: "Electrostatics, Circuits, and Magnetism",
-      skill: "Resistor power limits in parallel",
-      level: "reasoning",
-      difficulty: "hard",
+      domain: "Mechanics",
+      skill: "Relative speed along a line",
+      level: "application",
+      difficulty: "medium",
       prompt:
-        "A 100 Ω resistor rated at 1 W and a 25 Ω resistor rated at 4 W are connected in parallel. What is the largest total current the pair can carry without either resistor exceeding its rating?",
-      choices: ["0.10 A", "0.20 A", "0.30 A", "0.40 A", "0.50 A"],
-      answer: 4,
+        "A 90 m train overtakes a 60 m train at respective speeds of 24 m/s and 14 m/s. Once their fronts align, when will the faster train’s rear pass the slower train’s front?",
+      choices: ["1.5 s", "3.0 s", "6.0 s", "9.0 s", "15 s"],
+      answer: 3,
       explanation:
-        "Each limit gives the same voltage, √(1 × 100) = √(4 × 25) = 10 V. Branch currents are 0.10 A and 0.40 A. Their sum is 0.50 A. Taking the larger branch alone leaves out the current through the higher resistance.",
-      check: "Math.min(Math.sqrt(1*100),Math.sqrt(4*25))*(1/100+1/25)",
+        "The faster train must gain its own length at a relative speed of 24 − 14 = 10 m/s. This takes 90/10 = 9 s. Adding the lengths would apply if the faster train started entirely behind the other.",
+      check: "90/(24-14)",
     },
     {
       id: "est-physics-2-58",
@@ -1136,11 +1217,11 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "At the middle setting a student presses the moving crate into the slope with an extra 20 N perpendicular to it. The coefficient of kinetic friction is 0.25. What additional force parallel to the slope keeps the crate moving downhill at constant speed?",
-      choices: ["10 N uphill", "15 N downhill", "15 N uphill", "20 N uphill", "45 N uphill"],
-      answer: 2,
+        "At the middle setting, a 20 N force presses the crate perpendicularly against the slope. Which of the following additional forces parallel to the slope maintains constant downhill speed? Take uphill as positive. Given: μₖ = 0.25.",
+      choices: ["−45 N", "−15 N", "+10 N", "+15 N", "+20 N"],
+      answer: 3,
       explanation:
-        "The normal force becomes 40 + 20 = 60 N. Friction supplies 15 N uphill against the 30 N downhill component, leaving another 15 N uphill to supply. Ignoring the press gives 20 N uphill. Adding friction to the downhill force reverses its role.",
+        "The normal force is 40 + 20 = 60 N, so friction acts uphill with magnitude 0.25 × 60 = 15 N. For zero acceleration, F + 15 − 30 = 0. Thus F = +15 N, uphill. Ignoring the extra normal force gives +20 N.",
       check: "30-0.25*(40+20)",
     },
     {
@@ -1151,12 +1232,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A rotating stool and its rider have a combined moment of inertia of 4.5 kg·m² and turn at 2.0 rad/s. The rider pulls in two weights, reducing the combined moment of inertia to 3.0 kg·m². With negligible external torque, what is the new angular speed?",
-      choices: ["3.0 rad/s", "1.33 rad/s", "2.0 rad/s", "2.45 rad/s", "4.5 rad/s"],
+        "A system rotates at 2 rad/s. Its moment of inertia decreases from 4.5 to 3 kg·m² with zero external torque. Its final angular speed is:",
+      choices: ["3.0 rad/s", "2.45 rad/s", "2.0 rad/s", "1.33 rad/s", "0.67 rad/s"],
       answer: 0,
       explanation:
-        "Angular momentum stays at 4.5 × 2.0 = 9 kg·m²/s. Dividing by 3.0 kg·m² gives 3.0 rad/s. Conserving rotational kinetic energy gives 2.45 rad/s and overlooks the work the rider does pulling the weights inward.",
-      check: "4.5*2/3",
+        "Angular momentum is conserved, so 4.5 × 2 = 3ω and ω = 3 rad/s. Conserving kinetic energy instead gives 2.45 rad/s. Internal work can change the rotational energy even when the external torque is zero.",
+      check: "2*(4.5/3)",
     },
     {
       id: "est-physics-2-60",
@@ -1166,18 +1247,19 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "A practice ball is launched from ground level at 12 m/s horizontally and 15 m/s vertically upward. At the same instant a target 18 m ahead moves away horizontally at 3 m/s with its center 10 m above the ground. Where is the ball when it first reaches the target’s horizontal position? Use g = 10 m/s² and ignore drag.",
+        "A ball starts at 12 m/s horizontally and 15 m/s upward. A target’s center, initially 18 m ahead and 10 m higher, recedes horizontally at 3 m/s. Where is the ball when their horizontal coordinates coincide? Neglect drag. Given: g = 10 m/s².",
       choices: [
         "At the center, rising",
         "1.25 m above the center, rising",
         "1.25 m above the center, falling",
-        "At the center, falling",
         "5 m below the center, falling",
+        "At the center, falling",
       ],
-      answer: 3,
+      answer: 4,
       explanation:
-        "The ball closes the 18 m gap at 12 − 3 = 9 m/s, taking 2 s. Its height is 15 × 2 − 5 × 2² = 10 m and its vertical velocity is 15 − 10 × 2 = −5 m/s. It reaches the center on descent. Ignoring target motion puts it at its peak too early.",
-      check: "(()=>{const t=18/(12-3);return 15*t-10*t**2/2===10 && 15-10*t<0})()",
+        "The horizontal separation closes at 12 − 3 = 9 m/s, so the ball catches up after 2 s. Its height is 15 × 2 − ½ × 10 × 2² = 10 m and its vertical velocity is 15 − 20 = −5 m/s. It reaches the center while falling. Treating the target as stationary gives the peak at 1.5 s.",
+      check:
+        "(()=>{const time=18/(12-3);const vy=15-10*time;return (15+vy)*time/2===10 && vy<0})()",
     },
   ],
 };

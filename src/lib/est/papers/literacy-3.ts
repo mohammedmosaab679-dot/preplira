@@ -85,10 +85,16 @@ export const PAPER: EstPaper = {
     },
     {
       id: "hinge",
-      title: "At the Desk",
+      title: "A Folding Desk",
       paragraphs: [
         "The carpenter fitted a brass hinge to the back of the desk so that the top could swing up against the wall. The screws supplied with the [[63|hinge were]] just short enough to leave the writing surface smooth.",
-        "On this desk the clerk sealed his letters. Wax pressed against the face of the seal filled every groove. Once the wax had cooled, the assistant lifted it free. The raised lines on the wax [[64|corresponded with precision in an exact way to]] the cuts in the stone.",
+      ],
+    },
+    {
+      id: "seal",
+      title: "Sealing a Letter",
+      paragraphs: [
+        "The clerk sealed his letters with a carved stone. Wax pressed against the face of the seal filled every groove. Once the wax had cooled, the assistant lifted it free. The raised lines on the wax [[64|corresponded with precision in an exact way to]] the cuts in the stone.",
       ],
     },
     {
@@ -173,7 +179,13 @@ export const PAPER: EstPaper = {
       title: "The Quarry Ferry",
       paragraphs: [
         "The quarry carts take a long road round the inlet. [[79|Engineers once proposed a ferry.]] The landing alone, however, would have cost more than a year’s road repairs.",
-        "The passenger ferry across the bay has its own difficulties. Its office issues refunds for canceled crossings only to named passengers. [[80|A passenger may send a representative to collect the refund by presenting a signed note and the original receipt.]] Passengers collecting in person may show a photograph of the receipt.",
+      ],
+    },
+    {
+      id: "refund",
+      title: "A Canceled Crossing",
+      paragraphs: [
+        "The ferry office issues refunds for canceled crossings only to named passengers. [[80|A passenger may send a representative to collect the refund by presenting a signed note and the original receipt.]] Passengers collecting in person may show a photograph of the receipt.",
       ],
     },
     {
@@ -1281,7 +1293,7 @@ export const PAPER: EstPaper = {
     {
       id: "est-literacy-3-64",
       part: "mixed",
-      passageId: "hinge",
+      passageId: "seal",
       ref: 64,
       skill: "Precise phrasing",
       level: "knowledge",
@@ -1566,7 +1578,7 @@ export const PAPER: EstPaper = {
     {
       id: "est-literacy-3-80",
       part: "mixed",
-      passageId: "quarry",
+      passageId: "refund",
       skill: "Resolving ambiguity",
       level: "application",
       difficulty: "hard",

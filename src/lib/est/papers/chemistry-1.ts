@@ -963,7 +963,7 @@ export const PAPER: EstPaper = {
       difficulty: "hard",
       prompt:
         "The molar solubility of CaF₂ in pure water is 2.0 × 10⁻⁴ M. Its solubility product is:",
-      choices: ["3.2 × 10^-11", "8.0 × 10^-8", "1.6 × 10^-7", "2.0 × 10^-4", "4.0 × 10^-4"],
+      choices: ["3.2 × 10⁻¹¹", "8.0 × 10⁻⁸", "1.6 × 10⁻⁷", "2.0 × 10⁻⁴", "4.0 × 10⁻⁴"],
       answer: 0,
       check: "2e-4*(2*2e-4)**2",
       explanation:

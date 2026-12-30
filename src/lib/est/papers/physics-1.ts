@@ -1081,11 +1081,11 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A 5 m rail warms from 10°C to 50°C. Find its increase in length. Given: α = 12 × 10^−6/°C.",
+        "A 5 m rail warms from 10°C to 50°C. Find its increase in length. Given: α = 12 × 10⁻⁶/°C.",
       choices: ["2.4 mm", "3.0 mm", "4.8 mm", "12 mm", "2,400 mm"],
       answer: 0,
       explanation:
-        "The temperature change is 40°C, so ΔL = αLΔT = 12 × 10^−6 × 5 × 40 m = 2.4 mm. Using the final temperature instead gives 3.0 mm.",
+        "The temperature change is 40°C, so ΔL = αLΔT = 12 × 10⁻⁶ × 5 × 40 m = 2.4 mm. Using the final temperature instead gives 3.0 mm.",
       check: "12e-6 * (50 - 10) * 5000",
     },
     {
@@ -1132,10 +1132,10 @@ export const PAPER: EstPaper = {
       difficulty: "medium",
       prompt:
         "A uniform wire 2 m long has a cross-sectional area of 0.50 mm² and a resistance of 0.080 Ω. Its resistivity in Ω·m is:",
-      choices: ["2.0 × 10^−8", "4.0 × 10^−8", "8.0 × 10^−8", "2.0 × 10^−5", "2.0 × 10^−2"],
+      choices: ["2.0 × 10⁻⁸", "4.0 × 10⁻⁸", "8.0 × 10⁻⁸", "2.0 × 10⁻⁵", "2.0 × 10⁻²"],
       answer: 0,
       explanation:
-        "From R = ρL/A, the resistivity is 0.080 × 0.50 × 10^−6/2 = 2.0 × 10^−8 Ω·m. Converting mm² to m² requires squaring the length conversion factor.",
+        "From R = ρL/A, the resistivity is 0.080 × 0.50 × 10⁻⁶/2 = 2.0 × 10⁻⁸ Ω·m. Converting mm² to m² requires squaring the length conversion factor.",
       check: "0.080 * (0.50 * 0.001 ** 2) / 2",
     },
     {
