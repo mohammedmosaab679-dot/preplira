@@ -199,7 +199,7 @@ export const PAPER: EstPaper = {
           M: [0, 4.8],
         },
         lines: ["V-A", "V-B", "A-B", "V~O", "P-Q"],
-        right: ["VOB"],
+        right: ["V O B"],
         labels: [
           [-0.7, 8.3, "7.2"],
           [-0.65, 2.4, "4.8"],

@@ -39,7 +39,7 @@ export const PAPER: EstPaper = {
         caption: "AB ∥ DC.",
         points: { A: [0, 4], B: [8, 4], C: [10, 0], D: [0, 0], E: [5, 0] },
         lines: ["A-B", "B-C", "C-D", "D-A", "A-E"],
-        right: ["ADE"],
+        right: ["A D E"],
         labels: [
           [2.25, 3.42, "39°"],
           [3.25, 0.58, "x°"],
@@ -115,7 +115,7 @@ export const PAPER: EstPaper = {
         points: { O: [0, 0], P: [-4, 3], Q: [4, 3], M: [0, 3], T: [0, 5] },
         circles: [["O", 5]],
         lines: ["P-Q", "O-T", "O-Q"],
-        right: ["OMQ"],
+        right: ["O M Q"],
         labels: [
           [-2, 3.55, "4"],
           [0.65, 4, "2"],
@@ -131,7 +131,7 @@ export const PAPER: EstPaper = {
         caption: "AE is horizontal and BF ∥ AE. Lengths are in meters.",
         points: { A: [0, 0], B: [4, 3], C: [16, 8], D: [4, 0], E: [16, 0], F: [16, 3] },
         lines: ["A-B", "B-C", "A-E", "E-C", "B~D", "B~F"],
-        right: ["BDE", "BFC"],
+        right: ["B D E", "B F C"],
         labels: [
           [2, -0.6, "4"],
           [4.7, 1.3, "3"],
