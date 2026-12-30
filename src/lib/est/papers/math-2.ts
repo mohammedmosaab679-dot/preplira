@@ -36,7 +36,7 @@ export const PAPER: EstPaper = {
       title: "Shelf brace",
       figure: {
         kind: "shapes",
-        caption: "AB ∥ DC.",
+        caption: "AB is parallel to DC.",
         points: { A: [0, 4], B: [8, 4], C: [10, 0], D: [0, 0], E: [5, 0] },
         lines: ["A-B", "B-C", "C-D", "D-A", "A-E"],
         right: ["A D E"],
@@ -128,7 +128,7 @@ export const PAPER: EstPaper = {
       title: "Ramp profile",
       figure: {
         kind: "shapes",
-        caption: "AE is horizontal and BF ∥ AE. Lengths are in meters.",
+        caption: "AE is horizontal and BF is parallel to AE. Lengths are in meters.",
         points: { A: [0, 0], B: [4, 3], C: [16, 8], D: [4, 0], E: [16, 0], F: [16, 3] },
         lines: ["A-B", "B-C", "A-E", "E-C", "B~D", "B~F"],
         right: ["B D E", "B F C"],
@@ -307,7 +307,7 @@ export const PAPER: EstPaper = {
       choices: ["39", "51", "129", "141"],
       answer: 0,
       explanation:
-        "Since AB ∥ DC, angles BAE and AED are alternate interior angles. Hence x = 39. The angle at A between AD and AE measures 51°. The supplements 129° and 141° are obtuse.",
+        "Since AB is parallel to DC, angles BAE and AED are alternate interior angles. Hence x = 39. The angle at A between AD and AE measures 51°. The supplements 129° and 141° are obtuse.",
       check: "90 - (90 - 39)",
     },
     {

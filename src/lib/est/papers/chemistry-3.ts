@@ -260,7 +260,7 @@ export const PAPER: EstPaper = {
           [3.5, 6.7, "NaOH"],
           [12.5, 6.7, "NaOH"],
           [6.5, 2, "Air"],
-          [16, 2, "NaOH"],
+          [15.5, 2, "NaOH"],
         ],
         alt: "The lower part of the burette tip initially contains air. At equivalence the entire tip contains NaOH solution.",
       },
