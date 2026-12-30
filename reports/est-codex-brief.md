@@ -4,6 +4,7 @@ You write; Claude checks and commits. Work only in this folder. Leave your work 
 
 Read first, and nothing else unless you need it:
 - `docs/est-2026-spec.md` (format, topics that are out)
+- `docs/est-2026-style.md` (how the real test is written; it wins over this brief on style)
 - `src/lib/est/blueprint.ts` and `src/lib/est/types.ts` (exact counts, domain names, types)
 - `src/lib/track-figure.ts` lines 1-48 and `TrackPassage` in `src/lib/track-questions.ts`
 - `src/test/est-papers.test.ts`
@@ -22,7 +23,7 @@ question is written and solved on its own.
 - Original only. Do not copy or closely paraphrase any EST, SAT, ACT, textbook or prep-book question,
   and do not look for any online. Invent people, places and data. A real scientific fact must be true.
 - One clearly correct answer. Solve each question again from the start after writing it.
-- Each wrong choice comes from a specific mistake. No joke choices, "all of the above" or "none of the above".
+- Each wrong choice comes from a specific mistake. No joke choices.
 - Real test level: about 30% easy, 45% medium, 25% hard. Hard means more linked steps or closer
   reading, not ugly numbers. Spread the hard questions out, with more near the end.
 - Similar length across the choices of a question. The key is not usually the longest one.

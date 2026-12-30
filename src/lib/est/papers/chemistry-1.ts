@@ -48,7 +48,7 @@ export const PAPER: EstPaper = {
       id: "rates",
       title: "Initial rates",
       intro:
-        "The reaction A + 2B → C was studied at one temperature. Assume a single power law fits the concentration range studied.",
+        "A + 2B → C. All experiments take place at the same temperature. Assume a rate law of the form k[A]ˣ[B]ʸ.",
       table: {
         caption: "Measurements at the start of each experiment",
         headers: ["Experiment", "[A] (M)", "[B] (M)", "Rate (M/s)"],
@@ -63,7 +63,7 @@ export const PAPER: EstPaper = {
       id: "hydrate",
       title: "Water of hydration",
       intro:
-        "Heating blue CuSO₄·xH₂O drives off water, leaving white CuSO₄. The student cools the crucible before each weighing. Molar masses are 160 g/mol for CuSO₄ and 18 g/mol for H₂O.",
+        "CuSO₄·xH₂O loses only water on heating to constant mass. Given: Molar masses in g/mol are CuSO₄ = 160 and H₂O = 18.",
       table: {
         caption: "Mass readings",
         headers: ["Crucible", "Mass (g)"],
@@ -94,7 +94,7 @@ export const PAPER: EstPaper = {
       id: "vinegar",
       title: "Acetic acid in vinegar",
       intro:
-        "Each 10.00 mL sample of vinegar is titrated with 0.400 M NaOH. Acetic acid is the only acid present and reacts with NaOH in a 1:1 mole ratio.",
+        "Each trial uses 10.00 mL of vinegar and 0.400 M NaOH. The only acid present is CH₃COOH. The pH at equivalence is 9.1.",
       table: {
         caption: "Burette readings",
         headers: ["Trial", "Start (mL)", "End (mL)"],
@@ -107,32 +107,97 @@ export const PAPER: EstPaper = {
       },
     },
     {
-      id: "heating",
-      title: "Heating a pure sample",
-      intro: "A heater transfers energy to the sample at a constant rate under constant pressure.",
-      table: {
-        caption: "Observations during heating",
-        headers: ["Time (min)", "Temperature (°C)", "State"],
-        rows: [
-          ["0", "20", "Solid"],
-          ["4", "80", "Solid"],
-          ["8", "80", "Solid and liquid"],
-          ["12", "80", "Solid and liquid"],
-          ["16", "110", "Liquid"],
+      id: "separation",
+      title: "Separation of a mixture",
+      figure: {
+        kind: "shapes",
+        caption: "Separation of solids in three steps",
+        points: {
+          _a: [0, 9],
+          _b: [0, 8],
+          _c: [9, 8],
+          _d: [9, 7],
+          _e: [0, 7],
+          _f: [0, 5],
+          _g: [9, 5],
+          _h: [9, 4],
+          _i: [0, 4],
+          _j: [0, 2],
+          _k: [9, 2],
+          _l: [9, 1],
+          _m: [0, 1],
+        },
+        lines: [
+          "_a-_b",
+          "_b-_c",
+          "_c-_d",
+          "_b-_e",
+          "_f-_g",
+          "_g-_h",
+          "_f-_i",
+          "_j-_k",
+          "_k-_l",
+          "_j-_m",
+        ],
+        labels: [
+          [0, 9.6, "Iodine, sand and NaCl"],
+          [4.5, 8.6, "I"],
+          [9, 6.5, "Iodine crystals"],
+          [0, 6, "Sand and NaCl"],
+          [4.5, 5.6, "II"],
+          [9, 3.5, "Sand"],
+          [0, 3, "NaCl(aq)"],
+          [4.5, 2.6, "III"],
+          [9, 0.5, "NaCl(s)"],
+          [0, 0.5, "Water vapor"],
+        ],
+        alt: "Step I separates iodine crystals from sand and NaCl. Step II separates sand from aqueous NaCl. Step III gives water vapor and solid NaCl.",
+      },
+    },
+    {
+      id: "cooling",
+      title: "Cooling curve",
+      intro: "A pure liquid cools at constant pressure and eventually solidifies.",
+      figure: {
+        kind: "lines",
+        caption: "Temperature of the sample",
+        x: { label: "Time (min)", min: 0, max: 16, step: 2 },
+        y: { label: "Temperature (°C)", min: 20, max: 120, step: 20 },
+        series: [
+          {
+            label: "",
+            at: [0, 110],
+            points: [
+              [0, 110],
+              [4, 80],
+              [12, 80],
+              [16, 20],
+            ],
+          },
         ],
       },
     },
     {
       id: "dissociation",
-      title: "Gas in a sealed flask",
-      intro: "Colorless X₂ and brown X reach equilibrium according to X₂(g) ⇌ 2X(g).",
-      table: {
-        caption: "Equilibrium measurements",
-        headers: ["Temperature (K)", "Kc"],
-        rows: [
-          ["300", "0.010"],
-          ["350", "0.20"],
-          ["400", "2.5"],
+      title: "Dissociation of a gas",
+      intro: "X₂(g) ⇌ 2X(g)",
+      figure: {
+        kind: "lines",
+        caption: "Equilibrium constant at different temperatures",
+        x: { label: "Temperature (K)", min: 300, max: 400, step: 25 },
+        y: { label: "Kc", min: 0, max: 3, step: 0.5 },
+        dots: true,
+        smooth: true,
+        series: [
+          {
+            label: "",
+            at: [300, 0.01],
+            points: [
+              [300, 0.01],
+              [350, 0.2],
+              [400, 2.5],
+            ],
+          },
         ],
       },
     },
@@ -154,7 +219,7 @@ export const PAPER: EstPaper = {
       id: "flasks",
       title: "Mass of a volatile liquid",
       intro:
-        "A flask with a pinhole cap contains only sample vapor at 100 °C and atmospheric pressure. As it cools, air enters and the vapor condenses. Assume negligible evaporation after cooling and ignore air buoyancy.",
+        "At 100 °C, vapor fills the flask at atmospheric pressure. All the vapor condenses on cooling. Assume ideal gas behavior and neglect air buoyancy.",
       table: {
         caption: "Recorded measurements",
         headers: ["Quantity", "Reading"],
@@ -164,6 +229,38 @@ export const PAPER: EstPaper = {
           ["Flask capacity", "205 mL"],
           ["Atmospheric pressure", "1.00 atm"],
         ],
+      },
+    },
+    {
+      id: "collection",
+      title: "Collection of oxygen over water",
+      intro:
+        "2KClO₃(s) → 2KCl(s) + 3O₂(g). The water levels inside and outside the cylinder are equal.",
+      figure: {
+        kind: "shapes",
+        caption: "Gas collected at 300 K",
+        points: {
+          _a: [0, 4],
+          _b: [0, 0],
+          _c: [14, 0],
+          _d: [14, 4],
+          _e: [4, 1],
+          _f: [4, 9],
+          _g: [10, 9],
+          _h: [10, 1],
+          _i: [0, 3],
+          _j: [14, 3],
+          _k: [10, 6],
+          _l: [12, 6],
+        },
+        lines: ["_a-_b", "_b-_c", "_c-_d", "_e-_f", "_f-_g", "_g-_h", "_i-_j", "_k-_l"],
+        labels: [
+          [7, 7.5, "O₂ + H₂O(g)"],
+          [7, 6, "750 mL"],
+          [7, 1.5, "Water"],
+          [12.3, 7, "100 kPa"],
+        ],
+        alt: "An inverted cylinder holds 750 mL of oxygen and water vapor at a total pressure of 100 kPa and a temperature of 300 K.",
       },
     },
     {
@@ -191,8 +288,7 @@ export const PAPER: EstPaper = {
       skill: "Nuclear model",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Interpreted large deflections of alpha particles as evidence for a tiny, positively charged center in the atom.",
+      prompt: "Proposed the nuclear model of the atom.",
       choices: [
         "John Dalton",
         "J. J. Thomson",
@@ -202,7 +298,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 2,
       explanation:
-        "Rutherford attributed the rare large deflections to repulsion by a concentrated positive charge. Thomson had spread that charge throughout the atom.",
+        "Rutherford traced the large deflections of a few alpha particles to a small, positively charged nucleus. Thomson had distributed positive charge throughout the atom.",
     },
     {
       id: "est-chemistry-1-2",
@@ -212,8 +308,7 @@ export const PAPER: EstPaper = {
       skill: "Atomic energy levels",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Explained the hydrogen line spectrum by proposing specific allowed orbits for the electron.",
+      prompt: "Explained the line spectrum of hydrogen using quantized orbits.",
       choices: [
         "John Dalton",
         "J. J. Thomson",
@@ -223,7 +318,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 3,
       explanation:
-        "Bohr linked each spectral line to a transition between allowed energies. Rutherford's nuclear model alone left the line spacing unexplained.",
+        "Bohr assigned a definite energy to each permitted orbit. A jump between orbits produces a spectral line. Rutherford’s model alone could not account for the distinct lines.",
     },
     {
       id: "est-chemistry-1-3",
@@ -233,8 +328,7 @@ export const PAPER: EstPaper = {
       skill: "Discovery of subatomic particles",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Identified a neutral particle with nearly the mass of a proton by studying radiation from beryllium.",
+      prompt: "Discovered the neutron.",
       choices: [
         "John Dalton",
         "J. J. Thomson",
@@ -244,7 +338,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 4,
       explanation:
-        "Chadwick showed that neutral particles ejected from beryllium could knock protons out of wax. Thomson's cathode rays consisted of much lighter, charged particles.",
+        "Chadwick identified neutral particles with nearly the mass of a proton in radiation from beryllium. Thomson discovered the much lighter, negatively charged electron.",
     },
     {
       id: "est-chemistry-1-4",
@@ -254,8 +348,7 @@ export const PAPER: EstPaper = {
       skill: "Cathode rays",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Measured the charge-to-mass ratio of cathode-ray particles and concluded that they were constituents of atoms.",
+      prompt: "Determined the charge-to-mass ratio of the electron using cathode rays.",
       choices: [
         "John Dalton",
         "J. J. Thomson",
@@ -265,7 +358,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 1,
       explanation:
-        "Thomson found the same negative particles with different electrode materials. Dalton treated atoms as indivisible units.",
+        "Thomson used electric and magnetic deflections of cathode rays to find e/m. The deflections established a negative charge, contradicting Dalton’s idea of indivisible atoms.",
     },
     {
       id: "est-chemistry-1-5",
@@ -275,11 +368,11 @@ export const PAPER: EstPaper = {
       skill: "Shape of a hydride",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "The molecular shape of PH₃, with phosphorus at the center",
+      prompt: "Phosphine, PH₃",
       choices: ["Trigonal pyramidal", "Linear", "Tetrahedral", "Bent", "Trigonal planar"],
       answer: 0,
       explanation:
-        "Phosphorus has three bonds and one lone pair. The lone pair occupies the fourth electron region, so the three hydrogens form a pyramid with phosphorus at its apex.",
+        "Three P–H bonds and one lone pair give four electron regions. The three H atoms form the base of a trigonal pyramid. A planar arrangement would overlook the lone pair.",
     },
     {
       id: "est-chemistry-1-6",
@@ -289,11 +382,11 @@ export const PAPER: EstPaper = {
       skill: "Geometry of double bonds",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "The arrangement of the sulfur atoms about carbon in CS₂",
+      prompt: "Carbon disulfide, CS₂",
       choices: ["Trigonal pyramidal", "Linear", "Tetrahedral", "Bent", "Trigonal planar"],
       answer: 1,
       explanation:
-        "Each double bond counts as one region of electron density. The two regions point in opposite directions, and carbon has no lone pair to bend the molecule.",
+        "In S=C=S the two double bonds point 180° apart. Each double bond occupies one region around carbon, so four shared pairs give just two directions.",
     },
     {
       id: "est-chemistry-1-7",
@@ -303,11 +396,11 @@ export const PAPER: EstPaper = {
       skill: "Three bonding regions",
       level: "knowledge",
       difficulty: "medium",
-      prompt: "The geometry at carbon in methanal, H₂C=O",
+      prompt: "H₂C=O",
       choices: ["Trigonal pyramidal", "Linear", "Tetrahedral", "Bent", "Trigonal planar"],
       answer: 4,
       explanation:
-        "Carbon has two single bonds and one double bond, all in the same plane. Counting the two shared pairs in the double bond as separate directions would give four regions.",
+        "The two C–H bonds and one C=O bond give three regions around carbon, about 120° apart. The double bond occupies only one direction, ruling out a tetrahedral shape.",
     },
     {
       id: "est-chemistry-1-8",
@@ -317,11 +410,11 @@ export const PAPER: EstPaper = {
       skill: "Lone pairs and molecular shape",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "The shape formed by the three nuclei in OF₂",
+      prompt: "Oxygen difluoride, OF₂",
       choices: ["Trigonal pyramidal", "Linear", "Tetrahedral", "Bent", "Trigonal planar"],
       answer: 3,
       explanation:
-        "Oxygen has two bonds and two lone pairs. Its four electron regions are arranged tetrahedrally, but only the two bonds count in naming the bent molecular shape.",
+        "Oxygen has two bonding pairs and two lone pairs. The four pairs have a tetrahedral arrangement, while the F–O–F nuclei form a bent molecule.",
     },
     {
       id: "est-chemistry-1-9",
@@ -387,12 +480,11 @@ export const PAPER: EstPaper = {
       skill: "Solubility product",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Describes the equilibrium between a sparingly soluble salt and its ions in a saturated solution.",
+      prompt: "The solubility product constant",
       choices: ["Ka", "Ksp", "Kw", "Kc", "Kb"],
       answer: 1,
       explanation:
-        "Ksp is the product of the equilibrium ion concentrations raised to their stoichiometric powers. Kw refers specifically to the ions formed by water itself.",
+        "Ksp describes a saturated solution in contact with solid salt. The expression includes the dissolved ions raised to their coefficients. Kw applies to water’s own ionization.",
     },
     {
       id: "est-chemistry-1-14",
@@ -402,11 +494,11 @@ export const PAPER: EstPaper = {
       skill: "Base ionization",
       level: "knowledge",
       difficulty: "medium",
-      prompt: "Measures the tendency of a dissolved base to accept a proton from water.",
+      prompt: "The constant for B + H₂O ⇌ BH⁺ + OH⁻ in dilute solution",
       choices: ["Ka", "Ksp", "Kw", "Kc", "Kb"],
       answer: 4,
       explanation:
-        "Kb describes the formation of a conjugate acid and hydroxide from a base and water. Ka describes proton donation by an acid.",
+        "The base accepts a proton from water, producing BH⁺ and OH⁻. The conventional symbol is Kb. Ka would describe loss of a proton by the acid.",
     },
     {
       id: "est-chemistry-1-15",
@@ -416,11 +508,11 @@ export const PAPER: EstPaper = {
       skill: "Concentration equilibrium constant",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "For H₂(g) + I₂(g) ⇌ 2HI(g), equals [HI]² divided by [H₂][I₂] at equilibrium.",
+      prompt: "[HI]²/([H₂][I₂]) at equilibrium for H₂(g) + I₂(g) ⇌ 2HI(g)",
       choices: ["Ka", "Ksp", "Kw", "Kc", "Kb"],
       answer: 3,
       explanation:
-        "Kc uses equilibrium concentrations, with coefficients as exponents. Despite the hydrogen in HI, this gas reaction involves no proton transfer to water, so Ka does not apply.",
+        "Kc is the ratio of equilibrium concentrations of products to reactants, each raised to its coefficient. The coefficient of HI gives the square. The gas reaction involves no acid ionization in water.",
     },
     {
       id: "est-chemistry-1-16",
@@ -430,12 +522,11 @@ export const PAPER: EstPaper = {
       skill: "Autoionization of water",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Equals the product of the hydronium and hydroxide concentrations in dilute aqueous solutions at a given temperature.",
+      prompt: "The ion product of water",
       choices: ["Ka", "Ksp", "Kw", "Kc", "Kb"],
       answer: 2,
       explanation:
-        "Water transfers a proton between two molecules to form H₃O⁺ and OH⁻. Their concentration product is Kw, even when added acid makes the two concentrations unequal.",
+        "The autoionization of water produces H₃O⁺ and OH⁻. Their concentration product in dilute solution is Kw. Ka describes the ionization of an acid in water.",
     },
     {
       id: "est-chemistry-1-17",
@@ -445,32 +536,27 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "An element has only two isotopes, with masses of 10 u and 11 u. Its mean atomic mass is 10.8 u. What percentage of its atoms have a mass of 11 u?",
-      choices: ["20%", "50%", "80%", "90%", "98%"],
+        "Two isotopes of masses 10 u and 11 u give an average atomic mass of 10.8 u. The percentage abundance of the lighter isotope is:",
+      choices: ["2%", "10%", "20%", "50%", "80%"],
       answer: 2,
-      check: "(10.8-10)/(11-10)*100",
+      check: "(11-10.8)/(11-10)*100",
       explanation:
-        "The mean lies 0.8 of the way from 10 to 11, so 80% of the atoms are heavier. The remaining 20% are the lighter isotope.",
+        "If f is the fraction of lighter atoms, 10f + 11(1 − f) = 10.8. Solving gives f = 0.20, or 20%. The heavier atoms account for the other 80%.",
     },
     {
       id: "est-chemistry-1-18",
       part: "b",
-      domain: "Experimental Chemistry",
-      skill: "Accuracy and precision",
-      level: "application",
-      difficulty: "easy",
+      domain: "Chemical Reactions and Quantitative Chemistry",
+      skill: "Purity by back titration",
+      level: "reasoning",
+      difficulty: "hard",
       prompt:
-        "A student weighs a 10.0 g reference mass three times and records 8.1 g, 8.1 g and 8.2 g. Which description best fits the results?",
-      choices: [
-        "High precision, low accuracy",
-        "Low precision, high accuracy",
-        "High precision, high accuracy",
-        "Low precision, low accuracy",
-        "High precision, unknown accuracy",
-      ],
-      answer: 0,
+        "A 2.00 g sample of MgO with inert impurities reacts with 50.0 mL of 2.00 M HCl. Excess acid neutralizes 20.0 mL of 1.00 M NaOH. What is the percent purity?\nGiven: MgO + 2HCl → MgCl₂ + H₂O. M(MgO) = 40.0 g/mol.",
+      choices: ["20%", "40%", "60%", "80%", "100%"],
+      answer: 3,
+      check: "100*(50*2-20*1)/1000/2*40/2",
       explanation:
-        "The readings agree within 0.1 g, so precision is high. The known reference value lets us judge accuracy too. Every reading is nearly 2 g low.",
+        "The NaOH neutralizes 0.020 mol of excess HCl. The oxide therefore consumes 0.100 − 0.020 = 0.080 mol of acid. That corresponds to 0.040 mol of MgO, or 1.60 g out of 2.00 g. Using the full 0.100 mol ignores the acid left over.",
     },
     {
       id: "est-chemistry-1-19",
@@ -479,32 +565,32 @@ export const PAPER: EstPaper = {
       skill: "Balancing combustion",
       level: "application",
       difficulty: "easy",
-      prompt:
-        "A hydrocarbon burns completely according to CₓHᵧ + 5O₂ → 3CO₂ + 4H₂O. Which formula balances the equation?",
+      prompt: "CₓHᵧ + 5O₂ → 3CO₂ + 4H₂O\nWhich of the following is CₓHᵧ?",
       choices: ["C₃H₄", "C₃H₆", "C₆H₈", "C₅H₁₀", "C₃H₈"],
       answer: 4,
+      check: "3*2 + 4 === 5*2 && 3*12 + 4*2 === 3*12 + 8",
       explanation:
-        "Three CO₂ molecules account for three carbon atoms. Four water molecules supply eight hydrogen atoms, since each contains two. Counting water molecules as hydrogen atoms gives only four.",
+        "Three CO₂ molecules account for three carbon atoms. Each of the four water molecules contains two hydrogen atoms, so the fuel supplies eight H atoms. Counting each H₂O only once gives C₃H₄.",
     },
     {
       id: "est-chemistry-1-20",
       part: "b",
       domain: "Chemical Kinetics and Equilibrium",
-      skill: "Rate and equilibrium yield",
-      level: "application",
-      difficulty: "medium",
+      skill: "Comparing the reaction quotient with Kc",
+      level: "reasoning",
+      difficulty: "hard",
       prompt:
-        "N₂(g) + 3H₂(g) ⇌ 2NH₃(g) releases heat. At a fixed pressure the equilibrium yield of ammonia is higher at 200 °C than at 450 °C. Why might a factory still choose 450 °C?",
+        "2NO₂(g) ⇌ N₂O₄(g)\nAn equilibrium mixture is compressed to half its volume at constant temperature. Which pair gives Qc immediately after compression and the subsequent shift?",
       choices: [
-        "Heating increases the equilibrium constant.",
-        "Heating speeds up the approach to equilibrium.",
-        "Heating suppresses the reverse reaction.",
-        "Heating turns the forward reaction endothermic.",
-        "Heating raises the gas density at fixed pressure.",
+        "Qc = 2Kc, NO₂ increases",
+        "Qc = Kc, neither increases",
+        "Qc = 4Kc, NO₂ increases",
+        "Qc = Kc/4, N₂O₄ increases",
+        "Qc = Kc/2, N₂O₄ increases",
       ],
-      answer: 1,
+      answer: 4,
       explanation:
-        "At higher temperature more collisions overcome the activation barrier, so production can be faster. The equilibrium constant actually falls as this exothermic reaction is heated.",
+        "Halving the volume doubles both concentrations. In Qc = [N₂O₄]/[NO₂]² the numerator doubles and the denominator quadruples, so Qc = Kc/2. The reaction proceeds toward N₂O₄. Omitting the numerator change gives Kc/4.",
     },
     {
       id: "est-chemistry-1-21",
@@ -514,12 +600,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A student mixes 100 mL of 0.30 M NaCl with 200 mL of 0.60 M NaCl. Assuming the volumes add, what is the final NaCl concentration?",
+        "What is [NaCl] after mixing 100 mL of 0.30 M NaCl with 200 mL of 0.60 M NaCl? Assume additive volumes.",
       choices: ["0.30 M", "0.40 M", "0.45 M", "0.50 M", "0.90 M"],
       answer: 3,
       check: "(0.100*0.30+0.200*0.60)/0.300",
       explanation:
-        "The solutions contribute 0.030 and 0.120 mol. Dividing 0.150 mol by 0.300 L gives 0.50 M. The simple average, 0.45 M, would require equal volumes.",
+        "The two portions contain 0.100 × 0.30 = 0.030 mol and 0.200 × 0.60 = 0.120 mol. Their sum in 0.300 L gives 0.50 M. Averaging the molarities directly ignores the unequal volumes.",
     },
     {
       id: "est-chemistry-1-22",
@@ -529,13 +615,13 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "The first four successive ionization energies of a main-group element are 578, 1,817, 2,745 and 11,577 kJ/mol. To which group does the element belong?",
+        "A main-group element has successive ionization energies of 578, 1,817, 2,745 and 11,577 kJ/mol. Its group number is:",
       choices: ["1", "2", "13", "14", "15"],
       answer: 2,
       check:
         "(() => { const gaps = [1817-578, 2745-1817, 11577-2745]; const valence = gaps.indexOf(Math.max(...gaps)) + 1; return valence > 2 ? valence + 10 : valence; })()",
       explanation:
-        "The large jump comes after three electrons have been removed. The fourth is a core electron, so the atom has three valence electrons and belongs to group 13. Group 14 would show the jump after four.",
+        "Removing the fourth electron takes 8,832 kJ/mol more than removing the third. This jump marks the first core electron. Three valence electrons place a main-group atom in group 13. Group 14 has four valence electrons.",
     },
     {
       id: "est-chemistry-1-23",
@@ -546,7 +632,7 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "medium",
       prompt:
-        "A solution contains both Ba²⁺ and Cu²⁺. Which procedure removes the barium ions as a solid while keeping copper ions in the filtrate?",
+        "Which of the following removes Ba²⁺ from a solution of Ba²⁺ and Cu²⁺ while leaving Cu²⁺ in solution?",
       choices: [
         "Add Na₂CO₃ solution and filter.",
         "Add NaCl solution and filter.",
@@ -556,7 +642,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 4,
       explanation:
-        "Sulfate precipitates barium while copper stays dissolved. Carbonate would carry both ions into the solid, and hydroxide would remove copper instead.",
+        "Only the sulfate column shows a precipitate with Ba²⁺ and none with Cu²⁺. Filtering removes BaSO₄. Carbonate precipitates both ions, while hydroxide removes Cu²⁺.",
     },
     {
       id: "est-chemistry-1-24",
@@ -566,12 +652,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "Heating 10.0 g of CaCO₃ produces 4.2 g of CaO by the reaction CaCO₃ → CaO + CO₂. What is the percent yield of CaO? The molar masses of CaCO₃ and CaO are 100 and 56 g/mol, respectively.",
-      choices: ["75%", "42%", "56%", "58%", "133%"],
-      answer: 0,
-      check: "4.2/(10/100*56)*100",
+        "CaCO₃ → CaO + CO₂\nIf 10.0 g of CaCO₃ yields 4.2 g of CaO, the percent yield is:\nGiven: Molar masses in g/mol are CaCO₃ = 100 and CaO = 56.",
+      choices: ["42%", "56%", "58%", "75%", "133%"],
+      answer: 3,
+      check: "100*4.2/(10/100*56)",
       explanation:
-        "The 0.100 mol of carbonate could give 0.100 mol of oxide, or 5.6 g. The yield is 4.2/5.6 × 100 = 75%. Dividing by 10.0 g compares the product with the reactant mass.",
+        "The equation gives 0.100 mol of CaO per 0.100 mol of CaCO₃. The theoretical mass is 5.6 g, so the yield is 100 × 4.2/5.6 = 75%. Using the initial carbonate mass as the denominator gives 42%.",
     },
     {
       id: "est-chemistry-1-25",
@@ -581,7 +667,7 @@ export const PAPER: EstPaper = {
       skill: "Orders from initial rates",
       level: "reasoning",
       difficulty: "medium",
-      prompt: "Which rate law accounts for both changes in the measured initial rate?",
+      prompt: "Which of the following is the rate law for this reaction?",
       choices: [
         "Rate = k[A]²[B]",
         "Rate = k[A][B]",
@@ -591,7 +677,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 3,
       explanation:
-        "Doubling [A] alone doubles the rate in experiments 1 and 2. Doubling [B] alone quadruples it in experiments 2 and 3. A first power of [B] would predict only a doubling.",
+        "From experiment 1 to 2, doubling [A] doubles the rate. From 2 to 3, doubling [B] quadruples it. The exponents are therefore 1 and 2. Using first order for both predicts 0.0080 M/s in experiment 3.",
     },
     {
       id: "est-chemistry-1-26",
@@ -601,8 +687,7 @@ export const PAPER: EstPaper = {
       skill: "Predicting an initial rate",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Which pair of initial concentrations should give a rate of 0.0320 M/s at the same temperature?",
+      prompt: "At the same temperature, which initial concentrations give a rate of 0.0320 M/s?",
       choices: [
         "0.20 M A and 0.40 M B",
         "0.40 M A and 0.20 M B",
@@ -613,7 +698,7 @@ export const PAPER: EstPaper = {
       answer: 1,
       check: "0.20*(0.0320/0.0160)*(0.20/0.20)**2",
       explanation:
-        "The target is twice the rate in experiment 3. Experiments 1 and 2 show that doubling [A] alone gives this factor. Doubling [B] alone would multiply the rate by four.",
+        "Experiment 3 gives 0.0160 M/s. Doubling [A] to 0.40 M at unchanged [B] doubles this to 0.0320 M/s. Doubling [B] instead gives four times the starting rate, 0.0640 M/s.",
     },
     {
       id: "est-chemistry-1-27",
@@ -623,7 +708,7 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "Identical flasks at 300 K contain equal numbers of atoms. One holds helium and the other neon. Treat both as ideal gases. How do their pressures and average atomic speeds compare?",
+        "Identical flasks contain equal numbers of He and Ne atoms, respectively, at 300 K. Compare their pressures and average speeds.",
       choices: [
         "Equal pressures, faster helium",
         "Equal pressures, equal speeds",
@@ -633,27 +718,22 @@ export const PAPER: EstPaper = {
       ],
       answer: 0,
       explanation:
-        "Equal particle counts, volumes and temperatures give equal pressures. At the same average kinetic energy, lighter helium atoms move faster. Equal energy does not imply equal speed.",
+        "By PV = nRT, both flasks have the same pressure. Average speed at a fixed temperature varies inversely with the square root of molar mass. Helium atoms therefore move faster despite equal mean kinetic energies.",
     },
     {
       id: "est-chemistry-1-28",
       part: "b",
-      domain: "Chemical Behavior",
-      skill: "Hydrogen bonding in pure liquids",
+      domain: "Chemical Reactions and Quantitative Chemistry",
+      skill: "Residual ion concentration",
       level: "application",
-      difficulty: "easy",
+      difficulty: "hard",
       prompt:
-        "Ethanol, CH₃CH₂OH, boils at 78 °C and dimethyl ether, CH₃OCH₃, at −24 °C under the same pressure. Which difference best accounts for the higher boiling point of ethanol?",
-      choices: [
-        "Ethanol has a greater molar mass.",
-        "Ether lacks lone pairs on oxygen.",
-        "Ethanol has stronger C–H bonds.",
-        "Ether has no polar covalent bonds.",
-        "Ethanol forms hydrogen bonds with itself.",
-      ],
-      answer: 4,
+        "After mixing 60.0 mL of 0.150 M AgNO₃ and 40.0 mL of 0.100 M CaCl₂, what is [Ag⁺]? Assume complete precipitation and additive volumes.",
+      choices: ["0.0900 M", "0.0500 M", "0.0167 M", "0.0100 M", "0.000 M"],
+      answer: 3,
+      check: "(60*0.150-2*40*0.100)/(60+40)",
       explanation:
-        "Ethanol has an O–H group that can donate a hydrogen bond to a neighboring oxygen. Ether has lone pairs but lacks an O–H donor. Both compounds have the same molar mass.",
+        "AgCl forms in a 1:1 ion ratio. The solutions supply 9.00 mmol of Ag⁺ and 2 × 4.00 = 8.00 mmol of Cl⁻. The excess is 1.00 mmol in 100.0 mL, or 0.0100 M. Using only the original 60.0 mL gives 0.0167 M.",
     },
     {
       id: "est-chemistry-1-29",
@@ -663,12 +743,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "A vessel holds 5.6 g of N₂ and 1.0 g of H₂. For N₂ + 3H₂ → 2NH₃, what is the theoretical yield of ammonia? Use molar masses of 28, 2 and 17 g/mol for N₂, H₂ and NH₃, respectively.",
+        "N₂ + 3H₂ → 2NH₃\nThe maximum mass of NH₃ obtainable from 5.6 g of N₂ and 1.0 g of H₂ is:\nGiven: Molar masses in g/mol are N₂ = 28, H₂ = 2 and NH₃ = 17.",
       choices: ["3.4 g", "5.7 g", "6.6 g", "6.8 g", "8.5 g"],
       answer: 1,
       check: "Math.min(5.6/28,1/2/3)*2*17",
       explanation:
-        "The 0.20 mol of N₂ would need 0.60 mol of H₂, but only 0.50 mol is available. Hydrogen limits the yield to 0.50 × 2/3 × 17 ≈ 5.7 g. The 6.8 g estimate assumes all the nitrogen reacts.",
+        "The mixture contains 5.6/28 = 0.20 mol of N₂ and 1.0/2 = 0.50 mol of H₂. All the nitrogen would require 0.60 mol of H₂, so hydrogen limits the yield to 0.50 × 2/3 × 17 ≈ 5.7 g. Using nitrogen alone gives 6.8 g.",
     },
     {
       id: "est-chemistry-1-30",
@@ -677,38 +757,38 @@ export const PAPER: EstPaper = {
       skill: "Molecular dipoles",
       level: "reasoning",
       difficulty: "medium",
-      prompt:
-        "BF₃ and NF₃ each have three polar bonds to fluorine. BF₃ has zero net dipole, whereas NF₃ has a net dipole. Which feature accounts for this difference?",
+      prompt: "All of the following statements about NF₃ and BF₃ are true except:",
       choices: [
-        "Boron has a lone pair that bends its bonds.",
-        "Nitrogen makes three identical flat bond angles of 120°.",
-        "Boron forms one double bond and two single bonds.",
-        "Nitrogen has a lone pair that gives NF₃ a pyramidal shape.",
-        "Fluorine has fewer lone pairs in BF₃ than in NF₃.",
+        "BF₃ has three polar bonds.",
+        "The F–B–F bond angles are 120°.",
+        "NF₃ has a net dipole moment.",
+        "Both molecules are trigonal planar.",
+        "Nitrogen has one lone pair in NF₃.",
       ],
       answer: 3,
       explanation:
-        "The three B–F dipoles cancel in a symmetric plane. Nitrogen has one lone pair, so its three bonds point out of a plane and their dipoles do not cancel. The central boron has no lone pair.",
+        "Only BF₃ is trigonal planar. Its three polar bonds lie 120° apart and their dipoles cancel. The lone pair on nitrogen gives NF₃ a trigonal pyramidal shape and a net dipole.",
     },
     {
       id: "est-chemistry-1-31",
       part: "b",
+      passageId: "separation",
       domain: "Experimental Chemistry",
       skill: "Separating a solid mixture",
       level: "application",
       difficulty: "medium",
       prompt:
-        "A closed apparatus collects iodine vapor on a cold surface when a dry mixture of iodine, sand and sodium chloride is gently warmed. Which sequence recovers all three substances separately?",
+        "Water is added before step II. Which operations correspond to I, II and III, respectively?",
       choices: [
-        "Dissolve the salt, filter, then dry only the filtrate.",
-        "Collect the iodine, add water, then evaporate before filtering.",
-        "Collect the iodine, add water, filter, then evaporate the filtrate.",
-        "Add water, evaporate it, then collect the iodine and cool.",
-        "Collect the iodine, filter the dry solids, then add water.",
+        "Filtration, sublimation, evaporation",
+        "Sublimation, evaporation, filtration",
+        "Sublimation, filtration, evaporation",
+        "Evaporation, crystallization, sublimation",
+        "Distillation, filtration, crystallization",
       ],
       answer: 2,
       explanation:
-        "Iodine sublimes first. Water then dissolves the salt, leaving sand on the filter, and evaporation recovers salt. Evaporating before filtration would mix the salt back into the sand.",
+        "Iodine sublimes and deposits on a cool surface. Water dissolves the salt, so filtration retains sand. Evaporating the filtrate recovers NaCl. Evaporating before filtering would leave sand mixed with salt.",
     },
     {
       id: "est-chemistry-1-32",
@@ -717,8 +797,7 @@ export const PAPER: EstPaper = {
       skill: "Oxidation state of nitrogen",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "In 3Cu + 8HNO₃ → 3Cu(NO₃)₂ + 2NO + 4H₂O, how does the oxidation number of the nitrogen that becomes NO change?",
+      prompt: "In the reduction of HNO₃ to NO by copper, the oxidation number of nitrogen changes:",
       choices: [
         "From +5 to −2",
         "From +2 to +5",
@@ -728,7 +807,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 4,
       explanation:
-        "In neutral HNO₃, one hydrogen contributes +1 and three oxygens contribute −6, leaving +5 for nitrogen. In NO the oxygen contributes −2, so nitrogen must be +2. Ignoring hydrogen gives an initial value of +6.",
+        "In HNO₃, +1 + N − 6 = 0, so N is +5. In NO, N balances −2 from oxygen and is +2. Omitting the hydrogen in HNO₃ would give +6.",
     },
     {
       id: "est-chemistry-1-33",
@@ -738,13 +817,12 @@ export const PAPER: EstPaper = {
       skill: "Hydrate formula from mass loss",
       level: "reasoning",
       difficulty: "hard",
-      prompt:
-        "Assuming only water is lost and the final solid is anhydrous, what is x in CuSO₄·xH₂O?",
+      prompt: "In the original hydrate, CuSO₄·xH₂O, x equals:",
       choices: ["2", "5", "6", "9", "10"],
       answer: 1,
       check: "((29.50-27.70)/18)/((27.70-24.50)/160)",
       explanation:
-        "The loss of 1.80 g represents 0.100 mol of water. The dry salt weighs 27.70 − 24.50 = 3.20 g, or 0.0200 mol. Dividing gives five waters per formula unit. The first heating alone leaves some water behind.",
+        "At constant mass, the anhydrous CuSO₄ weighs 27.70 − 24.50 = 3.20 g, or 0.0200 mol. The 1.80 g lost is 0.100 mol of water. Their ratio is 5. The first heating leaves water in the salt.",
     },
     {
       id: "est-chemistry-1-34",
@@ -754,32 +832,34 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "A rigid flask initially contains 1.00 M A and no B. For A(g) ⇌ 2B(g), the equilibrium concentration of A is 0.60 M. What is Kc?",
-      choices: ["1.07", "0.67", "1.33", "0.27", "0.53"],
-      answer: 0,
-      check: "(2*(1-0.60))**2/0.60",
+        "A(g) ⇌ 2B(g)\nInitially, [A] = 1.00 M and [B] = 0. At equilibrium, [A] = 0.60 M. At constant volume, Kc equals:",
+      choices: ["0.27", "0.53", "0.67", "1.07", "1.33"],
+      answer: 3,
+      check: "(2*(1.00-0.60))**2/0.60",
       explanation:
-        "The loss of 0.40 M A produces 0.80 M B. Thus Kc = [B]²/[A] = 0.80²/0.60 ≈ 1.07. Using 0.40 M for B overlooks the coefficient of two.",
+        "For every mole of A consumed, two moles of B form. Thus [B] = 2(1.00 − 0.60) = 0.80 M. Substitution gives Kc = 0.80²/0.60 ≈ 1.07. Omitting the exponent gives 1.33.",
     },
     {
       id: "est-chemistry-1-35",
       part: "b",
-      domain: "Foundations of Chemistry",
-      skill: "Isoelectronic radii",
-      level: "application",
-      difficulty: "medium",
+      passageId: "flasks",
+      domain: "Experimental Chemistry",
+      skill: "Systematic error in vapor measurements",
+      level: "reasoning",
+      difficulty: "hard",
       prompt:
-        "Each of S²⁻, Cl⁻, K⁺ and Ca²⁺ has 18 electrons. Which sequence lists the ions in order of decreasing radius?",
+        "A water drop adheres to the flask during the final weighing only. The calculated molar mass and resulting error are:\nGiven: R = 0.0821 L·atm/(mol·K).",
       choices: [
-        "Ca²⁺, K⁺, Cl⁻, S²⁻",
-        "Cl⁻, S²⁻, K⁺, Ca²⁺",
-        "S²⁻, Cl⁻, K⁺, Ca²⁺",
-        "K⁺, Ca²⁺, S²⁻, Cl⁻",
-        "S²⁻, Cl⁻, Ca²⁺, K⁺",
+        "12 g/mol, too low",
+        "45 g/mol, too high",
+        "45 g/mol, too low",
+        "90 g/mol, too high",
+        "90 g/mol, too low",
       ],
-      answer: 2,
+      answer: 1,
+      check: "(61.62-61.32)*0.0821*(100+273.15)/(1*0.205)",
       explanation:
-        "With the same electron configuration, more protons pull the cloud closer. Nuclear charge rises from 16 to 17 to 19 to 20, so Ca²⁺ is smaller than K⁺ despite calcium's larger atomic number.",
+        "The recorded mass difference is 0.30 g. From PV = nRT, M = mRT/(PV) = 0.30 × 0.0821 × 373/0.205 ≈ 45 g/mol. Water increases the apparent mass, so the estimate is high. Substituting 100 °C directly gives 12 g/mol.",
     },
     {
       id: "est-chemistry-1-36",
@@ -789,12 +869,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "Mixing 50.0 mL of 1.0 M HCl and 50.0 mL of 1.0 M NaOH raises the temperature of 100 g of solution by 6.8 °C. If the specific heat is 4.18 J/(g·°C) and heat loss is negligible, how much heat is released per mole of HCl consumed?",
-      choices: ["2.8 kJ/mol", "28 kJ/mol", "114 kJ/mol", "57 kJ/mol", "5.7 kJ/mol"],
-      answer: 3,
+        "Neutralizing 50.0 mL of 1.0 M HCl with 50.0 mL of 1.0 M NaOH warms 100 g of solution by 6.8 °C. How much heat is released per mole of HCl?\nGiven: c = 4.18 J/(g·°C). Neglect heat loss.",
+      choices: ["114 kJ/mol", "57 kJ/mol", "28 kJ/mol", "5.7 kJ/mol", "2.8 kJ/mol"],
+      answer: 1,
       check: "100*4.18*6.8/1000/(0.050*1)",
       explanation:
-        "The solution absorbs 100 × 4.18 × 6.8 ≈ 2,842 J. Dividing 2.842 kJ by 0.050 mol of acid gives about 57 kJ/mol. Using the combined moles of acid and base halves the result.",
+        "The solution gains 100 × 4.18 × 6.8 = 2,842.4 J. Each 0.050 mol of HCl releases 2.8424 kJ, or about 57 kJ/mol. Dividing by the combined moles of acid and base gives half that value.",
     },
     {
       id: "est-chemistry-1-37",
@@ -805,17 +885,17 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "medium",
       prompt:
-        "Why do the three samples require equal volumes of NaOH even though their initial pH values differ?",
+        "Why do these acids require equal volumes of NaOH despite their different initial pH values?",
       choices: [
         "All three acids ionize completely at the start.",
-        "Each sample contains the same total moles of ionizable protons.",
+        "Each sample contains equal moles of monoprotic acid.",
         "Each sample has the same initial hydronium concentration.",
         "Only the initially ionized acid reacts with the added base.",
         "The three conjugate bases have equal strengths in water.",
       ],
       answer: 1,
       explanation:
-        "Equal volumes and molarities give equal moles of monoprotic acid. As hydroxide consumes hydronium, more weak acid ionizes. Counting only the initial hydronium would underestimate the base needed for HOCl.",
+        "Each 25.0 mL sample contains 2.50 mmol of monoprotic acid. Complete neutralization therefore consumes 2.50 mmol of NaOH. The initial pH reflects how much acid has already ionized, which is only a fraction for HOCl.",
     },
     {
       id: "est-chemistry-1-38",
@@ -825,8 +905,7 @@ export const PAPER: EstPaper = {
       skill: "Indicator error",
       level: "reasoning",
       difficulty: "medium",
-      prompt:
-        "The equivalence point is near pH 8.7. A student starts below pH 4 and stops when an indicator changes color at pH 4. How will this affect the reported acetic acid concentration?",
+      prompt: "If the titration stops at pH 4.0, the calculated acetic acid concentration will be:",
       choices: [
         "Too high, because the base volume is too small",
         "Too high, because the base volume is too large",
@@ -836,7 +915,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 4,
       explanation:
-        "The pH rises during the titration, so the indicator changes before equivalence. The recorded volume is too small and gives too few moles of acid. The correct mole ratio cannot compensate for an early stop.",
+        "The pH rises to 9.1 at equivalence. Stopping at 4.0 ends the titration early. The recorded volume is too small and gives too few moles of acid. The correct mole ratio cannot compensate for an early stop.",
     },
     {
       id: "est-chemistry-1-39",
@@ -847,33 +926,33 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "Using the mean of the three delivered volumes that agree within 0.05 mL, what is the molarity of acetic acid in the vinegar?",
+        "What is the molarity of acetic acid based on the three titres agreeing within 0.05 mL?",
       choices: ["0.194 M", "0.412 M", "0.824 M", "0.834 M", "0.857 M"],
       answer: 2,
       check: "((21.10-0.50)+(21.78-1.20)+(21.37-0.75))/3*0.400/10",
       explanation:
-        "Subtracting each start reading gives 21.60, 20.60, 20.58 and 20.62 mL. The last three average 20.60 mL. The acid concentration is 0.400 × 20.60/10.00 = 0.824 M. Including the outlier gives 0.834 M.",
+        "The volumes delivered are 21.60, 20.60, 20.58 and 20.62 mL. Trials 2–4 average 20.60 mL. Since CH₃COOH reacts 1:1 with NaOH, its molarity is 0.400 × 20.60/10.00 = 0.824 M. Averaging all four trials gives 0.834 M.",
     },
     {
       id: "est-chemistry-1-40",
       part: "b",
-      passageId: "heating",
+      passageId: "cooling",
       domain: "Foundations of Chemistry",
-      skill: "Energy during melting",
+      skill: "Energy during freezing",
       level: "application",
       difficulty: "easy",
       prompt:
-        "What happens to the energy supplied between minutes 4 and 12 while the thermometer reading stays constant?",
+        "Between the fourth and twelfth minutes, the sample undergoes ____ and its average kinetic energy ____.",
       choices: [
-        "It increases the potential energy of the particles.",
-        "It steadily increases the average kinetic energy.",
-        "It raises the melting point of the remaining solid.",
-        "It makes the particles settle into more ordered positions.",
-        "It escapes entirely to the surroundings as heat.",
+        "freezing, stays constant",
+        "freezing, decreases",
+        "melting, stays constant",
+        "condensation, decreases",
+        "cooling of the solid, decreases",
       ],
       answer: 0,
       explanation:
-        "During melting, energy loosens the attractions holding particles in place. Their potential energy increases. A sustained rise in average kinetic energy would raise the temperature.",
+        "The liquid loses heat at 80 °C for eight minutes as it freezes. The flat segment indicates constant temperature and hence constant average kinetic energy. The solid cools only after minute 12.",
     },
     {
       id: "est-chemistry-1-41",
@@ -883,12 +962,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "The molar solubility of CaF₂ in pure water at a certain temperature is 2.0 × 10⁻⁴ mol/L. Assuming complete dissociation of the dissolved salt and negligible side reactions, what is Ksp?",
-      choices: ["4.0 × 10^-8", "1.6 × 10^-11", "8.0 × 10^-12", "3.2 × 10^-11", "1.6 × 10^-7"],
-      answer: 3,
+        "The molar solubility of CaF₂ in pure water is 2.0 × 10⁻⁴ M. Its solubility product is:",
+      choices: ["3.2 × 10^-11", "8.0 × 10^-8", "1.6 × 10^-7", "2.0 × 10^-4", "4.0 × 10^-4"],
+      answer: 0,
       check: "2e-4*(2*2e-4)**2",
       explanation:
-        "Each formula unit gives one Ca²⁺ and two F⁻, so Ksp = [Ca²⁺][F⁻]² = (2.0 × 10⁻⁴)(4.0 × 10⁻⁴)². The factor of two is squared along with the fluoride concentration. Using equal concentrations gives only 8.0 × 10⁻¹².",
+        "CaF₂ gives twice as many fluoride ions as calcium ions. Thus Ksp = [Ca²⁺][F⁻]² = (2.0 × 10⁻⁴)(4.0 × 10⁻⁴)² = 3.2 × 10⁻¹¹. Multiplying the ion concentrations without squaring [F⁻] gives 8.0 × 10⁻⁸.",
     },
     {
       id: "est-chemistry-1-42",
@@ -898,11 +977,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "Complete combustion of a hydrocarbon gives 4.4 g of CO₂ and 2.7 g of H₂O. What is its empirical formula? Use 44 g/mol for CO₂ and 18 g/mol for H₂O.",
+        "Complete combustion of a hydrocarbon produces 4.4 g of CO₂ and 2.7 g of H₂O. Its empirical formula is:\nGiven: C = 12, H = 1, O = 16.",
       choices: ["C₂H₃", "CH₃", "CH₄", "CH₂", "C₂H₆"],
       answer: 1,
+      check: "Math.abs((2*2.7/18)/(4.4/44)-3) < 1e-9",
       explanation:
-        "The products contain 4.4/44 = 0.10 mol of carbon atoms and 2 × 2.7/18 = 0.30 mol of hydrogen atoms. The simplest ratio is 1:3. C₂H₆ has the right proportions but is not reduced.",
+        "The products give 4.4/44 = 0.10 mol of C and 2 × 2.7/18 = 0.30 mol of H. Dividing by 0.10 gives CH₃. The molecular formula C₂H₆ still has a common factor of two.",
     },
     {
       id: "est-chemistry-1-43",
@@ -912,12 +992,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "How many moles of electrons must reach the cathode to produce 54 g of aluminum from Al³⁺ in a molten electrolyte? Assume complete current efficiency and use 27 g/mol for Al.",
-      choices: ["6.0 mol", "2.0 mol", "3.0 mol", "9.0 mol", "18 mol"],
+        "How many moles of electrons are required to deposit 54 g of aluminum from Al³⁺?\nGiven: Al = 27 g/mol.",
+      choices: ["6 mol", "4 mol", "3 mol", "2 mol", "0.67 mol"],
       answer: 0,
       check: "54/27*3",
       explanation:
-        "The mass corresponds to 2.0 mol of aluminum. Each Al³⁺ gains three electrons, so the total is 6.0 mol of electrons. Three moles would deposit only one mole of metal.",
+        "The deposit contains 54/27 = 2 mol of aluminum. Each Al³⁺ gains three electrons, so 2 × 3 = 6 mol of electrons are needed. Three moles would yield only 27 g of metal.",
     },
     {
       id: "est-chemistry-1-44",
@@ -927,12 +1007,12 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "Air in a tire starts at 17 °C and an absolute pressure of 3.0 atm. After a drive the absolute pressure is 3.3 atm. If volume and amount of air are constant, what is the new temperature to the nearest degree?",
-      choices: ["19 °C", "29 °C", "32 °C", "319 °C", "46 °C"],
-      answer: 4,
+        "A gas at 17 °C and 3.0 atm is heated at constant volume to 3.3 atm. Its final temperature is approximately:",
+      choices: ["−9 °C", "19 °C", "29 °C", "46 °C", "319 °C"],
+      answer: 3,
       check: "(17+273.15)*3.3/3-273.15",
       explanation:
-        "Pressure scales with absolute temperature. The new temperature is 290 × 3.3/3.0 = 319 K, or about 46 °C. Multiplying 17 °C by the pressure ratio gives 19 °C because it uses the wrong zero.",
+        "At constant volume for a fixed gas sample, P/T is constant with T in kelvins. Multiplying 290 K by 3.3/3.0 gives 319 K, or 46 °C. The rise alone is 29 °C.",
     },
     {
       id: "est-chemistry-1-45",
@@ -942,12 +1022,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "In acidic solution, MnO₄⁻ + 5Fe²⁺ + 8H⁺ → Mn²⁺ + 5Fe³⁺ + 4H₂O. At equivalence, 20.0 mL of 0.0200 M permanganate has reacted with 25.0 mL of iron(II) solution. What was the original Fe²⁺ concentration?",
+        "In acid, 1 mol of MnO₄⁻ oxidizes 5 mol of Fe²⁺. A 25.0 mL Fe²⁺ sample requires 20.0 mL of 0.0200 M KMnO₄. What is [Fe²⁺] before titration?",
       choices: ["0.00320 M", "0.0160 M", "0.0800 M", "0.100 M", "0.125 M"],
       answer: 2,
       check: "20*0.0200*5/25",
       explanation:
-        "The titrant supplies 0.400 mmol of permanganate, which oxidizes 2.00 mmol of Fe²⁺. Dividing by 25.0 mL gives 0.0800 M. A 1:1 ratio would give only 0.0160 M.",
+        "The permanganate amount is 20.0 × 0.0200 = 0.400 mmol. It oxidizes 5 × 0.400 = 2.00 mmol of Fe²⁺. In 25.0 mL this gives 0.0800 M. A 1:1 calculation gives 0.0160 M.",
     },
     {
       id: "est-chemistry-1-46",
@@ -956,8 +1036,7 @@ export const PAPER: EstPaper = {
       skill: "Checking a precipitate mass",
       level: "application",
       difficulty: "easy",
-      prompt:
-        "A student weighs a freshly filtered precipitate and calculates a yield of 112%. The balance reads correctly. Which step most directly tests whether retained water inflated the yield?",
+      prompt: "A wet precipitate gives a yield of 112%. How should its dry mass be determined?",
       choices: [
         "Dry, cool and reweigh to constant mass.",
         "Recalculate using the excess reagent.",
@@ -967,7 +1046,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 0,
       explanation:
-        "Retained water adds to the apparent product mass. Repeating the drying and weighing cycle shows whether that mass falls. Weighing immediately after rinsing leaves the same source of error.",
+        "Water adds mass to the precipitate. Repeated drying, cooling and weighing until consecutive masses agree removes this source of excess yield. Weighing immediately after washing includes the rinse water.",
     },
     {
       id: "est-chemistry-1-47",
@@ -977,18 +1056,17 @@ export const PAPER: EstPaper = {
       skill: "Temperature dependence of equilibrium",
       level: "reasoning",
       difficulty: "medium",
-      prompt:
-        "Which conclusion about the dissociation of X₂ follows from the change in Kc as the flask is heated?",
+      prompt: "According to the graph, the dissociation of X₂ is:",
       choices: [
-        "It absorbs heat because heating favors X.",
-        "It releases heat because heating favors X.",
-        "It absorbs heat because heating favors X₂.",
-        "It releases heat because heating favors X₂.",
-        "It has no heat effect because both rates rise.",
+        "endothermic, since heating favors X",
+        "exothermic, since heating favors X",
+        "endothermic, since heating favors X₂",
+        "exothermic, since heating favors X₂",
+        "thermally neutral, since both rates increase",
       ],
       answer: 0,
       explanation:
-        "Kc rises from 0.010 to 2.5, so higher temperature favors products. The forward reaction therefore takes in heat. Faster collisions alone cannot explain which side is favored.",
+        "The curve rises as temperature increases. A larger Kc favors the products, so heat promotes the forward reaction. An exothermic dissociation would show a falling Kc.",
     },
     {
       id: "est-chemistry-1-48",
@@ -997,18 +1075,17 @@ export const PAPER: EstPaper = {
       skill: "Branching and dispersion forces",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Straight-chain pentane boils at 36 °C and compact, nearly spherical neopentane boils at 10 °C. Both have formula C₅H₁₂. What best explains the higher boiling point of straight-chain pentane?",
+      prompt: "Why does n-pentane have a higher boiling point than its isomer neopentane?",
       choices: [
-        "Its molecules have a larger electron count.",
-        "Its molecules form more hydrogen bonds.",
-        "Its individual carbon bonds take more heat to break.",
-        "Its molecules have a much greater molar mass.",
-        "Its molecules can touch over a greater surface area.",
+        "It contains more electrons per molecule.",
+        "It forms intermolecular hydrogen bonds.",
+        "Its carbon atoms form stronger covalent bonds.",
+        "Its molecules have a higher molar mass.",
+        "Its chains allow greater surface contact.",
       ],
       answer: 4,
       explanation:
-        "Long chains can lie alongside each other, allowing stronger dispersion attractions. The two isomers have equal electron counts and molar masses. Boiling separates molecules while their carbon bonds stay intact.",
+        "The extended chains of n-pentane make more contact than the compact molecules of neopentane, increasing dispersion forces. Both isomers are C₅H₁₂ and have the same molar mass and electron count.",
     },
     {
       id: "est-chemistry-1-49",
@@ -1019,12 +1096,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "A burner consumes 0.46 g of ethanol completely and warms 200 g of water by 12 °C. What percentage of the released energy reaches the water? Use 4.18 J/(g·°C) for the specific heat of water.",
-      choices: ["7.3%", "27%", "73%", "100%", "136%"],
-      answer: 2,
+        "Burning 0.46 g of ethanol raises the temperature of 200 g of water by 12 °C. What percentage of the heat released does the water absorb?\nGiven: c = 4.18 J/(g·°C).",
+      choices: ["7.3%", "14.7%", "27%", "36.7%", "73%"],
+      answer: 4,
       check: "200*4.18*12/1000/(0.46/46*1367)*100",
       explanation:
-        "The water gains 10.032 kJ. The burner consumes 0.010 mol of ethanol, releasing 13.67 kJ. The fraction reaching the water is 10.032/13.67 ≈ 0.73. The other 27% goes elsewhere.",
+        "The water absorbs 200 × 4.18 × 12 = 10,032 J. Burning 0.46/46 = 0.010 mol of ethanol releases 13,670 J. The water receives 100 × 10,032/13,670 ≈ 73%. The remaining 27% goes to the apparatus and surroundings.",
     },
     {
       id: "est-chemistry-1-50",
@@ -1034,17 +1111,17 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "medium",
       prompt:
-        "Chlorine added to aqueous NaBr produces orange Br₂. Bromine added to aqueous NaCl produces no detectable Cl₂ under comparable conditions. Which conclusion follows?",
+        "Cl₂ displaces Br₂ from NaBr, but Br₂ cannot displace Cl₂ from NaCl. Which of the following is true?",
       choices: [
         "Br₂ accepts electrons more readily than Cl₂.",
-        "Cl₂ accepts electrons more readily than Br₂.",
         "Na⁺ transfers electrons to dissolved chlorine.",
         "Cl⁻ gives up electrons more readily than Br⁻.",
         "Both halogens oxidize each other equally well.",
+        "Cl₂ accepts electrons more readily than Br₂.",
       ],
-      answer: 1,
+      answer: 4,
       explanation:
-        "Chlorine takes electrons from Br⁻ to form Cl⁻ as Br₂ appears. The reverse displacement fails, so Br₂ is the weaker oxidant. Sodium ions are spectators in both tests.",
+        "Cl₂ gains electrons from Br⁻, producing Cl⁻ and Br₂. The reverse displacement fails, which identifies chlorine as the stronger oxidizing agent. Na⁺ remains a spectator ion.",
     },
     {
       id: "est-chemistry-1-51",
@@ -1054,84 +1131,79 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "For H₂(g) + Cl₂(g) → 2HCl(g), estimate the net energy change for the reaction as written. Bond energies in kJ/mol are H–H 436, Cl–Cl 243 and H–Cl 431. Use a negative sign for energy released.",
-      choices: ["+183 kJ", "−248 kJ", "+248 kJ", "−183 kJ", "−862 kJ"],
+        "H₂(g) + Cl₂(g) → 2HCl(g)\nWhat is the approximate energy change for the reaction as written?\nGiven: Bond energies in kJ/mol are H–H = 436, Cl–Cl = 243 and H–Cl = 431.",
+      choices: ["−862 kJ", "−679 kJ", "−248 kJ", "−183 kJ", "+248 kJ"],
       answer: 3,
       check: "436+243-2*431",
       explanation:
-        "Breaking the reactant bonds costs 436 + 243 = 679 kJ. Forming two H–Cl bonds releases 862 kJ, giving 679 − 862 = −183 kJ. Counting only one H–Cl bond gives +248 kJ.",
+        "Breaking H–H and Cl–Cl requires 679 kJ. Forming two H–Cl bonds releases 862 kJ. The difference is 679 − 862 = −183 kJ. Using only one H–Cl bond would give +248 kJ.",
     },
     {
       id: "est-chemistry-1-52",
       part: "b",
       domain: "Chemical Kinetics and Equilibrium",
-      skill: "Comparing the reaction quotient with Kc",
-      level: "reasoning",
-      difficulty: "hard",
+      skill: "Rate and equilibrium yield",
+      level: "application",
+      difficulty: "medium",
       prompt:
-        "At equilibrium for 2NO₂(g) ⇌ N₂O₄(g), a piston suddenly halves the volume at constant temperature. Immediately after compression, before any reaction occurs, how does Qc compare with Kc, and which gas then increases in amount?",
-      choices: [
-        "Qc = 2Kc, NO₂ increases",
-        "Qc = Kc, neither increases",
-        "Qc = 4Kc, NO₂ increases",
-        "Qc = Kc/4, N₂O₄ increases",
-        "Qc = Kc/2, N₂O₄ increases",
-      ],
-      answer: 4,
+        "N₂(g) + 3H₂(g) ⇌ 2NH₃(g) + heat\nWhich statements hold when temperature increases at constant pressure?\nI. Equilibrium is reached faster.\nII. Kc increases.\nIII. The equilibrium yield of NH₃ decreases.",
+      choices: ["I only", "I and III only", "II only", "II and III only", "I, II and III"],
+      answer: 1,
       explanation:
-        "Both concentrations double. In [N₂O₄]/[NO₂]² the numerator doubles while the denominator quadruples, giving Kc/2. More N₂O₄ then forms. Counting only the denominator change gives Kc/4.",
+        "More collisions overcome the activation barrier at higher temperature, so equilibrium is reached faster. Heat favors the reverse of the exothermic synthesis, lowering both Kc and the equilibrium ammonia yield. A faster reaction alone does not imply a larger Kc.",
     },
     {
       id: "est-chemistry-1-53",
       part: "b",
       domain: "Foundations of Chemistry",
-      skill: "Unpaired electrons in ions",
+      skill: "Quantum numbers and electron configuration",
       level: "application",
       difficulty: "medium",
       prompt:
-        "A ground-state ion has 13 protons and a charge of +1. How many unpaired electrons does it have?",
+        "How many electrons in ground-state Al⁺ have quantum numbers n = 3 and ℓ = 1?\nGiven: Z = 13.",
       choices: ["0", "1", "2", "3", "4"],
       answer: 0,
-      check: "(() => { const electronsIn3s = 13 - 1 - 10; return electronsIn3s === 1 ? 1 : 0; })()",
+      check: "Math.max(0,13-1-2-8-2)",
       explanation:
-        "Removing one electron from aluminum leaves 12 electrons, with configuration 1s² 2s² 2p⁶ 3s². Both 3s electrons are paired. The single unpaired 3p electron belongs to the neutral atom.",
+        "The quantum numbers specify the 3p subshell. Al⁺ has 12 electrons, filling 1s² 2s² 2p⁶ 3s². The neutral atom has one 3p electron, which it loses on forming Al⁺.",
     },
     {
       id: "est-chemistry-1-54",
       part: "b",
-      domain: "Chemical Reactions and Quantitative Chemistry",
-      skill: "Purity by back titration",
-      level: "reasoning",
-      difficulty: "hard",
-      prompt:
-        "A 2.00 g sample of impure MgO reacts with 50.0 mL of 2.00 M HCl. The leftover acid requires 20.0 mL of 1.00 M NaOH for neutralization. Only MgO reacts with the acid, according to MgO + 2HCl → MgCl₂ + H₂O. What percent of the sample is MgO (40.0 g/mol)?",
-      choices: ["20%", "40%", "60%", "80%", "100%"],
-      answer: 3,
-      check: "(0.050*2-0.020*1)/2*40/2*100",
+      domain: "Experimental Chemistry",
+      skill: "Accuracy and precision",
+      level: "application",
+      difficulty: "easy",
+      prompt: "A balance reads 8.1 g, 8.1 g and 8.2 g for a 10.0 g standard. These readings show:",
+      choices: [
+        "High precision, low accuracy",
+        "Low precision, high accuracy",
+        "High precision, high accuracy",
+        "Low precision, low accuracy",
+        "Unknown precision, low accuracy",
+      ],
+      answer: 0,
       explanation:
-        "The sample consumes 0.100 − 0.020 = 0.080 mol of HCl. That corresponds to 0.040 mol of MgO, or 1.60 g out of 2.00 g. Using the full 0.100 mol ignores the acid left over.",
+        "The readings differ by only 0.1 g, indicating high precision. All are at least 1.8 g below the standard, so their accuracy is low. Agreement among readings alone measures precision.",
     },
     {
       id: "est-chemistry-1-55",
       part: "b",
-      passageId: "flasks",
-      domain: "Experimental Chemistry",
-      skill: "Systematic error in vapor measurements",
-      level: "reasoning",
-      difficulty: "hard",
-      prompt:
-        "A student uses M = mRT/(PV) to estimate the molar mass of the vapor. A drop of bath water clings to the outside during the final weighing only. Which pair gives the estimate with the recorded data and the direction of the error? Use R = 0.0821 L·atm/(mol·K).",
+      domain: "Foundations of Chemistry",
+      skill: "Isoelectronic radii",
+      level: "application",
+      difficulty: "medium",
+      prompt: "Which of the following lists the isoelectronic ions in order of decreasing radius?",
       choices: [
-        "12 g/mol, too low",
-        "45 g/mol, too high",
-        "45 g/mol, too low",
-        "90 g/mol, too high",
-        "12 g/mol, too high",
+        "Ca²⁺, K⁺, Cl⁻, S²⁻",
+        "Cl⁻, S²⁻, K⁺, Ca²⁺",
+        "S²⁻, Cl⁻, K⁺, Ca²⁺",
+        "K⁺, Ca²⁺, S²⁻, Cl⁻",
+        "S²⁻, Cl⁻, Ca²⁺, K⁺",
       ],
-      answer: 1,
-      check: "(61.62-61.32)*0.0821*(100+273.15)/(1*0.205)",
+      answer: 2,
       explanation:
-        "The apparent vapor mass is 0.30 g. Substitution gives 0.30 × 0.0821 × 373/0.205 ≈ 45 g/mol. The drop adds to the mass alone, raising the estimate. Using 100 in place of kelvins gives about 12 g/mol.",
+        "All four ions have 18 electrons. As the proton count rises from 16 to 17 to 19 to 20, the same electron cloud contracts. This places K⁺ ahead of Ca²⁺ in decreasing radius.",
     },
     {
       id: "est-chemistry-1-56",
@@ -1141,11 +1213,18 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "At the same temperature, which sample has the greatest osmotic pressure against pure water through a membrane permeable only to water? Assume ideal dilute solutions and complete dissociation of the salts.",
-      choices: ["0.11 M glucose", "0.055 M NaCl", "0.040 M CaCl₂", "0.025 M K₂SO₄", "Pure water"],
-      answer: 2,
+        "Which of the following aqueous solutions has the lowest freezing point? Assume ideal solutions and complete dissociation.",
+      choices: [
+        "0.025 mol of K₂SO₄ in 1 kg of water",
+        "0.040 mol of CaCl₂ in 1 kg of water",
+        "0.050 mol of KBr in 1 kg of water",
+        "0.055 mol of NaCl in 1 kg of water",
+        "0.11 mol of glucose in 1 kg of water",
+      ],
+      answer: 1,
+      check: "3*0.040 > Math.max(3*0.025,2*0.050,2*0.055,0.11)",
       explanation:
-        "The solute particle concentrations are 0.11, 0.11, 0.12, 0.075 and 0 mol/L. Calcium chloride gives the most particles and the highest osmotic pressure. Glucose stays intact despite its higher formula concentration.",
+        "With equal masses of water, the largest number of dissolved particles gives the greatest freezing point depression. CaCl₂ supplies 0.120 mol of ions. Glucose and NaCl each give only 0.110 mol of particles.",
     },
     {
       id: "est-chemistry-1-57",
@@ -1156,48 +1235,54 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "Assume detection is reliable and emission occurs at or below a threshold wavelength. Which interval contains the longest wavelength λ that can eject an electron from this surface?",
+        "Which of the following intervals contains the threshold wavelength λ for photoelectric emission?",
       choices: [
-        "500 nm ≤ λ < 620 nm",
-        "410 nm ≤ λ < 500 nm",
-        "620 nm ≤ λ < 700 nm",
         "0 nm < λ < 410 nm",
+        "410 nm ≤ λ < 500 nm",
+        "500 nm ≤ λ < 620 nm",
+        "620 nm ≤ λ < 700 nm",
         "700 nm ≤ λ < 800 nm",
       ],
-      answer: 0,
-      check: "Math.max(...[620,620,500,500,410].filter((_, i) => [0,0,240,480,215][i] > 0))",
+      answer: 2,
+      check: "Math.max(...[620,620,500,500,410].filter((_,i) => [0,0,240,480,215][i]>0))",
       explanation:
-        "The surface emits at 500 nm, so the limit must reach at least that wavelength. Even intense 620 nm light fails, placing the limit below 620 nm. The smaller count at 410 nm does not set the threshold.",
+        "Electrons are detected at 500 nm, so the longest effective wavelength is at least 500 nm. Raising the intensity at 620 nm still gives zero electrons, placing the threshold below 620 nm.",
     },
     {
       id: "est-chemistry-1-58",
       part: "b",
       domain: "Chemical Reactions and Quantitative Chemistry",
+      passageId: "collection",
       skill: "Gas collection and decomposition",
       level: "application",
       difficulty: "hard",
       prompt:
-        "Oxygen from 2KClO₃ → 2KCl + 3O₂ is collected over water at 300 K. The gas occupies 0.750 L at 100 kPa, including 3.6 kPa of water vapor. What mass of KClO₃ decomposed? Use R = 8.31 L·kPa/(mol·K) and 122.5 g/mol for KClO₃.",
-      choices: ["1.18 g", "2.46 g", "3.55 g", "5.33 g", "2.37 g"],
-      answer: 4,
+        "What mass of KClO₃ decomposed to give the gas shown? Assume complete collection.\nGiven: P(H₂O) = 3.6 kPa, R = 8.31 L·kPa/(mol·K), M(KClO₃) = 122.5 g/mol.",
+      choices: ["1.18 g", "2.37 g", "2.46 g", "3.55 g", "5.33 g"],
+      answer: 1,
       check: "(100-3.6)*0.750/(8.31*300)*2/3*122.5",
       explanation:
-        "Oxygen accounts for 96.4 kPa, so its amount is 96.4 × 0.750/(8.31 × 300) ≈ 0.0290 mol. Multiplying by 2/3 and then by 122.5 gives 2.37 g. Using the total pressure includes water vapor and gives 2.46 g.",
+        "The oxygen pressure is 100 − 3.6 = 96.4 kPa. The cylinder holds 96.4 × 0.750/(8.31 × 300) = 0.0290 mol of O₂. The mass of KClO₃ is 0.0290 × 2/3 × 122.5 ≈ 2.37 g. Including water vapor gives 2.46 g.",
     },
     {
       id: "est-chemistry-1-59",
       part: "b",
-      domain: "Chemical Reactions and Quantitative Chemistry",
-      skill: "Residual ion concentration",
+      domain: "Chemical Behavior",
+      skill: "Hydrogen bonding in pure liquids",
       level: "application",
-      difficulty: "hard",
+      difficulty: "easy",
       prompt:
-        "A student mixes 60.0 mL of 0.150 M AgNO₃ with 40.0 mL of 0.100 M CaCl₂. Assume Ag⁺ + Cl⁻ → AgCl(s) proceeds to completion and volumes add. What is the concentration of Ag⁺ left in the liquid?",
-      choices: ["0.000 M", "0.0500 M", "0.0900 M", "0.0100 M", "0.0167 M"],
-      answer: 3,
-      check: "(60*0.150-2*40*0.100)/(60+40)",
+        "Which of the following explains why CH₃CH₂OH boils at a higher temperature than CH₃OCH₃?",
+      choices: [
+        "Ethanol has a greater molar mass.",
+        "Ether lacks lone pairs on oxygen.",
+        "Ethanol has stronger C–H bonds.",
+        "Ether has no polar covalent bonds.",
+        "Ethanol forms hydrogen bonds with itself.",
+      ],
+      answer: 4,
       explanation:
-        "There are 9.00 mmol of Ag⁺ and 8.00 mmol of Cl⁻ because each CaCl₂ supplies two chlorides. The remaining 1.00 mmol of Ag⁺ occupies 100.0 mL, giving 0.0100 M. Counting one chloride per formula unit gives 0.0500 M.",
+        "The O–H group of one ethanol molecule can hydrogen-bond to the oxygen of another. Dimethyl ether has lone pairs but no O–H group. Both isomers have the same molar mass.",
     },
     {
       id: "est-chemistry-1-60",
@@ -1207,12 +1292,12 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "A 9.20 g mixture contains only MgCO₃ and CaCO₃. Excess acid releases 4.40 g of CO₂, one mole per mole of either carbonate. What mass of MgCO₃ was present? Molar masses in g/mol are MgCO₃ 84.0, CaCO₃ 100.0 and CO₂ 44.0.",
-      choices: ["0.80 g", "4.60 g", "4.20 g", "5.00 g", "8.40 g"],
-      answer: 2,
+        "A 9.20 g mixture of MgCO₃ and CaCO₃ liberates 4.40 g of CO₂ with excess HCl. How much MgCO₃ does it contain?\nGiven: Molar masses in g/mol are MgCO₃ = 84, CaCO₃ = 100 and CO₂ = 44.",
+      choices: ["4.20 g", "4.60 g", "5.00 g", "8.40 g", "9.20 g"],
+      answer: 0,
       check: "(4.40/44*100-9.20)/(100-84)*84",
       explanation:
-        "The gas represents 0.100 mol of carbonates. Pure CaCO₃ at that amount would weigh 10.0 g. Each mole replaced by MgCO₃ cuts 16.0 g, so the 0.80 g shortfall means 0.050 mol of MgCO₃, or 4.20 g. Equal mole amounts give unequal masses.",
+        "Each mole of carbonate releases one mole of CO₂, so the salts total 0.100 mol. That much CaCO₃ alone would weigh 10.0 g. Replacing CaCO₃ with MgCO₃ reduces the mass by 16 g per mole. The difference of 0.80 g gives 0.050 mol of MgCO₃, or 4.20 g. The other 5.00 g is CaCO₃.",
     },
   ],
 };

@@ -9,10 +9,10 @@ export const PAPER: EstPaper = {
       title: "A Bell for Every Stall",
       paragraphs: [
         "At six on Saturday morning, a line of bicycles forms outside the east gate of the Tavin Street Market. Each rider carries a box of groceries to a customer somewhere in the city. For years the riders had to leave their bicycles at the gate and hunt for their orders among eighty stalls. A walk to the far end of the market and [[1|back, took]] nearly ten minutes, even before the first shoppers arrived.",
-        "Last spring a group of stallholders [[2|proposed]] a different arrangement. Why not bring the boxes to the riders? The group set up a collection desk just inside the gate and installed a row of little brass bells above it. Each bell was connected by a cord to a different aisle. When a box was ready, a seller pulled the cord, and a porter went down the aisle with a cart. [[3|The porter was someone whose job it was to transport the box back to the desk.]]",
-        "The first trial lasted exactly [[4|one morning, by]] noon the porters had taken the cords down. Several bells sounded so much alike that the porters kept setting off in the wrong direction. [[5|Consequently,]] the sellers liked the idea enough to give it another chance. They asked a local [[6|musician, Rima Das,]] to help them make the signals easier to distinguish.",
-        "Das spent an hour at the desk with [[7|her eyes shut, listening]] to the market. The rattle of cart wheels nearly drowned out the lowest bells. The highest ones could be heard quite clearly, but there were only three of [[8|them]] and six aisles to serve. Das suggested giving each aisle a short rhythm. [[9|For example,]] a seller in the fruit aisle would ring twice in quick succession and then once after a pause.",
-        "By the end of the second trial, the porters could identify every signal. [[10|They could also tell the difference between the signals.]] The stallholders kept the desk, and the riders soon noticed a change in their working day. [[11|One rider kept a record of the time she spent waiting at the gate.]]",
+        "Last spring a group of stallholders [[2|dismissed]] a different arrangement. Why not bring the boxes to the riders? The group set up a collection desk just inside the gate and installed a row of little brass bells above it. Each bell was connected by a cord to a different aisle. When a box was ready, a seller pulled the cord, and a porter went down the aisle with a cart. [[3|The porter was someone whose job it was to transport the box back to the desk.]]",
+        "The first trial lasted exactly [[4|one morning, by]] noon the porters had taken the cords down. Several bells sounded so much alike that the porters kept setting off in the wrong direction. [[5|Consequently,]] the sellers liked the idea enough to give it another chance. They asked the market association’s only [[6|musician, Rima Das,]] to help them make the signals easier to distinguish.",
+        "Das spent an hour at the desk with [[7|her eyes shut, she listened]] to the market. The rattle of cart wheels nearly drowned out the lowest bells. The highest ones could be heard quite clearly, but there were only three of [[8|they]] and six aisles to serve. Das suggested giving each aisle a short rhythm. [[9|In other words,]] a seller in the fruit aisle would ring twice in quick succession and then once after a pause.",
+        "By the end of the second trial, the porters could identify every signal. [[10|They could also tell the difference between the signals.]] The stallholders kept the desk, and the riders soon found that they spent less time at the market. [[11|One rider began keeping a record of her orders in June.]]",
         "[[12|Today the market sells several varieties of fruit that are grown outside the city.]]",
       ],
     },
@@ -20,28 +20,29 @@ export const PAPER: EstPaper = {
       id: "ink",
       title: "What the Printer Left Behind",
       paragraphs: [
-        "In the back room of the Orrel Print Shop, a wooden cabinet holds hundreds of small metal letters. Pick one up and you will see a raised shape that looks [[13|backward]] to a reader. Ink that shape, press it onto a sheet of paper, and the letter will face the familiar way. For most of my first week as a museum intern, I gave visitors some version of this demonstration.",
+        "In the back room of the Orrel Print Shop, a wooden cabinet holds hundreds of small metal letters. Pick one up and you will see a raised shape that looks [[13|backing]] to a reader. Ink that shape, press it onto a sheet of paper, and the letter will face the familiar way. For most of my first week as a museum intern, I gave visitors some version of this demonstration.",
         "On Friday a visitor asked how a printer could tell when a letter needed replacing. I held up a particularly battered piece of type. A tiny corner of the raised surface [[14|were]] missing. I expected the gap to be easy to spot on paper. [[15|Instead,]] the impression looked just as solid as the one I had made with a new piece.",
-        "My supervisor handed me a second roller. I had been laying on so much ink that [[16|it]] filled the little gap. With a thinner coat, the damage became [[17|visible a white notch in the foot of the printed letter.]] The visitor asked for both sheets to take home, and I wished I had thought to make a pair for myself.",
+        "My supervisor handed me a second roller. I had been laying on so much ink that the [[16|roller]] filled the little gap. With a thinner coat, the damage became [[17|visible a white notch in the foot of the printed letter.]] The visitor asked for both sheets to take home, and I wished I had thought to make a pair for myself.",
         "That afternoon I began a folder of sample prints for the demonstration table. [[18|Having selected six worn letters, the first sheet was printed on smooth paper.]] For the second sheet I used a rough paper of the same thickness. I kept the amount of ink and the pressure of the press [[19|constant and unchanged throughout both printings]]. On the rough sheet, tiny white spaces appeared even in parts of the letters that I knew were sound.",
-        "I now start each demonstration by showing the two sheets [[20|side by side]] and asking visitors to find a mark that occurs in exactly the same place on both. [[21|A flaw in the metal travels with the letter.]] A bare patch caused by the texture of one sheet is unlikely to turn up in precisely the same spot on another.",
-        "The cabinet still draws a crowd, [[22|its]] shallow drawers sliding out to reveal rows of curious shapes. [[23|I also spend a lot of time sorting paper by size.]] [[24|My favorite moment comes when a visitor asks to see the piece of type that made a particular mark.]]",
+        "I now start each demonstration by showing the two sheets [[20|one at a time]] and asking visitors to find a mark that occurs in exactly the same place on both. [[21|A flaw in the metal can be difficult to see with the naked eye.]] A bare patch caused by the texture of one sheet is unlikely to turn up in precisely the same spot on another.",
+        "[1] The cabinet still draws a crowd, [[22|its]] shallow drawers sliding out to reveal rows of curious shapes. [2] Once there, they bend over the two sheets and compare the marks. [3] [[24|My favorite moment comes when I put the last piece of type away.]] [4] [[23|From the cabinet the visitors make their way to the demonstration table.]]",
       ],
     },
     {
       id: "court",
       title: "The Case for an Empty Square",
       paragraphs: [
-        "On the plan for our new school courtyard, every square of the grid has a job. There is a strip for climbing plants, a corner for chess tables, and even a narrow bed for herbs outside the kitchen window. The committee that drew up the plan [[25|has]] found room for almost everything students requested. I would like to put in a request for the one thing [[26|whose]] absence is hard to see on a plan. I want a patch of bare pavement.",
-        "When our old courtyard was still open, I spent a week recording what happened on the unmarked square beside the stairs. [[27|On Monday,]] two students spread out a roll of paper to trace the shadow of the flagpole. On Tuesday a dance group practiced a turn there. On Wednesday it rained, and by lunchtime a small crowd had gathered to race folded paper boats along the shallow channel at the edge of the square. [[28|Each activity required the square to be equipped with a different permanent fixture.]]",
-        "A member of the committee has pointed out that a paved area can get very hot in the afternoon. [[29|That concern deserves attention.]] The old square lay in the shadow of the library after two o’clock. The proposed site, [[30|however]] faces west and gets little shade until evening. We could move the square to the east side of the new building, [[31|where]] the building itself would block the late sun.",
+        "On the plan for our new school courtyard, every square of the grid has a job. There is a strip for climbing plants, a corner for chess tables, and even a narrow bed for herbs outside the kitchen window. The designer who consulted the committee [[25|having]] found room for almost everything students requested. I would like to put in a request for the one thing [[26|whose]] absence is hard to see on a plan. I want a patch of bare pavement.",
+        "When our old courtyard was still open, I spent a week recording what happened on the unmarked square beside the stairs. [[27|Over the following week,]] two students spread out a roll of paper to trace the shadow of the flagpole. On Tuesday a dance group practiced a turn there. On Wednesday it rained, and by lunchtime a small crowd had gathered to race folded paper boats along the shallow channel at the edge of the square. [[28|Each activity required the square to be equipped with a different permanent fixture.]]",
+        "A member of the committee has pointed out that a paved area can get very hot in the afternoon. That concern deserves [[29|dismissal]]. The old square lay in the shadow of the library after two o’clock. The proposed site, [[30|however]] faces west and gets little shade until evening. We could move the square to the east side of the new building, [[31|which]] the building itself would block the late sun.",
         "There is also the question of who gets to use the space. [[32|To prevent one club from claiming it for the entire term,]] I suggest a rule that worked in the old courtyard. Groups could reserve the square for a single lunch period, but only on the morning they intended to use it. On most days [[33|there was]] several periods when anyone could walk up and use the space.",
-        "[[34|The committee will meet in the library on Thursday afternoon.]] Before the committee orders the last few benches, I hope its members will visit the steps at lunchtime. [[35|They might see something they forgot to put on the grid.]]",
+        "[[34|The committee will meet in the library on Thursday afternoon.]] Before the committee orders the last few benches, I hope its members will visit the steps at lunchtime. [[35|They can count the benches that are already there.]]",
       ],
     },
     {
       id: "harbor",
       title: "The Harbor at Four",
+      intro: "Adapted from a short story by Nell Arden",
       paragraphs: [
         "The first thing my aunt did when I arrived at the theater was to take my watch away. She hung it on a nail above a shelf of mismatched cups. “You’ll get it back at four,” she said. It was half past five already, but I had spent enough afternoons in the wings of the Larch Street Theater to know which four she meant.",
         "In the last scene of my aunt’s play, a woman stands at the rail of a ship waiting for the harbor clock to strike four. At the fourth stroke she drops a letter into the water. The curtain falls before the envelope can get wet. For eleven performances my aunt had struck the hour on a length of iron pipe suspended from a wooden frame. Tonight she was needed onstage to fill in for the woman at the rail.",
@@ -57,6 +58,7 @@ export const PAPER: EstPaper = {
     {
       id: "pantry",
       title: "Counting the Jars",
+      intro: "Adapted from an essay by Idris Bellamy",
       paragraphs: [
         "A jar of beans can make several trips through the door of the North Quay Community Pantry without ever leaving its shelf. At least, that is the impression one gets from the pantry’s old ledger. On a single day in March, the very same jar appears to have arrived three times. For a historian trying to discover how much food the neighborhood contributed that spring, the temptation is to strike out two of the entries. Doing so would erase much of what makes the ledger worth reading.",
         "The pantry opened in a former ticket office in the town of Belden. Households left food there for neighbors to collect. Each evening a volunteer counted the goods on the shelves and entered the totals in a book. The first few pages have two columns headed “Goods” and “Number.” Anyone accustomed to a record of deliveries might reasonably take the numbers for the quantities received that day. A note inside the back cover, in the hand of the first volunteer, supplies a different instruction. “Count what is here when you turn the key.”",
@@ -79,7 +81,8 @@ export const PAPER: EstPaper = {
       id: "stamps",
       title: "A Traveling Exhibition",
       paragraphs: [
-        "The smallest object in the traveling exhibition is a postage stamp showing a mountain pass. The stamp, together with two enlarged photographs of its intricate border, [[61|travel]] in a padded case. Each time the case arrives at a school, a student checks the contents against a drawing inside the lid.",
+        "The smallest object in the traveling exhibition is a postage stamp showing a mountain pass. The stamp, together with two enlarged photographs of its intricate border, [[61|travel]] in a padded case. At each school a student checks the contents against a drawing inside the lid.",
+        "At the ferry landing the dock supervisor checked the cases against her list. Only after the drivers had left [[62|she noticed]] that the case containing the stamp was missing. By then the ferry had made its last crossing.",
       ],
     },
     {
@@ -92,23 +95,17 @@ export const PAPER: EstPaper = {
     },
     {
       id: "lantern",
-      title: "Lantern Workshop",
+      title: "Behind the Scenes",
       paragraphs: [
-        "To test the balance of each lantern, [[64|a length of thread was used by Nura to suspend it]] from a hook. She moved the handle a little at a time until the base hung level with the floor.",
+        "Nura made six lanterns for the school play. To test the balance of each lantern, [[65|a length of thread was used by Nura to suspend it]] from a hook. She moved the handle a little at a time until the base hung level with the floor.",
+        "The costumes for the same production came from an unusual [[66|source; the thick green curtains]] that once hung in the assembly hall. Even after the jackets were cut out, the students had enough cloth left to cover a bench.",
       ],
     },
     {
       id: "atlas",
       title: "A Sound Atlas",
       paragraphs: [
-        "The makers of an online sound atlas asked each contributor to record one minute at the same street corner every week. The editors had expected to arrange the files by neighborhood. After hearing a whole season at one corner, [[65|however,]] they gave listeners a way to move through time without changing location. Now a single click can turn the splash of a fountain into the scrape of a shovel on dry stone.",
-      ],
-    },
-    {
-      id: "curtain",
-      title: "A Second Use",
-      paragraphs: [
-        "The costumes for the school play came from an unusual [[67|source, the thick green curtains]] that once hung in the assembly hall. Even after the jackets were cut out, the students had enough cloth left to cover a bench.",
+        "The makers of an online sound atlas asked each contributor to record one minute at the same street corner every week. The editors had expected to arrange the files by neighborhood. After hearing a whole season at one corner, [[67|as expected,]] they gave listeners a way to move through time without changing location. Now a single click can turn the splash of a fountain into the scrape of a shovel on dry stone.",
       ],
     },
     {
@@ -129,7 +126,8 @@ export const PAPER: EstPaper = {
       id: "oars",
       title: "On the Canal",
       paragraphs: [
-        "At the bend in the canal, the coach asked us to concentrate on three things: keeping our backs straight, dipping the blades together, and [[70|the length of our strokes should be the same]]. We practiced at half speed until the boat stopped rocking.",
+        "At the bend in the canal, the coach asked us to concentrate on three things: keeping our backs straight, dipping the blades together, and [[71|the length of our strokes should be the same]]. We practiced at half speed until the boat stopped rocking.",
+        "From the footbridge our classmates timed each run. By the time we reached the landing after our last run, they [[72|have already packed]] the stopwatches and folded the chairs.",
       ],
     },
     {
@@ -151,7 +149,7 @@ export const PAPER: EstPaper = {
       id: "rent",
       title: "An Hour on the Water",
       paragraphs: [
-        "The boat club rents out small sailboats on summer afternoons. Last July, the club reduced [[73|its hourly rental fee by a reduction of]] ten percent for students who had completed a water safety course.",
+        "The boat club rents out small sailboats on summer afternoons. Last July, the club reduced [[75|its hourly rental fee by a reduction of]] ten percent for students who had completed a water safety course.",
       ],
     },
     {
@@ -159,13 +157,6 @@ export const PAPER: EstPaper = {
       title: "The Missing Tiles",
       paragraphs: [
         "Along three walls of the hall, a border of painted tiles shows a procession of animals. On the fourth wall, only the feet survive. A restorer proposed filling in the missing bodies by repeating animals from the opposite wall. The museum chose to leave the gaps visible, though it placed a drawing of the proposed design nearby.",
-      ],
-    },
-    {
-      id: "bridge",
-      title: "From the Footbridge",
-      paragraphs: [
-        "A team of students had just finished recording the evening foot traffic on a narrow bridge. By the time the last student reached the far bank, the others [[75|have already packed]] the counters and folded the chairs.",
       ],
     },
     {
@@ -179,26 +170,31 @@ export const PAPER: EstPaper = {
       id: "maps",
       title: "Two Kinds of Distance",
       paragraphs: [
-        "On a map designed for walkers, the distance between two dots represents the length of a street. On a diagram inside a train, the same distance might represent a ride of one minute or a ride of ten. [[78|Furthermore,]] equal spacing on the train diagram helps passengers read the names of stops even where stations are close together.",
+        "On a map designed for walkers, the distance between two dots represents the length of a street. On a diagram inside a train, the same distance might represent a ride of one minute or a ride of ten. A passenger who tried to judge the length of a journey from the diagram would be misled. [[79|In other words,]] equal spacing on the diagram helps passengers read the names of stops even where stations are close together.",
       ],
     },
     {
       id: "flour",
       title: "At the Bakery",
       paragraphs: [
-        "When the bakery opened, the owner promised to buy flour from the mill across the river. The owner kept that promise even after a new mill opened next door. [[79|It]] sent a van over the bridge every morning with just enough flour for the day’s bread.",
+        "When the bakery opened, the owner promised to buy flour from the mill across the river. The owner kept that promise even after a new mill opened next door. [[80|The business]] sent a van over the bridge every morning with just enough flour for the day’s bread.",
       ],
     },
     {
       id: "shade",
       title: "A Bench in Summer",
       paragraphs: [
-        "Notes from a student council survey:",
-        "• Students could select more than one reason for avoiding the west courtyard.",
-        "• Of 120 respondents, 84 selected lack of shade and 49 selected lack of seats.",
-        "• The council can afford either a canopy over the existing benches or six extra uncovered benches.",
-        "• The survey did not ask students which project they preferred.",
+        "Students gave the council their reasons for avoiding the west courtyard. They could select more than one reason.",
+        "The council can afford either a canopy over the existing benches or six extra uncovered benches. The survey did not ask students which project they preferred.",
       ],
+      table: {
+        caption: "Reasons for avoiding the west courtyard (120 respondents)",
+        headers: ["Reason", "Students"],
+        rows: [
+          ["Lack of shade", "84"],
+          ["Lack of seats", "49"],
+        ],
+      },
     },
     {
       id: "shell",
@@ -223,13 +219,6 @@ export const PAPER: EstPaper = {
       ],
     },
     {
-      id: "dock",
-      title: "The Last Delivery",
-      paragraphs: [
-        "The dock supervisor kept a list of the crates unloaded before the rain began. Only after the drivers had left [[84|she noticed]] that one crate bore the address of a shop on the opposite shore. By then the ferry had made its last crossing.",
-      ],
-    },
-    {
       id: "index",
       title: "An Index of Recipes",
       paragraphs: [
@@ -246,7 +235,7 @@ export const PAPER: EstPaper = {
       skill: "Subject and predicate",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Which revision correctly joins the subject to its verb?",
+      prompt: "Which option is the most grammatically correct?",
       choices: ["NO CHANGE", "back took", "back: took", "back; took"],
       answer: 1,
       explanation:
@@ -260,12 +249,11 @@ export const PAPER: EstPaper = {
       skill: "Precise verbs",
       level: "application",
       difficulty: "easy",
-      prompt:
-        "Which verb most clearly indicates that the stallholders put forward an idea for consideration?",
-      choices: ["dismissed", "inherited", "NO CHANGE", "anticipated"],
+      prompt: "Which word works best in this context?",
+      choices: ["NO CHANGE", "inherited", "proposed", "anticipated"],
       answer: 2,
       explanation:
-        "To propose an arrangement is to put it forward. The group tries the idea, so it hardly dismisses it. Inheriting a plan means receiving it, and anticipating one means expecting it.",
+        "The stallholders put a plan forward and then tried it. They proposed it. Dismissing it would mean rejecting it, inheriting it would require a previous owner, and anticipating it would mean expecting it.",
     },
     {
       id: "est-literacy-1-3",
@@ -275,8 +263,7 @@ export const PAPER: EstPaper = {
       skill: "Concise expression",
       level: "application",
       difficulty: "easy",
-      prompt:
-        "Which replacement most economically describes the return trip while retaining the worker and destination?",
+      prompt: "Which option is the most concise and precise?",
       choices: [
         "NO CHANGE",
         "The box was then taken back by the porter on a return trip to the desk.",
@@ -295,8 +282,7 @@ export const PAPER: EstPaper = {
       skill: "Independent clauses",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Which punctuation makes the two statements at the start of paragraph three grammatically complete?",
+      prompt: "Which option is the most grammatically correct?",
       choices: ["NO CHANGE", "one morning by", "one morning; by", "one morning by;"],
       answer: 2,
       explanation:
@@ -310,12 +296,11 @@ export const PAPER: EstPaper = {
       skill: "Concession",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Which transition best conveys the sellers’ response in light of the trouble with the bells?",
+      prompt: "Which option provides the most logical transition?",
       choices: ["NO CHANGE", "Even so,", "Similarly,", "In particular,"],
       answer: 1,
       explanation:
-        "Their willingness to try again is surprising after the failure, so “Even so” fits. The failure hardly explains their enthusiasm, and their decision neither mirrors nor illustrates the porters’ confusion.",
+        "The failed trial might have discouraged the sellers. “Even so” introduces their willingness to try again. The decision neither follows from the confusion nor parallels it or gives an example of it.",
     },
     {
       id: "est-literacy-1-6",
@@ -325,12 +310,11 @@ export const PAPER: EstPaper = {
       skill: "Appositive punctuation",
       level: "knowledge",
       difficulty: "medium",
-      prompt:
-        "The writer intends the name to be a parenthetical detail. Which choice punctuates it accordingly?",
+      prompt: "Which option is the most grammatically correct?",
       choices: ["NO CHANGE", "musician Rima Das,", "musician, Rima Das", "musician; Rima Das,"],
       answer: 0,
       explanation:
-        "Paired commas let a reader lift out the name and still read “a local musician to help them.” Either single comma leaves the aside open on one side. A semicolon requires a complete clause before it.",
+        "The association has only one musician, so the name adds information that can be lifted out. A comma at each end marks the aside. A single comma leaves it open, and the words before the name cannot stand alone before a semicolon.",
     },
     {
       id: "est-literacy-1-7",
@@ -340,16 +324,16 @@ export const PAPER: EstPaper = {
       skill: "Participial phrases",
       level: "application",
       difficulty: "medium",
-      prompt: "Which version correctly describes what Das was doing during the hour at the desk?",
+      prompt: "Which option is the most grammatically correct?",
       choices: [
         "NO CHANGE",
-        "her eyes shut, she listened",
         "her eyes shut; listening",
+        "her eyes shut, listening",
         "her eyes shut and to listen",
       ],
-      answer: 0,
+      answer: 2,
       explanation:
-        "“Listening” modifies Das and describes an action simultaneous with sitting at the desk. “She listened” creates a comma splice, the semicolon strands a fragment, and “to listen” cannot be coordinated with “her eyes shut.”",
+        "“Listening” describes what Das did as she sat with her eyes shut. “She listened” joins two sentences with a comma, a semicolon leaves “listening” stranded, and “to listen” cannot be paired with “her eyes shut.”",
     },
     {
       id: "est-literacy-1-8",
@@ -359,11 +343,11 @@ export const PAPER: EstPaper = {
       skill: "Pronoun case",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Which form of the pronoun belongs after “of” in this sentence?",
-      choices: ["NO CHANGE", "they", "their", "themselves"],
-      answer: 0,
+      prompt: "Which option is the most grammatically correct?",
+      choices: ["NO CHANGE", "their", "themselves", "them"],
+      answer: 3,
       explanation:
-        "The preposition takes the object form “them.” “They” is a subject, “their” needs a noun, and the reflexive “themselves” has no matching subject acting on itself.",
+        "“Three of them” refers to the high bells. The preposition requires an object. “They” is a subject, “their” needs a noun, and the bells are not acting on themselves.",
     },
     {
       id: "est-literacy-1-9",
@@ -373,11 +357,11 @@ export const PAPER: EstPaper = {
       skill: "Illustration",
       level: "application",
       difficulty: "easy",
-      prompt: "Which phrase introduces the fruit seller’s signal as an instance of Das’s plan?",
-      choices: ["In contrast,", "As a result of the delay,", "NO CHANGE", "In other words,"],
+      prompt: "Which option provides the most logical transition?",
+      choices: ["NO CHANGE", "By contrast,", "For example,", "For that reason,"],
       answer: 2,
       explanation:
-        "One aisle’s rhythm illustrates the general plan. It offers no contrast, the pause is part of the signal rather than its cause, and a particular pattern goes beyond a restatement of the plan.",
+        "The fruit seller’s rhythm is one example of the proposed system. It adds a specific pattern rather than rewording the plan, opposing it, or explaining a consequence of it.",
     },
     {
       id: "est-literacy-1-10",
@@ -387,16 +371,16 @@ export const PAPER: EstPaper = {
       skill: "Relevance and redundancy",
       level: "reasoning",
       difficulty: "medium",
-      prompt: "Should the writer keep the second sentence of paragraph five?",
+      prompt: "Should the writer keep or delete the underlined sentence?",
       choices: [
-        "Yes, because it explains how the porters learned the rhythms.",
-        "Yes, because it shows how the sellers evaluated the desk.",
-        "No, because it contradicts the account of the first trial.",
-        "No, because it repeats the porters’ success in other words.",
+        "Keep it, because it explains how the porters learned the rhythms.",
+        "Keep it, because it gives the sellers’ view of the trial.",
+        "Delete it, because it contradicts the results of the first trial.",
+        "Delete it, because it repeats the point just made.",
       ],
       answer: 3,
       explanation:
-        "Identifying every signal already entails telling the signals apart. The sentence gives neither a learning method nor a seller’s judgment. The trials occurred at different times, so their outcomes can differ.",
+        "Identifying every signal already means telling the signals apart. The repetition explains neither the learning process nor the sellers’ views. The earlier failure occurred in a different trial.",
     },
     {
       id: "est-literacy-1-11",
@@ -406,17 +390,16 @@ export const PAPER: EstPaper = {
       skill: "Supporting data",
       level: "synthesis",
       difficulty: "hard",
-      prompt:
-        "Which replacement supplies the strongest evidence that the new arrangement saved riders time collecting orders?",
+      prompt: "Which sentence best supports this paragraph?",
       choices: [
+        "NO CHANGE",
+        "One rider averaged twelve minutes per pickup before the trial and four afterward.",
+        "A porter timed six trips to the fruit aisle and found the last was the fastest.",
         "One rider delivered twice as many boxes in June as she had in January.",
-        "One rider’s average pickup took four minutes, down from twelve for the same stalls.",
-        "A porter timed six runs to the fruit aisle and found that the last was fastest.",
-        "A seller who opened at six reported that the first rider usually arrived by then.",
       ],
       answer: 1,
       explanation:
-        "Timing pickups at the same stalls gives a direct before-and-after comparison. Delivery totals depend on demand, a porter’s run covers only part of collection, and arrival time reveals nothing about how long a rider stays.",
+        "The drop from twelve minutes to four directly supports the claim about time at the market. A record alone gives no result, a porter’s trip covers only one step, and higher demand could explain more deliveries.",
     },
     {
       id: "est-literacy-1-12",
@@ -426,17 +409,16 @@ export const PAPER: EstPaper = {
       skill: "Thematic conclusion",
       level: "synthesis",
       difficulty: "medium",
-      prompt:
-        "Which ending best returns to the opening scene while showing how the solution works?",
+      prompt: "Which option provides the most logical conclusion?",
       choices: [
-        "Shoppers still have a long walk from the east gate to some of the stalls.",
-        "At six the sellers begin packing the fruit that arrived overnight from several farms.",
-        "At six a rider hears two quick rings, a pause, and a third ring. Here comes the fruit.",
-        "The market committee is considering painting the collection desk a brighter color.",
+        "NO CHANGE",
+        "At six the sellers start packing fruit from farms beyond the city.",
+        "At six a rider hears two quick rings, a pause, then a third. Here comes the fruit.",
+        "The committee is considering a brighter coat of paint for the desk at the gate.",
       ],
       answer: 2,
       explanation:
-        "The rider, early hour, and distinctive fruit rhythm bring the opening and the solution together. The walk concerns shoppers, packing precedes collection, and repainting says little about the signals.",
+        "The hour and rider recall the opening, and the distinctive rhythm tells the rider which box is coming. Fruit varieties, packing, and repainting the desk leave the signals out of the ending.",
     },
     {
       id: "est-literacy-1-13",
@@ -446,11 +428,11 @@ export const PAPER: EstPaper = {
       skill: "Linking verbs",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Which word correctly describes the appearance of the raised shape?",
-      choices: ["NO CHANGE", "backing", "backed", "backtrack"],
-      answer: 0,
+      prompt: "Which word works best in this context?",
+      choices: ["NO CHANGE", "backward", "backed", "backtrack"],
+      answer: 1,
       explanation:
-        "“Looks” links the shape to the adjective “backward,” meaning reversed. “Backing” suggests support, “backed” suggests something reinforced, and “backtrack” is a verb for retracing a route.",
+        "A raised letter looks backward because pressing it onto paper reverses its image. “Backing” and “backed” suggest support, while “backtrack” is a verb meaning to retrace a route.",
     },
     {
       id: "est-literacy-1-14",
@@ -460,7 +442,7 @@ export const PAPER: EstPaper = {
       skill: "Agreement across a prepositional phrase",
       level: "application",
       difficulty: "easy",
-      prompt: "Which verb agrees with the subject and fits the account of Friday’s demonstration?",
+      prompt: "Which option is the most grammatically correct?",
       choices: ["NO CHANGE", "are", "was", "have been"],
       answer: 2,
       explanation:
@@ -474,8 +456,7 @@ export const PAPER: EstPaper = {
       skill: "Expectation and outcome",
       level: "application",
       difficulty: "easy",
-      prompt:
-        "Which introductory word best marks the relationship between the prediction and the print?",
+      prompt: "Which word works best in this context?",
       choices: ["NO CHANGE", "Accordingly,", "Likewise,", "Specifically,"],
       answer: 0,
       explanation:
@@ -486,15 +467,14 @@ export const PAPER: EstPaper = {
       part: "writing",
       passageId: "ink",
       ref: 16,
-      skill: "Explicit reference",
+      skill: "Precise nouns",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Which replacement for the pronoun explicitly identifies the material that concealed the damage?",
-      choices: ["the second roller", "the printed sheet", "the raised metal", "the excess ink"],
+      prompt: "Which word works best in this context?",
+      choices: ["NO CHANGE", "paper", "metal", "ink"],
       answer: 3,
       explanation:
-        "A thinner coat reveals the gap, so surplus ink had filled it. The roller applies the material, the sheet receives the image, and the damaged metal is where the gap exists.",
+        "The thinner coat reveals the notch, so the ink must have filled it. The roller spreads the ink, the paper receives the impression, and the metal is the surface with the missing corner.",
     },
     {
       id: "est-literacy-1-17",
@@ -504,7 +484,7 @@ export const PAPER: EstPaper = {
       skill: "Introducing a description",
       level: "application",
       difficulty: "medium",
-      prompt: "Which version properly introduces the description of the visible damage?",
+      prompt: "Which option is the most grammatically correct?",
       choices: [
         "NO CHANGE",
         "visible: a white notch in the foot of the printed letter.",
@@ -523,8 +503,7 @@ export const PAPER: EstPaper = {
       skill: "Modifier placement",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Which revision makes the person who selected the letters the grammatical subject of the main clause?",
+      prompt: "Which option is the most grammatically correct?",
       choices: [
         "NO CHANGE",
         "Having selected six worn letters, the press was ready for smooth paper.",
@@ -543,7 +522,7 @@ export const PAPER: EstPaper = {
       skill: "Eliminating repetition",
       level: "application",
       difficulty: "easy",
-      prompt: "Which wording states most concisely that neither condition varied?",
+      prompt: "Which option is the most concise and precise?",
       choices: [
         "NO CHANGE",
         "fixed at levels that did not vary",
@@ -562,11 +541,11 @@ export const PAPER: EstPaper = {
       skill: "Spatial relationships",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Which expression means that visitors can examine the two sheets next to each other?",
-      choices: ["NO CHANGE", "in succession", "in rotation", "one at a time"],
-      answer: 0,
+      prompt: "Which phrase works best in this context?",
+      choices: ["NO CHANGE", "in succession", "side by side", "in rotation"],
+      answer: 2,
       explanation:
-        "“Side by side” places the sheets together. Succession and one-at-a-time viewing separate them in time, while rotation suggests alternating displays.",
+        "The visitor needs both sheets in view to compare the precise positions of two marks. Showing them in succession, in rotation, or one at a time separates the views.",
     },
     {
       id: "est-literacy-1-21",
@@ -576,17 +555,16 @@ export const PAPER: EstPaper = {
       skill: "Explanatory development",
       level: "reasoning",
       difficulty: "hard",
-      prompt:
-        "Which expansion best explains why the intern asks visitors to compare the locations of marks?",
+      prompt: "Which sentence best supports this paragraph?",
       choices: [
-        "A flaw in the metal travels with the letter, which the printer can move from one drawer to another.",
-        "A flaw in the metal travels with the letter, leaving a gap at the same point on each impression.",
-        "A flaw in the metal travels with the letter, even when the museum lends its type to another shop.",
-        "A flaw in the metal travels with the letter, so a printer can sort pieces according to their size.",
+        "NO CHANGE",
+        "A nick in the type leaves a gap in the same place on both prints.",
+        "A printer can move a letter from one drawer to the next.",
+        "The museum sometimes lends its type to other print shops.",
       ],
       answer: 1,
       explanation:
-        "A recurring gap at a fixed point is the clue visitors can see. Moving type between drawers or shops concerns the location of the piece itself. A flaw gives no rule for sorting by size.",
+        "A nick leaves a gap in a fixed position, which explains why visitors compare the two prints. The difficulty of seeing a flaw in metal gives no reason to compare positions. Moving or lending type has no bearing on the marks.",
     },
     {
       id: "est-literacy-1-22",
@@ -596,31 +574,25 @@ export const PAPER: EstPaper = {
       skill: "Possessive forms",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Which form shows that the drawers belong to the cabinet?",
+      prompt: "Which word works best in this context?",
       choices: ["NO CHANGE", "it’s", "its’", "their"],
       answer: 0,
       explanation:
-        "“Its” is the possessive for one cabinet. “It’s” contracts “it is” or “it has,” “its’” is a misspelling, and “their” would point to plural owners here.",
+        "One cabinet owns the drawers, so the possessive is “its.” The contraction “it’s” would give “it is” or “it has,” “its’” has an extra apostrophe, and “their” suggests several owners.",
     },
     {
       id: "est-literacy-1-23",
       part: "writing",
       passageId: "ink",
       ref: 23,
-      skill: "Narrative cohesion",
+      skill: "Sentence placement",
       level: "reasoning",
       difficulty: "medium",
-      prompt:
-        "Which sentence best shifts attention from the cabinet to the visitors’ new interest in printed evidence?",
-      choices: [
-        "The drawers are arranged according to the size of the type they hold.",
-        "At closing time I put the roller back on the shelf beside the ink.",
-        "Soon, though, heads bend over the pair of sheets on the table.",
-        "Some visitors have seen cabinets like this one in other museums.",
-      ],
-      answer: 2,
+      prompt: "To make the paragraph more logical, sentence 4 should be placed",
+      choices: ["where it is now.", "after sentence 1.", "after sentence 2.", "before sentence 1."],
+      answer: 1,
       explanation:
-        "The movement toward the sheets prepares for a visitor tracing a mark to its source. Drawer sizes and memories of other cabinets keep attention on furniture. Putting away tools jumps to closing time.",
+        "“From the cabinet” picks up the display in sentence 1, and the table gives “there” in sentence 2 its destination. An earlier placement introduces the move before the crowd gathers. Either later position puts the comparison before the move.",
     },
     {
       id: "est-literacy-1-24",
@@ -630,31 +602,30 @@ export const PAPER: EstPaper = {
       skill: "Narrative resolution",
       level: "synthesis",
       difficulty: "hard",
-      prompt:
-        "Which ending best shows a visitor reversing the order of the intern’s original demonstration?",
+      prompt: "Which option provides the most logical conclusion?",
       choices: [
-        "My favorite moment comes when a visitor rolls the ink out in a thin, even layer.",
-        "My favorite moment comes when a visitor predicts which way the letter will face on paper.",
-        "My favorite moment comes when a visitor selects a piece of type and prints a first initial.",
         "NO CHANGE",
+        "I like to watch a visitor spread a thin coat of ink on a letter.",
+        "I like to see a visitor choose a letter and print an initial.",
+        "I like it best when visitors trace a mark back to the type.",
       ],
       answer: 3,
       explanation:
-        "The intern originally went from metal to print. Starting with a mark and seeking its metal source reverses that path. Inking, predicting orientation, and printing an initial all proceed toward a print.",
+        "Tracing a mark to its source completes the lesson about distinguishing damage from paper texture. Putting the type away, inking a letter, and printing an initial leave that lesson unfinished.",
     },
     {
       id: "est-literacy-1-25",
       part: "writing",
       passageId: "court",
       ref: 25,
-      skill: "Collective nouns",
+      skill: "Agreement across a relative clause",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Treating the committee as one body, which verb form fits the sentence?",
-      choices: ["NO CHANGE", "have", "having", "are"],
-      answer: 0,
+      prompt: "Which option is the most grammatically correct?",
+      choices: ["NO CHANGE", "have", "has", "having been"],
+      answer: 2,
       explanation:
-        "“The committee” as a unit takes “has found.” The plural “have” and “are” disagree with that unit, and “having found” leaves the sentence without a main verb.",
+        "The singular subject “designer” takes “has found.” The plural “have” disagrees with it. Both “having” and “having been” leave the sentence without a finite main verb.",
     },
     {
       id: "est-literacy-1-26",
@@ -664,11 +635,11 @@ export const PAPER: EstPaper = {
       skill: "Possessive relative pronouns",
       level: "knowledge",
       difficulty: "medium",
-      prompt: "Which word correctly connects “the one thing” with its absence?",
-      choices: ["which", "that", "who’s", "NO CHANGE"],
-      answer: 3,
+      prompt: "Which word works best in this context?",
+      choices: ["NO CHANGE", "which", "that", "who’s"],
+      answer: 0,
       explanation:
-        "The absence belongs to the thing, so the possessive relative “whose” fits even for an object. “Which” and “that” cannot act as possessive determiners, and “who’s” expands to “who is” or “who has.”",
+        "The writer is describing the absence of a thing. “Whose” expresses that relationship. Neither “which” nor “that” can show possession here, and “who’s” means “who is” or “who has.”",
     },
     {
       id: "est-literacy-1-27",
@@ -678,16 +649,11 @@ export const PAPER: EstPaper = {
       skill: "Chronological organization",
       level: "application",
       difficulty: "easy",
-      prompt: "Which opening gives the list of observations a consistent day-by-day structure?",
-      choices: [
-        "At an earlier stage,",
-        "NO CHANGE",
-        "From time to time,",
-        "Over the following week,",
-      ],
+      prompt: "Which option provides the most logical introduction?",
+      choices: ["NO CHANGE", "On Monday,", "From time to time,", "At an earlier stage,"],
       answer: 1,
       explanation:
-        "Monday starts a sequence continued by Tuesday and Wednesday. An earlier stage lacks a clear date, occasional action suggests repetition, and the following week falls outside the week being described.",
+        "Monday begins the daily record that continues on Tuesday and Wednesday. The following week falls outside the week observed. The other phrases leave the first day unspecified.",
     },
     {
       id: "est-literacy-1-28",
@@ -697,16 +663,16 @@ export const PAPER: EstPaper = {
       skill: "Generalization from examples",
       level: "reasoning",
       difficulty: "medium",
-      prompt: "Which sentence most accurately draws together the examples in the second paragraph?",
+      prompt: "Which sentence best supports this paragraph?",
       choices: [
-        "The students returned each day to finish an activity begun the day before.",
-        "The square served three purposes without any change to its basic layout.",
-        "The students relied on the presence of the flagpole for all three activities.",
-        "The square attracted the largest group whenever the weather was dry.",
+        "NO CHANGE",
+        "The square served three purposes without a change in layout.",
+        "The flagpole was essential to all three activities.",
+        "The largest crowds came on days when the weather was dry.",
       ],
       answer: 1,
       explanation:
-        "Tracing, dancing, and racing boats used the same unaltered space. The activities changed daily, only the tracing needed the pole, and the only crowd mentioned gathered after rain.",
+        "The same pavement accommodated tracing, dancing, and racing paper boats. These uses required no changes to the layout. Only the first involved the pole, and the writer never compares crowd sizes.",
     },
     {
       id: "est-literacy-1-29",
@@ -716,17 +682,11 @@ export const PAPER: EstPaper = {
       skill: "Argumentative tone",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Which response acknowledges the objection in a respectful tone without surrendering the writer’s proposal?",
-      choices: [
-        "NO CHANGE",
-        "That settles the matter in favor of the original plan.",
-        "Surely the committee has more important things to worry about.",
-        "Everyone who has sat outdoors already knows that.",
-      ],
-      answer: 0,
+      prompt: "Which word works best in this context?",
+      choices: ["NO CHANGE", "praise", "compensation", "attention"],
+      answer: 3,
       explanation:
-        "Taking the concern seriously leaves room for a change of site. Declaring the matter settled concedes the argument, while dismissing the concern or calling it common knowledge belittles the speaker.",
+        "The writer gives the concern attention by comparing the shade at two sites and suggesting a move. Dismissal would brush it aside. Praise would commend it, and compensation would imply a loss to repay.",
     },
     {
       id: "est-literacy-1-30",
@@ -736,7 +696,7 @@ export const PAPER: EstPaper = {
       skill: "Interrupting adverbs",
       level: "knowledge",
       difficulty: "medium",
-      prompt: "Which punctuation correctly sets off the interruption after “site”?",
+      prompt: "Which option is the most grammatically correct?",
       choices: ["NO CHANGE", "however;", "however,", "however:"],
       answer: 2,
       explanation:
@@ -750,12 +710,11 @@ export const PAPER: EstPaper = {
       skill: "Relative adverbs",
       level: "application",
       difficulty: "easy",
-      prompt:
-        "Which connector introduces a clause describing conditions at the suggested location?",
-      choices: ["NO CHANGE", "when", "which", "what"],
-      answer: 0,
+      prompt: "Which word works best in this context?",
+      choices: ["NO CHANGE", "where", "when", "what"],
+      answer: 1,
       explanation:
-        "“Where” means “at that site.” “When” would refer to a time. The clause already has a subject and object, leaving no role for “which” or “what” as a noun.",
+        "“Where” means “at that location.” The east side is a place, so “when” fails. The clause already has a subject and an object, leaving no noun role for “which” or “what.”",
     },
     {
       id: "est-literacy-1-32",
@@ -765,17 +724,16 @@ export const PAPER: EstPaper = {
       skill: "Purpose and policy",
       level: "reasoning",
       difficulty: "hard",
-      prompt:
-        "Which introductory phrase states a problem the same-day reservation rule directly addresses?",
+      prompt: "Which option provides the most logical introduction?",
       choices: [
-        "To give every group a guaranteed weekly slot,",
-        "To allow several clubs to practice there simultaneously,",
-        "To help students publish a schedule months in advance,",
         "NO CHANGE",
+        "To give each club a guaranteed weekly turn,",
+        "To let several groups practice there at once,",
+        "To help clubs plan a term’s activities in advance,",
       ],
-      answer: 3,
+      answer: 0,
       explanation:
-        "A group can book just one lunch that morning, so it cannot secure a whole term in advance. The rule guarantees no weekly turns, makes no provision for sharing, and rules out advance schedules.",
+        "A reservation made that morning covers just one lunch period. This limits advance claims. It guarantees no weekly turns, provides no shared bookings, and makes a term’s schedule impossible to secure in advance.",
     },
     {
       id: "est-literacy-1-33",
@@ -785,7 +743,7 @@ export const PAPER: EstPaper = {
       skill: "Inverted subject and verb",
       level: "application",
       difficulty: "easy",
-      prompt: "Which wording agrees with “several periods” and keeps the account in the past?",
+      prompt: "Which option is the most grammatically correct?",
       choices: ["NO CHANGE", "there were", "there is", "there has been"],
       answer: 1,
       explanation:
@@ -799,17 +757,16 @@ export const PAPER: EstPaper = {
       skill: "Placement of information",
       level: "reasoning",
       difficulty: "hard",
-      prompt:
-        "If the writer moves this sentence to the start of the essay, what would be the main effect?",
+      prompt: "Should the writer keep or delete the underlined sentence?",
       choices: [
-        "It would explain why the library casts a shadow on the old pavement.",
-        "It would identify the person responsible for ordering the courtyard furniture.",
-        "It would bring up meeting logistics before readers encounter the design issue.",
-        "It would introduce the survey results before the examples of student activities.",
+        "Keep it, because it explains the choice of a new site.",
+        "Keep it, because it tells students when to reserve the square.",
+        "Delete it, because the meeting details distract from the appeal.",
+        "Delete it, because the date of the meeting is given earlier.",
       ],
       answer: 2,
       explanation:
-        "The sentence supplies a time and place, so moving it would foreground logistics. It gives no explanation of shade, names no buyer, and reports no survey results.",
+        "The appeal asks members to observe students before ordering benches. The meeting time and place interrupt that appeal, explain neither shade nor reservations, and appear only once.",
     },
     {
       id: "est-literacy-1-35",
@@ -819,17 +776,16 @@ export const PAPER: EstPaper = {
       skill: "Closing allusion",
       level: "synthesis",
       difficulty: "hard",
-      prompt:
-        "Which final sentence best echoes the opening image and invites the committee to discover an unforeseen use for the space?",
+      prompt: "Which option provides the most logical conclusion?",
       choices: [
         "NO CHANGE",
-        "They can count the benches and check the measurements on the grid.",
-        "They will recognize the students who submitted the original requests.",
-        "They should ask the kitchen staff which herbs will grow beside the window.",
+        "They may recognize the students who asked for chess tables.",
+        "They could ask the cooks which herbs to grow under the window.",
+        "They may see a game no one thought to put on the grid.",
       ],
-      answer: 0,
+      answer: 3,
       explanation:
-        "Something missing from the grid evokes the opening plan and leaves room for surprise. Checking measurements verifies existing plans, recognizing petitioners concerns known requests, and choosing herbs fills a space already assigned.",
+        "A game missing from the grid brings the reader back to the opening plan and illustrates the value of a space with no assigned purpose. The benches, chess tables, and herb bed already have places on the plan.",
     },
     {
       id: "est-literacy-1-36",
@@ -838,17 +794,16 @@ export const PAPER: EstPaper = {
       skill: "Narrative focus",
       level: "reasoning",
       difficulty: "medium",
-      prompt:
-        "Which description best captures the change the narrator undergoes during the performance?",
+      prompt: "How does the narrator’s approach to timing change?",
       choices: [
-        "A spectator learns that an actor’s gestures matter less than the words of a play.",
-        "An aspiring actor comes to prefer working with props to appearing before a crowd.",
-        "A nervous assistant gains the confidence to insist on an exact schedule for a scene.",
-        "A newcomer learns to time a sound by attending to another performer’s movements.",
+        "The narrator stops watching the actor and listens for a line of dialogue.",
+        "The narrator starts counting from the end of each sound instead of its beginning.",
+        "The narrator abandons the actor’s cues and insists on a fixed interval.",
+        "The narrator sets aside the idea of counting seconds and follows the actor’s movements.",
       ],
       answer: 3,
       explanation:
-        "The narrator seeks a count in seconds but ends up watching a sleeve for cues. Gestures become essential. The narrator never weighs acting against backstage work and abandons the demand for a schedule.",
+        "The narrator initially asks for an interval in seconds but eventually strikes as the sleeve rises. The aunt gives no count or spoken cue. Counting from the end of a sound is only a possibility the narrator considers.",
     },
     {
       id: "est-literacy-1-37",
@@ -857,14 +812,14 @@ export const PAPER: EstPaper = {
       skill: "Explicit detail",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Why is the aunt unable to perform her usual task that evening?",
+      prompt: "Why must the aunt give up her usual duty?",
       choices: [
-        "She has agreed to direct the last scene from the audience.",
         "She is taking another performer’s place at the rail.",
+        "She has agreed to direct the last scene from the audience.",
         "She must supervise a boy moving scenery across the stage.",
         "She has promised to watch the narrator from the wings.",
       ],
-      answer: 1,
+      answer: 0,
       explanation:
         "She is filling in for the woman aboard the ship. The director speaks afterward, the narrator redirects the boy, and the aunt is visible from the wings because she is onstage.",
     },
@@ -875,17 +830,16 @@ export const PAPER: EstPaper = {
       skill: "Multiple time frames",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "What does the narrator understand by “which four she meant” in the opening paragraph?",
+      prompt: "In paragraph 1, which “four” does the aunt mean?",
       choices: [
         "The fourth rehearsal that the narrator has attended that week",
         "The hour on the watch when the actors began to get ready",
-        "The hour announced aboard the ship at the close of the play",
+        "The hour struck by the harbor clock in the last scene",
         "The fourth performance in which the aunt has played the lead",
       ],
       answer: 2,
       explanation:
-        "The ship’s clock strikes four in the play, even though the real evening is already past five. The watch shows real time, and neither rehearsals nor the aunt’s acting appearances are counted this way.",
+        "The harbor clock strikes four as the woman drops the letter. It is already half past five at the theater, and “at four” refers to an hour, not a count of rehearsals or performances.",
     },
     {
       id: "est-literacy-1-39",
@@ -894,7 +848,7 @@ export const PAPER: EstPaper = {
       skill: "Idiomatic meaning",
       level: "application",
       difficulty: "medium",
-      prompt: "In asking for “the terms in writing,” what does the narrator most want?",
+      prompt: "What does the narrator want in writing?",
       choices: [
         "Precise instructions for spacing the blows",
         "Written credit for helping with the scene",
@@ -903,7 +857,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 0,
       explanation:
-        "The questions immediately concern seconds and when to start counting. The outstretched palm is ready for figures, with no mention of public credit, a script, or a future contract.",
+        "The narrator asks how many seconds to count and holds out a palm for the figures. The request concerns the blows, with no mention of credit, a script, or future employment.",
     },
     {
       id: "est-literacy-1-40",
@@ -912,7 +866,7 @@ export const PAPER: EstPaper = {
       skill: "Characterization through action",
       level: "reasoning",
       difficulty: "medium",
-      prompt: "What does the detour imposed on the boy with the fish suggest about the narrator?",
+      prompt: "Why does the narrator send the boy around by the dressing rooms?",
       choices: [
         "The narrator suspects the boy wants to take over the new job.",
         "The narrator is eager to clear a better view of the ship.",
@@ -921,7 +875,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 3,
       explanation:
-        "The boy comes close to the pipe the narrator is guarding, so the detour protects the silence. There is no hint of rivalry, a blocked view, or a need to store the fish elsewhere.",
+        "The boy and his fish nearly brush the pipe. A detour prevents a stray chime. The narrator gives no sign of rivalry, a blocked view, or a wish to put the fish away.",
     },
     {
       id: "est-literacy-1-41",
@@ -930,17 +884,16 @@ export const PAPER: EstPaper = {
       skill: "Sensory imagery",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "What does the phrase “a little weather in the air around my ear” most directly evoke?",
+      prompt: "As used in paragraph 5, “a little weather” most nearly means",
       choices: [
-        "A draft coming through the gap in the scenery",
-        "A faint disturbance from the swinging hammer",
-        "A ringing left over from an earlier performance",
-        "A change in the air as the stage ship approaches",
+        "a draft coming through the gap in the scenery.",
+        "a stir in the air caused by the swinging hammer.",
+        "an echo lingering after the clock has struck.",
+        "a breeze raised by the approaching ship.",
       ],
       answer: 1,
       explanation:
-        "The phrase follows a practice swing that stops just short of the pipe. The narrator senses the air move before any strike. No draft or lingering ring is described, and the ship appears later.",
+        "The narrator feels air move near one ear during the practice swing. The hammer stops short of the pipe, so there is no chime to echo. The ship has yet to appear, and the movement coincides with the swing.",
     },
     {
       id: "est-literacy-1-42",
@@ -949,7 +902,7 @@ export const PAPER: EstPaper = {
       skill: "Sequence of events",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "At what point does the envelope catch on the button?",
+      prompt: "When does the letter catch on the button?",
       choices: [
         "As the aunt first leans against the painted rail",
         "Just after the cloth rises for the final stroke",
@@ -967,14 +920,14 @@ export const PAPER: EstPaper = {
       skill: "Narrative pacing",
       level: "reasoning",
       difficulty: "hard",
-      prompt: "How does the repeated phrase “I had time” affect the account of the mishap?",
+      prompt: "What effect does repeating “I had time” have?",
       choices: [
-        "It measures the delay against a fixed interval specified at rehearsal.",
+        "It stretches the pause by fitting several perceptions into it.",
         "It shifts the narrative back to preparations made before the ship arrived.",
         "It shows the narrator calculating how long the scene usually takes.",
-        "It stretches the pause by fitting several perceptions into it.",
+        "It measures the delay against a fixed interval specified at rehearsal.",
       ],
-      answer: 3,
+      answer: 0,
       explanation:
         "A thumb, a waiting boy, and the weight of the hammer fill the delay for the reader. The narrator stays in the scene and has neither an assigned interval nor a usual duration to calculate.",
     },
@@ -985,17 +938,16 @@ export const PAPER: EstPaper = {
       skill: "Textual evidence",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Which detail most clearly shows that the narrator acts on the aunt’s earlier hint about where to look?",
+      prompt: "Which detail shows the narrator following the aunt’s advice?",
       choices: [
-        "The narrator notices a patch of paint on the aunt’s thumb.",
-        "The hammer falls as the blue fabric rises for the last time.",
-        "The narrator holds out a hand for the aunt to write on.",
-        "The hammer stops an inch away from the suspended pipe.",
+        "The narrator spots paint on the aunt’s thumb.",
+        "The hammer falls as the blue sleeve rises.",
+        "The narrator holds out a palm for the figures.",
+        "The hammer stops an inch short of the pipe.",
       ],
       answer: 1,
       explanation:
-        "The final blow coincides with a movement of the sleeve, just what the aunt pointed out. The paint is incidental, the open palm precedes her hint, and the short swing is a rehearsal without her cue.",
+        "The aunt directs attention to her sleeve. The narrator times the last blow to the lift of blue cloth. The paint is incidental, the palm precedes the advice, and the practice swing takes place before the scene.",
     },
     {
       id: "est-literacy-1-45",
@@ -1004,8 +956,7 @@ export const PAPER: EstPaper = {
       skill: "Dramatic irony",
       level: "reasoning",
       difficulty: "hard",
-      prompt:
-        "How does the director’s reading of the pause differ from the explanation available to the reader?",
+      prompt: "How does the director interpret the unexpected pause?",
       choices: [
         "He sees a failure of memory where the reader sees a deliberate alteration of the script.",
         "He blames an inattentive assistant where the reader sees a faulty piece of equipment.",
@@ -1014,7 +965,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 2,
       explanation:
-        "The director felt uncertainty about releasing the letter. The reader saw the button snag it. He praises the moment, assigns no blame, and says nothing about forgotten lines or an early chime.",
+        "The director thinks the woman may be hesitating over her decision. The reader knows the letter caught on a button. The director welcomes the effect and mentions neither missed lines, an inattentive assistant, nor an early stroke.",
     },
     {
       id: "est-literacy-1-46",
@@ -1023,17 +974,16 @@ export const PAPER: EstPaper = {
       skill: "Point of view",
       level: "reasoning",
       difficulty: "hard",
-      prompt:
-        "What would most likely be lost if the scene were told entirely by a spectator who could see only the stage?",
+      prompt: "Which detail would a spectator most likely miss?",
       choices: [
-        "The contrast between the assistant’s anxious wait and the suspense felt out front",
-        "The sight of the woman holding an envelope above the water before releasing it",
-        "The sense that one interval in the clock’s striking lasts longer than the others",
-        "The opportunity to wonder what the woman at the rail will do with her letter",
+        "The growing weight of the hammer in the assistant’s hand",
+        "The woman’s grip on the letter as she stands at the rail",
+        "The uneven intervals between the strokes of the clock",
+        "The rise of the woman’s arm just before the last stroke",
       ],
       answer: 0,
       explanation:
-        "Only the backstage account gives access to the assistant’s anxiety, which the director’s comment sets against audience suspense. A spectator can see the envelope, hear the delay, and wonder about the decision.",
+        "The narrator alone feels the hammer grow heavy backstage. A spectator can see the woman holding the letter and raising her arm and can hear the long pause between strokes.",
     },
     {
       id: "est-literacy-1-47",
@@ -1042,16 +992,16 @@ export const PAPER: EstPaper = {
       skill: "Symbolic detail",
       level: "synthesis",
       difficulty: "hard",
-      prompt: "What is the most likely significance of the button drawn on the narrator’s wrist?",
+      prompt: "What does the sketch of the button accomplish?",
       choices: [
         "It records the exact position at which the aunt must attach a replacement button.",
         "It reminds the aunt to repair the costume before the next performance begins.",
         "It marks the point where the narrator intends to wear the recovered watch.",
-        "It turns the accident into a cue the narrator can remember for another performance.",
+        "It gives the narrator a cue for repeating the pause.",
       ],
       answer: 3,
       explanation:
-        "The director wants the pause repeated, and the drawing records its cause where the narrator once wanted timing instructions. Repairing or relocating the actual button would be a wardrobe task. The watch is already back on.",
+        "The director wants to keep the pause. The button drawn on the narrator’s wrist recalls the snag that caused it. The drawing gives the narrator a timing cue. The envelope came free, the costume needs no repair, and the watch is already back on.",
     },
     {
       id: "est-literacy-1-48",
@@ -1060,7 +1010,7 @@ export const PAPER: EstPaper = {
       skill: "Motif and structure",
       level: "synthesis",
       difficulty: "hard",
-      prompt: "How do the two uses of the pencil help shape the story?",
+      prompt: "How does the pencil connect the instructions to the ending?",
       choices: [
         "The aunt uses it to mark a prop, and the narrator later copies the mark to check the scenery.",
         "The aunt directs attention to a gesture, and the narrator later devises a personal reminder.",
@@ -1069,7 +1019,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 1,
       explanation:
-        "The pencil first points toward a visual cue and finally makes a visual note. Neither use marks scenery, assigns an acting part, or writes a numerical interval, despite the narrator’s early wish for one.",
+        "The aunt points through the scenery with the pencil so the narrator can follow her sleeve. The narrator later uses it to draw a reminder of the pause. Nobody marks a prop, signs up for a role, or writes down a count.",
     },
     {
       id: "est-literacy-1-49",
@@ -1078,14 +1028,14 @@ export const PAPER: EstPaper = {
       skill: "Central claim",
       level: "reasoning",
       difficulty: "medium",
-      prompt: "Which statement best expresses the historian’s central argument?",
+      prompt: "What is the main idea of the passage?",
       choices: [
-        "A change in opening hours accounts for the apparent growth in the town’s donations.",
-        "The first volunteer developed a system that accurately measured each household’s gifts.",
         "Repeated counts reveal availability even when they cannot establish how much arrived.",
+        "The first volunteer developed a system that accurately measured each household’s gifts.",
+        "A change in opening hours accounts for the apparent growth in the town’s donations.",
         "The discovery of the April slips makes it possible to correct the totals for March.",
       ],
-      answer: 2,
+      answer: 0,
       explanation:
         "The ledger captures what remains at specific times. No increase in donations is established, individual gifts are missing from the early counts, and April slips cannot reconstruct March deliveries.",
     },
@@ -1096,8 +1046,7 @@ export const PAPER: EstPaper = {
       skill: "Source location",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Where does the historian find the instruction that clarifies the first pages of the ledger?",
+      prompt: "Where did the first volunteer leave instructions for counting?",
       choices: [
         "Inside the book’s back cover",
         "Beside a drawing of a wool bow",
@@ -1115,16 +1064,16 @@ export const PAPER: EstPaper = {
       skill: "Figurative language",
       level: "application",
       difficulty: "easy",
-      prompt: "What feature of the records does the historian convey by calling them “snapshots”?",
+      prompt: "As used in paragraph 3, “snapshots” most nearly means",
       choices: [
-        "They were copied quickly from donors’ handwritten notes.",
-        "They included detailed drawings of every kind of food.",
-        "They followed individual visitors throughout their visits.",
-        "They captured the contents at particular moments.",
+        "hurried copies of donors’ notes.",
+        "sketches of the goods received.",
+        "accounts of individual visits.",
+        "records of stock at particular moments.",
       ],
       answer: 3,
       explanation:
-        "Each count freezes a view of the shelves at closing. The bow is a special drawing, donors’ notes came later, and the counts track goods on shelves rather than visitors’ movements.",
+        "Each closing count gives a view of the shelf at one instant. The bow is a single sketch, the donor slips come later, and the volunteers count goods without following visitors.",
     },
     {
       id: "est-literacy-1-52",
@@ -1133,7 +1082,7 @@ export const PAPER: EstPaper = {
       skill: "Function of evidence",
       level: "application",
       difficulty: "medium",
-      prompt: "Why is the red wool particularly valuable to the historian?",
+      prompt: "Why does the author mention the red wool?",
       choices: [
         "It indicates how much the family contributed before returning on Friday.",
         "It helps identify one jar across several entries for the same day.",
@@ -1151,16 +1100,16 @@ export const PAPER: EstPaper = {
       skill: "Hypothetical examples",
       level: "reasoning",
       difficulty: "medium",
-      prompt: "What does the example of the eight loaves establish about two identical counts?",
+      prompt: "What can be inferred from the two counts of eight loaves?",
       choices: [
-        "They establish that the baker supplied at least six loaves between counts.",
-        "They point to a failure to count goods reserved for particular households.",
-        "They allow both an untouched shelf and an equal exchange of goods.",
-        "They make a quiet session more probable than a busy one.",
+        "The number delivered matched the number taken, whatever that number was.",
+        "The volunteer left out the loaves reserved for particular households.",
+        "The baker supplied at least six loaves between the two counts.",
+        "A quiet session was more likely than a busy one.",
       ],
-      answer: 2,
+      answer: 0,
       explanation:
-        "Zero movement and six in with six out both leave eight loaves. Six is hypothetical, no reservation error is involved, and the writer explicitly gives neither account a probability advantage.",
+        "The shelf holds eight loaves in both cases because arrivals equal removals. Six in and six out is just one possibility. The counts reveal neither a reservation error nor the likelihood of a quiet session.",
     },
     {
       id: "est-literacy-1-54",
@@ -1169,11 +1118,11 @@ export const PAPER: EstPaper = {
       skill: "Vocabulary in context",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "In the phrase “figure in every one,” what does “figure” mean?",
-      choices: ["Estimate a quantity", "Draw a diagram", "Resolve a puzzle", "Appear in a record"],
+      prompt: "As used in paragraph 3, “figure” most nearly means",
+      choices: ["calculate", "sketch", "solve", "appear"],
       answer: 3,
       explanation:
-        "The jar is included in each count. The volunteer might estimate, sketch, or solve something, but the jar itself simply appears repeatedly in the records.",
+        "The stationary jar can appear in all three counts. Calculating, sketching, and solving are actions a volunteer might perform. Here the jar itself is the subject of “figure.”",
     },
     {
       id: "est-literacy-1-55",
@@ -1182,17 +1131,11 @@ export const PAPER: EstPaper = {
       skill: "Reading a table",
       level: "application",
       difficulty: "easy",
-      prompt:
-        "Which April 8 session illustrates the passage’s example of equal opening and closing stocks despite fresh donations?",
-      choices: [
-        "Midday, with nine loaves at each count and three added",
-        "Morning, with four loaves at first and twelve added later",
-        "Evening, with nine loaves at first and no new donations",
-        "Morning and evening, with nine loaves at the close of both",
-      ],
+      prompt: "Which session shows donations with no net change in stock?",
+      choices: ["Midday only", "Morning only", "Evening only", "Morning and evening"],
       answer: 0,
       explanation:
-        "Midday starts and ends at nine despite three gifts. Morning rises from four to nine, evening falls to two without gifts, and nine is the evening opening count.",
+        "At midday the pantry opened and closed with nine loaves despite receiving three. The morning stock rose from four to nine. The evening stock fell from nine to two, with no donations.",
     },
     {
       id: "est-literacy-1-56",
@@ -1201,17 +1144,12 @@ export const PAPER: EstPaper = {
       skill: "Reconstructing a quantity",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Using the method described in paragraph five, how many loaves did visitors take during the morning session?",
-      choices: [
-        "Three, the difference between donations and closing stock",
-        "Seven, the opening stock plus gifts less the closing stock",
-        "Five, the increase from the opening to the closing count",
-        "Sixteen, the total available before subtracting any leftovers",
-      ],
-      answer: 1,
+      prompt: "How many loaves did visitors take in the morning?",
+      choices: ["3", "5", "7", "16"],
+      answer: 2,
+      check: "4 + 12 - 9",
       explanation:
-        "Four on hand plus twelve received makes sixteen available. Nine remain, so seven left with visitors. Subtracting nine from twelve ignores the initial four, five is the net gain, and sixteen includes the leftovers.",
+        "Four loaves at opening plus twelve donated made sixteen available. Subtracting the nine left gives seven taken. Three ignores opening stock, five measures the net increase, and sixteen includes the leftovers.",
     },
     {
       id: "est-literacy-1-57",
@@ -1221,16 +1159,17 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "Suppose two loaves counted at the midday close had actually been moved into storage during the session and counted there as part of the closing total. What would follow if the opening and donation figures were accurate and nothing else left except with visitors?",
+        "Suppose two of the nine loaves left at midday were reserved for Friday. How many did visitors take that session?",
       choices: [
-        "The calculated number taken would be two too high because storage is a loss.",
-        "The calculated number taken would be two too low because storage adds goods.",
-        "The number taken would be indeterminate until the stored loaves were sold.",
-        "The count still includes the stored bread, so visitors took three.",
+        "One loaf, since two of the three donations were reserved.",
+        "Three loaves, since the closing count includes the reserved bread.",
+        "Five loaves, since only seven remained available to visitors.",
+        "Seven loaves, since two of the nine were set aside.",
       ],
-      answer: 3,
+      answer: 1,
+      check: "9 + 3 - ((9 - 2) + 2)",
       explanation:
-        "All twelve loaves available are accounted for by nine remaining and three taken. An internal move neither adds nor removes stock when both places are counted. A later sale has no bearing on this session.",
+        "The pantry had twelve loaves to account for. Seven unreserved loaves and two reserved ones remained, so visitors took three. Subtracting two from donations or from closing stock gives one or five. Seven counts bread still available.",
     },
     {
       id: "est-literacy-1-58",
@@ -1239,8 +1178,7 @@ export const PAPER: EstPaper = {
       skill: "Comparing intervals",
       level: "synthesis",
       difficulty: "hard",
-      prompt:
-        "Which comparison of the morning and evening sessions is supported by the table and the historian’s accounting conditions?",
+      prompt: "How did morning and evening withdrawals compare?",
       choices: [
         "Visitors took more in the morning because more bread was donated then.",
         "Visitors took more in the evening because the shelf ended closer to empty.",
@@ -1258,7 +1196,7 @@ export const PAPER: EstPaper = {
       skill: "Rhetorical perspective",
       level: "reasoning",
       difficulty: "medium",
-      prompt: "Why does the historian introduce a parent leaving work at six?",
+      prompt: "Why does the author mention a parent leaving work?",
       choices: [
         "To identify the donor who supplied bread during the midday session",
         "To show how the value of a record depends on the reader’s needs",
@@ -1276,8 +1214,7 @@ export const PAPER: EstPaper = {
       skill: "Evaluating a historical claim",
       level: "synthesis",
       difficulty: "hard",
-      prompt:
-        "Which exhibit label would best respect the historian’s distinction between the March and April evidence?",
+      prompt: "Which exhibit label best reflects the author’s findings?",
       choices: [
         "March counts show what remained at closing. Some April records also reveal how much visitors took.",
         "March sketches track individual gifts. April slips show which households collected those gifts.",
@@ -1296,8 +1233,7 @@ export const PAPER: EstPaper = {
       skill: "Agreement with an intervening phrase",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Which form completes the description of the stamp’s regular journey in the simple present?",
+      prompt: "Which option is the most grammatically correct?",
       choices: ["NO CHANGE", "traveling", "have traveled", "travels"],
       answer: 3,
       explanation:
@@ -1306,11 +1242,25 @@ export const PAPER: EstPaper = {
     {
       id: "est-literacy-1-62",
       part: "mixed",
+      passageId: "stamps",
+      ref: 62,
+      skill: "Inversion after restrictive adverbials",
+      level: "application",
+      difficulty: "hard",
+      prompt: "Which option is the most grammatically correct?",
+      choices: ["NO CHANGE", "did she notice", "she did notice", "did she noticed"],
+      answer: 1,
+      explanation:
+        "After the opening restriction “Only after the drivers had left,” the main clause requires “did she notice.” Both subject-first forms miss the inversion, and “did she noticed” marks the past twice.",
+    },
+    {
+      id: "est-literacy-1-63",
+      part: "mixed",
       passageId: "clay",
       skill: "Evaluating an inference",
       level: "reasoning",
       difficulty: "medium",
-      prompt: "Which assumption of Text A does Text B most directly challenge?",
+      prompt: "Which assumption in Text A does Text B challenge?",
       choices: [
         "Villagers could produce several kinds of household goods at the settlement.",
         "The proportions of recovered goods reliably reflect time spent on crafts.",
@@ -1322,14 +1272,13 @@ export const PAPER: EstPaper = {
         "Different survival rates can skew the proportions used to infer labor. The presence of several crafts, objects lying together, and decorated bowls are all compatible with the example in the second text.",
     },
     {
-      id: "est-literacy-1-63",
+      id: "est-literacy-1-64",
       part: "mixed",
       passageId: "clay",
       skill: "Evidence across texts",
       level: "synthesis",
       difficulty: "hard",
-      prompt:
-        "Which discovery at the settlement would most directly illustrate the process described in Text B?",
+      prompt: "Which finding best supports Text B?",
       choices: [
         "A row of basket impressions in damp clay with no basket fibers left",
         "A workshop containing more finished bowls than unfinished clay vessels",
@@ -1341,85 +1290,83 @@ export const PAPER: EstPaper = {
         "The impressions indicate that baskets once existed where their fibers vanished. Finished pottery concerns production stages, intact goods in a dry room show survival of both materials, and matching rims show decoration alone.",
     },
     {
-      id: "est-literacy-1-64",
+      id: "est-literacy-1-65",
       part: "mixed",
       passageId: "lantern",
-      ref: 64,
-      skill: "Active constructions",
+      ref: 65,
+      skill: "Introductory modifiers",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Which revision most directly names the person doing the testing and retains the means of suspension?",
+      prompt: "Which option is the most grammatically correct?",
       choices: [
         "NO CHANGE",
-        "the hook held the lantern on a piece of thread",
+        "the hook held it by a thread",
         "Nura hung it by a thread",
-        "Nura checked the position of its base",
+        "it hung by a thread",
       ],
       answer: 2,
       explanation:
-        "Naming Nura as the subject and keeping the thread states who did what and how. The passive opening makes the thread the tester, the hook cannot conduct a test, and checking the base omits the suspension method.",
-    },
-    {
-      id: "est-literacy-1-65",
-      part: "mixed",
-      passageId: "atlas",
-      ref: 65,
-      skill: "Transitions between plans",
-      level: "application",
-      difficulty: "medium",
-      prompt:
-        "Which transition emphasizes the departure from the editors’ original organizing idea?",
-      choices: ["for instance,", "in the same way,", "as expected,", "NO CHANGE"],
-      answer: 3,
-      explanation:
-        "“However” marks the turn from geography to chronology. The new control neither exemplifies nor parallels grouping by neighborhood, and the change departs from the editors’ expectation.",
+        "Nura tests the balance, so her name should follow the opening phrase. The thread, hook, and lantern are all equipment. Making any of them the subject assigns the test to an object.",
     },
     {
       id: "est-literacy-1-66",
       part: "mixed",
-      passageId: "atlas",
-      skill: "Purpose of an example",
-      level: "reasoning",
-      difficulty: "medium",
-      prompt: "What is the main function of the fountain and shovel in the final sentence?",
-      choices: [
-        "To identify two street corners that sound alike in the same season",
-        "To make a change over time audible in a single imagined location",
-        "To show how an editor removes distracting sounds from a recording",
-        "To explain why contributors had trouble recording for a full minute",
-      ],
-      answer: 1,
-      explanation:
-        "The click takes a listener between contrasting sounds at one corner. The sentence involves neither travel between corners nor deletion of noise. The one-minute recording instruction presents no stated difficulty.",
-    },
-    {
-      id: "est-literacy-1-67",
-      part: "mixed",
-      passageId: "curtain",
-      ref: 67,
+      passageId: "lantern",
+      ref: 66,
       skill: "Colons and noun phrases",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Which version uses a colon to identify what the unusual source was?",
+      prompt: "Which option is the most grammatically correct?",
       choices: [
+        "NO CHANGE",
         "source the thick green curtains",
-        "source; the thick green curtains",
         "source: the thick green curtains",
         "source that: the thick green curtains",
       ],
       answer: 2,
       explanation:
-        "A complete statement ends at “source,” and the colon introduces its identification. No mark runs the phrases together, a semicolon needs a second clause, and “that” makes the lead-in incomplete.",
+        "The complete statement ending in “source” can introduce a naming phrase with a colon. The curtains alone form a noun phrase, so a semicolon fails. Omitting punctuation runs the phrases together, and “that” leaves the introduction incomplete.",
+    },
+    {
+      id: "est-literacy-1-67",
+      part: "mixed",
+      passageId: "atlas",
+      ref: 67,
+      skill: "Transitions between plans",
+      level: "application",
+      difficulty: "medium",
+      prompt: "Which option provides the most logical transition?",
+      choices: ["NO CHANGE", "for instance,", "likewise,", "however,"],
+      answer: 3,
+      explanation:
+        "“However” signals a change from the expected geographic arrangement to one based on time. The editors depart from their plan, so the result is neither expected, parallel to the plan, nor an illustration of it.",
     },
     {
       id: "est-literacy-1-68",
+      part: "mixed",
+      passageId: "atlas",
+      skill: "Purpose of an example",
+      level: "reasoning",
+      difficulty: "medium",
+      prompt: "What purpose do the fountain and shovel serve?",
+      choices: [
+        "To make a change over time audible in a single imagined location",
+        "To identify two street corners that sound alike in the same season",
+        "To show how an editor removes distracting sounds from a recording",
+        "To explain why contributors had trouble recording for a full minute",
+      ],
+      answer: 0,
+      explanation:
+        "The click takes a listener between contrasting sounds at one corner. The sentence involves neither travel between corners nor deletion of noise. The one-minute recording instruction presents no stated difficulty.",
+    },
+    {
+      id: "est-literacy-1-69",
       part: "mixed",
       passageId: "keys",
       skill: "Interpreting dialogue",
       level: "reasoning",
       difficulty: "hard",
-      prompt: "What makes the father’s final question amusing?",
+      prompt: "Why is the father’s last question amusing?",
       choices: [
         "He thinks the newest clerk has been employed longer than the others.",
         "He takes the child’s imitation of a clerk for the sound of a customer.",
@@ -1431,14 +1378,13 @@ export const PAPER: EstPaper = {
         "The father knows all the clerks’ sounds. A new one prompts a joke about the child joining the staff. He recognizes the new boy too, mentions employment rather than shopping, and hears the child’s own technique.",
     },
     {
-      id: "est-literacy-1-69",
+      id: "est-literacy-1-70",
       part: "mixed",
       passageId: "raft",
       skill: "Inferring a change from actions",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "What change in the sister’s attitude is suggested by the contrast between the shopping lists and the bundle of rope?",
+      prompt: "What does the bundle of rope suggest about the sister?",
       choices: [
         "She begins to treat the raft as something they might actually build.",
         "She decides the old drawings are too valuable to use for errands.",
@@ -1450,15 +1396,14 @@ export const PAPER: EstPaper = {
         "The plans once served as scrap paper. Bringing rope and asking about tins suggests practical interest in construction. Nothing indicates a wish to preserve the drawings, impatience with the rain, or a belief that the raft is complete.",
     },
     {
-      id: "est-literacy-1-70",
+      id: "est-literacy-1-71",
       part: "mixed",
       passageId: "oars",
-      ref: 70,
+      ref: 71,
       skill: "Parallel structure",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Which replacement matches the grammatical form of the first two items in the coach’s list?",
+      prompt: "Which option is the most grammatically correct?",
       choices: [
         "NO CHANGE",
         "making our strokes equal in length",
@@ -1470,52 +1415,69 @@ export const PAPER: EstPaper = {
         "“Making” parallels “keeping” and “dipping.” A full clause, an infinitive beginning with “to,” and a noun phrase headed by “strokes” each break the pattern.",
     },
     {
-      id: "est-literacy-1-71",
+      id: "est-literacy-1-72",
+      part: "mixed",
+      passageId: "oars",
+      ref: 72,
+      skill: "Past perfect",
+      level: "knowledge",
+      difficulty: "easy",
+      prompt: "Which option is the most grammatically correct?",
+      choices: [
+        "NO CHANGE",
+        "will already have packed",
+        "had already packed",
+        "are already packing",
+      ],
+      answer: 2,
+      explanation:
+        "The classmates had finished packing before the rowers reached the landing. “Had already packed” places the earlier action in the past. The other forms relate the packing to the present or future.",
+    },
+    {
+      id: "est-literacy-1-73",
       part: "mixed",
       passageId: "orchard",
       skill: "Integrating tabular evidence",
       level: "application",
       difficulty: "medium",
-      prompt: "Which report correctly answers the grower’s question after the inspection?",
+      prompt: "Which choice best reflects the graphic?",
       choices: [
         "Hill supplied eight more saleable boxes because its crew packed eight more.",
         "Vale supplied twelve more saleable boxes because it lost twelve fewer.",
         "Vale supplied four more saleable boxes, with seventy-six against seventy-two.",
-        "Hill supplied four more saleable boxes, with ninety against eighty-six.",
+        "Hill supplied two more saleable boxes, with seventy-eight against seventy-six.",
       ],
       answer: 2,
       explanation:
-        "Hill kept ninety less eighteen, or seventy-two. Vale kept eighty-two less six, or seventy-six. The packing lead and the difference in losses each tell only part of the story. Ninety includes rejected fruit, and Vale never packed eighty-six.",
+        "Hill had 90 − 18 = 72 boxes fit for sale. Vale had 82 − 6 = 76. The difference was four. Eight compares packing totals, and twelve compares rejections. Subtracting that difference from Hill’s ninety boxes gives seventy-eight and overlooks six rejections.",
     },
     {
-      id: "est-literacy-1-72",
+      id: "est-literacy-1-74",
       part: "mixed",
       passageId: "orchard",
       skill: "Limits of a comparison",
       level: "reasoning",
       difficulty: "hard",
-      prompt:
-        "Which additional information would best help determine whether the trip itself caused the difference in bruising rates?",
+      prompt: "What would help establish when the bruising occurred?",
       choices: [
-        "The price each grower expected to receive for a box that passed inspection",
+        "The condition of the fruit in each box immediately before it was loaded",
         "The number of workers who counted boxes at the end of each journey",
         "The total number of boxes the two farms had sold in the previous season",
-        "The condition of the fruit in each box immediately before it was loaded",
+        "The price each grower expected to receive for a box that passed inspection",
       ],
-      answer: 3,
+      answer: 0,
       explanation:
         "A baseline would distinguish damage already present from bruises acquired on the trip. Prices and last season’s volume cannot date damage. The number of counters gives no observation of the fruit before travel.",
     },
     {
-      id: "est-literacy-1-73",
+      id: "est-literacy-1-75",
       part: "mixed",
       passageId: "rent",
-      ref: 73,
+      ref: 75,
       skill: "Economy and precision",
       level: "application",
       difficulty: "easy",
-      prompt:
-        "Which phrase preserves the hourly basis of the discount with the fewest unnecessary words?",
+      prompt: "Which option is the most concise and precise?",
       choices: [
         "NO CHANGE",
         "its hourly fee by",
@@ -1527,51 +1489,31 @@ export const PAPER: EstPaper = {
         "“Reduced its hourly fee by” states the rate and introduces the percentage directly. A second mention of reduction repeats the verb, a total loses the hourly basis, and “a sum of” adds nothing.",
     },
     {
-      id: "est-literacy-1-74",
+      id: "est-literacy-1-76",
       part: "mixed",
       passageId: "tiles",
       skill: "Distinguishing fact from reconstruction",
       level: "reasoning",
       difficulty: "medium",
-      prompt: "What distinction does the museum’s presentation allow visitors to make?",
+      prompt: "Which two things can visitors distinguish from the display?",
       choices: [
-        "What survives on the wall and what a restorer imagines above the feet",
-        "Which animals were painted first and which were added by a later artist",
-        "Which tiles came from the hall and which were brought from another building",
-        "What the fourth wall cost and what a complete repair would cost today",
+        "The surviving tiles and the restorer’s proposed reconstruction",
+        "The original animals and additions made by a later artist",
+        "Tiles made locally and tiles imported from other towns",
+        "The original cost of the wall and the estimated cost of repairs",
       ],
       answer: 0,
       explanation:
-        "Visitors see surviving feet separately from the proposed bodies in a drawing. The display provides no painting sequence, evidence of imported tiles, or estimates of cost.",
+        "The feet remain on the wall while a drawing shows the restorer’s proposal. The display gives no dates for the paintings, places of manufacture, or costs.",
     },
     {
-      id: "est-literacy-1-75",
-      part: "mixed",
-      passageId: "bridge",
-      ref: 75,
-      skill: "Past perfect",
-      level: "knowledge",
-      difficulty: "easy",
-      prompt:
-        "Which form places the completed packing before the last student’s arrival in the past?",
-      choices: [
-        "NO CHANGE",
-        "will already have packed",
-        "had already packed",
-        "are already packing",
-      ],
-      answer: 2,
-      explanation:
-        "“Had packed” establishes an earlier action relative to “reached.” Present perfect relates the packing to now, future perfect looks ahead, and present progressive describes work still in progress.",
-    },
-    {
-      id: "est-literacy-1-76",
+      id: "est-literacy-1-77",
       part: "mixed",
       passageId: "review",
       skill: "Change in attitude",
       level: "application",
       difficulty: "medium",
-      prompt: "How does the reviewer’s attitude toward the hidden room develop?",
+      prompt: "How does the reviewer’s attitude change?",
       choices: [
         "Initial curiosity gives way to annoyance at being unable to hear the dispute.",
         "Initial admiration turns to disappointment with the actors’ visible gestures.",
@@ -1583,79 +1525,77 @@ export const PAPER: EstPaper = {
         "At first the reviewer longs to see faces, then resists even a glimpse because the imagined room is complete. Speech stays clear, admiration comes later, and the whole set never appears.",
     },
     {
-      id: "est-literacy-1-77",
+      id: "est-literacy-1-78",
       part: "mixed",
       passageId: "review",
       skill: "Connotation in context",
       level: "application",
       difficulty: "medium",
-      prompt: "What does the reviewer suggest by saying “I had furnished that room”?",
+      prompt: "As used in the last sentence, “furnished” most nearly means",
       choices: [
-        "The reviewer had lent the company familiar household objects.",
-        "The reviewer had supplied the unseen details mentally.",
-        "The reviewer had helped arrange the audience’s kitchen seats.",
-        "The reviewer had recalled a room visited before the play.",
+        "lent furniture to",
+        "imagined the details of",
+        "arranged the seats in",
+        "recognized the setting of",
       ],
       answer: 1,
       explanation:
-        "The unseen room takes shape in the reviewer’s imagination. Providing furniture or arranging seats would be literal backstage work. The passage gives no earlier visit on which to base a memory.",
-    },
-    {
-      id: "est-literacy-1-78",
-      part: "mixed",
-      passageId: "maps",
-      ref: 78,
-      skill: "Shifting to a benefit",
-      level: "application",
-      difficulty: "medium",
-      prompt:
-        "Which transition best signals that the diagram’s apparent loss of precision has a practical advantage?",
-      choices: ["For that same reason,", "In other words,", "Even so,", "For instance,"],
-      answer: 2,
-      explanation:
-        "“Even so” introduces a benefit despite the lack of a fixed scale. Readability is a new consideration, so it neither rephrases nor illustrates variable ride times. Different travel times do not themselves make names readable.",
+        "The reviewer has supplied the unseen faces and surroundings in imagination. A glimpse intrudes on that picture. Lending furniture or arranging chairs would be physical work, and the reviewer mentions no previous visit.",
     },
     {
       id: "est-literacy-1-79",
       part: "mixed",
-      passageId: "flour",
+      passageId: "maps",
       ref: 79,
-      skill: "Ambiguous antecedents",
+      skill: "Shifting to a benefit",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Which replacement makes clear that the original supplier continued to deliver the flour?",
-      choices: ["The business", "The mill next door", "The bakery", "The mill across the river"],
-      answer: 3,
+      prompt: "Which option provides the most logical transition?",
+      choices: ["NO CHANGE", "For that very reason,", "Even so,", "For example,"],
+      answer: 2,
       explanation:
-        "The promise names the mill across the river as the supplier. “The business” could refer to several enterprises, the next-door mill is the competitor, and the bakery receives the flour.",
+        "“Even so” introduces a benefit after a drawback. Clear labels are neither a restatement nor an example of a misleading distance. Misjudging a journey does nothing to make the labels clearer.",
     },
     {
       id: "est-literacy-1-80",
+      part: "mixed",
+      passageId: "flour",
+      ref: 80,
+      skill: "Ambiguous antecedents",
+      level: "application",
+      difficulty: "medium",
+      prompt: "Which option makes the sentence most precise?",
+      choices: ["NO CHANGE", "The mill next door", "The bakery", "The mill across the river"],
+      answer: 3,
+      explanation:
+        "The promise identifies the mill across the river as the supplier. “The business” could refer to several firms. The new mill is the competitor, and the bakery receives the flour.",
+    },
+    {
+      id: "est-literacy-1-81",
       part: "mixed",
       passageId: "shade",
       skill: "Using survey results",
       level: "synthesis",
       difficulty: "hard",
-      prompt: "Which statement uses the survey accurately to argue for the canopy?",
+      prompt: "Which statement best reflects the survey results?",
       choices: [
-        "The canopy addresses the more common complaint, lack of shade.",
-        "Eighty-four students voted for the canopy, giving it a clear majority over the proposed benches.",
-        "Exactly thirty-five students chose shade alone, so that many would benefit only from a canopy.",
-        "All students who wanted seats also wanted shade, so a canopy would meet both of their requests.",
+        "Lack of shade received thirty-five more mentions than lack of seats.",
+        "Eighty-four students preferred a canopy to additional benches.",
+        "Exactly thirty-five students selected lack of shade as their only reason.",
+        "All forty-nine students who wanted seats also wanted more shade.",
       ],
       answer: 0,
       explanation:
-        "Shade received more mentions, which supports addressing it. No project vote occurred. Subtracting the totals cannot isolate shade-only responses, and the extent of overlap is unknown. A canopy adds no seats.",
+        "Subtracting 49 from 84 gives a difference of 35 mentions. Students could select both reasons, so the table gives neither the exact overlap nor the number who chose shade alone. The survey asked about complaints, not project preferences.",
     },
     {
-      id: "est-literacy-1-81",
+      id: "est-literacy-1-82",
       part: "mixed",
       passageId: "shell",
       skill: "Inference from annotations",
       level: "reasoning",
       difficulty: "hard",
-      prompt: "What does the final discovery suggest about the advice on the newest label?",
+      prompt: "What does the map suggest about consulting Leila?",
       choices: [
         "Leila had already ruled out both locations named on the map.",
         "Consulting Leila might yield leads while leaving the origin uncertain.",
@@ -1667,32 +1607,31 @@ export const PAPER: EstPaper = {
         "Two circled bays offer possibilities without settling the dispute. Circling them need not reject them, the first label names only one bay, and the map gives no accession date.",
     },
     {
-      id: "est-literacy-1-82",
+      id: "est-literacy-1-83",
       part: "mixed",
       passageId: "loom",
       skill: "Interpreting an artistic decision",
       level: "reasoning",
       difficulty: "medium",
-      prompt: "Why does the teacher specify a distance of six threads?",
+      prompt: "Why does the teacher specify six threads?",
       choices: [
-        "To show the learner how far to pull out the damaged row",
+        "To give an accidental mark a regular place in a design",
         "To measure how much cloth remains before the lesson ends",
         "To mark the width of a plain border around the finished cloth",
-        "To give an accidental mark a regular place in a design",
+        "To show the learner how far to pull out the damaged row",
       ],
-      answer: 3,
+      answer: 0,
       explanation:
         "Repeating a missed thread at intervals creates the flight of white birds. The teacher stops the unraveling, and the six threads measure the spacing of marks rather than cloth remaining or a border.",
     },
     {
-      id: "est-literacy-1-83",
+      id: "est-literacy-1-84",
       part: "mixed",
       passageId: "seed",
       skill: "Reconciling proposals",
       level: "synthesis",
       difficulty: "hard",
-      prompt:
-        "Which policy would protect beginners against the risk in Text A while preserving the source of stock that Text B stresses?",
+      prompt: "Which policy best reconciles the two texts?",
       choices: [
         "Require every beginner to replace a packet before receiving any seed.",
         "Make contributions optional for all members who complete a first season.",
@@ -1704,28 +1643,13 @@ export const PAPER: EstPaper = {
         "A failure waiver protects a novice with nothing to return while keeping successful growers involved. Advance replacement burdens beginners, and both broad exemptions give up contributions from successful newcomers.",
     },
     {
-      id: "est-literacy-1-84",
-      part: "mixed",
-      passageId: "dock",
-      ref: 84,
-      skill: "Inversion after restrictive adverbials",
-      level: "application",
-      difficulty: "hard",
-      prompt: "Which revision correctly completes the sentence beginning with “Only after”?",
-      choices: ["did she notice", "she did notice", "did she noticed", "NO CHANGE"],
-      answer: 0,
-      explanation:
-        "Fronting the restrictive time phrase calls for inversion in the main clause. “Did” precedes “she” and takes the base verb “notice.” Both subject-first versions miss the inversion, and “did she noticed” marks past tense twice.",
-    },
-    {
       id: "est-literacy-1-85",
       part: "mixed",
       passageId: "index",
       skill: "Assessing a solution",
       level: "synthesis",
       difficulty: "hard",
-      prompt:
-        "Under which condition would the added index most directly help a reader compare two differently named versions of a dish without knowing either cook’s name?",
+      prompt: "In which case would the second index help readers compare versions of a dish?",
       choices: [
         "The two cooks have similar surnames and appear on consecutive pages in the original arrangement.",
         "The recipes have different main ingredients but use the same unusual method of preparation.",
@@ -1734,7 +1658,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 3,
       explanation:
-        "A familiar shared ingredient brings both page references together under one heading. Adjacent surnames still require finding the cooks. A method or a duration provides no common entry in an index organized by ingredient.",
+        "A shared main ingredient gives readers one heading under which to find both versions. Neighboring surnames help only in the original arrangement. Cooking methods and cooking times have no entries in the new index.",
     },
   ],
 };
