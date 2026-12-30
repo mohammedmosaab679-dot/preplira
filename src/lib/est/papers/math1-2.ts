@@ -33,7 +33,7 @@ export const PAPER: EstPaper = {
           [1, 1.1, "120°"],
           [3.4, -0.8, "6"],
         ],
-        alt: "OA and OB each have length 6.",
+        alt: "OA and OB each have length 6 and form a 120° angle.",
       },
     },
     {
@@ -62,7 +62,7 @@ export const PAPER: EstPaper = {
         series: [
           {
             label: "Volume",
-            at: [4.4, 45],
+            at: [4.4, 53],
             points: [
               [0, 60],
               [8, 28],
@@ -100,7 +100,7 @@ export const PAPER: EstPaper = {
     },
     {
       id: "math1-2-vertices",
-      title: "Survey points",
+      title: "Vertices of triangle PQR",
       table: {
         caption: "Coordinates in meters",
         headers: ["Point", "x", "y"],
@@ -144,6 +144,18 @@ export const PAPER: EstPaper = {
       },
       paragraphs: ["The graph crosses the line y = 5 at (−1, 5) and (3, 5)."],
     },
+    {
+      id: "math1-2-kits",
+      title: "Paper needed per kit",
+      table: {
+        caption: "Number of sheets",
+        headers: ["Color", "Poster kit", "Booklet kit", "Available"],
+        rows: [
+          ["Blue", "4", "2", "96"],
+          ["Yellow", "2", "5", "84"],
+        ],
+      },
+    },
   ],
   questions: [
     {
@@ -153,12 +165,12 @@ export const PAPER: EstPaper = {
       skill: "Simplifying radicals",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Which expression is equivalent to √72 − √8?",
-      choices: ["2√2", "8", "4√2", "6√2", "8√2"],
-      answer: 2,
+      prompt: "Which of the following is equivalent to √72 − √8?",
+      choices: ["2√2", "4√2", "8", "6√2", "8√2"],
+      answer: 1,
       explanation:
         "Factoring out perfect squares gives 6√2 − 2√2 = 4√2. Taking √(72 − 8) gives 8, but a square root does not distribute over subtraction. Adding the coefficients gives 8√2.",
-      check: "(Math.sqrt(72)-Math.sqrt(8))/Math.sqrt(2)",
+      check: "Math.abs(Math.sqrt(72) - Math.sqrt(8) - 4*Math.sqrt(2)) < 1e-9",
     },
     {
       id: "est-math1-2-2",
@@ -182,7 +194,7 @@ export const PAPER: EstPaper = {
       level: "knowledge",
       difficulty: "easy",
       prompt:
-        "A line of best fit for the height h, in centimeters, of a plant d days after planting is h = 1.8d + 4. What does 1.8 represent?",
+        "The line of best fit for plant height h (cm) after d days is h = 1.8d + 4. What does 1.8 represent?",
       choices: [
         "The estimated initial height in centimeters",
         "The predicted time in days per centimeter",
@@ -204,8 +216,8 @@ export const PAPER: EstPaper = {
       difficulty: "easy",
       prompt:
         "A translation takes (1, 4) to (−3, 6). What is the image of (5, 0) under the same translation?",
-      choices: ["(9, −2)", "(1, 2)", "(1, −2)", "(2, 1)", "(9, 2)"],
-      answer: 1,
+      choices: ["(1, 2)", "(1, −2)", "(2, 1)", "(9, −2)", "(9, 2)"],
+      answer: 0,
       explanation:
         "The changes in the coordinates are −3 − 1 = −4 and 6 − 4 = 2. Applying them gives (5 − 4, 0 + 2) = (1, 2). Reversing both changes gives (9, −2), the result of the inverse translation.",
       check: "5+(-3-1)===1 && 0+(6-4)===2",
@@ -213,17 +225,16 @@ export const PAPER: EstPaper = {
     {
       id: "est-math1-2-5",
       part: "all",
-      domain: "Plane Shapes and Measurement",
-      skill: "Angles around a point",
-      level: "application",
-      difficulty: "easy",
-      prompt:
-        "Four angles that form a full turn about a point have measures in the ratio 2 : 3 : 4 : 6. By how many degrees does the largest exceed the smallest?",
-      choices: ["24°", "48°", "72°", "96°", "144°"],
-      answer: 3,
+      domain: "Trigonometry",
+      skill: "Tangent after partitioning a hypotenuse",
+      level: "reasoning",
+      difficulty: "hard",
+      prompt: "In △ABC, ∠C = 90° and tan A = 3/4. If D lies on AB and AD = 2DB, then tan ∠ACD =",
+      choices: ["1/2", "2/3", "3/4", "4/3", "3/2"],
+      answer: 4,
       explanation:
-        "The 15 equal parts together measure 360°, so each part measures 24°. The difference is 6 − 2 = 4 parts, or 96°. The largest angle alone measures 144°.",
-      check: "360*(6-2)/(2+3+4+6)",
+        "Take AC = 4 and BC = 3, since scaling preserves angles. Draw DE parallel to BC with E on AC. Then AD/AB = 2/3, so DE = 2 and AE = 8/3. That leaves CE = 4/3. Thus tan ACD = DE/CE = 3/2. Using AE instead of CE gives 3/4, and reversing the legs gives 2/3.",
+      check: "(3*2/3)/(4-4*2/3)",
     },
     {
       id: "est-math1-2-6",
@@ -232,8 +243,7 @@ export const PAPER: EstPaper = {
       skill: "Converting rates",
       level: "application",
       difficulty: "easy",
-      prompt:
-        "A car maintains a speed of 90 kilometers per hour. How many meters does it travel in one second?",
+      prompt: "A speed of 90 km/h is equivalent to how many meters per second?",
       choices: ["1.5", "15", "25", "324", "1,500"],
       answer: 2,
       explanation:
@@ -248,7 +258,7 @@ export const PAPER: EstPaper = {
       level: "knowledge",
       difficulty: "easy",
       prompt:
-        "The area of a trapezoid is given by A = h(a + b)/2, where h > 0. Which expression equals a?",
+        "The area of a trapezoid is A = h(a + b)/2. Which of the following expressions equals a if h > 0?",
       choices: ["2A/h − b", "A/(2h) − b", "2A − hb", "(2A − b)/h", "2A/h + b"],
       answer: 0,
       explanation:
@@ -258,17 +268,18 @@ export const PAPER: EstPaper = {
     {
       id: "est-math1-2-8",
       part: "all",
-      domain: "Data Analysis, Statistics, and Probability",
-      skill: "Geometric probability of a complement",
-      level: "application",
-      difficulty: "easy",
+      domain: "Algebra and Functions",
+      skill: "Optimizing with two integer constraints",
+      level: "synthesis",
+      difficulty: "hard",
+      passageId: "math1-2-kits",
       prompt:
-        "A fair spinner is equally likely to stop at any angle. A single 150° sector is red. What is the probability that the spinner stops outside the red sector?",
-      choices: ["5/12", "1/2", "5/6", "7/12", "1/6"],
-      answer: 3,
+        "Using the available sheets, what is the maximum total number of complete poster and booklet kits a shop can make?",
+      choices: ["28", "29", "30", "32", "48"],
+      answer: 0,
       explanation:
-        "The nonred part spans 360° − 150° = 210°, so the probability is 210/360 = 7/12. The fraction 5/12 measures the red sector itself. Using 180° as the total counts only half the spinner.",
-      check: "(360-150)/360",
+        "If n kits include b booklets, the blue limit gives 4n − 2b ≤ 96, so b ≥ 2n − 48. The yellow limit gives 2n + 3b ≤ 84. Combining them gives 8n ≤ 228, or n ≤ 28.5. Rounding up to 29 breaks a limit. With 8 booklets and 20 poster kits the shop uses 96 blue and 80 yellow sheets, so 28 is attainable.",
+      check: "Math.floor((84+3*96/2)/(2+3*4/2))===28 && 8*2+20*4<=96 && 8*5+20*2<=84",
     },
     {
       id: "est-math1-2-9",
@@ -277,9 +288,9 @@ export const PAPER: EstPaper = {
       skill: "Perpendicular slopes",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "What is the slope of any line perpendicular to the line 3x + 4y = 12?",
-      choices: ["−4/3", "4/3", "−3/4", "3/4", "3"],
-      answer: 1,
+      prompt: "A line perpendicular to 3x + 4y = 12 has slope:",
+      choices: ["−4/3", "−3/4", "3/4", "4/3", "3"],
+      answer: 3,
       explanation:
         "Writing the line as y = (−3/4)x + 3 gives slope −3/4. Perpendicular slopes have product −1, so the required slope is 4/3. Changing only the sign gives 3/4, and 3 is the intercept.",
       check: "-1/(-3/4)",
@@ -292,9 +303,9 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       passageId: "math1-2-field",
-      prompt: "What is the area of parallelogram ABCD in square units?",
-      choices: ["36", "40√3", "80", "20", "40"],
-      answer: 4,
+      prompt: "The area of parallelogram ABCD, in square units, is:",
+      choices: ["80", "40√3", "40", "36", "20"],
+      answer: 2,
       explanation:
         "The height perpendicular to AB is 8 sin 30° = 4. Multiplying by the base gives 10 × 4 = 40. Using 8 as the height gives 80, while the cosine gives the horizontal component of AD.",
       check: "10*8*Math.sin(Math.PI/6)",
@@ -307,8 +318,8 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "easy",
       prompt: "If 3(2x − 1) − 4(x + 2) = 7, what is the value of x/3 + 1?",
-      choices: ["3", "4", "9", "10", "10/3"],
-      answer: 1,
+      choices: ["10", "9", "4", "10/3", "3"],
+      answer: 2,
       explanation:
         "Distributing gives 6x − 3 − 4x − 8 = 7, so 2x = 18 and x = 9. Substitution gives 9/3 + 1 = 4. Stopping at 9 gives x itself, and (9 + 1)/3 incorrectly puts the 1 inside the numerator.",
       check: "((7+3+4*2)/(3*2-4))/3+1",
@@ -316,17 +327,17 @@ export const PAPER: EstPaper = {
     {
       id: "est-math1-2-12",
       part: "all",
-      domain: "Data Analysis, Statistics, and Probability",
-      skill: "Effects of scaling and shifting data",
-      level: "application",
-      difficulty: "medium",
+      domain: "Plane Shapes and Measurement",
+      skill: "Changes in a right triangle with fixed hypotenuse",
+      level: "reasoning",
+      difficulty: "hard",
       prompt:
-        "A set of readings has mean 12 and range 8. Each reading is doubled and then increased by 5. What are the mean and range of the adjusted readings, in that order?",
-      choices: ["24 and 8", "29 and 21", "34 and 16", "29 and 16", "29 and 8"],
-      answer: 3,
+        "The foot of a 25 ft ladder is 7 ft from a vertical wall on level ground. If the top slides 4 ft down the wall, how far does the foot slide, in feet?",
+      choices: ["8", "11", "15", "20", "24"],
+      answer: 0,
       explanation:
-        "The new mean is 2 × 12 + 5 = 29. Doubling both extremes doubles their difference to 16. The added 5 cancels in the difference, so adding it to the range to get 21 would overstate the spread.",
-      check: "2*12+5===29 && (2*8+5)-(2*0+5)===16",
+        "The top starts √(25² − 7²) = 24 feet up the wall and ends at 20 feet. The new horizontal distance is √(25² − 20²) = 15 feet. The foot moves 15 − 7 = 8 feet. The distance 15 is measured from the wall, and 11 assumes the foot moves as far as the top.",
+      check: "Math.sqrt(25**2-(Math.sqrt(25**2-7**2)-4)**2)-7",
     },
     {
       id: "est-math1-2-13",
@@ -336,8 +347,8 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       passageId: "math1-2-sector",
-      prompt: "What is the perimeter of the smaller sector AOB, including both straight sides?",
-      choices: ["4π + 12", "4π + 6", "4π", "8π + 12", "12π + 12"],
+      prompt: "The perimeter of the minor sector AOB is:",
+      choices: ["4π + 12", "8π", "8π + 12", "12π", "12π + 12"],
       answer: 0,
       explanation:
         "The smaller arc covers 120/360 of the circumference, so its length is (1/3)(2π × 6) = 4π. The boundary also contains two radii, adding 12. The 8π arc belongs to the larger sector.",
@@ -350,8 +361,8 @@ export const PAPER: EstPaper = {
       skill: "Adding linear equations",
       level: "application",
       difficulty: "easy",
-      prompt: "If 3x + 5y = 41 and 5x + 3y = 39, what is x + y?",
-      choices: ["8", "20", "40", "80", "10"],
+      prompt: "If 3x + 5y = 41 and 5x + 3y = 39, then x + y =",
+      choices: ["80", "40", "20", "16", "10"],
       answer: 4,
       explanation:
         "Adding the equations gives 8x + 8y = 80. Factoring out 8 gives 8(x + y) = 80, so x + y = 10. The sum 80 still includes the common factor of 8.",
@@ -365,7 +376,7 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "medium",
       prompt:
-        "A shop increased the price of a jacket by 25% and then discounted the increased price by 20%. The jacket now costs $80. What was its original price?",
+        "After a 25% increase followed by a 20% discount, a jacket costs $80. What was the original price?",
       choices: ["$64", "$76", "$80", "$84", "$100"],
       answer: 2,
       explanation:
@@ -380,9 +391,9 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "medium",
       passageId: "math1-2-bisector",
-      prompt: "What is the measure of angle BDC?",
-      choices: ["50°", "64°", "98°", "116°", "82°"],
-      answer: 4,
+      prompt: "What is the measure of ∠BDC?",
+      choices: ["50°", "64°", "82°", "98°", "116°"],
+      answer: 2,
       explanation:
         "Angle ABC measures 180° − 50° − 66° = 64°. The bisector gives angle DBC a measure of 32°. In triangle BDC the remaining angle is 180° − 66° − 32° = 82°. Its supplement, 98°, is angle BDA.",
       check: "180-66-(180-50-66)/2",
@@ -391,15 +402,17 @@ export const PAPER: EstPaper = {
       id: "est-math1-2-17",
       part: "all",
       domain: "Algebra and Functions",
-      skill: "Square root domain",
-      level: "application",
-      difficulty: "easy",
-      prompt: "For how many positive integers x is √(12 − 3x) a real number?",
-      choices: ["4", "3", "5", "6", "12"],
-      answer: 0,
+      skill: "Determining a quadratic from equal outputs",
+      level: "synthesis",
+      difficulty: "hard",
+      prompt:
+        "For a quadratic function f, f(1) = f(3) = 4 and f(5) = 20. Which of the following statements are true?\nI. The axis of symmetry is x = 2.\nII. The minimum value of f is 4.\nIII. The y-intercept is (0, 10).",
+      choices: ["I only", "II only", "I and II only", "I and III only", "II and III only"],
+      answer: 3,
       explanation:
-        "The radicand must satisfy 12 − 3x ≥ 0, giving x ≤ 4. The positive integers are 1, 2, 3 and 4. The square root of zero is defined, so 4 counts, but zero itself is not a positive input.",
-      check: "Math.floor(12/3)",
+        "The equal outputs at 1 and 3 put the axis halfway between them at x = 2. Write f(x) = 4 + a(x − 1)(x − 3). Then 20 = 4 + 8a gives a = 2. Thus f(0) = 10 and the minimum is f(2) = 2. The repeated value 4 lies above the vertex, so only I and III are true.",
+      check:
+        "((a) => (1+3)/2===2 && 4+a*(2-1)*(2-3)===2 && 4+a*(0-1)*(0-3)===10)((20-4)/((5-1)*(5-3)))",
     },
     {
       id: "est-math1-2-18",
@@ -409,7 +422,7 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A diameter of a circle has endpoints (−4, 1) and (2, 9). What is the area of the circle in square units?",
+        "The endpoints of a diameter are (−4, 1) and (2, 9). The area of the circle, in square units, is:",
       choices: ["10π", "16π", "25π", "50π", "100π"],
       answer: 2,
       explanation:
@@ -423,11 +436,11 @@ export const PAPER: EstPaper = {
       skill: "Normalizing scientific notation",
       level: "application",
       difficulty: "medium",
-      prompt: "Which number is the product (6 × 10⁷)(3 × 10⁻⁴) written in scientific notation?",
-      choices: ["1.8 × 10³", "1.8 × 10⁴", "9.0 × 10³", "1.8 × 10¹²", "1.8 × 10²"],
-      answer: 1,
+      prompt: "Which of the following expresses (6 × 10⁷)(3 × 10⁻⁴) in scientific notation?",
+      choices: ["1.8 × 10²", "1.8 × 10³", "1.8 × 10⁴", "1.8 × 10¹¹", "1.8 × 10¹²"],
+      answer: 2,
       explanation:
-        "Multiply 6 by 3 and add the exponents to get 18 × 10³. Writing 18 as 1.8 × 10 raises the exponent to 4. Keeping the exponent at 3 loses a factor of 10, while adding the coefficients gives 9.",
+        "The product is 18 × 10³ since 7 + (−4) = 3. Moving the decimal point one place left raises the exponent by 1, giving 1.8 × 10⁴. Subtracting the negative exponent instead of adding it gives 11 before normalization.",
       check: "(6*10**7)*(3*10**-4)===1.8*10**4",
     },
     {
@@ -438,8 +451,7 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       passageId: "math1-2-tank",
-      prompt:
-        "If the tank continues to drain at the rate shown, how many minutes after the start will it be empty?",
+      prompt: "At the rate shown, how many minutes does it take to empty the tank from the start?",
       choices: ["7", "12", "14", "15", "20"],
       answer: 3,
       explanation:
@@ -454,7 +466,7 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "medium",
       passageId: "math1-2-ordered",
-      prompt: "The mean of the five observations equals their median. What is the value of x?",
+      prompt: "If the mean equals the median, then x =",
       choices: ["7.6", "9", "9.25", "9.5", "10"],
       answer: 3,
       explanation:
@@ -469,10 +481,10 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt: "The diagonals of a rhombus have lengths 16 and 30. What is its perimeter?",
-      choices: ["68", "34", "46", "92", "136"],
-      answer: 0,
+      choices: ["17", "23", "34", "46", "68"],
+      answer: 4,
       explanation:
-        "The diagonals bisect each other at right angles. Each side is the hypotenuse of a triangle with legs 8 and 15, so its length is 17. Four sides total 68. Using the full diagonals as legs doubles the result to 136.",
+        "The diagonals bisect each other at right angles. A side measures √(8² + 15²) = 17, so the perimeter is 4 × 17 = 68. Adding the half diagonals gives 23, the sum of the two legs instead of the hypotenuse. Doubling 17 counts only two sides.",
       check: "4*Math.hypot(16/2,30/2)",
     },
     {
@@ -493,16 +505,16 @@ export const PAPER: EstPaper = {
       id: "est-math1-2-24",
       part: "all",
       domain: "Plane Shapes and Measurement",
-      skill: "Area scale on a map",
-      level: "application",
-      difficulty: "medium",
+      skill: "Triangle inequality with a parity constraint",
+      level: "reasoning",
+      difficulty: "hard",
       prompt:
-        "On a map, 1 cm represents 200 m. A park covers 6 cm² on the map. What is the actual area of the park in square meters?",
-      choices: ["1,200", "240,000", "2,400", "40,000", "1,440,000"],
+        "A triangle with sides 7, 12 and x has an even perimeter. How many integer values of x are possible?",
+      choices: ["5", "6", "7", "8", "13"],
       answer: 1,
       explanation:
-        "Each square centimeter represents a square measuring 200 m on each side. Six such squares cover 6 × 200² = 240,000 m². Multiplying by 200 only once gives 1,200, while squaring the 6 as well treats the map area as a length.",
-      check: "6*200**2",
+        "The third length s must satisfy 12 − 7 < s < 12 + 7. Since 19 + s is even, s must be odd. The possibilities are 7, 9, 11, 13, 15 and 17. All 13 integers in the interval meet the triangle inequality, but the 7 even ones give odd perimeters.",
+      check: "(12+7-2-(12-7+2))/2+1",
     },
     {
       id: "est-math1-2-25",
@@ -512,9 +524,9 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "medium",
       prompt:
-        "A technician combines two salt solutions, one containing 20% salt and one containing 45% salt by volume. The mixture is 20 liters of 30% salt solution. Assuming volumes add, how many liters of the 45% solution are used?",
-      choices: ["6", "10", "8", "12", "14"],
-      answer: 2,
+        "How many liters of a 45% solution must be mixed with a 20% solution to make 20 liters of a 30% solution? Assume volumes add.",
+      choices: ["6", "8", "10", "12", "14"],
+      answer: 1,
       explanation:
         "Let x be the liters of stronger solution. Balancing salt gives 0.45x + 0.20(20 − x) = 0.30 × 20, so 0.25x = 2 and x = 8. The 12 liters are the weaker solution, while 6 liters is the total salt content.",
       check: "20*(0.30-0.20)/(0.45-0.20)",
@@ -527,9 +539,9 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       passageId: "math1-2-foot",
-      prompt: "What is the length of segment BC?",
-      choices: ["13", "12", "15", "5√3", "5"],
-      answer: 0,
+      prompt: "The length of BC is:",
+      choices: ["5", "5√3", "12", "13", "15"],
+      answer: 3,
       explanation:
         "In triangle ABD, BD = 10 sin 30° = 5. Since tan C = BD/DC = 5/12, DC = 12. The hypotenuse BC is √(5² + 12²) = 13. Stopping at 12 gives the adjacent leg, and 5√3 is AD.",
       check: "Math.hypot(10*Math.sin(Math.PI/6),10*Math.sin(Math.PI/6)/(5/12))",
@@ -541,10 +553,9 @@ export const PAPER: EstPaper = {
       skill: "Counting unordered selections",
       level: "reasoning",
       difficulty: "medium",
-      prompt:
-        "Six girls and four boys volunteer for a school event. How many different teams consisting of two girls and one boy can be chosen if the three team members have identical roles?",
-      choices: ["15", "24", "60", "120", "19"],
-      answer: 2,
+      prompt: "How many committees of 2 girls and 1 boy can be formed from 6 girls and 4 boys?",
+      choices: ["120", "60", "24", "19", "15"],
+      answer: 1,
       explanation:
         "There are 6 × 5 ordered pairs of girls. Each pair occurs in two orders, so there are 15 distinct pairs. Each can be joined by any of 4 boys, giving 15 × 4 = 60 teams. Counting both orders gives 120, and adding 15 and 4 gives 19.",
       check: "6*5/2*4",
@@ -556,9 +567,8 @@ export const PAPER: EstPaper = {
       skill: "Matching coefficients in a factorization",
       level: "reasoning",
       difficulty: "medium",
-      prompt:
-        "For integers p and q, the identity 2x² + 7x + 3 = (2x + p)(x + q) holds for every x. What is p + q?",
-      choices: ["3", "5", "7", "4", "10"],
+      prompt: "If 2x² + 7x + 3 ≡ (2x + p)(x + q) for integers p and q, then p + q =",
+      choices: ["10", "7", "5", "4", "3"],
       answer: 3,
       explanation:
         "Expanding gives pq = 3 and p + 2q = 7. Of the integer factor pairs of 3, only p = 1 and q = 3 satisfy both conditions. Their sum is 4. The middle coefficient 7 counts q twice, and 3 is the product.",
@@ -572,8 +582,7 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       passageId: "math1-2-vertices",
-      prompt:
-        "The three survey points mark the corners of a triangular plot. What is the area of the plot in square meters?",
+      prompt: "What is the area of △PQR in square meters?",
       choices: ["30", "33", "36", "66", "72"],
       answer: 1,
       explanation:
@@ -588,9 +597,9 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "Ali can paint a fence in 6 hours and Sara can paint the same fence in 3 hours. They start together at opposite ends and each works at a constant rate. In how many hours will they finish?",
-      choices: ["1.5", "3", "4.5", "9", "2"],
-      answer: 4,
+        "Ali takes 6 hours to paint a fence and Sara takes 3 hours. At these rates, how many hours would they take working together?",
+      choices: ["1.5", "2", "3", "4.5", "9"],
+      answer: 1,
       explanation:
         "In one hour they paint 1/6 + 1/3 = 1/2 of the fence together. Completing the fence takes 1 ÷ (1/2) = 2 hours. Averaging the two times gives 4.5 hours, longer than Sara would take alone.",
       check: "1/(1/6+1/3)",
@@ -614,46 +623,46 @@ export const PAPER: EstPaper = {
       id: "est-math1-2-32",
       part: "all",
       domain: "Plane Shapes and Measurement",
-      skill: "Triangle inequality with a parity constraint",
-      level: "reasoning",
-      difficulty: "hard",
+      skill: "Area scale on a map",
+      level: "application",
+      difficulty: "medium",
       prompt:
-        "Two sides of a triangle measure 7 and 12 units. The third side has whole-number length, and the perimeter is even. How many different lengths are possible for the third side?",
-      choices: ["5", "6", "7", "8", "13"],
+        "A park covers 6 cm² on a map where 1 cm represents 200 m. Its actual area, in square meters, is:",
+      choices: ["1,440,000", "240,000", "40,000", "2,400", "1,200"],
       answer: 1,
       explanation:
-        "The third length s must satisfy 12 − 7 < s < 12 + 7. Since 19 + s is even, s must be odd. The possibilities are 7, 9, 11, 13, 15 and 17. All 13 integers in the interval meet the triangle inequality, but the 7 even ones give odd perimeters.",
-      check: "(12+7-2-(12-7+2))/2+1",
+        "Each square centimeter represents a square measuring 200 m on each side. Six such squares cover 6 × 200² = 240,000 m². Multiplying by 200 only once gives 1,200, while squaring the 6 as well treats the map area as a length.",
+      check: "6*200**2",
     },
     {
       id: "est-math1-2-33",
       part: "all",
-      domain: "Trigonometry",
-      skill: "Tangent after partitioning a hypotenuse",
-      level: "reasoning",
-      difficulty: "hard",
+      domain: "Plane Shapes and Measurement",
+      skill: "Angles around a point",
+      level: "application",
+      difficulty: "easy",
       prompt:
-        "Triangle ABC is right at C, and tan A = 3/4. Point D lies on AB with AD = 2DB. What is tan ACD?",
-      choices: ["1/2", "2/3", "3/4", "4/3", "3/2"],
-      answer: 4,
+        "Four angles around a point are in the ratio 2 : 3 : 4 : 6. The difference between the largest and smallest is:",
+      choices: ["24°", "48°", "72°", "96°", "144°"],
+      answer: 3,
       explanation:
-        "Take AC = 4 and BC = 3, since scaling preserves angles. Draw DE parallel to BC with E on AC. Then AD/AB = 2/3, so DE = 2 and AE = 8/3. That leaves CE = 4/3. Thus tan ACD = DE/CE = 3/2. Using AE instead of CE gives 3/4, and reversing the legs gives 2/3.",
-      check: "(3*2/3)/(4-4*2/3)",
+        "The 15 equal parts together measure 360°, so each part measures 24°. The difference is 6 − 2 = 4 parts, or 96°. The largest angle alone measures 144°.",
+      check: "360*(6-2)/(2+3+4+6)",
     },
     {
       id: "est-math1-2-34",
       part: "all",
-      domain: "Plane Shapes and Measurement",
-      skill: "Changes in a right triangle with fixed hypotenuse",
-      level: "reasoning",
-      difficulty: "hard",
+      domain: "Data Analysis, Statistics, and Probability",
+      skill: "Effects of scaling and shifting data",
+      level: "application",
+      difficulty: "medium",
       prompt:
-        "A 25-foot ladder rests against a vertical wall on level ground. Its foot is initially 7 feet from the wall. As the top slides down 4 feet, the foot slides away from the wall. How far, in feet, does the foot move?",
-      choices: ["8", "4", "11", "15", "20"],
+        "A data set has mean 12 and range 8. Each value x becomes 2x + 5. Which statements must be true?\nI. The new mean is 29.\nII. The new range is 16.\nIII. The new median is 29.",
+      choices: ["I and II only", "I only", "II only", "I and III only", "I, II and III"],
       answer: 0,
       explanation:
-        "The top starts √(25² − 7²) = 24 feet up the wall and ends at 20 feet. The new horizontal distance is √(25² − 20²) = 15 feet. The foot moves 15 − 7 = 8 feet. Reporting 15 gives its final distance from the wall, and the vertical drop alone gives 4.",
-      check: "Math.sqrt(25**2-(Math.sqrt(25**2-7**2)-4)**2)-7",
+        "The mean becomes 2 × 12 + 5 = 29. The range doubles to 16 because the added 5 cancels when the extremes are subtracted. The original median need not be 12. For example, 9, 10 and 17 have mean 12 and range 8, but their new median is 25. Only I and II must hold.",
+      check: "2*12+5===29 && (2*17+5)-(2*9+5)===16 && (9+10+17)/3===12 && 2*10+5!==29",
     },
     {
       id: "est-math1-2-35",
@@ -663,7 +672,7 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "medium",
       prompt:
-        "A school prints 80 scratch cards. Four cards each award 20 points, some other cards each award 10 points, and the rest award 0 points. A card selected at random has an expected award of 2.5 points. How many cards award exactly 10 points?",
+        "Of 80 cards, 4 are worth 20 points each and the rest are worth 10 or 0. A card drawn uniformly at random is worth 2.5 points on average. How many cards are worth 10 points?",
       choices: ["4", "8", "10", "12", "20"],
       answer: 3,
       explanation:
@@ -678,9 +687,9 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "The length of a rectangle exceeds its width by 3 units. Its diagonal measures 15 units. What is its area in square units?",
-      choices: ["42", "108", "90", "135", "216"],
-      answer: 1,
+        "A rectangle has diagonal 15 cm and length 3 cm greater than its width. Its area, in cm², is:",
+      choices: ["42", "90", "108", "135", "216"],
+      answer: 2,
       explanation:
         "Let the width be w. Then w² + (w + 3)² = 225, so 2w² + 6w = 216. Dividing by 2 gives w(w + 3) = 108, exactly the area. The value 216 is twice the area. Using 15 as a side instead of the diagonal gives an incorrect product.",
       check: "(15**2-3**2)/2",
@@ -689,16 +698,15 @@ export const PAPER: EstPaper = {
       id: "est-math1-2-37",
       part: "all",
       domain: "Algebra and Functions",
-      skill: "Determining a quadratic from equal outputs",
-      level: "synthesis",
-      difficulty: "hard",
-      prompt:
-        "For a quadratic function f, f(1) = f(3) = 4 and f(5) = 20. What is the y-intercept of the graph of y = f(x)?",
-      choices: ["(0, 2)", "(0, 4)", "(0, 8)", "(0, 10)", "(0, 12)"],
-      answer: 3,
+      skill: "Square root domain",
+      level: "application",
+      difficulty: "easy",
+      prompt: "For how many positive integers x is √(12 − 3x) a real number?",
+      choices: ["3", "4", "5", "6", "12"],
+      answer: 1,
       explanation:
-        "Since f(1) and f(3) both equal 4, f(x) − 4 has factors x − 1 and x − 3. Write f(x) = 4 + a(x − 1)(x − 3). At x = 5, 20 = 4 + 8a, so a = 2. Then f(0) = 4 + 2(−1)(−3) = 10. The value 2 is the leading coefficient and also the vertex height. The repeated output 4 occurs away from the y-axis.",
-      check: "4+(20-4)/((5-1)*(5-3))*(0-1)*(0-3)===10",
+        "The radicand must satisfy 12 − 3x ≥ 0, giving x ≤ 4. The positive integers are 1, 2, 3 and 4. The square root of zero is defined, so 4 counts, but zero itself is not a positive input.",
+      check: "Math.floor(12/3)",
     },
     {
       id: "est-math1-2-38",
@@ -708,8 +716,8 @@ export const PAPER: EstPaper = {
       level: "synthesis",
       difficulty: "hard",
       prompt:
-        "A line through (3, 4) meets the positive x-axis at (a, 0) and the positive y-axis at (0, a + 2). What is the area of the triangle bounded by the line and the coordinate axes?",
-      choices: ["6", "12", "18", "32", "24"],
+        "A line through (3, 4) has intercepts (a, 0) and (0, a + 2), where a > 0. What area does it enclose with the axes?",
+      choices: ["6", "12", "16", "18", "24"],
       answer: 4,
       explanation:
         "The intercept equation gives 3/a + 4/(a + 2) = 1. Multiplying through gives a² − 5a − 6 = 0, or (a − 6)(a + 1) = 0. The positive intercepts are 6 and 8, so the area is 6 × 8/2 = 24. Using 3 and 4 as the intercepts gives 6, and using 6 for both legs gives 18.",
@@ -718,17 +726,17 @@ export const PAPER: EstPaper = {
     {
       id: "est-math1-2-39",
       part: "all",
-      domain: "Algebra and Functions",
-      skill: "Optimizing with two integer constraints",
-      level: "synthesis",
-      difficulty: "hard",
+      domain: "Data Analysis, Statistics, and Probability",
+      skill: "Geometric probability of a complement",
+      level: "application",
+      difficulty: "easy",
       prompt:
-        "A print shop has 96 sheets of blue paper and 84 sheets of yellow paper. Each poster kit uses 4 blue sheets and 2 yellow sheets. Each booklet kit uses 2 blue sheets and 5 yellow sheets. What is the greatest total number of complete kits the shop can make?",
-      choices: ["28", "27", "29", "30", "32"],
-      answer: 0,
+        "Only a 150° sector of a fair circular spinner is red. The probability of landing outside this sector is:",
+      choices: ["1/12", "1/6", "1/3", "5/12", "7/12"],
+      answer: 4,
       explanation:
-        "If n kits include b booklets, the blue limit gives 4n − 2b ≤ 96, so b ≥ 2n − 48. The yellow limit gives 2n + 3b ≤ 84. Combining them gives 8n ≤ 228, or n ≤ 28.5. Rounding up to 29 breaks a limit. With 8 booklets and 20 poster kits the shop uses 96 blue and 80 yellow sheets, so 28 is attainable.",
-      check: "Math.floor((84+3*96/2)/(2+3*4/2))===28 && 8*2+20*4<=96 && 8*5+20*2<=84",
+        "The angle outside the red sector is 360° − 150° = 210°, giving 210/360 = 7/12. The fraction 5/12 is the probability of landing on red. Using 180° − 150° counts only the gap to a semicircle.",
+      check: "(360-150)/360",
     },
     {
       id: "est-math1-2-40",
@@ -738,9 +746,9 @@ export const PAPER: EstPaper = {
       level: "synthesis",
       difficulty: "hard",
       prompt:
-        "A square ABCD has side length 10 cm. Two quarter disks lie inside the square, one centered at A and the other at C. Each has radius 10 cm, and each curved edge joins B to D. What is the area, in square centimeters, common to both quarter disks?",
-      choices: ["25π − 50", "100 − 25π", "50π − 100", "200 − 50π", "50π − 50"],
-      answer: 2,
+        "Inside square ABCD of side 10 cm, two quarter circles centered at A and C join B to D. What is the area common to the two sectors, in cm²?",
+      choices: ["100 − 25π", "25π − 50", "200 − 50π", "50π − 100", "50π − 50"],
+      answer: 3,
       explanation:
         "Diagonal BD divides the overlap into two equal circular segments. Each is a quarter disk of area 25π less a right triangle of area 10 × 10/2 = 50. Doubling gives 50π − 100. The expression 25π − 50 counts only one segment, while 50π − 50 subtracts only one triangle.",
       check: "2*(10**2/4)===50 && 2*(10*10/2)===100",
