@@ -71,7 +71,7 @@ export const PAPER: EstPaper = {
     {
       id: "bio1-family",
       title: "ABO blood groups",
-      intro: "The letters below each symbol indicate the person's blood group.",
+      intro: "The letters below each symbol indicate the person’s blood group.",
       figure: {
         kind: "pedigree",
         caption: "Blood groups in two generations",
@@ -293,7 +293,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 0,
       explanation:
-        "The central vacuole holds cell sap. As it fills, the cell contents press against the wall. Chloroplasts use water in photosynthesis but store little of the cell's water.",
+        "The central vacuole holds cell sap. As it fills, the cell contents press against the wall. Chloroplasts use water in photosynthesis but store little of the cell’s water.",
     },
     {
       id: "est-biology-1-3",

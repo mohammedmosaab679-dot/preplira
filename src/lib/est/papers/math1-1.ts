@@ -372,7 +372,7 @@ export const PAPER: EstPaper = {
       choices: ["−5", "4", "7", "9", "13"],
       answer: 4,
       explanation:
-        "Completing the square gives (x − 3)² + c − 9. At x = 3 the square is zero, so c − 9 = 4 and c = 13. Adding 3 to 4 uses the vertex's x-coordinate in place of its square.",
+        "Completing the square gives (x − 3)² + c − 9. At x = 3 the square is zero, so c − 9 = 4 and c = 13. Adding 3 to 4 uses the vertex’s x-coordinate in place of its square.",
       check: "4-(3**2-6*3)",
     },
     {
@@ -608,7 +608,7 @@ export const PAPER: EstPaper = {
       choices: ["30", "34", "60", "65", "120"],
       answer: 2,
       explanation:
-        "A radius meets a tangent at a right angle, so AP = BP = √(13² − 5²) = 12. The area is 2(5 × 12)/2 = 60. One triangle alone has area 30, and 34 is the quadrilateral's perimeter.",
+        "A radius meets a tangent at a right angle, so AP = BP = √(13² − 5²) = 12. The area is 2(5 × 12)/2 = 60. One triangle alone has area 30, and 34 is the quadrilateral’s perimeter.",
       check: "5*Math.sqrt(13**2-5**2)",
     },
     {
@@ -653,7 +653,7 @@ export const PAPER: EstPaper = {
       choices: ["21", "22", "25", "28", "29"],
       answer: 0,
       explanation:
-        "The boxes may weigh at most 600 − 82 = 518 kg. Since 21 × 24 = 504 and 22 × 24 = 528, the limit is 21 boxes. Dividing 600 by 24 ignores the worker's weight.",
+        "The boxes may weigh at most 600 − 82 = 518 kg. Since 21 × 24 = 504 and 22 × 24 = 528, the limit is 21 boxes. Dividing 600 by 24 ignores the worker’s weight.",
       check: "Math.floor((600-82)/24)",
     },
     {

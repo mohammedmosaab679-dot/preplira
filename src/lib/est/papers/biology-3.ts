@@ -1132,7 +1132,7 @@ export const PAPER: EstPaper = {
       prompt:
         "Only well-watered clones grow tall. Why does repeatedly selecting the tallest for cuttings fail to increase height under uniform conditions?",
       choices: [
-        "Cuttings inherit the parent's water supply.",
+        "Cuttings inherit the parent’s water supply.",
         "Vegetative propagation halves chromosome number.",
         "The height advantage is environmental.",
         "Drought removes the shortest genotype.",
@@ -1199,7 +1199,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 0,
       explanation:
-        "Fresh amylase hydrolyzes starch, so iodine retains its brown color. Boiling disrupts the enzyme's shape. The blue-black color reveals residual starch, whereas maltose gives no such reaction.",
+        "Fresh amylase hydrolyzes starch, so iodine retains its brown color. Boiling disrupts the enzyme’s shape. The blue-black color reveals residual starch, whereas maltose gives no such reaction.",
     },
     {
       id: "est-biology-3-54",
@@ -1209,7 +1209,7 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A cat's pale back grows dark fur where the skin is cooled. Its pigment enzyme is most likely:",
+        "A cat’s pale back grows dark fur where the skin is cooled. Its pigment enzyme is most likely:",
       choices: [
         "Produced exclusively in ear cells",
         "Most active at high temperatures",
@@ -1259,7 +1259,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 3,
       explanation:
-        "ATP binding lowers myosin's affinity for actin and detaches the head. Hydrolysis then prepares the head for another cycle. Low calcium keeps binding sites covered, limiting reattachment.",
+        "ATP binding lowers myosin’s affinity for actin and detaches the head. Hydrolysis then prepares the head for another cycle. Low calcium keeps binding sites covered, limiting reattachment.",
     },
     {
       id: "est-biology-3-57",
