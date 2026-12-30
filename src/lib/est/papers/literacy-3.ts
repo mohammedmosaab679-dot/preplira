@@ -11,8 +11,8 @@ export const PAPER: EstPaper = {
         "The first time I appeared on local television, I was holding a cabbage. I was fifteen, and my cousin Nadia had persuaded me to spend a Saturday helping out on her gardening show. My job [[1|were]] to stand just outside the picture and pass her things. I had practiced the handoff in the kitchen, using a rolled towel for a bunch of leeks and our most patient chair for Nadia.",
         "We were broadcasting live from the roof of a hotel. At ground level the morning had been [[2|still on]] the roof a wind was picking up. While Nadia explained how to keep soil in a shallow pot, a gust carried her page of notes over the low wall. I made a grab for the page and stepped straight into the picture. There I stood, one arm extended toward the horizon, the other [[3|clutch]] a cabbage to my chest.",
         "Nadia turned to me. “And what can you tell us about conditions up here?” My first impulse was to supply the temperature. [[4|For that purpose,]] I had left the thermometer downstairs. Then I noticed that the outside leaves of the cabbage [[5|was flapping]] against my sleeve. I held the vegetable up to the microphone. [[6|It made a noise.]]",
-        "“That,” said Nadia, “is what a seedling has to put up with on this roof.” She asked me to carry the cabbage along the row of pots and stop wherever the noise died away. [[7|At the far end, behind a solid wooden screen, the leaves fell quiet.]] She moved a tray of young plants into the shelter of the screen. The camera followed [[8|her and I]] all the way back to the workbench.",
-        "When the show ended, the producer asked [[9|that I could come back?]] He wanted a regular report on the wind at different heights around town. I spent the next week learning to use a handheld wind meter, a device [[10|whose]] little cups spun faster as the wind rose. On Saturday I arrived with the meter in a padded case and a chart of readings from six balconies. Nadia admired the chart. Then she looked [[11|expectant]] at my empty hand. [[12|I went back to the market.]]",
+        "[1] “That,” said Nadia, “is what a seedling has to put up with on this roof.” [2] She asked me to carry the cabbage along the row of pots and stop wherever the noise died away. [3] [[7|At the far end, behind a solid wooden screen, the leaves fell quiet.]] [4] She moved a tray of young plants into the shelter of the screen. [5] The camera followed [[8|her and I]] all the way back to the workbench.",
+        "When the show ended, the producer asked [[9|that I could come back?]] He wanted a regular report on the wind at different heights around town. I spent the next week learning to use a handheld wind meter, a device [[10|whose]] little cups spun faster as the wind rose. On Saturday I arrived with the meter in a padded case and a chart of readings from six balconies. Nadia admired the chart. Then she tapped her foot and pointed [[11|expectant]] at my empty hand. [[12|I went back to the market.]]",
       ],
     },
     {
@@ -20,9 +20,9 @@ export const PAPER: EstPaper = {
       title: "A Mouthful of Winter",
       paragraphs: [
         "In a scene from the animated film The Long Thaw, a girl pushes open a door and sees the sea for the first time. Her lips meet briefly twice, once at the start of her line and once at the end. Between these two moments her mouth opens wide. For the team preparing a version in another language, those few seconds [[13|poses]] a puzzle. The team has to give the girl words that sound natural and look as if she is saying them.",
-        "A first translation gives the girl a perfectly sensible [[14|line, “I can see the water.”]] Read aloud at an ordinary pace, the words fit the available time. [[15|Likewise,]] the actor can say the entire line without ever bringing both lips together. Try it in front of a mirror. Now say “map” and watch what happens at the beginning and end of the word. The two closures are easy to see [[16|even with the sound turned off and no sound audible]].",
+        "A first translation gives the girl a perfectly sensible [[14|line; “I can see the water.”]] Read aloud at an ordinary pace, the words fit the available time. [[15|Likewise,]] the actor can say the entire line without ever bringing both lips together. Try it in front of a mirror. Now say “map” and watch what happens at the beginning and end of the word. The two closures are easy to see [[16|even with the sound turned off and no sound audible]].",
         "The translator tries “Blue as a map.” The new line solves the problem at both ends, [[17|it creates]] a difficulty of another kind. The girl has grown up in a house full of maps on which the sea is green. In an earlier scene she even [[18|mixes]] the green paint herself. A comparison that looks harmless on a sheet of paper can [[19|dispute]] a whole scene elsewhere in the film.",
-        "The team plays the scene again, this time with the dialogue track muted. Just before the girl speaks, she pulls her scarf more tightly around her neck. Her brother, [[20|who is standing beside her]] blows on his fingers. The translator puts a new line on the stand. “My lips are numb.” [[21|The actor likes it.]] The director listens to a recording while watching the girl's face. On the wide opening in the middle of the line, the actor is barely parting her lips.",
+        "The team plays the scene again, this time with the dialogue track muted. Just before the girl speaks, she pulls her scarf more tightly around her neck. Her brother, [[20|who is standing beside her]] blows on his fingers. The translator puts a new line on the stand. “My nose is numb.” [[21|The actor likes it.]] The director listens to a recording while watching the girl’s face. On the wide opening in the middle of the line, the actor is barely parting her lips.",
         "There is another way to use the shot. [[22|By shifting the pause, the wide opening can become a gasp.]] The actor now says “My,” draws a quick breath through an open mouth, and finishes the line as the girl draws her scarf up over her chin. The director keeps the take. [[23|A recording booth usually has a window facing the control room.]] [[24|The girl is ready to open the door.]]",
       ],
     },
@@ -30,131 +30,88 @@ export const PAPER: EstPaper = {
       id: "fixture",
       title: "Let the Teams Travel Together",
       paragraphs: [
-        "Last autumn our school sent two teams to play Pine Ridge on the same afternoon. The volleyball team took a coach at noon. The badminton team followed in a second coach an hour later. [[25|Both of the two vehicles]] came home half empty. As the sports council draws up next year's calendar, I hope it will give the two teams a chance to share a ride.",
+        "Last autumn our school sent two teams to play Pine Ridge on the same afternoon. The volleyball team took a coach at noon. The badminton team followed in a second coach an hour later. [[25|Both of the two vehicles]] came home half empty. As the sports council draws up next year’s calendar, I hope it will give the two teams a chance to share a ride.",
         "The obstacle last autumn was the timetable. Our volleyball players had to be on court at two, [[26|whereas]] the first badminton match was set for half past three. A shared trip would have left the badminton players with a long wait at a school [[27|which]] only spare room was being used for exams. The second coach allowed those players to attend another lesson before leaving. [[28|That lesson matters.]]",
-        "This year we can do better. Pine Ridge has offered us a choice of starting times for each sport. Its two courts are in separate buildings, so the matches can [[29|proceed]] at the same time. The coach company charges by the vehicle for the round trip, and one large coach seats everyone on both rosters, including the adults. [[30|The company also runs a service to the airport.]]",
-        "A shared departure is only half a plan. A close volleyball match can run well beyond the scheduled finish. The badminton players might find themselves waiting around again, this time in the dark. Before we book, let's ask Pine Ridge to reserve the study room next to the gym [[31|until]] both teams are ready to leave. The room has desks, good lighting and an inside door to the gym. [[32|In it, the waiting players could work on assignments, and their coach could supervise them.]]",
-        "I would try the arrangement on the Pine Ridge trip alone this spring. Have each captain record the time the last player gets off the coach at school. [[33|Compare those times to last autumn's return times,]] and ask each player how much homework time the trip cost. If the saving on transport comes at the expense of an evening's study, [[34|we should give the plan a second thought again.]] [[35|The council will meet in the library on Friday.]]",
+        "This year we can do better. Pine Ridge has offered us a choice of starting times for each sport. Its two courts are in separate buildings, so the matches can [[29|proceed]] at the same time. The coach company charges a flat rate per vehicle for the round trip, and one large coach seats everyone on both rosters, including the adults. [[30|The company also runs a service to the airport.]]",
+        "A shared departure is only half a plan. A close volleyball match can run well beyond the scheduled finish. The badminton players might find themselves waiting around again, this time in the dark. Before we book, let’s ask Pine Ridge to reserve the study room next to the gym [[31|until]] both teams are ready to leave. The room has desks, good lighting and an inside door to the gym. [[32|In it, the waiting players could work on assignments, and their coach could supervise them.]]",
+        "I would try the arrangement on the Pine Ridge trip alone this spring. Have each captain record the time the last player gets off the coach at school. [[33|Comparing those times with last autumn’s return times,]] and ask each player how much homework time the trip cost. If the saving on transport comes at the expense of an evening’s study, [[34|we should give the plan a second thought again.]] [[35|The council will meet in the library on Friday.]]",
       ],
     },
     {
       id: "pears",
       title: "The Pear Tree",
       paragraphs: [
-        "There were three ways of getting into my grandfather's garden, and on the morning of the sale I tried them all. The front gate had swollen in its frame. The gap behind the rain barrel, once ample, had apparently been getting smaller for eleven years. At the kitchen door a woman in a straw hat handed me a strip of little red stickers and told me to put one on anything I meant to keep.",
-        "“Even the tree?” I asked. She glanced at the pear tree, which had one branch in the garden and most of the others over the lane. “You'll have to take that up with the new people,” she said. She was already on her way to put a price on the ladder.",
-        "My mother had written to say that the house was sold and the contents would go on Saturday. I had come for the ladder. My grandfather had built it to fit the tree, giving the left leg an extra hand's breadth to allow for the slope. On level ground it walked like a man with a stone in his shoe. In the garden it stood as square as a judge.",
+        "There were three ways of getting into my grandfather’s garden, and on the morning of the sale I tried them all. The front gate had swollen in its frame. The gap behind the rain barrel, once ample, had apparently been getting smaller for eleven years. At the kitchen door a woman in a straw hat handed me a strip of little red stickers and told me to put one on anything I meant to keep.",
+        "“Even the tree?” I asked. She glanced at the pear tree, which had one branch in the garden and most of the others over the lane. “You’ll have to take that up with the new people,” she said. She was already on her way to put a price on the ladder.",
+        "My mother had written to say that the house was sold and the contents would go on Saturday. I had come for the ladder. My grandfather had built it to fit the tree, giving the left leg an extra hand’s breadth to allow for the slope. On level ground it walked like a man with a stone in his shoe. In the garden it stood as square as a judge.",
         "A man in a good gray jacket was running a thumb along the rungs. I put a sticker on the top one. He took his hand away. “How do you get up there, then?” he asked, pointing to a pear the color of weak tea, well out over the lane. I explained about the slope. He listened with the grave attention people generally reserve for directions to a place they expect to have trouble finding.",
-        "“May I?” He carried the ladder to the wall and set it down the wrong way round. I turned it for him. He went up two rungs, considered the pear and came down. “My daughter says you can tell by lifting them,” he said. “If the stalk lets go, they're ready.” I told him that my grandfather had used the same test.",
-        "By noon the woman had sold the rain barrel. With it gone, I could see a child's blue sandal on the other side of the wall. A small foot was working its way into it through the gap. “Well?” a voice called. The man in the jacket looked at me. I climbed the ladder and cupped the pear. It came away so readily that my hand went up another six inches.",
+        "“May I?” He carried the ladder to the wall and set it down the wrong way round. I turned it for him. He went up two rungs, considered the pear and came down. “My daughter says you can tell by lifting them,” he said. “If the stalk lets go, they’re ready.” I told him that my grandfather had used the same test.",
+        "By noon the woman had sold the rain barrel. With it gone, I could see a child’s blue sandal on the other side of the wall. A small foot was working its way into it through the gap. “Well?” a voice called. The man in the jacket looked at me. I climbed the ladder and cupped the pear. It came away so readily that my hand went up another six inches.",
         "I passed it down to him. He passed it through the gap. There was a crunch, followed by a long and, to my mind, rather judicial silence. “We can move in,” the voice announced.",
-        "The man took a folded sheet of paper out of his pocket. It was a plan of the garden, complete with a small circle for the tree. “I'd meant to ask you where to buy a ladder,” he said.",
-        "The red disk on the top rung had curled at one edge. I worked a nail under it. “You'll want to mark which way round it goes,” I said. He offered me a pencil. I drew a pear on the longer leg, on the side that faced the lane when the ladder stood steady. Then I stuck the red disk on the pencil and put it in my pocket.",
+        "The man took a folded sheet of paper out of his pocket. It was a plan of the garden, complete with a small circle for the tree. “I’d meant to ask you where to buy a ladder,” he said.",
+        "The red disk on the top rung had curled at one edge. I worked a nail under it. “You’ll want to mark which way round it goes,” I said. He offered me a pencil. I drew a pear on the longer leg, on the side that faced the lane when the ladder stood steady. Then I stuck the red disk on the pencil and put it in my pocket.",
       ],
+      intro: "Adapted from a short story by Miriam Vale.",
     },
     {
       id: "accent",
       title: "Where Does the Beat Fall?",
       paragraphs: [
         "Ask a group of people to clap along with a line of verse and you may get a roomful of agreement. Ask them to write down which syllable went with the first clap and the room may divide. For a student of verse, that division can be more instructive than the agreeable sound that preceded it. What seems to be a dispute about rhythm may be a dispute about where to begin counting.",
-        "Consider a line I wrote for a class, “In the dark of the shed there's a gleam of a wheel.” Say it with a clap on “dark,” “shed,” “gleam” and “wheel.” There are two light syllables before the first clap and two between any successive claps. A reader might describe the line as four groups, each consisting of two light syllables followed by a heavy one. In that account the first group is “In the dark,” and the last is “of a wheel.” Every syllable has a home.",
+        "Consider a line I wrote for a class, “In the dark of the shed there’s a gleam of a wheel.” Say it with a clap on “dark,” “shed,” “gleam” and “wheel.” There are two light syllables before the first clap and two between any successive claps. A reader might describe the line as four groups, each consisting of two light syllables followed by a heavy one. In that account the first group is “In the dark,” and the last is “of a wheel.” Every syllable has a home.",
         "Another reader hears “dark of the” as a group. For this reader a group begins with a heavy syllable and trails off through two light ones. The opening “In the” is a lead-in, like the little run a jumper takes before reaching the line. At the other end “wheel” occupies a group by itself. The second reader has to allow for two irregular edges. In the middle of the line, though, the two readers could share a pair of hands.",
         "Why bear the expense of those edges? Imagine that the line belongs to a poem in which each of the next seven lines begins with a heavy syllable followed by two light ones, over and over, right to the end of each line. The second reader can now describe the whole poem with one recurring group and two small allowances in the first line. The first reader has a tidy account of one line and a good deal of explaining to do about the rest.",
         "A colleague, Dalia Ness, wondered how readily readers would carry an established grouping into a line that could go either way. She made two little poems, both ending with my line. In one, the three lines leading up to it fell neatly into groups ending on a heavy syllable. In the other, the three lines fell into groups beginning on one. She gave each student just one poem. Students read silently and then drew a stroke immediately before the first syllable of each group they heard in the final line. They could leave a lead-in outside the groups.",
-        "The strokes tell us something that a recording of claps alone would have missed. In both classes of response there were students who put a stroke before “dark.” The proportion doing so, however, depended quite markedly on which poem the students had read. No one was asked to clap. It would be rash to claim that the opening lines moved anybody's hands.",
+        "The strokes tell us something that a recording of claps alone would have missed. In both classes of response there were students who put a stroke before “dark.” The proportion doing so, however, depended quite markedly on which poem the students had read. No one was asked to clap. It would be rash to claim that the opening lines moved anybody’s hands.",
         "I have a further reservation. In one poem the speaker is hunting for a lost bicycle. In the other a child is listing the bright things she can see through a crack. Perhaps a reader intent on finding a bicycle gives special weight to “wheel.” I should like to try the exercise with several pairs of openings, letting each story take a turn in each rhythm. In the meantime, when two students offer rival divisions of a line, I ask them to bring me the rest of the poem.",
       ],
       table: {
-        caption: "Ness's exercise: first group marked in the final line",
+        caption: "Ness’s exercise: first group marked in the final line",
         headers: ["Groups in preceding lines", "Starts at “In”", "Starts at “dark”", "Other start"],
         rows: [
           ["Heavy syllable last", "24", "6", "2"],
           ["Heavy syllable first", "12", "27", "9"],
         ],
       },
+      intro: "Adapted from an essay on verse by Samir Ellison.",
     },
     {
       id: "fare",
-      title: "A Fare in Small Coins",
+      title: "Two Family Customs",
       paragraphs: [
-        "Every week Aunt Huda put the exact bus fare in an envelope for me. Every week I walked the five miles to her house and handed the envelope back. This Sunday she counted the coins twice, put them in her purse, and produced a second envelope. On it, in her best handwriting, she had written “For the ride home, in case of cake.” From the kitchen came the smell of warm oranges.",
+        "Text A: Every Sunday Aunt Huda sent me my bus fare in an envelope. Every Sunday I walked the five miles and returned it. Today she produced a second envelope marked “For the ride home, in case of cake.” The kitchen smelled of warm oranges.",
+        "Text B: As a child I turned down the corners of pages that frightened me so that next time I could hurry past them. My son has found the creases. He opens the book at one, settles under my arm and says with delight, “Start here.”",
       ],
     },
     {
       id: "hinge",
-      title: "A Folding Desk",
+      title: "At the Desk",
       paragraphs: [
-        "The carpenter fitted a brass hinge to the back of the desk so that the top could swing up against the wall. The screws supplied with the [[1|hinge were]] just short enough to leave the writing surface smooth.",
+        "The carpenter fitted a brass hinge to the back of the desk so that the top could swing up against the wall. The screws supplied with the [[63|hinge were]] just short enough to leave the writing surface smooth.",
+        "On this desk the clerk sealed his letters. Wax pressed against the face of the seal filled every groove. Once the wax had cooled, the assistant lifted it free. The raised lines on the wax [[64|corresponded with precision in an exact way to]] the cuts in the stone.",
       ],
     },
     {
       id: "snow",
-      title: "Snow in the Studio",
+      title: "Tricks of Scale",
       paragraphs: [
-        "To suggest a snowstorm, the crew shook white paper over a model village. On screen the flakes seemed to shoot past the houses like stones. The crew filmed the same fall again, recording twice as many frames per second. Both sequences were then projected at the same fixed rate. In the second sequence the village looked peaceful, even a little sleepy.",
+        "The film crew shook paper flakes over a model village. On screen the flakes fell like stones. The crew filmed the same fall again at a different speed and projected both takes at the rate shown below. This time the village looked almost sleepy.",
+        "For a shadow play the crew kept the lamp and screen fixed. The wolf and rabbit cast shadows of equal height. Moving a cutout toward the lamp enlarged its shadow. The director wanted only the wolf to grow.",
       ],
-    },
-    {
-      id: "rent",
-      title: "The Price of a Room",
-      paragraphs: [
-        "Our rehearsal room costs very little by the hour. [[1|Even so,]] the caretaker lets us leave the drums there overnight at no extra charge. We can therefore use every minute we pay for to rehearse.",
-      ],
-    },
-    {
-      id: "float",
-      title: "Instructions for a Parade",
-      paragraphs: [
-        "Text A: Put the youngest marchers at the front. Their short steps will set a pace everyone can manage, and the marshal will have the children in plain sight.\n\nText B: At each bend our fastest walkers cut across the inside and arrive beside the banner before the front rank has cleared the turn. Give the inside file a longer route around each corner by marking a wide arc in chalk.",
-      ],
-    },
-    {
-      id: "glue",
-      title: "Paper Flowers",
-      paragraphs: [
-        "For the smallest flowers, use a drop of paste about the size of a lentil. Spread it over the base of each petal with a flat stick. [[1|Having dried completely, place the flowers]] in a shallow box lined with tissue.",
-      ],
-    },
-    {
-      id: "marble",
-      title: "A Sculptor's Letter",
-      paragraphs: [
-        "You ask how the commission advances. I have now removed enough marble to pave your courtyard, and I can promise you an excellent view of the gentleman's left elbow. As for his face, I am waiting for a morning on which I feel equal to the responsibility of giving him a nose.",
-      ],
-    },
-    {
-      id: "orchid",
-      title: "A Name in the Program",
-      paragraphs: [
-        "The festival program credits the dance Green Orchid to Yara Pol. In a letter sent a week before the festival, Pol writes, “I have finished teaching the dancers the last turn that Sef devised. He has yet to see what I did with the opening.” A reviewer at the premiere describes a striking spiral at the end but gives no credits.",
-      ],
-    },
-    {
-      id: "tunnel",
-      title: "Through the Tunnel",
-      paragraphs: [
-        "When the train entered the tunnel, the valley disappeared. In its place the glass offered me a boy in a striped shirt, his forehead pressed to mine. I took my hand from my cheek. He did the same, with an accuracy I found faintly insulting.",
-      ],
-    },
-    {
-      id: "rice",
-      title: "The Rice Scoop",
-      paragraphs: [
-        "A small cup hangs from the handle of the bin. Customers who want a full measure of rice [[1|fills]] the cup to the rim and sweep a wooden strip across the top. A tray catches the grains that fall.",
-      ],
-    },
-    {
-      id: "shadeplay",
-      title: "Changing Scale",
-      paragraphs: [
-        "During the first act of a shadow play, a wolf appears no taller than a rabbit. For the second act, the puppeteer uses the very same cutouts and fixes the lamp and screen in their original positions. She wants the wolf's shadow to grow while the rabbit's shadow stays the same size. Moving a cutout toward the lamp enlarges its shadow.",
-      ],
+      table: {
+        caption: "Film speeds for the snow scene",
+        headers: ["Take", "Frames recorded per second", "Frames projected per second"],
+        rows: [
+          ["First", "23", "23"],
+          ["Second", "46", "23"],
+        ],
+      },
     },
     {
       id: "clinic",
       title: "A Question of Access",
       paragraphs: [
-        "The town clinic introduced a walk-in desk for visitors who need help booking online. A clerk now records how each completed booking was made. The director says that in the second week the desk handled a smaller share of bookings even though it helped more people book. Each patient made just one booking.",
+        "The town clinic charges very little for a visit. [[67|Even so,]] a clerk at the new walk-in desk helps patients book online free of charge. Each patient made one booking. The director says the desk served more patients in the second week yet handled a smaller share of all bookings.",
       ],
       table: {
         caption: "Completed bookings by method",
@@ -166,38 +123,64 @@ export const PAPER: EstPaper = {
       },
     },
     {
-      id: "reed",
-      title: "Borrowed Light",
+      id: "float",
+      title: "At the Parade Rehearsal",
       paragraphs: [
-        "The poet calls the moon a tenant of the pond. It pays its rent in silver every cloudless night, submits to eviction by the smallest stone, and on the very next still evening comes back with all its belongings.",
+        "Text A: Put the youngest marchers first. Their short steps will set a pace everyone can manage. At rehearsal the marshal stood at the bend, flag in hand, [[70|watching the children, the turn was filmed by an assistant.]]",
+        "Text B: Our fastest walkers cut across the inside and reach the banner before the front rank clears the turn. Mark a broad arc in chalk to lengthen the inside file’s route.",
+      ],
+    },
+    {
+      id: "glue",
+      title: "Finishing a Panel",
+      paragraphs: [
+        "Brush a little polish on one half of the wood. [[71|Having dried completely, show the panel]] to visitors in its frame. Leave the other half bare for comparison.",
+        "An apprentice followed these instructions. Visitors said the polished half looked darker. When he turned the panel so the two halves exchanged places, they still called the left side darker. The window was on their right.",
+      ],
+    },
+    {
+      id: "marble",
+      title: "A Sculptor’s Letter",
+      paragraphs: [
+        "You ask how the commission advances. I have now removed enough marble to pave your courtyard, and I can promise you an excellent view of the gentleman’s left elbow. As for his face, I am waiting for a morning on which I feel equal to the responsibility of giving him a nose.",
+      ],
+    },
+    {
+      id: "orchid",
+      title: "The Festival Letters",
+      paragraphs: [
+        "Text A: The program credits Green Orchid to Yara Pol. In the first letter in the packet Pol apologizes for a delay and writes, “I have finished teaching the dancers the last turn that Sef devised. He has yet to see what I did with the opening.” A critic saw a spiral at the end. The apology colors every complaint that follows it, just as the sender intended.",
+        "Text B: The dealer untied the letters to photograph them. Her assistant sorted them by size for packing and reused the original string.",
+      ],
+    },
+    {
+      id: "tunnel",
+      title: "Images in Glass and Water",
+      paragraphs: [
+        "Text A: When the train entered the tunnel, the valley disappeared. In its place the glass offered me a boy in a striped shirt, his forehead pressed to mine. I took my hand from my cheek. He did the same, with an accuracy I found faintly insulting.",
+        "Text B: The poet calls the moon a tenant of the pond. It pays its rent in silver every cloudless night, submits to eviction by the smallest stone, and on the very next still evening comes back with all its belongings.",
+      ],
+    },
+    {
+      id: "rice",
+      title: "The Rice Scoop",
+      paragraphs: [
+        "A small cup hangs from the handle of the bin. Customers who want a full measure of rice [[78|fills]] the cup to the rim and sweep a wooden strip across the top. A tray catches the grains that fall.",
       ],
     },
     {
       id: "quarry",
-      title: "Road to the Quarry",
+      title: "The Quarry Ferry",
       paragraphs: [
-        "The old quarry road makes a long sweep around the foot of the hill. [[1|Engineers once proposed a shorter route.]] Their plan required a bridge over a ravine, however, and the town could barely afford to maintain the two bridges it already owned.",
+        "The quarry carts take a long road round the inlet. [[79|Engineers once proposed a ferry.]] The landing alone, however, would have cost more than a year’s road repairs.",
+        "The passenger ferry across the bay has its own difficulties. Its office issues refunds for canceled crossings only to named passengers. [[80|A passenger may send a representative to collect the refund by presenting a signed note and the original receipt.]] Passengers collecting in person may show a photograph of the receipt.",
       ],
     },
     {
       id: "drama",
       title: "A Line for Two Voices",
       paragraphs: [
-        "In the script, a landlord and a tenant speak the words “It's time we settled this” together. In production, the tenant starts a fraction of a second before the landlord. The audience hears the whole line twice, almost as an echo. The landlord, who has spent the scene issuing commands, suddenly sounds as though he is taking dictation.",
-      ],
-    },
-    {
-      id: "wax",
-      title: "A Cast of a Seal",
-      paragraphs: [
-        "Wax pressed against the face of the seal filled every groove. Once the wax had cooled, the assistant lifted it free. The raised lines on the wax [[1|corresponded with precision in an exact way to]] the cuts in the stone.",
-      ],
-    },
-    {
-      id: "letters",
-      title: "An Editor's Dilemma",
-      paragraphs: [
-        "Text A: The order of the letters in the packet tells a story of its own. Whoever tied that knot placed the apology first, letting it color every complaint that follows.\n\nText B: A note in the dealer's inventory says that she untied the bundle to photograph the letters individually. Her assistant later arranged them by size for packing. The original string went back around the pile.",
+        "In the script, a landlord and a tenant speak the words “It’s time we settled this” together. In production, the tenant starts a fraction of a second before the landlord. The audience hears the whole line twice, almost as an echo. The landlord, who has spent the scene issuing commands, suddenly sounds as though he is taking dictation.",
       ],
     },
     {
@@ -211,49 +194,21 @@ export const PAPER: EstPaper = {
       id: "title",
       title: "An Unusual Title",
       paragraphs: [
-        "The title of Fen's novel promises us an expedition to the pole. By the final page the expedition has advanced no farther than the dining table, where the explorers are still arguing over a list of supplies. I would gladly have spent another hundred pages there. No glacier could have presented a more treacherous surface than that tablecloth.",
-      ],
-    },
-    {
-      id: "relay",
-      title: "Relay Practice",
-      paragraphs: [
-        "The runners practiced the exchange first at a walk, then at a jog and finally at full speed. At each stage the coach stood beside the lane with a signal flag in hand, [[1|watching the incoming runner, the outgoing runner was filmed by an assistant.]] The two compared notes after each exchange.",
+        "The title of Fen’s novel promises us an expedition to the pole. By the final page the expedition has advanced no farther than the dining table, where the explorers are still arguing over a list of supplies. I would gladly have spent another hundred pages there. No glacier could have presented a more treacherous surface than that tablecloth.",
       ],
     },
     {
       id: "grove",
       title: "A Grove on Paper",
       paragraphs: [
-        "In the estate's accounts, a gardener received payment for planting forty olive trees in the east field in May. A sketch dated June shows four rows of ten circles there. A November letter asks the gardener to replace “the six we lost in the east field.” The writer mentions no other plantings. A local guide claims that by December the field again held forty living olive trees.",
-      ],
-    },
-    {
-      id: "fold",
-      title: "The Fold in the Page",
-      paragraphs: [
-        "When I was small I used to turn down the corners of pages that frightened me, so that on a second journey through the book I could pass those places at a run. My son has found the same creases. He opens the book at one, fits himself under my arm and says, with great satisfaction, “Start here.”",
-      ],
-    },
-    {
-      id: "ferry",
-      title: "Ferry Notice",
-      paragraphs: [
-        "The harbor office will issue a refund for a canceled crossing only to the person named on the receipt. A passenger may send a representative to collect the money by presenting a signed note and the original receipt. A photograph of the receipt is sufficient for a passenger collecting in person.",
-      ],
-    },
-    {
-      id: "polish",
-      title: "A Second Coat",
-      paragraphs: [
-        "An apprentice polished one half of a wooden panel and left the other half bare. Visitors described the polished half as darker. When the apprentice turned the panel around so that each half occupied the other's former position, the visitors still called the left side darker. The window was on their right.",
+        "In the estate’s accounts, a gardener received payment for planting forty olive trees in the east field in May. A sketch dated June shows four rows of ten circles there. A November letter asks the gardener to replace “the six we lost in the east field.” The writer mentions no other plantings. A local guide claims that by December the field again held forty living olive trees.",
       ],
     },
     {
       id: "dictionary",
       title: "An Island Dictionary",
       paragraphs: [
-        "Text A: I left out words I heard just once. A traveler needs a word that will be understood at the next house as well as at this one.\n\nText B: The old boatbuilder's word for the groove under a seat occurs nowhere else in my notes. His children use a general term for any hollow. If I follow my predecessor's rule, the very change I came here to document will disappear from my dictionary.",
+        "Text A: I left out words I heard just once. A traveler needs a word that will be understood at the next house as well as at this one.\n\nText B: The old boatbuilder’s word for the groove under a seat occurs nowhere else in my notes. His children use a general term for any hollow. If I follow my predecessor’s rule, the very change I came here to document will disappear from my dictionary.",
       ],
     },
   ],
@@ -266,11 +221,11 @@ export const PAPER: EstPaper = {
       skill: "Subject and complement",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Which verb links the singular job to its description in this past account?",
-      choices: ["NO CHANGE", "was", "are", "have been"],
+      prompt: "Which option is the most grammatically correct?",
+      choices: ["NO CHANGE", "was", "are", "having been"],
       answer: 1,
       explanation:
-        "One job calls for the singular past form “was.” Both “were” and “are” are plural here, and “have been” also shifts the time frame.",
+        "The singular subject “job” takes “was” in this past account. “Were” and “are” are plural here, and “having been” leaves the sentence without a main verb.",
     },
     {
       id: "est-literacy-3-2",
@@ -280,8 +235,7 @@ export const PAPER: EstPaper = {
       skill: "Clause boundaries",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Which punctuation separates the observations at the two elevations without changing the sentence count?",
+      prompt: "Which option is the most grammatically correct?",
       choices: ["NO CHANGE", "still, on", "still: on,", "still; on"],
       answer: 3,
       explanation:
@@ -295,12 +249,11 @@ export const PAPER: EstPaper = {
       skill: "Absolute phrases",
       level: "application",
       difficulty: "hard",
-      prompt:
-        "Which form allows “the other” to introduce a second descriptive phrase parallel in function to “one arm extended toward the horizon”?",
-      choices: ["clutching", "NO CHANGE", "has clutched", "clutches"],
-      answer: 0,
+      prompt: "Which option is the most grammatically correct?",
+      choices: ["NO CHANGE", "clutching", "has clutched", "clutches"],
+      answer: 1,
       explanation:
-        "“The other clutching” supplies a noun and participle describing the pose. The base verb cannot do that here. Both finite forms create a new independent clause joined only by a comma.",
+        "The participle “clutching” describes the other arm, just as “extended” describes the first. The base verb cannot complete this phrase, and either finite verb would introduce a second independent clause after a comma.",
     },
     {
       id: "est-literacy-3-4",
@@ -310,7 +263,7 @@ export const PAPER: EstPaper = {
       skill: "Concession",
       level: "application",
       difficulty: "easy",
-      prompt: "Which expression signals a snag in the narrator's plan to give a temperature?",
+      prompt: "Which option provides the most logical transition?",
       choices: ["NO CHANGE", "In addition,", "Unfortunately,", "In other words,"],
       answer: 2,
       explanation:
@@ -324,7 +277,7 @@ export const PAPER: EstPaper = {
       skill: "Progressive agreement",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Which past progressive form describes the movement of the outside leaves?",
+      prompt: "Which option is the most grammatically correct?",
       choices: ["NO CHANGE", "were flapping", "is flapping", "has been flapping"],
       answer: 1,
       explanation:
@@ -338,17 +291,16 @@ export const PAPER: EstPaper = {
       skill: "Concrete description",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Which sentence gives the audience an audible indication of how often the gusts came?",
+      prompt: "Which sentence best describes the sound and how often it recurred?",
       choices: [
-        "A dry rattle broke out every few seconds.",
+        "NO CHANGE",
         "A torn green leaf folded over the microphone.",
-        "One sharp crackle drowned out Nadia's voice.",
-        "The microphone picked up the rustle clearly.",
+        "One loud crackle drowned out Nadia’s voice.",
+        "A dry rattle broke out every few seconds.",
       ],
-      answer: 0,
+      answer: 3,
       explanation:
-        "The recurring rattle supplies both a sound and an interval. A single crackle gives intensity, the rustle gives clarity, and the folded leaf supplies only a sight.",
+        "A dry rattle identifies the sound, and “every few seconds” gives the interval. The original supplies neither detail. A folded leaf is visible, and one crackle gives no interval.",
     },
     {
       id: "est-literacy-3-7",
@@ -358,17 +310,16 @@ export const PAPER: EstPaper = {
       skill: "Sentence placement",
       level: "reasoning",
       difficulty: "medium",
-      prompt:
-        "Where does the observation about the leaves falling quiet best account for Nadia's choice of a new location?",
+      prompt: "To make the paragraph more logical, sentence 3 should be placed",
       choices: [
-        "Before Nadia turns to the narrator in paragraph three",
-        "Immediately before the instruction to carry the cabbage",
-        "After the camera follows the pair back to the bench",
-        "In its present position in paragraph four",
+        "before sentence 1.",
+        "before sentence 2.",
+        "after sentence 5.",
+        "where it is now.",
       ],
       answer: 3,
       explanation:
-        "The quiet spot is the result of the walk and explains the move that follows. Both earlier placements anticipate the search, and delaying the result until the return obscures the reason for moving the tray.",
+        "Sentence 3 reports the result of the search in sentence 2 and explains the move in sentence 4. Both earlier positions give the result before Nadia asks for the search. After sentence 5 the discovery would come after the return to the bench.",
     },
     {
       id: "est-literacy-3-8",
@@ -378,7 +329,7 @@ export const PAPER: EstPaper = {
       skill: "Compound objects",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Which pair of pronouns correctly receives the action of “followed”?",
+      prompt: "Which option is the most grammatically correct?",
       choices: ["NO CHANGE", "she and me", "her and me", "she and I"],
       answer: 2,
       explanation:
@@ -392,8 +343,7 @@ export const PAPER: EstPaper = {
       skill: "Indirect questions",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Which ending reports an inquiry about the narrator's availability in a declarative sentence?",
+      prompt: "Which option is the most grammatically correct?",
       choices: [
         "NO CHANGE",
         "if I could come back.",
@@ -412,11 +362,11 @@ export const PAPER: EstPaper = {
       skill: "Possessive relative",
       level: "knowledge",
       difficulty: "medium",
-      prompt: "Which word makes the cups parts of the device in the relative clause?",
-      choices: ["NO CHANGE", "which", "who's", "its"],
+      prompt: "Which word works best in this context?",
+      choices: ["NO CHANGE", "which", "who’s", "its"],
       answer: 0,
       explanation:
-        "“Whose” introduces the clause and shows possession even for an object. “Which” supplies no possessive link, “who's” is a contraction, and “its” would start a comma splice.",
+        "“Whose” introduces the clause and shows possession even for an object. “Which” supplies no possessive link, “who’s” is a contraction, and “its” would start a comma splice.",
     },
     {
       id: "est-literacy-3-11",
@@ -426,11 +376,11 @@ export const PAPER: EstPaper = {
       skill: "Adverb formation",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Which word modifies the act of looking toward the narrator's hand?",
-      choices: ["NO CHANGE", "expectation", "expecting", "expectantly"],
+      prompt: "Which word works best in this context?",
+      choices: ["NO CHANGE", "expectation", "expectancy", "expectantly"],
       answer: 3,
       explanation:
-        "The adverb “expectantly” tells how Nadia directed her gaze. “Expectant” can describe her appearance after a linking verb, “expectation” is a noun, and “expecting” would need a different construction.",
+        "The adverb “expectantly” tells how Nadia pointed. “Expectant” describes a person, and the nouns “expectation” and “expectancy” cannot modify the verb.",
     },
     {
       id: "est-literacy-3-12",
@@ -440,17 +390,16 @@ export const PAPER: EstPaper = {
       skill: "Narrative payoff",
       level: "synthesis",
       difficulty: "hard",
-      prompt:
-        "Which ending makes Nadia's unspoken request clear and gives the original performer equal billing with the new equipment?",
+      prompt: "Which option provides the most logical conclusion?",
       choices: [
-        "I opened the case and handed her the meter with a little bow.",
-        "I borrowed a marker and wrote my name above the chart.",
+        "NO CHANGE",
+        "I borrowed a marker and signed the chart with a flourish.",
         "I bought a cabbage and asked for a second microphone.",
-        "I asked Nadia to help me carry the case out onto the roof.",
+        "I asked Nadia to help me carry the case up to the roof.",
       ],
       answer: 2,
       explanation:
-        "A separate microphone lets the cabbage perform alongside the meter. The bow features the instrument alone, the signature promotes the narrator, and carrying the case leaves the empty hand unexplained.",
+        "Nadia looks at the hand that once held the cabbage. Buying another and asking for a microphone brings back the first report. The market alone leaves the errand unclear, and neither the chart nor the case accounts for her gesture.",
     },
     {
       id: "est-literacy-3-13",
@@ -460,7 +409,7 @@ export const PAPER: EstPaper = {
       skill: "Agreement with a demonstrative",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Which present-tense verb takes “those few seconds” as its subject?",
+      prompt: "Which option is the most grammatically correct?",
       choices: ["NO CHANGE", "pose", "posing", "has posed"],
       answer: 1,
       explanation:
@@ -474,17 +423,16 @@ export const PAPER: EstPaper = {
       skill: "Quotation after a complete statement",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Which version uses punctuation to announce the exact wording after a complete introductory statement?",
+      prompt: "Which option is the most grammatically correct?",
       choices: [
+        "NO CHANGE",
         "line: “I can see the water.”",
-        "line; “I can see the water.”",
-        "line “I can see the water.”",
-        "line. “I can see the water,”",
+        "line, that “I can see the water.”",
+        "line: “I can see the water,”",
       ],
-      answer: 0,
+      answer: 1,
       explanation:
-        "A colon announces the line, and the quoted sentence carries its own final period. A semicolon coordinates clauses, omission loses the requested signal, and the final comma would require a continuation such as a speech tag.",
+        "A colon follows the complete statement and introduces the girl’s exact words. The semicolon fails to introduce the line, “that” mixes indirect and direct speech, and a final comma leaves the quotation unfinished.",
     },
     {
       id: "est-literacy-3-15",
@@ -494,8 +442,7 @@ export const PAPER: EstPaper = {
       skill: "Contrasting criteria",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Which transition signals that a success in timing conceals a failure in visible speech?",
+      prompt: "Which option provides the most logical transition?",
       choices: ["NO CHANGE", "As a result,", "For instance,", "Yet"],
       answer: 3,
       explanation:
@@ -509,8 +456,7 @@ export const PAPER: EstPaper = {
       skill: "Redundancy",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "Which ending keeps the reference to muted playback and avoids repeating the condition?",
+      prompt: "Which option is the most concise and precise?",
       choices: [
         "NO CHANGE",
         "even when muted and made silent",
@@ -529,12 +475,11 @@ export const PAPER: EstPaper = {
       skill: "Coordination",
       level: "application",
       difficulty: "easy",
-      prompt:
-        "With the preceding comma fixed, which wording joins two complete clauses and emphasizes a trade-off?",
-      choices: ["but it creates", "NO CHANGE", "despite it creates", "however it creates"],
-      answer: 0,
+      prompt: "Which option is the most grammatically correct?",
+      choices: ["NO CHANGE", "despite it creates", "however it creates", "but it creates"],
+      answer: 3,
       explanation:
-        "“But” coordinates two contrasting statements. The original comma and the adverb “however” alone cannot join them, and “despite” cannot take this finite clause directly.",
+        "“But” joins two independent clauses and marks the contrast. The original comma and the adverb “however” cannot join the clauses alone. “Despite” requires a noun or an equivalent expression here.",
     },
     {
       id: "est-literacy-3-18",
@@ -544,11 +489,11 @@ export const PAPER: EstPaper = {
       skill: "Narrative present",
       level: "knowledge",
       difficulty: "medium",
-      prompt: "Which form continues the simple present used to recount events on screen?",
-      choices: ["had mixed", "will mix", "NO CHANGE", "mixing"],
-      answer: 2,
+      prompt: "Which word works best in this context?",
+      choices: ["NO CHANGE", "mixture", "mixing", "mix"],
+      answer: 0,
       explanation:
-        "“Mixes” treats the earlier scene in the same narrative present as “pushes” and “sees.” The past perfect and future shift the tense, and the participle lacks an auxiliary.",
+        "“She” takes the singular verb “mixes” in this present-tense account. “Mix” lacks the singular ending. Neither the noun “mixture” nor the participle “mixing” supplies a main verb.",
     },
     {
       id: "est-literacy-3-19",
@@ -558,12 +503,11 @@ export const PAPER: EstPaper = {
       skill: "Logical consistency",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Which verb most precisely indicates that the comparison is inconsistent with evidence in the earlier scene?",
+      prompt: "Which word works best in this context?",
       choices: ["NO CHANGE", "contradict", "interrupt", "imitate"],
       answer: 1,
       explanation:
-        "The green paint contradicts the implication of a blue sea on the girl's maps. To dispute is to argue against a claim, to interrupt is to break a sequence, and imitation would reproduce the earlier detail.",
+        "The green paint contradicts the implication of a blue sea on the girl’s maps. To dispute is to argue against a claim, to interrupt is to break a sequence, and imitation would reproduce the earlier detail.",
     },
     {
       id: "est-literacy-3-20",
@@ -573,8 +517,7 @@ export const PAPER: EstPaper = {
       skill: "Nonessential clauses",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "The girl has one brother. Which revision closes the extra description begun by the comma after “brother”?",
+      prompt: "Which option is the most grammatically correct?",
       choices: [
         "NO CHANGE",
         "who is standing, beside her",
@@ -593,17 +536,16 @@ export const PAPER: EstPaper = {
       skill: "Supporting a revision",
       level: "reasoning",
       difficulty: "hard",
-      prompt:
-        "Which addition explains both why the team tries the line about numb lips and why the timing of the mouth movements still needs checking?",
+      prompt: "Which sentence best connects the children’s gestures with the two lip closures?",
       choices: [
-        "The scarf suggests cold, and the brother's gesture gives the audience a second hint about the weather.",
-        "The last word describes a loss of feeling that the actor can suggest by speaking in a low voice.",
-        "The cold fits the gestures, and the lips meet at both ends, but the middle has yet to be matched.",
-        "The actor can fit the line into the shot by speaking at the pace used for the first translation.",
+        "NO CHANGE",
+        "The scarf and the brother’s gesture both suggest that the children are cold.",
+        "The words suit the cold and bring the lips together at both ends.",
+        "The line fits the time available and gives the actor a chance to whisper.",
       ],
       answer: 2,
       explanation:
-        "The cold and the two closures justify a trial while the middle remains unresolved. The gestures alone omit the visible speech, the low voice addresses sound, and total duration cannot locate a particular opening.",
+        "The line suits the cold and closes the lips on the first sound of “My” and the last sound of “numb.” The actor’s preference explains neither feature. The gestures alone establish the cold, and a timed whisper would not ensure the two closures.",
     },
     {
       id: "est-literacy-3-22",
@@ -613,17 +555,16 @@ export const PAPER: EstPaper = {
       skill: "Modifier attachment",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Which revision assigns the shift in the pause to the actor and makes the opening the occasion for a gasp?",
+      prompt: "Which option is the most grammatically correct?",
       choices: [
-        "By shifting the pause, the actor can gasp when the girl's mouth opens wide.",
-        "By shifting the pause, the girl's mouth can open wide as the actor gasps.",
-        "The actor can shift the girl's wide opening by pausing to draw a breath.",
-        "Shifting the pause, the gasp can coincide with the girl's open mouth.",
+        "NO CHANGE",
+        "By shifting the pause, the girl’s mouth can open wide as the actor gasps.",
+        "Shifting the pause, the gasp can coincide with the girl’s open mouth.",
+        "By shifting the pause, the actor can gasp when the girl’s mouth opens wide.",
       ],
-      answer: 0,
+      answer: 3,
       explanation:
-        "The actor controls the pause and responds to the fixed image. The mouth and the gasp cannot make that decision, and shifting the opening would require changing the animation.",
+        "The actor can shift the pause to match the picture. The other sentences make the opening, the girl’s mouth or the gasp responsible for adjusting the timing.",
     },
     {
       id: "est-literacy-3-23",
@@ -633,17 +574,16 @@ export const PAPER: EstPaper = {
       skill: "Relevance",
       level: "reasoning",
       difficulty: "medium",
-      prompt:
-        "What is the strongest editorial reason for cutting the sentence about the booth window?",
+      prompt: "Should the writer keep or delete the underlined sentence?",
       choices: [
-        "It reveals the director's decision before the successful take is described.",
-        "It implies that the girl can see the actor through the studio glass.",
-        "It repeats the earlier description of the equipment used to mute a track.",
-        "It introduces a room detail with no role in matching the performance.",
+        "Keep it, because it explains how the director saw the animated scene.",
+        "Keep it, because it shows how the actor knew when to pause.",
+        "Delete it, because it gives away the director’s decision too soon.",
+        "Delete it, because it distracts from the timing problem.",
       ],
       answer: 3,
       explanation:
-        "The window plays no part in solving the timing problem. The decision already precedes the detail, the girl is animated, and the account of muting names no equipment.",
+        "The paragraph explains how a breath fits the animation. The window explains neither how the director watched the film nor how the actor timed the gasp. The director has already accepted the take.",
     },
     {
       id: "est-literacy-3-24",
@@ -653,17 +593,16 @@ export const PAPER: EstPaper = {
       skill: "Concluding insight",
       level: "synthesis",
       difficulty: "hard",
-      prompt:
-        "Which conclusion draws a general principle from the team's eventual use of the most difficult part of the shot?",
+      prompt: "Which option provides the most logical conclusion?",
       choices: [
-        "A translator can settle questions of meaning by watching a scene without its dialogue.",
-        "A visible movement can find its match in a breath as readily as in a word.",
-        "A well-timed sentence can usually survive a change in the color of a prop.",
-        "A director can leave the most expressive part of a scene to the animator alone.",
+        "NO CHANGE",
+        "A breath, too, can be part of a translation.",
+        "A change of color seldom affects a well-timed line.",
+        "The animator alone gives a character expression.",
       ],
       answer: 1,
       explanation:
-        "The gasp matches the wide opening through breath. Muting suggested a topic but settled little by itself, the map color defeated a line, and the actor helped create the expression.",
+        "The actor uses a breath to match the opening that words alone could not fill. The girl opens the door at the start, the map color matters, and the actor shares in creating the expression.",
     },
     {
       id: "est-literacy-3-25",
@@ -673,7 +612,7 @@ export const PAPER: EstPaper = {
       skill: "Quantifiers",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Which subject retains the reference to a pair without specifying the number twice?",
+      prompt: "Which option is the most concise and precise?",
       choices: [
         "NO CHANGE",
         "Each of the two individual vehicles",
@@ -692,12 +631,11 @@ export const PAPER: EstPaper = {
       skill: "Contrasting schedules",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Which conjunction explicitly contrasts the appointed times without implying that either team was responsible for the other team's schedule?",
-      choices: ["NO CHANGE", "because", "so", "provided that"],
+      prompt: "Which word works best in this context?",
+      choices: ["NO CHANGE", "because", "so", "provided"],
       answer: 0,
       explanation:
-        "“Whereas” sets the times side by side in contrast. “Because” and “so” suggest causation in opposite directions, and “provided that” makes one time conditional on the other.",
+        "“Whereas” contrasts the two times. Neither match determines the time of the other, as “because” or “so” would suggest. “Provided” would make the second time a condition of the first.",
     },
     {
       id: "est-literacy-3-27",
@@ -707,11 +645,11 @@ export const PAPER: EstPaper = {
       skill: "Relative determiners",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Which relative determiner directly marks the school as the owner of the room?",
-      choices: ["where the", "whose", "that its", "which had its"],
+      prompt: "Which word works best in this context?",
+      choices: ["NO CHANGE", "whose", "where", "that"],
       answer: 1,
       explanation:
-        "“Whose only spare room was being used” identifies the school as owner. “Where the” identifies a location without expressing possession, “that its” lacks a grammatical link, and “had its” conflicts with “was being used.”",
+        "“Whose” connects the spare room to the school. “Which” and “that” leave two competing subjects for “was being used,” and “where” would require a determiner before “only spare room.”",
     },
     {
       id: "est-literacy-3-28",
@@ -721,17 +659,16 @@ export const PAPER: EstPaper = {
       skill: "Fair treatment of alternatives",
       level: "reasoning",
       difficulty: "medium",
-      prompt:
-        "Which replacement most fairly explains why the writer supports last year's decision despite the expense?",
+      prompt: "Which sentence best defends the decision to hire a second coach?",
       choices: [
-        "Anyone who watched us play knows how well the extra practice paid off.",
-        "We could probably have filled the spare seats by inviting more spectators.",
-        "The second driver took a shorter route and knew the neighborhood well.",
-        "Paying for that coach kept a whole team in class for an extra lesson.",
+        "NO CHANGE",
+        "We could have filled the spare seats by inviting more spectators.",
+        "The second driver knew a shorter route through the district.",
+        "Paying for that coach kept a full team in class for an extra lesson.",
       ],
       answer: 3,
       explanation:
-        "The extra lesson gave the expense an academic benefit. The account mentions no extra practice or faster route, and adding spectators would fill seats without defending the later departure.",
+        "The last sentence weighs the expense of the second coach against the lesson the players gained. The original merely asserts the lesson’s value. Filling seats or finding a shortcut would not explain the later start.",
     },
     {
       id: "est-literacy-3-29",
@@ -741,11 +678,11 @@ export const PAPER: EstPaper = {
       skill: "Proceed and precede",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Which verb means that play in both buildings can go ahead?",
-      choices: ["precede", "intercede", "NO CHANGE", "recede"],
-      answer: 2,
+      prompt: "Which word works best in this context?",
+      choices: ["NO CHANGE", "precede", "intercede", "recede"],
+      answer: 0,
       explanation:
-        "To proceed is to go ahead. To precede is to come before, to intercede is to intervene for someone, and to recede is to move back.",
+        "To proceed is to go ahead. To precede is to come before something, to intercede is to intervene on someone’s behalf, and to recede is to move back.",
     },
     {
       id: "est-literacy-3-30",
@@ -755,17 +692,16 @@ export const PAPER: EstPaper = {
       skill: "Financial support",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Which detail would let the council translate the proposed reduction in vehicles into a specific saving?",
+      prompt: "Which sentence best illustrates the saving on transport?",
       choices: [
-        "Either size costs 180 pounds for the trip, including the driver.",
-        "The larger coach has eight more seats than the smaller one.",
-        "The company's spring price list covers every school in the district.",
-        "Each booking requires a deposit of 50 pounds per vehicle.",
+        "NO CHANGE",
+        "One coach would halve the fare.",
+        "A large coach seats eight more players than a small one.",
+        "A deposit is due when the council reserves a coach.",
       ],
-      answer: 0,
+      answer: 1,
       explanation:
-        "At the same price per coach, dropping one saves its full fare. A deposit may be credited toward an unknown total, and neither extra seats nor the reach of the price list establishes a cost.",
+        "Half the cost directly measures the saving. The airport route has no bearing on the trip, extra seats measure capacity, and a deposit gives no comparison of fares.",
     },
     {
       id: "est-literacy-3-31",
@@ -775,11 +711,11 @@ export const PAPER: EstPaper = {
       skill: "Time clauses",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Which word sets readiness for departure as the end of the reservation?",
-      choices: ["once", "NO CHANGE", "since", "whenever"],
-      answer: 1,
+      prompt: "Which word works best in this context?",
+      choices: ["NO CHANGE", "once", "since", "whenever"],
+      answer: 0,
       explanation:
-        "“Until” extends the booking to the moment of readiness. “Once” and “whenever” suggest when use begins, and “since” would suggest a reason or starting point.",
+        "“Until” keeps the room available throughout the wait. “Once” and “whenever” would start the reservation when the teams could leave. “Since” suggests a reason or a starting point.",
     },
     {
       id: "est-literacy-3-32",
@@ -789,17 +725,16 @@ export const PAPER: EstPaper = {
       skill: "Logical emphasis",
       level: "application",
       difficulty: "hard",
-      prompt:
-        "Which revision makes supervision a condition of studying in the room while keeping the players as the subject of the main clause?",
+      prompt: "Which sentence makes the coach’s presence a condition of using the room?",
       choices: [
-        "Their coach could supervise the players if they chose to study in the room.",
-        "The players could supervise one another while their coach worked in the room.",
-        "The players could do homework there because their coach would be at the match.",
-        "The players could study there provided their coach stayed with them.",
+        "NO CHANGE",
+        "Their coach could join the players if they needed help with homework.",
+        "The players could supervise one another while their coach worked next door.",
+        "Players could study there only if their coach stayed.",
       ],
       answer: 3,
       explanation:
-        "“Provided” makes the coach's presence a condition on the players' use. Making the coach the subject reverses the stated condition, peer supervision changes the supervisor, and attendance at a match leaves the room unattended.",
+        "“Only if” requires the coach to stay. The original offers supervision as a possibility. Optional help and supervision by other players both allow the coach to be absent.",
     },
     {
       id: "est-literacy-3-33",
@@ -809,17 +744,16 @@ export const PAPER: EstPaper = {
       skill: "Consistent directives",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Which opening preserves the direct instructions to the council and matches the form of “ask” later in the sentence?",
+      prompt: "Which option is the most grammatically correct?",
       choices: [
-        "Comparing those times with last autumn's return times,",
-        "Those times should be compared with last autumn's return times,",
         "NO CHANGE",
-        "To compare those times with last autumn's return times,",
+        "Those times should be compared with last autumn’s return times,",
+        "Compare those times with last autumn’s return times,",
+        "To compare those times with last autumn’s return times,",
       ],
       answer: 2,
       explanation:
-        "“Compare” and “ask” give parallel commands. The participle and infinitive leave no first command, and the passive statement would make “times” the apparent subject of “ask.”",
+        "“Compare” and “ask” give the council two parallel commands. Neither “Comparing” nor “To compare” supplies the first command, and the passive clause makes the times appear to be doing the asking.",
     },
     {
       id: "est-literacy-3-34",
@@ -829,17 +763,16 @@ export const PAPER: EstPaper = {
       skill: "Idiomatic concision",
       level: "application",
       difficulty: "easy",
-      prompt:
-        "Which ending calls for reconsideration once, with no added decision about the outcome?",
+      prompt: "Which option is the most concise and precise?",
       choices: [
         "NO CHANGE",
         "we should reconsider the plan.",
-        "we should abandon the plan.",
+        "we should give the plan further additional thought.",
         "we should reconsider it anew.",
       ],
       answer: 1,
       explanation:
-        "“Reconsider” means think again. “Anew” and “again” repeat that idea, and abandonment decides the issue in advance.",
+        "“Reconsider” expresses the idea of thinking again in one word. “Second” repeats “again,” “further” duplicates “additional,” and “anew” repeats the sense of “reconsider.”",
     },
     {
       id: "est-literacy-3-35",
@@ -849,17 +782,16 @@ export const PAPER: EstPaper = {
       skill: "Scope of a recommendation",
       level: "synthesis",
       difficulty: "hard",
-      prompt:
-        "Which closing request links the council's immediate scheduling decision to a later decision based on the proposed records?",
+      prompt: "Which option provides the most logical conclusion?",
       choices: [
-        "Book matching starts at Pine Ridge now and let the captains' reports guide any expansion.",
-        "Ask both captains to select a single departure hour for all away matches this season.",
-        "Wait for the players' homework estimates from the trial before choosing its start times.",
-        "Use the company's rates to decide which other teams should share a coach this spring.",
+        "NO CHANGE",
+        "Ask both captains to select a common departure hour for every trip this season.",
+        "Wait for the results of the trial before choosing the starting times at Pine Ridge.",
+        "Match the starts at Pine Ridge and let the trial guide future trips.",
       ],
-      answer: 0,
+      answer: 3,
       explanation:
-        "Matching starts enable the trial, whose reports can guide expansion. A season-wide rule skips the trial, waiting for its results before scheduling reverses the sequence, and rates alone omit the cost to players.",
+        "The proposed trial needs matching starts and a later review. The meeting notice gives no recommendation. A season-wide rule skips the trial, and waiting for results before scheduling it reverses the necessary order.",
     },
     {
       id: "est-literacy-3-36",
@@ -868,12 +800,12 @@ export const PAPER: EstPaper = {
       skill: "Central development",
       level: "synthesis",
       difficulty: "medium",
-      prompt: "Which account best captures the narrator's change of purpose during the sale?",
+      prompt: "How does the narrator’s purpose change during the sale?",
       choices: [
-        "A search for a reminder of childhood becomes a search for the tree's rightful owner.",
+        "A search for a reminder of childhood becomes a search for the tree’s rightful owner.",
         "A plan to claim a family possession gives way to helping another family use it.",
         "An attempt to rescue a tree becomes a negotiation over the price of its fruit.",
-        "A wish to show off a skill yields to a wish to learn the buyer's method.",
+        "A wish to show off a skill yields to a wish to learn the buyer’s method.",
       ],
       answer: 1,
       explanation:
@@ -886,7 +818,7 @@ export const PAPER: EstPaper = {
       skill: "Sequence of entry",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "At which entrance does the narrator encounter the person distributing stickers?",
+      prompt: "Where does the narrator receive the red stickers?",
       choices: [
         "The gap beside the barrel",
         "The gate facing the street",
@@ -895,7 +827,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 2,
       explanation:
-        "The woman meets the narrator at the kitchen door. The barrel and gate block earlier attempts, and the wall appears later in the exchange of fruit.",
+        "The woman hands out stickers at the kitchen door. The gate and the gap by the barrel are earlier entrances, while the wall figures later in the exchange of fruit.",
     },
     {
       id: "est-literacy-3-38",
@@ -904,8 +836,7 @@ export const PAPER: EstPaper = {
       skill: "Understatement",
       level: "reasoning",
       difficulty: "medium",
-      prompt:
-        "What does the narrator leave for readers to supply in the observation that the gap had “apparently been getting smaller”?",
+      prompt: "Why has the gap “apparently been getting smaller”?",
       choices: [
         "The narrator has grown considerably since last using the gap.",
         "The new owner has already begun rebuilding the boundary wall.",
@@ -914,7 +845,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 0,
       explanation:
-        "Eleven years of growing would make a childhood shortcut feel smaller. Swelling explains the gate alone, and the passage reports neither rebuilding nor a move before the sale.",
+        "Eleven years have passed since the narrator could slip through the gap as a child. The swollen gate accounts for a different obstacle. There is no evidence of rebuilding or of anyone moving the barrel before the sale.",
     },
     {
       id: "est-literacy-3-39",
@@ -923,7 +854,7 @@ export const PAPER: EstPaper = {
       skill: "Spatial detail",
       level: "application",
       difficulty: "easy",
-      prompt: "How does the narrator correct the man's first attempt to use the ladder?",
+      prompt: "How does the narrator steady the ladder for the man?",
       choices: [
         "By raising the lower rung above the garden wall",
         "By wedging a stone beneath the shorter support",
@@ -941,8 +872,7 @@ export const PAPER: EstPaper = {
       skill: "Figurative characterization",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "What quality does the comparison to a person listening to difficult directions give the man in the jacket?",
+      prompt: "What does the comparison to someone listening to directions suggest?",
       choices: [
         "Polite eagerness to put an awkward conversation behind him",
         "Serious interest in information he expects to need himself",
@@ -951,7 +881,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 1,
       explanation:
-        "A traveler expecting difficulty has a reason to listen closely. The man stays and tries the ladder, accepts correction himself, and displays gravity rather than amusement.",
+        "The listener expects to use the directions, just as the man hopes to use the ladder. He stays to try it, accepts correction and listens gravely, giving little sign of amusement.",
     },
     {
       id: "est-literacy-3-41",
@@ -960,8 +890,7 @@ export const PAPER: EstPaper = {
       skill: "Contextual meaning",
       level: "knowledge",
       difficulty: "easy",
-      prompt:
-        "In “the grave attention people generally reserve,” what does “reserve” most nearly mean?",
+      prompt: "As used in paragraph 4, “reserve” most nearly means",
       choices: ["Set aside", "Hold back from everyone", "Arrange to hire", "Express doubts about"],
       answer: 0,
       explanation:
@@ -974,12 +903,11 @@ export const PAPER: EstPaper = {
       skill: "Evidence of ripeness",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Which event gives the narrator direct evidence that the pear meets the daughter's standard even before anyone tastes it?",
+      prompt: "Before the crunch, what shows that the pear passes the lifting test?",
       choices: [
         "The man can make out its pale color from two rungs up.",
         "The child waits at the gap for news of the fruit.",
-        "The narrator's hand overshoots the fruit's position.",
+        "The narrator’s hand overshoots the fruit’s position.",
         "The child bites through the pear with a distinct crunch.",
       ],
       answer: 2,
@@ -993,16 +921,16 @@ export const PAPER: EstPaper = {
       skill: "Delayed identification",
       level: "reasoning",
       difficulty: "hard",
-      prompt: "What earlier remark gains a new meaning when the child announces “We can move in”?",
+      prompt: "Which earlier remark takes on new meaning when the child says “We can move in”?",
       choices: [
-        "The woman's comment about having to consult the new people over the tree",
-        "The mother's announcement that the contents will go on Saturday",
-        "The narrator's estimate of the length added to the ladder's left leg",
-        "The grandfather's test of whether the pears are ready to come off",
+        "The woman’s comment about having to consult the new people over the tree",
+        "The mother’s announcement that the contents will go on Saturday",
+        "The narrator’s estimate of the length added to the ladder’s left leg",
+        "The grandfather’s test of whether the pears are ready to come off",
       ],
       answer: 0,
       explanation:
-        "The prospective occupants are right there, judging the garden by its fruit. The sale date and leg length keep their literal roles, and the grandfather's test has already worked when the pear comes free.",
+        "The child’s announcement identifies the family as the very people the woman told the narrator to consult. It leaves the sale date, the ladder’s measurements and the test of ripeness unchanged.",
     },
     {
       id: "est-literacy-3-44",
@@ -1011,12 +939,12 @@ export const PAPER: EstPaper = {
       skill: "Narrative perspective",
       level: "reasoning",
       difficulty: "medium",
-      prompt: "What does the qualification “to my mind” allow the reader to distinguish?",
+      prompt: "What does “to my mind” distinguish in paragraph 7?",
       choices: [
-        "The child's recollection of the wait from the father's account of it",
+        "The child’s recollection of the wait from the father’s account of it",
         "The period before the pear is picked from the time spent eating it",
-        "The narrator's doubt about the sound from certainty about its source",
-        "The audible pause from the narrator's sense of being judged",
+        "The narrator’s doubt about the sound from certainty about its source",
+        "The audible pause from the narrator’s sense of being judged",
       ],
       answer: 3,
       explanation:
@@ -1029,12 +957,12 @@ export const PAPER: EstPaper = {
       skill: "Recurring imagery",
       level: "synthesis",
       difficulty: "hard",
-      prompt: "How do “square as a judge” and “judicial silence” work together across the story?",
+      prompt: "How do “square as a judge” and “judicial silence” affect the tone?",
       choices: [
         "They suggest that the woman and the child enforce the same rules for buyers.",
-        "They lend mock solemnity first to the ladder's stance and then to a child's verdict.",
+        "They give the ladder’s pose and the child’s verdict a mock dignity.",
         "They introduce a legal disagreement that the plan of the property ultimately resolves.",
-        "They show the narrator gradually adopting the man's formal way of addressing the child.",
+        "They show the narrator gradually adopting the man’s formal way of addressing the child.",
       ],
       answer: 1,
       explanation:
@@ -1048,7 +976,7 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "medium",
       prompt:
-        "Why is the man's initial withdrawal of his hand from the rung especially revealing in light of his later comment about buying a ladder?",
+        "Why does the man’s wish to buy a ladder make his withdrawal in paragraph 4 significant?",
       choices: [
         "He has mistaken a mark of ownership for a warning about a weak rung.",
         "He has decided to postpone picking until he can consult his daughter.",
@@ -1057,7 +985,7 @@ export const PAPER: EstPaper = {
       ],
       answer: 2,
       explanation:
-        "He withdraws at the sticker even though he needs a way up the tree. He soon climbs, already knows his daughter's advice, and is still looking for a source for a ladder.",
+        "He withdraws at the sticker even though he needs a way up the tree. He soon climbs, already knows his daughter’s advice, and is still looking for a source for a ladder.",
     },
     {
       id: "est-literacy-3-47",
@@ -1066,9 +994,9 @@ export const PAPER: EstPaper = {
       skill: "Symbolic exchange",
       level: "synthesis",
       difficulty: "hard",
-      prompt: "What do the two marks made in the final paragraph allow the narrator to do at once?",
+      prompt: "What do the drawing and the sticker allow the narrator to do?",
       choices: [
-        "Document the ladder's maker and settle the amount owed for the pencil",
+        "Document the ladder’s maker and settle the amount owed for the pencil",
         "Preserve the right to harvest fruit and point out the garden boundary",
         "Distinguish one ladder from the others and withdraw the tree from the sale",
         "Pass on practical knowledge and take away a small token of the encounter",
@@ -1084,17 +1012,16 @@ export const PAPER: EstPaper = {
       skill: "Main claim",
       level: "synthesis",
       difficulty: "medium",
-      prompt:
-        "Which principle about interpreting verse does the author develop throughout the essay?",
+      prompt: "What is the main idea of the essay?",
       choices: [
-        "A line's surroundings may favor one grouping even when several fit the same beats.",
+        "Nearby lines can favor one grouping of the same beats over another.",
         "Readers who mark different groups will eventually fall out of step when they clap.",
         "The most regular analysis of an isolated line should govern the reading of its neighbors.",
-        "A story's subject can be inferred from the positions of its most prominent syllables.",
+        "A story’s subject can be inferred from the positions of its most prominent syllables.",
       ],
       answer: 0,
       explanation:
-        "The same clap positions admit two divisions, and surrounding lines can favor one. Shared beats need never diverge, the isolated fit may mislead, and the author considers story as an influence on reading in the opposite direction.",
+        "Both readers clap on the same syllables. The pattern of neighboring lines may make one grouping simpler. Their claps can stay together, an isolated line need not govern a poem, and the author asks how a story affects grouping, reversing the proposed inference about subject matter.",
     },
     {
       id: "est-literacy-3-49",
@@ -1103,11 +1030,11 @@ export const PAPER: EstPaper = {
       skill: "Explicit sequence",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "In the author's demonstration, which word gets the clap immediately after “shed”?",
-      choices: ["there's", "wheel", "gleam", "dark"],
+      prompt: "Which word receives the next clap after “shed”?",
+      choices: ["there’s", "wheel", "gleam", "dark"],
       answer: 2,
       explanation:
-        "“Gleam” is the third clap. “There's” intervenes without a clap, “wheel” ends the sequence, and “dark” precedes “shed.”",
+        "“Gleam” is the third clap. “There’s” intervenes without a clap, “wheel” ends the sequence, and “dark” precedes “shed.”",
     },
     {
       id: "est-literacy-3-50",
@@ -1116,12 +1043,11 @@ export const PAPER: EstPaper = {
       skill: "Applying a grouping rule",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "If the second reader continues the grouping that begins with “dark of the,” which complete group comes next?",
-      choices: ["of the shed", "shed there's a", "there's a gleam", "shed there's"],
+      prompt: "Which group follows “dark of the” in the second reading?",
+      choices: ["of the shed", "shed there’s a", "there’s a gleam", "shed there’s"],
       answer: 1,
       explanation:
-        "The next heavy onset is “shed,” followed by the two light syllables “there's a.” The groups ending on heavy beats belong to the first reader, and stopping after “there's” loses a light syllable.",
+        "The next heavy onset is “shed,” followed by the two light syllables “there’s a.” The groups ending on heavy beats belong to the first reader, and stopping after “there’s” loses a light syllable.",
     },
     {
       id: "est-literacy-3-51",
@@ -1130,16 +1056,16 @@ export const PAPER: EstPaper = {
       skill: "Purpose of analogy",
       level: "application",
       difficulty: "easy",
-      prompt: "What does the jumper's run help the reader imagine?",
+      prompt: "What does the jumper’s short run illustrate?",
       choices: [
         "A final group shortened at the end of a performance",
         "Two readers gathering speed as they recite in unison",
         "An extra clap placed between two regular groups",
-        "A preparatory stretch before the first counted unit",
+        "An approach before the first counted group",
       ],
       answer: 3,
       explanation:
-        "The run precedes the line just as the lead-in precedes the first group. The image concerns the beginning, gives no change in reading speed, and adds no clap.",
+        "A jumper runs up to the line before the measured jump. Similarly, “In the” leads into the first group. The comparison concerns the opening, supplies no extra clap and implies no change of speed.",
     },
     {
       id: "est-literacy-3-52",
@@ -1148,16 +1074,16 @@ export const PAPER: EstPaper = {
       skill: "Metaphorical language",
       level: "application",
       difficulty: "medium",
-      prompt: "What “expense” does the second reader incur in accounting for the single line?",
+      prompt: "As used in paragraph 4, “expense” most nearly means",
       choices: [
-        "Allowing exceptional treatment at its beginning and end",
-        "Adding a heavy syllable to complete the last group",
-        "Providing another pair of hands to mark the lighter beats",
-        "Discarding two syllables from every group in the middle",
+        "the need to allow for two irregularities",
+        "the effort of adding a missing heavy beat",
+        "the price of hiring a timekeeper",
+        "the loss of two syllables in every group",
       ],
       answer: 0,
       explanation:
-        "The additional assumptions concern a lead-in and an abbreviated closing group. The reader adds no syllable, can share the claps, and keeps both light syllables in each full group.",
+        "The second reading requires a lead-in and a one-syllable final group. It adds no beat, requires no paid helper and leaves the middle groups intact.",
     },
     {
       id: "est-literacy-3-53",
@@ -1167,16 +1093,16 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "Suppose the seven imagined following lines instead consist entirely of regular groups ending on a heavy syllable. By the author's standard of economy, what happens to the argument in paragraph four?",
+        "Whose reading would be simpler if all seven later lines had regular groups ending in a heavy syllable?",
       choices: [
-        "It favors the second reader more strongly because the first line has a lead-in.",
-        "It leaves the accounts equally economical because the four claps stay in place.",
-        "It favors the first reader because all eight lines now fit without allowances.",
-        "It requires the first reader to give “wheel” a separate group in every line.",
+        "The second reader’s, because the first line has a lead-in.",
+        "Both equally, since the four claps would still fall together.",
+        "The first reader’s, since one pattern would fit all eight lines.",
+        "Neither, since both would need a separate group for “wheel.”",
       ],
       answer: 2,
       explanation:
-        "The first reader's heavy endings now fit the entire poem regularly. Equal claps do not equalize exceptions, a lead-in costs the second reader an allowance, and “wheel” already completes a full group for the first.",
+        "The first reader already ends every group on a heavy syllable. All eight lines would fit that reading. The lead-in complicates the second reading, shared claps do not settle grouping, and “wheel” completes “of a wheel” for the first reader.",
     },
     {
       id: "est-literacy-3-54",
@@ -1185,16 +1111,16 @@ export const PAPER: EstPaper = {
       skill: "Procedure",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "What was each student asked to put on paper?",
+      prompt: "What did Ness ask students to mark?",
       choices: [
         "A mark under each syllable emphasized aloud by Ness",
-        "A boundary mark at the start of each perceived group in the last line",
+        "A stroke before each group in the final line",
         "A tally of claps for each of the two versions of the poem",
         "A division of the opening three lines into heavy and light sounds",
       ],
       answer: 1,
       explanation:
-        "Students marked group beginnings in the final line. They read silently, received one version each, and used the preceding lines as context.",
+        "Students drew a stroke before each group in the last line. They read silently, so there was no spoken model or tally of claps. The opening lines supplied the context for the marks.",
     },
     {
       id: "est-literacy-3-55",
@@ -1204,11 +1130,11 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "easy",
       prompt:
-        "How many readers placed the first stroke somewhere other than “In” or “dark” after an opening with heavy syllables first?",
-      choices: ["2", "12", "6", "9"],
-      answer: 3,
+        "How many students marked neither “In” nor “dark” after groups beginning with a heavy syllable?",
+      choices: ["2", "6", "9", "12"],
+      answer: 2,
       explanation:
-        "The “Other start” entry for heavy-first openings is nine. Two belongs to the opposite opening, twelve counts starts at “In,” and six counts “dark” in the opposite row.",
+        "Nine students appear in the last column of the heavy-first row. Twelve in that row chose “In.” Two and six belong to the heavy-last row.",
     },
     {
       id: "est-literacy-3-56",
@@ -1218,16 +1144,16 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "Counting every student in the relevant row, which statement gives the size of the shift toward starting at “dark” from heavy-last to heavy-first openings?",
+        "How did the proportion starting at “dark” change from heavy-last to heavy-first groups?",
       choices: [
-        "The share tripled, from 6 of 32 to 27 of 48.",
-        "The share rose four and a half times, from 6 to 27.",
-        "The share doubled, from 6 of 24 to 27 of 54.",
-        "The share rose by 21 percentage points, from 6 to 27.",
+        "It tripled, from 6 of 32 to 27 of 48.",
+        "It rose four and a half times, from 6 to 27.",
+        "It doubled, from 6 of 24 to 27 of 54.",
+        "It rose by 21 percentage points, from 6 to 27.",
       ],
       answer: 0,
       explanation:
-        "Six of thirty-two is three sixteenths and twenty-seven of forty-eight is nine sixteenths. The raw counts differ by twenty-one and have a ratio of four and a half, but neither describes the shares. The proposed doubling uses incorrect totals.",
+        "The rows total 32 and 48. The fractions 6/32 and 27/48 reduce to 3/16 and 9/16. The counts differ by 21 and have a ratio of 4.5, while the proposed doubling uses the wrong totals.",
     },
     {
       id: "est-literacy-3-57",
@@ -1237,10 +1163,10 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "medium",
       prompt:
-        "Which finding most directly rules out a rule under which every student simply carries the preceding pattern straight into the final line?",
+        "Which result contradicts the view that every student followed the preceding pattern?",
       choices: [
         "The heavy-first opening was given to more students than the heavy-last opening.",
-        "The two most frequent starts in the exercise are the ones the author discusses.",
+        "Most readers marked either the lead-in or the first heavy syllable as the start of a group.",
         "Twelve readers began at “In” even after groups that began with a heavy beat.",
         "Twenty-four readers began at “In” after groups that ended with a heavy beat.",
       ],
@@ -1255,8 +1181,7 @@ export const PAPER: EstPaper = {
       skill: "Limits of measurement",
       level: "reasoning",
       difficulty: "medium",
-      prompt:
-        "Why does the author distinguish a shift in strokes from a movement of hands despite the fact that drawing a stroke requires a hand?",
+      prompt: "Why would clapping alone fail to settle the disagreement?",
       choices: [
         "The direction of a pencil stroke depends on which hand holds it.",
         "A written division can change while the timing of claps stays fixed.",
@@ -1274,17 +1199,16 @@ export const PAPER: EstPaper = {
       skill: "Research design",
       level: "synthesis",
       difficulty: "hard",
-      prompt:
-        "Which arrangement would best carry out the author's proposal while allowing a comparison within each story?",
+      prompt: "Which procedure would best address the author’s final reservation?",
       choices: [
-        "Let students read a bicycle poem twice, replacing the wheel with another bright object on the second reading.",
-        "Give each new story its own distinctive rhythm and compare results across a larger number of stories.",
-        "Use one recording of the final line for both stories and ask students to clap after the recording ends.",
-        "Write two rhythmic versions of each opening story and give separate groups one version apiece with the same ending.",
+        "Have each group read the bicycle poem twice, changing the object in the last line.",
+        "Give each story a different rhythm and compare the results across several new stories.",
+        "Play the last line aloud after each story and ask the students to clap in time.",
+        "Try each story in both rhythms with different readers and the same last line.",
       ],
       answer: 3,
       explanation:
-        "Both rhythms must occur with each story while the final line stays fixed. A unique rhythm per story preserves the confounding, a new object changes the target, and recorded clapping measures a different response.",
+        "Varying rhythm within each story lets the author compare rhythms while holding the subject and ending constant. A unique rhythm for each story keeps the two influences together. Changing the object changes the target line, and clapping measures beats instead of group boundaries.",
     },
     {
       id: "est-literacy-3-60",
@@ -1293,12 +1217,11 @@ export const PAPER: EstPaper = {
       skill: "Argument and tone",
       level: "synthesis",
       difficulty: "hard",
-      prompt:
-        "How does the final request to students reflect both the thought experiment about eight lines and the author's reservation about Ness's exercise?",
+      prompt: "What does the author’s final request imply?",
       choices: [
         "It treats context as relevant while leaving open which features of that context matter.",
         "It asks students to count irregularities until every poem admits only one reading.",
-        "It assumes a reader can identify the speaker's purpose by marking the first stroke.",
+        "It assumes a reader can identify the speaker’s purpose by marking the first stroke.",
         "It gives the story priority whenever the surrounding rhythm suggests a rival division.",
       ],
       answer: 0,
@@ -1312,113 +1235,221 @@ export const PAPER: EstPaper = {
       skill: "Implied intention",
       level: "application",
       difficulty: "medium",
-      prompt: "What does the second envelope suggest the aunt expects her visitor to do?",
+      prompt: "What does the second envelope in Text A suggest?",
       choices: [
-        "Use the fare to bring oranges on a future visit",
-        "Prefer a ride after a generous slice of cake",
-        "Take a bus to the bakery before coming to her house",
-        "Repay the cost of the cake from the accumulated coins",
+        "The visitor will bring oranges on the next visit.",
+        "The visitor may favor a bus ride after eating cake.",
+        "The visitor will stop at a bakery on the way there.",
+        "The visitor should repay the cost of the cake.",
       ],
       answer: 1,
       explanation:
-        "Cake and the smell from the kitchen suggest a filling visit before the trip home. The envelope specifies a ride home, leaving no shopping instruction, debt or request for ingredients.",
+        "The second envelope provides for a ride home after cake, when the long walk may be less inviting. The oranges scent the kitchen. There is no request for groceries, a stop at a bakery or payment for the cake.",
     },
     {
       id: "est-literacy-3-62",
       part: "mixed",
-      passageId: "hinge",
-      ref: 1,
-      skill: "Intervening prepositional phrase",
-      level: "knowledge",
-      difficulty: "easy",
-      prompt:
-        "Which wording keeps the screws as the subject of a complete statement about their length?",
-      choices: ["hinge was", "hinge, being", "hinge, were", "NO CHANGE"],
-      answer: 3,
+      passageId: "fare",
+      skill: "Contrasting responses",
+      level: "application",
+      difficulty: "medium",
+      prompt: "How does the son interpret the creases in Text B?",
+      choices: [
+        "He treats the marks as recommendations for shared reading.",
+        "He relies on the folds to race past unsettling scenes.",
+        "He asks the parent to smooth out damage to favorite pages.",
+        "He uses the creases to tell where a previous reading stopped.",
+      ],
+      answer: 0,
       explanation:
-        "The plural screws take “were” directly. “Was” follows the singular hinge by mistake, “being” leaves a fragment, and a comma would separate subject and verb.",
+        "He deliberately selects a marked passage and settles in to hear it. Skipping was the parent’s habit, and neither a repair nor a pause in an earlier session prompts his request.",
     },
     {
       id: "est-literacy-3-63",
+      part: "mixed",
+      passageId: "hinge",
+      ref: 63,
+      skill: "Intervening prepositional phrase",
+      level: "knowledge",
+      difficulty: "easy",
+      prompt: "Which option is the most grammatically correct?",
+      choices: ["NO CHANGE", "hinge was", "hinge, being", "hinge, were"],
+      answer: 0,
+      explanation:
+        "The plural subject “screws” takes “were.” The singular “was” agrees with the nearby hinge, “being” leaves a fragment, and a comma would divide the subject from its verb.",
+    },
+    {
+      id: "est-literacy-3-64",
+      part: "mixed",
+      passageId: "hinge",
+      ref: 64,
+      skill: "Precise phrasing",
+      level: "knowledge",
+      difficulty: "easy",
+      prompt: "Which option is the most concise and precise?",
+      choices: [
+        "NO CHANGE",
+        "matched exactly",
+        "match precisely",
+        "were an exact match identical to",
+      ],
+      answer: 1,
+      explanation:
+        "“Matched exactly” keeps the account in the past and states the degree of agreement once. “Match” shifts to the present. Both the original and the version with “identical” say twice that the fit was exact.",
+    },
+    {
+      id: "est-literacy-3-65",
       part: "mixed",
       passageId: "snow",
       skill: "Causal mechanism",
       level: "application",
       difficulty: "medium",
-      prompt: "What feature of the second projection explains the impression of a gentler fall?",
+      prompt: "How does the table account for the gentler snowfall?",
       choices: [
-        "More screen time passes while a flake covers the same distance.",
+        "The same descent lasts twice as long on screen.",
         "Fewer views of each flake reach the screen during its descent.",
         "The projector runs faster to accommodate the extra images.",
         "The paper covers a shorter physical route above the model.",
       ],
       answer: 0,
       explanation:
-        "Twice the images at a fixed projection rate take twice the time. There are more views, the projector keeps its speed, and the crew repeats the same physical fall.",
+        "At 46 frames per second the crew recorded twice as many images of the same fall as at 23. Both takes play at 23 frames per second, so the second descent lasts twice as long. The path stays fixed and the projector never speeds up.",
     },
     {
-      id: "est-literacy-3-64",
+      id: "est-literacy-3-66",
       part: "mixed",
-      passageId: "rent",
-      ref: 1,
+      passageId: "snow",
+      skill: "Applying a relationship",
+      level: "application",
+      difficulty: "medium",
+      prompt: "How can the crew enlarge only the wolf’s shadow?",
+      choices: [
+        "Slide the rabbit toward the screen and leave the wolf in place.",
+        "Move only the wolf toward the lamp.",
+        "Move both figures the same distance toward the light source.",
+        "Draw the wolf toward the screen while keeping the rabbit fixed.",
+      ],
+      answer: 1,
+      explanation:
+        "Moving the wolf toward the lamp enlarges its shadow while the stationary rabbit keeps its size. Moving the rabbit alone or moving both changes the rabbit’s shadow. Moving the wolf toward the screen makes its shadow smaller.",
+    },
+    {
+      id: "est-literacy-3-67",
+      part: "mixed",
+      passageId: "clinic",
+      ref: 67,
       skill: "Cumulative advantages",
       level: "application",
       difficulty: "easy",
-      prompt:
-        "Which opening presents free storage as a further financial advantage alongside the low rate?",
-      choices: ["NO CHANGE", "In return,", "What's more,", "For that reason,"],
+      prompt: "Which option provides the most logical transition?",
+      choices: ["NO CHANGE", "In return,", "What’s more,", "For that reason,"],
       answer: 2,
       explanation:
-        "“What's more” adds a benefit. “Even so” anticipates a drawback, “in return” implies an exchange, and the rate supplies no cause for the caretaker's permission.",
+        "“What’s more” adds free assistance to the low fee. “Even so” signals a contrast, “in return” implies a trade, and a low fee gives no cause for offering help.",
     },
     {
-      id: "est-literacy-3-65",
+      id: "est-literacy-3-68",
+      part: "mixed",
+      passageId: "clinic",
+      skill: "Denominators in reports",
+      level: "reasoning",
+      difficulty: "medium",
+      prompt: "Which choice best reflects the table and supports the director’s claim?",
+      choices: [
+        "The desk gained six bookings, but its share fell from 40% to about 29% of nontelephone bookings.",
+        "The desk gained six bookings, and its share rose from 30% to 36% of all bookings.",
+        "The desk gained six bookings, and the telephone share fell from 25% to 16% of all bookings.",
+        "The desk gained six bookings, but its share fell from 30% to 24% of all bookings.",
+      ],
+      answer: 3,
+      explanation:
+        "The desk gained six bookings. Its share fell from 30 out of 100 to 36 out of 150, or from 30% to 24%. Leaving out telephone bookings changes the denominator, using 100 twice ignores the increase in the total, and the telephone percentage describes a different service.",
+    },
+    {
+      id: "est-literacy-3-69",
       part: "mixed",
       passageId: "float",
       skill: "Reconciling explanations",
       level: "synthesis",
       difficulty: "hard",
-      prompt:
-        "If the youngest children lead and the crowd still bunches at turns, how would the second writer most likely explain the persistence of the problem?",
+      prompt: "Why might marchers still overtake the children at corners, according to Text B?",
       choices: [
-        "The children's position has taken them beyond the marshal's view on straight sections.",
-        "The walkers behind can overtake by covering less ground even at the leaders' pace.",
-        "The front rank is walking too fast for the adults to keep up on the outside.",
-        "The banner forces the youngest walkers to take longer steps on each bend.",
+        "The marshal loses sight of the children on the straight sections.",
+        "The banner makes the children take longer steps at each turn.",
+        "The children walk too quickly for the adults on the outside.",
+        "A shorter path lets the followers gain ground at the same pace.",
+      ],
+      answer: 3,
+      explanation:
+        "Cutting across the bend shortens the distance, so even walkers matching the children’s speed can catch up. The marshal is watching the children, the followers gain ground, and neither text says the banner changes anyone’s stride.",
+    },
+    {
+      id: "est-literacy-3-70",
+      part: "mixed",
+      passageId: "float",
+      ref: 70,
+      skill: "Simultaneous modifiers",
+      level: "application",
+      difficulty: "hard",
+      prompt: "Which option is the most grammatically correct?",
+      choices: [
+        "NO CHANGE",
+        "watching the children and signaling to the assistant filming the turn.",
+        "watching the children and signaled to the assistant filming the turn.",
+        "watched the children as the assistant filmed the turn.",
       ],
       answer: 1,
       explanation:
-        "A shorter inside route lets followers gain ground at equal speeds. The account places the trouble at bends, describes followers gaining, and assigns no effect on stride to the banner.",
+        "“Watching” and “signaling” both describe the marshal, while “filming” describes the assistant. The original joins two sentences with a comma. “Signaled” breaks the parallel structure, and “watched” adds a second main verb without a conjunction.",
     },
     {
-      id: "est-literacy-3-66",
+      id: "est-literacy-3-71",
       part: "mixed",
       passageId: "glue",
-      ref: 1,
+      ref: 71,
       skill: "Sequencing instructions",
       level: "application",
       difficulty: "medium",
-      prompt: "Which opening tells the craft worker to wait for the paste to dry before packing?",
+      prompt: "Which revision makes clear what must dry before the viewing?",
       choices: [
-        "Once the paste is completely dry, place the flowers",
-        "After drying yourself thoroughly, place the flowers",
-        "Allowing the paste to dry as you pack, place the flowers",
-        "Having dried completely, the box should receive the flowers",
+        "NO CHANGE",
+        "While the polish is still drying, show the panel",
+        "Once the polish dries, show the panel",
+        "Having dried the frame, show the panel",
       ],
-      answer: 0,
+      answer: 2,
       explanation:
-        "The time clause names the paste and requires dryness first. Drying the worker or box changes the object, and packing during drying reverses the precaution.",
+        "“Once the polish dries” identifies the coating and requires it to dry first. The original makes the person giving the demonstration dry out. “While” permits showing wet polish, and drying the frame leaves the coating unmentioned.",
     },
     {
-      id: "est-literacy-3-67",
+      id: "est-literacy-3-72",
+      part: "mixed",
+      passageId: "glue",
+      skill: "Competing predictions",
+      level: "reasoning",
+      difficulty: "hard",
+      prompt:
+        "What starting arrangement would weaken the claim that polish alone made one half look darker?",
+      choices: [
+        "The right half was polished at first and caught the strongest light on both occasions.",
+        "The polished half was on the left before the panel was turned.",
+        "The bare half stayed on the right because the wood turned about a horizontal axis.",
+        "The window changed sides relative to the visitors when the apprentice turned the panel.",
+      ],
+      answer: 1,
+      explanation:
+        "Visitors first called the polished half darker. Since they still chose the left after the swap, the polish must have moved from left to right. A start on the right contradicts “still,” the halves exchanged places, and the window stayed on the visitors' right.",
+    },
+    {
+      id: "est-literacy-3-73",
       part: "mixed",
       passageId: "marble",
       skill: "Irony in correspondence",
       level: "application",
       difficulty: "medium",
-      prompt: "Which description best conveys the sculptor's way of reporting progress?",
+      prompt: "How does the sculptor report the progress of the commission?",
       choices: [
-        "A stern complaint about the patron's choice of stone",
+        "A stern complaint about the patron’s choice of stone",
         "A proud account of a newly invented carving method",
         "A playful effort to make modest progress sound substantial",
         "A guarded request to substitute a courtyard for a portrait",
@@ -1428,31 +1459,49 @@ export const PAPER: EstPaper = {
         "The imaginary paving job magnifies the amount removed while little of the figure is finished. The sculptor proposes no change of job, faults no material, and describes no new technique.",
     },
     {
-      id: "est-literacy-3-68",
+      id: "est-literacy-3-74",
       part: "mixed",
       passageId: "orchid",
       skill: "Attribution from multiple sources",
       level: "synthesis",
       difficulty: "hard",
-      prompt: "Which program note gives the most defensible account of creative responsibility?",
+      prompt: "Which account of the choreography does Text A best support?",
       choices: [
-        "The spiral seen at the premiere establishes that Sef arranged the entire closing sequence.",
-        "The festival's sole credit shows that Pol replaced Sef's work before opening night.",
-        "The two artists rehearsed the opening together before Pol taught the final turn.",
-        "Pol reports shaping the opening and teaching a turn she attributes to Sef.",
+        "The critic recognized Sef as the inventor of the entire closing sequence.",
+        "The program’s credit proves Pol replaced Sef’s turn before opening night.",
+        "Pol rehearsed the opening with Sef before she taught the final turn.",
+        "Pol taught a turn she credits to Sef and worked on the opening.",
       ],
       answer: 3,
       explanation:
-        "Pol distinguishes her opening work from Sef's invention. The review cannot identify the spiral's maker, the credit cannot prove replacement, and Sef had yet to see her opening.",
+        "Pol says she worked on the opening and taught a turn Sef devised. The critic describes the movement without naming its creator. The program cannot establish that Pol discarded the turn, and Sef had yet to see the opening.",
     },
     {
-      id: "est-literacy-3-69",
+      id: "est-literacy-3-75",
+      part: "mixed",
+      passageId: "orchid",
+      skill: "Provenance",
+      level: "synthesis",
+      difficulty: "hard",
+      prompt: "How might Text B qualify Text A if the apology occupies the smallest sheet?",
+      choices: [
+        "The original string confirms that the person apologizing selected the order.",
+        "The dealer must have recognized the apology’s importance while photographing it.",
+        "The first position may reflect a packing decision even if it shapes the reading.",
+        "The complaints were probably composed after the apology because they occupy larger sheets.",
+      ],
+      answer: 2,
+      explanation:
+        "The assistant sorted the sheets by size, so packing could explain why the apology leads the packet. The reused string cannot establish the sender’s intent, the dealer’s reaction is unknown, and size gives no date of composition.",
+    },
+    {
+      id: "est-literacy-3-76",
       part: "mixed",
       passageId: "tunnel",
       skill: "Visual inference",
       level: "application",
       difficulty: "easy",
-      prompt: "What makes the boy's accuracy possible?",
+      prompt: "Why does the boy in Text A copy the narrator so precisely?",
       choices: [
         "He is the traveler reflected in the darkened window.",
         "He is seated across the aisle watching for a signal.",
@@ -1461,164 +1510,104 @@ export const PAPER: EstPaper = {
       ],
       answer: 0,
       explanation:
-        "The dark tunnel turns the window into a mirror, producing exact, simultaneous movements at the glass. Another rider could imitate a gesture but the passage supplies no signal, rehearsal or second train.",
+        "The tunnel darkens the window so it reflects the traveler. His image copies him exactly. The passage gives no signal to a passenger, no rehearsal and no passing train.",
     },
     {
-      id: "est-literacy-3-70",
+      id: "est-literacy-3-77",
+      part: "mixed",
+      passageId: "tunnel",
+      skill: "Extended metaphor",
+      level: "application",
+      difficulty: "medium",
+      prompt: "As used in Text B, “eviction” most nearly means",
+      choices: [
+        "the loss of light behind a passing cloud",
+        "the appearance of a silver streak on still water",
+        "the loss of the moon’s image as the pond ripples",
+        "the disappearance of a stone below the surface",
+      ],
+      answer: 2,
+      explanation:
+        "The stone sets up ripples that drive the moon’s reflection from the pond. The silver light pays the rent, a cloud would block that payment, and the tenant is the reflection, so the sinking stone cannot itself be evicted.",
+    },
+    {
+      id: "est-literacy-3-78",
       part: "mixed",
       passageId: "rice",
-      ref: 1,
+      ref: 78,
       skill: "Coordinated predicates",
       level: "knowledge",
       difficulty: "easy",
-      prompt: "Which simple present form shares the subject of “sweep”?",
+      prompt: "Which option is the most grammatically correct?",
       choices: ["NO CHANGE", "filling", "fill", "has filled"],
       answer: 2,
       explanation:
         "Customers fill and sweep. The singular “fills” and “has filled” disagree with customers, and “filling” fails to supply a parallel finite verb.",
     },
     {
-      id: "est-literacy-3-71",
-      part: "mixed",
-      passageId: "shadeplay",
-      skill: "Applying a relationship",
-      level: "application",
-      difficulty: "medium",
-      prompt:
-        "Which stage direction produces the requested change in the two animals' relative sizes while preserving the rabbit's image?",
-      choices: [
-        "Slide the rabbit toward the screen and leave the wolf in place.",
-        "Bring the wolf closer to the lamp and hold the rabbit still.",
-        "Move both figures the same distance toward the light source.",
-        "Draw the wolf toward the screen while keeping the rabbit fixed.",
-      ],
-      answer: 1,
-      explanation:
-        "Only the wolf should move toward the lamp. Moving the rabbit changes its image, moving both enlarges both, and a move toward the screen shrinks the wolf.",
-    },
-    {
-      id: "est-literacy-3-72",
-      part: "mixed",
-      passageId: "clinic",
-      skill: "Denominators in reports",
-      level: "reasoning",
-      difficulty: "medium",
-      prompt:
-        "Which calculation tests both parts of the director's statement against all completed bookings?",
-      choices: [
-        "Desk bookings rose by six, and their share went from 40% to about 29% of bookings made without a phone.",
-        "Desk bookings rose by six, and their share went from 30% to 36% using the original total for both weeks.",
-        "Desk bookings rose by six, and the phone share dropped from 25% to 16% of the weekly total.",
-        "Desk bookings rose by six, and their share dropped from 30% to 24% of weekly bookings.",
-      ],
-      answer: 3,
-      explanation:
-        "The desk handled 30 of 100 bookings (30%) in week one and 36 of 150 (24%) in week two. Excluding phone calls changes the base, reusing the old total inflates the new share, and the phone share measures another service.",
-    },
-    {
-      id: "est-literacy-3-73",
-      part: "mixed",
-      passageId: "reed",
-      skill: "Extended metaphor",
-      level: "application",
-      difficulty: "medium",
-      prompt: "Which occurrence in the pond corresponds to the tenant's eviction?",
-      choices: [
-        "A cloud cuts off the light before the moon rises.",
-        "A bright trail appears across the undisturbed water.",
-        "Ripples break up the moon's image on the surface.",
-        "A stone sinks until its outline fades from sight.",
-      ],
-      answer: 2,
-      explanation:
-        "The stone disturbs the reflective surface and displaces the image. Silver light is the rent, clouds concern the terms of payment, and the tenant is the moon's image rather than the stone.",
-    },
-    {
-      id: "est-literacy-3-74",
+      id: "est-literacy-3-79",
       part: "mixed",
       passageId: "quarry",
-      ref: 1,
+      ref: 79,
       skill: "Anticipating an objection",
       level: "application",
       difficulty: "medium",
-      prompt:
-        "Which revision suggests a benefit in freight costs that the bridge expense could outweigh, without treating the benefit as certain?",
+      prompt: "Which revision suggests a possible benefit to the quarry owners?",
       choices: [
-        "Engineers proposed a shortcut that might lower the cost of hauling stone.",
-        "Engineers guaranteed a reduction in hauling costs on their proposed road.",
-        "Engineers proposed a road paid for by increased charges on every load.",
-        "Engineers estimated the cost of keeping both existing bridges open.",
+        "NO CHANGE",
+        "Engineers guaranteed lower freight charges on a new ferry.",
+        "A ferry might cut the cost of hauling stone.",
+        "Engineers proposed to finance a ferry by raising freight charges.",
       ],
-      answer: 0,
+      answer: 2,
       explanation:
-        "“Might” qualifies a saving on carrying stone. A guarantee removes uncertainty, higher charges add expense, and upkeep estimates supply no freight benefit.",
+        "“Might cut” offers a possible saving to weigh against the landing’s expense. The original leaves charges unmentioned, a guarantee makes the benefit certain, and raising charges adds expense.",
     },
     {
-      id: "est-literacy-3-75",
+      id: "est-literacy-3-80",
+      part: "mixed",
+      passageId: "quarry",
+      skill: "Resolving ambiguity",
+      level: "application",
+      difficulty: "hard",
+      prompt: "Which revision specifies who must sign and who must present the documents?",
+      choices: [
+        "NO CHANGE",
+        "A representative must sign a note for the passenger and show the original receipt.",
+        "A representative must show the passenger’s signed note and a photograph of the receipt.",
+        "The representative must present the original receipt and a note signed by the passenger.",
+      ],
+      answer: 3,
+      explanation:
+        "The representative presents the original receipt and the passenger signs the note. The original leaves the signer unclear, the representative’s signature would fail to show the passenger’s consent, and a photograph suffices only for personal collection.",
+      ref: 80,
+    },
+    {
+      id: "est-literacy-3-81",
       part: "mixed",
       passageId: "drama",
       skill: "Dramatic interpretation",
       level: "reasoning",
       difficulty: "hard",
-      prompt:
-        "Why could moving the landlord's entrance forward to the tenant's exact starting instant diminish the effect described?",
+      prompt: "How would speaking in unison affect the landlord’s authority?",
       choices: [
-        "The audience would hear the tenant issue all of the landlord's earlier commands.",
+        "The audience would hear the tenant issue all of the landlord’s earlier commands.",
         "The landlord would seem to be responding to a longer silence than the script allows.",
         "The tenant would have to let the landlord finish before making a demand.",
         "The landlord would lose the slight delay that makes him sound like a follower.",
       ],
       answer: 3,
       explanation:
-        "The tenant's slight lead makes the landlord sound like a follower. Simultaneous speech removes that lead without redistributing earlier commands, introducing silence or making the tenant wait.",
+        "The tenant’s slight lead makes the landlord sound like a follower. Simultaneous speech removes that lead without redistributing earlier commands, introducing silence or making the tenant wait.",
     },
     {
-      id: "est-literacy-3-76",
-      part: "mixed",
-      passageId: "wax",
-      ref: 1,
-      skill: "Precise phrasing",
-      level: "knowledge",
-      difficulty: "easy",
-      prompt: "Which wording describes an exact match concisely while retaining the past tense?",
-      choices: [
-        "NO CHANGE",
-        "matched exactly",
-        "match precisely",
-        "were an exact match identical to",
-      ],
-      answer: 1,
-      explanation:
-        "“Matched exactly” gives past time and precision. The present tense shifts time, and the other versions repeat the idea of exact correspondence.",
-    },
-    {
-      id: "est-literacy-3-77",
-      part: "mixed",
-      passageId: "letters",
-      skill: "Provenance",
-      level: "synthesis",
-      difficulty: "hard",
-      prompt:
-        "If the apology is the smallest sheet, which inference about Text A is best supported by the inventory and the present packet together?",
-      choices: [
-        "The original string confirms that the person apologizing selected the order.",
-        "The dealer must have recognized the apology's importance while photographing it.",
-        "The first position may reflect a packing decision even if it shapes the reading.",
-        "The complaints were probably composed after the apology because they occupy larger sheets.",
-      ],
-      answer: 2,
-      explanation:
-        "Sorting by size offers a practical route to the current order even if readers feel its effect. Reused string cannot identify a sender, the dealer's interpretation is unknown, and paper size gives no chronology.",
-    },
-    {
-      id: "est-literacy-3-78",
+      id: "est-literacy-3-82",
       part: "mixed",
       passageId: "orange",
       skill: "Order effects",
       level: "reasoning",
       difficulty: "medium",
-      prompt:
-        "Which change would let the team see whether higher bitterness ratings follow the second position regardless of extraction method?",
+      prompt: "How could the researchers tell whether tasting order affected the ratings?",
       choices: [
         "Give half the panel the pressed juice first and compare the two tasting orders.",
         "Tell half the panel how the juices were made and retain the original order.",
@@ -1630,14 +1619,13 @@ export const PAPER: EstPaper = {
         "Reversing the order for half makes each method appear first and second. Naming the method changes expectations, requesting descriptions leaves the order fixed, and varying the portion introduces another difference.",
     },
     {
-      id: "est-literacy-3-79",
+      id: "est-literacy-3-83",
       part: "mixed",
       passageId: "title",
       skill: "Evaluative tone",
       level: "reasoning",
       difficulty: "hard",
-      prompt:
-        "What judgment is implied by the reviewer's description of the tablecloth as a dangerous surface?",
+      prompt: "What does the comparison of the tablecloth to a glacier suggest?",
       choices: [
         "The domestic setting makes the promised destination seem implausibly remote.",
         "The detail devoted to the supplies undermines the pace of the opening scene.",
@@ -1649,99 +1637,22 @@ export const PAPER: EstPaper = {
         "The reviewer welcomes a longer argument and transfers glacial danger to the table. That pleasure undermines a pacing complaint, and the comparison assesses dramatic interest rather than travel distance or outdoor competence.",
     },
     {
-      id: "est-literacy-3-80",
-      part: "mixed",
-      passageId: "relay",
-      ref: 1,
-      skill: "Simultaneous modifiers",
-      level: "application",
-      difficulty: "hard",
-      prompt:
-        "Which ending uses two participles to describe the coach's simultaneous activities and leaves the filming to the assistant?",
-      choices: [
-        "watching the incoming runner and filming the outgoing runner for an assistant.",
-        "watching the incoming runner and signaling to the assistant filming the outgoing runner.",
-        "to watch the incoming runner while an assistant filmed the outgoing runner.",
-        "and kept watch on the incoming runner, with the assistant filming the outgoing runner.",
-      ],
-      answer: 1,
-      explanation:
-        "“Watching” and “signaling” both modify the coach, while “filming” modifies the assistant. One version gives the camera to the coach, and the infinitive and finite verb versions lack the requested pair of modifying participles.",
-    },
-    {
-      id: "est-literacy-3-81",
+      id: "est-literacy-3-84",
       part: "mixed",
       passageId: "grove",
       skill: "Testing a historical claim",
       level: "reasoning",
       difficulty: "medium",
-      prompt:
-        "Which addition would most directly close the gap between the November request and the guide's statement?",
+      prompt: "Which record would best support the local guide’s claim?",
       choices: [
         "A receipt for six young trees delivered to the estate in the last week of November",
         "A key identifying each circle on the June sketch as an olive tree planted that spring",
-        "A December count of ten live olive trees in each of the east field's four rows",
-        "A gardener's reply promising to replace all six trees before the end of November",
+        "A December count of ten live olive trees in each of the east field’s four rows",
+        "A gardener’s reply promising to replace all six trees before the end of November",
       ],
       answer: 2,
       explanation:
         "The inspection directly counts forty living trees in the right place and month. Delivery and a promise both fall short of survival, and the sketch predates the losses.",
-    },
-    {
-      id: "est-literacy-3-82",
-      part: "mixed",
-      passageId: "fold",
-      skill: "Contrasting responses",
-      level: "application",
-      difficulty: "medium",
-      prompt: "What use does the son make of the parent's former warning system?",
-      choices: [
-        "He treats the marks as recommendations for shared reading.",
-        "He relies on the folds to race past unsettling scenes.",
-        "He asks the parent to smooth out damage to favorite pages.",
-        "He uses the creases to tell where a previous reading stopped.",
-      ],
-      answer: 0,
-      explanation:
-        "He deliberately selects a marked passage and settles in to hear it. Skipping was the parent's habit, and neither a repair nor a pause in an earlier session prompts his request.",
-    },
-    {
-      id: "est-literacy-3-83",
-      part: "mixed",
-      passageId: "ferry",
-      skill: "Resolving ambiguity",
-      level: "application",
-      difficulty: "hard",
-      prompt:
-        "The office intends to keep the named passenger entitled to the money while allowing an agent to pick it up. Which revision of the second sentence specifies who signs and who presents the documents?",
-      choices: [
-        "A passenger may authorize a representative by showing the clerk a signed note and the receipt in person.",
-        "A representative may collect the refund by signing a note for the passenger and showing the original receipt.",
-        "A representative carrying a note signed by the passenger may collect the refund with a picture of the receipt.",
-        "The representative must show the original receipt and a note the named passenger signed.",
-      ],
-      answer: 3,
-      explanation:
-        "The representative presents the original and the passenger signs. Personal presentation defeats delegation, the agent's own signature changes the authorization, and the photo exception applies to personal collection.",
-    },
-    {
-      id: "est-literacy-3-84",
-      part: "mixed",
-      passageId: "polish",
-      skill: "Competing predictions",
-      level: "reasoning",
-      difficulty: "hard",
-      prompt:
-        "What must be inferred about the first viewing for the visitors' later response to count against an explanation based solely on polish?",
-      choices: [
-        "The right half was polished at first and caught the strongest light on both occasions.",
-        "The polished half started on the left and moved right while the judgment stayed left.",
-        "The bare half stayed on the right because the wood turned about a horizontal axis.",
-        "The window changed sides relative to the visitors when the apprentice turned the panel.",
-      ],
-      answer: 1,
-      explanation:
-        "“Still” places the initial judgment on the left, which was first identified as polished. The halves then exchange places. A fixed bare half contradicts the swap, and turning the panel changes neither the window nor the viewers.",
     },
     {
       id: "est-literacy-3-85",
@@ -1750,12 +1661,11 @@ export const PAPER: EstPaper = {
       skill: "Audience and selection",
       level: "synthesis",
       difficulty: "hard",
-      prompt:
-        "Which editorial treatment would let a single entry serve the traveler's aim and preserve the evidence of change sought by the second writer?",
+      prompt: "Which dictionary entry would best meet both writers' aims?",
       choices: [
-        "Print the boatbuilder's term alone under a drawing and list the children as additional sources for it.",
+        "Print the boatbuilder’s term alone under a drawing and list the children as additional sources for it.",
         "Use the broad term alone and include a sketch showing the precise dimensions of the groove.",
-        "List the general word first, then contrast the boatbuilder's term with his children's usage.",
+        "List the general word first, then contrast the boatbuilder’s term with his children’s usage.",
         "Give the two expressions equal status as common names for the groove and omit details about individual speakers.",
       ],
       answer: 2,
