@@ -755,15 +755,15 @@ export const PAPER: EstPaper = {
       prompt:
         "Ions travel perpendicular to mutually perpendicular electric and magnetic fields of 900 V/m and 0.030 T. At what speed do the forces cancel?",
       choices: [
-        "3.0 × 10^4 m/s",
-        "1.5 × 10^4 m/s",
-        "3.0 × 10^3 m/s",
-        "9.0 × 10^2 m/s",
-        "2.7 × 10^1 m/s",
+        "3.0 × 10⁴ m/s",
+        "1.5 × 10⁴ m/s",
+        "3.0 × 10³ m/s",
+        "9.0 × 10² m/s",
+        "2.7 × 10¹ m/s",
       ],
       answer: 0,
       explanation:
-        "For undeflected motion, qE = qvB. Thus v = E/B = 900/(30e-3)0 = 3.0 × 10^4 m/s. Multiplying the fields gives 27, which does not have units of speed.",
+        "For undeflected motion, qE = qvB. Thus v = E/B = 900/(30e-3)0 = 3.0 × 10⁴ m/s. Multiplying the fields gives 27, which does not have units of speed.",
       check: "900/0.03",
     },
     {
@@ -1012,17 +1012,17 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "An ion of charge +3.2 × 10^−19 C moves in a circle of radius 0.25 m perpendicular to a uniform 0.50 T field. Its momentum magnitude is:",
+        "An ion of charge +3.2 × 10⁻¹⁹ C moves in a circle of radius 0.25 m perpendicular to a uniform 0.50 T field. Its momentum magnitude is:",
       choices: [
-        "4.0 × 10^−20 kg·m/s",
-        "8.0 × 10^−20 kg·m/s",
-        "1.6 × 10^−19 kg·m/s",
-        "6.4 × 10^−19 kg·m/s",
-        "2.56 × 10^−18 kg·m/s",
+        "4.0 × 10⁻²⁰ kg·m/s",
+        "8.0 × 10⁻²⁰ kg·m/s",
+        "1.6 × 10⁻¹⁹ kg·m/s",
+        "6.4 × 10⁻¹⁹ kg·m/s",
+        "2.56 × 10⁻¹⁸ kg·m/s",
       ],
       answer: 0,
       explanation:
-        "Setting qvB equal to mv²/r gives momentum mv = qBr. Multiplying the charge by 0.50 T and 0.25 m gives 4.0 × 10^−20 kg·m/s. Using the diameter doubles the result.",
+        "Setting qvB equal to mv²/r gives momentum mv = qBr. Multiplying the charge by 0.50 T and 0.25 m gives 4.0 × 10⁻²⁰ kg·m/s. Using the diameter doubles the result.",
       check: "0.25*(3.2e-19*0.50)",
     },
     {
@@ -1126,7 +1126,7 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "A black surface of area 0.20 m² at 400 K is inside a large black enclosure at 300 K. Find its net radiated power. Given: σ = 5.7 × 10^−8 W/(m²·K⁴).",
+        "A black surface of area 0.20 m² at 400 K is inside a large black enclosure at 300 K. Find its net radiated power. Given: σ = 5.7 × 10⁻⁸ W/(m²·K⁴).",
       choices: ["1.14 W", "92.3 W", "199.5 W", "291.8 W", "384.2 W"],
       answer: 2,
       explanation:

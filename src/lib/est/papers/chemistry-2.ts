@@ -853,7 +853,7 @@ export const PAPER: EstPaper = {
       choices: ["2 × 10⁻⁵", "5 × 10⁻⁵", "1 × 10⁻³", "2 × 10⁻³", "5 × 10⁴"],
       answer: 0,
       explanation:
-        "After 10.0 mL of base, half the acid has been neutralized. Since [A⁻] ≈ [HA], Ka ≈ [H₃O⁺] = 10^(−4.7) ≈ 2 × 10⁻⁵. Using the initial pH gives about 10⁻³, while reversing the sign of the exponent gives about 5 × 10⁴.",
+        "After 10.0 mL of base, half the acid has been neutralized. Since [A⁻] ≈ [HA], Ka ≈ [H₃O⁺] = 10 to the power −4.7 ≈ 2 × 10⁻⁵. Using the initial pH gives about 10⁻³, while reversing the sign of the exponent gives about 5 × 10⁴.",
       check: "Math.abs(10**(-4.7)*10/(20-10)/2e-5-1)<0.01",
     },
     {
@@ -1033,7 +1033,7 @@ export const PAPER: EstPaper = {
       choices: ["0.60%", "2.2%", "3.0%", "30%", "97%"],
       answer: 2,
       explanation:
-        "The hydronium concentration is 10^(−2.22) ≈ 0.00603 M. Dividing by 0.20 M and multiplying by 100 gives 3.0%. Treating the molarity as a fraction gives 0.60%, and 97.0% is the fraction left as HCOOH.",
+        "The hydronium concentration is 10 to the power −2.22 ≈ 0.00603 M. Dividing by 0.20 M and multiplying by 100 gives 3.0%. Treating the molarity as a fraction gives 0.60%, and 97.0% is the fraction left as HCOOH.",
       check: "100*10**(-2.22)/0.20",
     },
     {
@@ -1080,10 +1080,10 @@ export const PAPER: EstPaper = {
       difficulty: "hard",
       prompt:
         "A metal sample weighing 28 g contains 0.50 mol of atoms. How many atoms are in 7.0 g?\nGiven: Nₐ = 6.0 × 10²³ mol⁻¹.",
-      choices: ["1.1 × 10^22", "7.5 × 10^22", "1.5 × 10^23", "3.0 × 10^23", "4.8 × 10^24"],
+      choices: ["1.1 × 10²²", "7.5 × 10²²", "1.5 × 10²³", "3.0 × 10²³", "4.8 × 10²⁴"],
       answer: 1,
       explanation:
-        "The portion is a quarter of 0.50 mol, or 0.125 mol. Multiplication by 6.0 × 10^23 gives 7.5 × 10^22 atoms. Treating 28 g as a whole mole doubles the result. The original sample contains 3.0 × 10^23 atoms, and dividing by 0.125 reverses the conversion.",
+        "The portion is a quarter of 0.50 mol, or 0.125 mol. Multiplication by 6.0 × 10²³ gives 7.5 × 10²² atoms. Treating 28 g as a whole mole doubles the result. The original sample contains 3.0 × 10²³ atoms, and dividing by 0.125 reverses the conversion.",
       check: "(7.0/28)*0.50*6.0e23",
     },
     {

@@ -566,7 +566,7 @@ export const PAPER: EstPaper = {
       choices: ["0.002 mN left", "0.002 mN right", "2.0 mN right", "2.0 mN left", "2,000 mN left"],
       answer: 3,
       explanation:
-        "The magnitude is 4 × 10^−6 × 500 = 0.002 N, or 2.0 mN. The negative charge experiences a force to the left, opposite the field. Reporting 0.002 mN misses the unit conversion.",
+        "The magnitude is 4 × 10⁻⁶ × 500 = 0.002 N, or 2.0 mN. The negative charge experiences a force to the left, opposite the field. Reporting 0.002 mN misses the unit conversion.",
       check: "(-4e-6*500)*1000===-2",
     },
     {
@@ -633,7 +633,7 @@ export const PAPER: EstPaper = {
       choices: ["0.067 V", "0.200 V", "0.400 V", "0.600 V", "0.800 V"],
       answer: 4,
       explanation:
-        "The emf is greatest where the graph is steepest. From 4 s to 5 s the flux per turn falls by 4 mWb in 1 s, so the emf is 200 × 4 × 10^−3 = 0.800 V. From 0 to 2 s the slope is 3 mWb/s, which gives 0.600 V. Using the net change over 6 s gives 0.067 V.",
+        "The emf is greatest where the graph is steepest. From 4 s to 5 s the flux per turn falls by 4 mWb in 1 s, so the emf is 200 × 4 × 10⁻³ = 0.800 V. From 0 to 2 s the slope is 3 mWb/s, which gives 0.600 V. Using the net change over 6 s gives 0.067 V.",
       check: "200*Math.max(Math.abs(6-0)/2, Math.abs(2-6)/1)*0.001",
     },
     {
@@ -788,11 +788,11 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "Find the surface gravity of a uniform sphere of mass 6 × 10^20 kg and radius 2 × 10^5 m. Given: G = 6.67 × 10^−11 N·m²/kg².",
+        "Find the surface gravity of a uniform sphere of mass 6 × 10²⁰ kg and radius 2 × 10⁵ m. Given: G = 6.67 × 10⁻¹¹ N·m²/kg².",
       choices: ["2.0 m/s²", "1.0 m/s²", "0.50 m/s²", "0.25 m/s²", "0.10 m/s²"],
       answer: 1,
       explanation:
-        "At the surface, g = GM/R² = (6.67 × 6/4) × 10^−1 ≈ 1.0 m/s². Using the diameter in place of the radius gives one quarter of this value.",
+        "At the surface, g = GM/R² = (6.67 × 6/4) × 10⁻¹ ≈ 1.0 m/s². Using the diameter in place of the radius gives one quarter of this value.",
       check: "6.67*6/2**2*10**(-11+20-10)",
     },
     {
@@ -946,11 +946,11 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "What is the de Broglie wavelength of an electron of momentum 3.3 × 10^−24 kg·m/s? Given: h = 6.6 × 10^−34 J·s.",
+        "What is the de Broglie wavelength of an electron of momentum 3.3 × 10⁻²⁴ kg·m/s? Given: h = 6.6 × 10⁻³⁴ J·s.",
       choices: ["0.020 nm", "0.20 nm", "0.50 nm", "2.0 nm", "5.0 nm"],
       answer: 1,
       explanation:
-        "λ = h/p = 2 × 10^−10 m. Multiplying by 10^9 nm/m gives 0.20 nm. The coefficient 2 would give 2 nm only if the exponent were −9.",
+        "λ = h/p = 2 × 10⁻¹⁰ m. Multiplying by 10⁹ nm/m gives 0.20 nm. The coefficient 2 would give 2 nm only if the exponent were −9.",
       check: "6.6/3.3*10**(-34+24+9)",
     },
     {
@@ -1021,17 +1021,17 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "easy",
       prompt:
-        "What is the energy of a photon of frequency 5 × 10^14 Hz? Given: h = 6.6 × 10^−34 J·s.",
+        "What is the energy of a photon of frequency 5 × 10¹⁴ Hz? Given: h = 6.6 × 10⁻³⁴ J·s.",
       choices: [
-        "1.32 × 10^−48 J",
-        "3.3 × 10^−20 J",
-        "3.3 × 10^−19 J",
-        "6.6 × 10^−19 J",
-        "3.3 × 10^−18 J",
+        "1.32 × 10⁻⁴⁸ J",
+        "3.3 × 10⁻²⁰ J",
+        "3.3 × 10⁻¹⁹ J",
+        "6.6 × 10⁻¹⁹ J",
+        "3.3 × 10⁻¹⁸ J",
       ],
       answer: 2,
       explanation:
-        "E = hf = 33 × 10^−20 J = 3.3 × 10^−19 J. Moving the decimal one place left requires increasing the exponent by one. Dividing by frequency would give the units J·s².",
+        "E = hf = 33 × 10⁻²⁰ J = 3.3 × 10⁻¹⁹ J. Moving the decimal one place left requires increasing the exponent by one. Dividing by frequency would give the units J·s².",
       check: "(6.6*5)*10**(-34+14)",
     },
     {
@@ -1042,7 +1042,7 @@ export const PAPER: EstPaper = {
       level: "application",
       difficulty: "medium",
       prompt:
-        "Point P is 30 cm from +6 nC and 10 cm from −1 nC. Find the potential at P relative to infinity. Given: k = 9 × 10^9 N·m²/C².",
+        "Point P is 30 cm from +6 nC and 10 cm from −1 nC. Find the potential at P relative to infinity. Given: k = 9 × 10⁹ N·m²/C².",
       choices: ["−90 V", "0 V", "+90 V", "+180 V", "+270 V"],
       answer: 2,
       explanation:

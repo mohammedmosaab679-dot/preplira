@@ -802,7 +802,7 @@ export const PAPER: EstPaper = {
       choices: ["1.9", "2.9", "8", "80", "800"],
       answer: 3,
       explanation:
-        "The ratio is 10^(2.9 − 1.0) = 10^1.9 ≈ 80. Subtracting the pH values gives the logarithm of the ratio.",
+        "The pH values differ by 1.9, so the ratio is 10 to the power 1.9, or about 80. Subtracting the pH values gives the logarithm of the ratio.",
       check: "10**(2.9-1.0)",
     },
     {
@@ -1221,17 +1221,11 @@ export const PAPER: EstPaper = {
       level: "reasoning",
       difficulty: "hard",
       prompt:
-        "AgBr has a molar solubility of 7.0 × 10^(−7) M in water. Its approximate solubility in 0.010 M NaBr at the same temperature is:\nAssume ideal behavior and neglect complex formation.",
-      choices: [
-        "4.9 × 10^(−15) M",
-        "4.9 × 10^(−13) M",
-        "4.9 × 10^(−11) M",
-        "7.0 × 10^(−9) M",
-        "7.0 × 10^(−7) M",
-      ],
+        "AgBr has a molar solubility of 7.0 × 10⁻⁷ M in water. Its approximate solubility in 0.010 M NaBr at the same temperature is:\nAssume ideal behavior and neglect complex formation.",
+      choices: ["4.9 × 10⁻¹⁵ M", "4.9 × 10⁻¹³ M", "4.9 × 10⁻¹¹ M", "7.0 × 10⁻⁹ M", "7.0 × 10⁻⁷ M"],
       answer: 2,
       explanation:
-        "In water, Ksp = (7.0 × 10^(−7))² = 4.9 × 10^(−13). With [Br⁻] ≈ 0.010 M, [Ag⁺] = Ksp/0.010 = 4.9 × 10^(−11) M. Using Ksp alone omits the bromide concentration.",
+        "In water, Ksp = (7.0 × 10⁻⁷)² = 4.9 × 10⁻¹³. With [Br⁻] ≈ 0.010 M, [Ag⁺] = Ksp/0.010 = 4.9 × 10⁻¹¹ M. Using Ksp alone omits the bromide concentration.",
       check: "(7e-7)**2/0.010",
     },
     {

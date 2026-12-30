@@ -33,6 +33,15 @@ function limits([low, high]: readonly [number, number], total: number) {
 /** The number a choice starts with: 12, −3.5, 3/4, 1,200 or 6.0 × 10^3. */
 function numberIn(choice: string) {
   const text = choice
+    .replace(
+      /10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g,
+      (_, e: string) =>
+        "10^" +
+        [...e]
+          .map((c) => "⁻⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c))
+          .map((i) => (i ? i - 1 : "-"))
+          .join(""),
+    )
     .replace(/−/g, "-")
     .replace(/,(?=\d{3})/g, "")
     .replace(/^[^\d-]*?(?=-?\d)/, "");

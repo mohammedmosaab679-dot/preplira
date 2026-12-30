@@ -8,14 +8,14 @@ style only. Do not look for those papers and do not reproduce their questions. T
 Our first papers are correct but read like the ACT: long set-ups, a story in almost every question, too
 much experiment analysis. The real EST is short, direct and textbook-like.
 
-| Official paper | Median words in a question | Over 45 words |
-|---|---|---|
-| Literacy, January 2026 | 8 | 0 of 78 |
-| Math Level 1, January 2026 | 26 | 7 of 40 |
-| Math Level 2, January 2026 | 27 | 6 of 40 |
-| Biology, January 2026 | 17 | 3 of 44 |
-| Chemistry, January 2026 | 18 | 3 of 46 |
-| Physics, 2026 sample | 22 | 6 of 47 |
+| Official paper             | Median words in a question | Over 45 words |
+| -------------------------- | -------------------------- | ------------- |
+| Literacy, January 2026     | 8                          | 0 of 78       |
+| Math Level 1, January 2026 | 26                         | 7 of 40       |
+| Math Level 2, January 2026 | 27                         | 6 of 40       |
+| Biology, January 2026      | 17                         | 3 of 44       |
+| Chemistry, January 2026    | 18                         | 3 of 46       |
+| Physics, 2026 sample       | 22                         | 6 of 47       |
 
 ## All subjects
 
@@ -70,6 +70,7 @@ much experiment analysis. The real EST is short, direct and textbook-like.
   or figure ("Which choice best reflects the graphic?").
 
   Use 12 to 18 passages for the 25 questions, so about ten of them carry two questions.
+
 - Give the two long reading passages a fictional author in `intro`, such as "Adapted from an essay by Lena Marsh".
 
 ## EST I Math
@@ -106,3 +107,7 @@ much experiment analysis. The real EST is short, direct and textbook-like.
   energy, base pairing counts, pedigrees, trees, stages of division.
 - 9 to 15 questions use a figure, graph or table, and at least 4 of the passages are figures, not tables.
 - A question without a calculation about which solute lowers the freezing point most is fine. Molality is not.
+
+## Powers of ten
+
+Write powers of ten with superscript characters (10⁻⁷), never `10^−7`. The exam page shows plain text.
